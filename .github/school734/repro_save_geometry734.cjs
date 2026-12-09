@@ -38,10 +38,9 @@ fs.mkdirSync(out,{recursive:true});
   const details=route.locator('xpath=ancestor::details[1]');
   if(await details.count()&&!await details.evaluate(el=>el.open))await details.locator(':scope > summary').click();
   await route.click();
+  await page.waitForFunction(()=>!document.getElementById('drawer').classList.contains('open'));
   result.steps.push({stage:'settings',title:await page.locator('#headerTitle').innerText()});
-  const center=page.getByText('مركز إعدادات النظام والمدرسة',{exact:true});
-  if(await center.count()&&await center.first().isVisible())await center.first().click();
-  await page.getByText('إعدادات المدرسة العامة',{exact:false}).first().click();
+  await page.locator('#content').getByText('إعدادات المدرسة العامة',{exact:false}).first().click();
   const profile=page.locator('[data-cfg-section="profile"]');
   if(!await profile.evaluate(el=>el.open))await profile.locator(':scope > summary').click();
   const basic=page.getByText('البيانات الأساسية',{exact:true});
@@ -65,7 +64,7 @@ fs.mkdirSync(out,{recursive:true});
    }
    await page.mouse.move(360,900);await page.mouse.wheel(0,760);await page.waitForTimeout(350);
   }
- }catch(e){result.failure=String(e.message);await page.screenshot({path:path.join(out,'failure.png')}).catch(()=>{});}
+ }catch(e){result.failure=String(e.message);process.exitCode=1;await page.screenshot({path:path.join(out,'failure.png')}).catch(()=>{});}
  fs.writeFileSync(path.join(out,'REPRO.json'),JSON.stringify(result,null,2)+'\n');
  console.log(JSON.stringify(result));await browser.close();
 })().catch(e=>{console.error(e.message);process.exitCode=1;});
