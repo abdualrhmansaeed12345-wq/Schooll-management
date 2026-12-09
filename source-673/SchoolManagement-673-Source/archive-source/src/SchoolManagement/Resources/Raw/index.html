@@ -9517,6 +9517,7 @@ function logoutToLogin(refocus = true, preserveUsername = true) {
     setUser(null);
     byId('shellView')?.classList.add('hidden');
     byId('loginView')?.classList.remove('hidden');
+    byId('loginView')?.removeAttribute('aria-hidden');
     window.__v113SessionPassword = '';
     window.schoolV8SessionPassword = '';
     if (window.SchoolV12) window.SchoolV12.sessionPassword = '';

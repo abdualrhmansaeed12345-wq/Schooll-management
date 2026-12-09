@@ -88,6 +88,8 @@ def main():
         ('class-fees', ['node', '--test', 'Tests/School726/class-fees.test.cjs','Tests/SyncMutations470/fee-mutations.test.cjs']),
         ('uniform-transport-audit734', ['node', '--test', '--test-concurrency=2', *[str(path.relative_to(app)) for directory in ('Uniform734', 'Update734', 'Release734') for path in sorted((app / 'Tests' / directory).glob('*.test.cjs'))]]),
         ('release734-build-contracts', [sys.executable, str(Path(__file__).with_name('test_release734_adapters.py'))]),
+        ('logout-presentation735', ['node', '--test', 'Tests/Logout735/mounted-login.test.cjs']),
+        ('release735-build-contracts', [sys.executable, str(Path(__file__).parents[1] / 'school735/test_release735_adapters.py')]),
         ('generated-rules', ['node', 'Tools/LocalValidation512/generate.cjs', '--check']),
         ('startup-js', ['node', 'Tests/StartupIntegrity723/startup-integrity723.test.cjs']),
         ('lazy-media-js', ['node', '--test', 'Tests/LazyMedia723/lazy-media723.test.cjs', 'Tests/LazyMedia723/text-proof724.test.cjs']),

@@ -32,7 +32,7 @@ jobs:
       - name: Verify uniform purchases, transportation balances and immutable audit recovery
         run: |
           cd "$APP"
-          node --test --test-concurrency=2 Tests/Uniform734/*.test.cjs Tests/Update734/*.test.cjs Tests/Release734/*.test.cjs
+          node --test --test-concurrency=2 Tests/Uniform734/*.test.cjs Tests/Update734/*.test.cjs Tests/Release734/*.test.cjs Tests/Logout735/*.test.cjs
       - name: Prepare disposable browser
         run: |
           npm install --prefix "$RUNNER_TEMP/browser730" playwright@1.62.1

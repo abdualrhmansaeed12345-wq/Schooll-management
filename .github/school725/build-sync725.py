@@ -153,20 +153,21 @@ def prepare_packager(destination, code, version):
     Hosted535 deployment/backup/migration code and corruption tests all run.
     Every textual edit has an exact match-count guard and is reported.
     """
-    if (code, version) not in ((725, '13.10.533'), (730, '13.10.538'), (731, '13.10.539'), (732, '13.10.540'), (734, '13.10.542')):
+    if (code, version) not in ((725, '13.10.533'), (730, '13.10.538'), (731, '13.10.539'), (732, '13.10.540'), (734, '13.10.542'), (735, '13.10.543')):
         raise ValueError('Unreviewed server package release.')
     original = SOURCE_ROOT / 'tools/update676'
     source = original / 'package_hosted676.py'
     text = source.read_text(encoding='utf-8')
-    text = replace_exact(text, "'720','723')", "'720','723','725','730','731','732','734')", 7)
-    text = replace_exact(text, "'723':'13.10.531'", "'723':'13.10.531','725':'13.10.533','730':'13.10.538','731':'13.10.539','732':'13.10.540','734':'13.10.542'")
+    text = replace_exact(text, "'720','723')", "'720','723','725','730','731','732','734','735')", 7)
+    text = replace_exact(text, "'723':'13.10.531'", "'723':'13.10.531','725':'13.10.533','730':'13.10.538','731':'13.10.539','732':'13.10.540','734':'13.10.542','735':'13.10.543'")
     text = replace_exact(text, "if RELEASE == '723': prior.append('720')",
                          "if RELEASE in ('723','725','730','731','732','734'): prior.append('720')\n"
                          "                    if RELEASE in ('725','730','731','732','734'): prior.append('723')\n"
                          "                    if RELEASE in ('730','731','732','734'): prior.append('725')\n"
                          "                    if RELEASE in ('731','732','734'): prior.append('730')\n"
                          "                    if RELEASE in ('732','734'): prior.append('731')\n"
-                         "                    if RELEASE == '734': prior.append('732')")
+                         "                    if RELEASE == '734': prior.append('732')\n"
+                         "                    if RELEASE == '735': prior.extend(['720','723','725','730','731','732','734'])")
     text = replace_exact(text,
         'هذا الفحص يثبت سلامة التجميع فقط؛ نتائج التثبيت والترقية وsystemd وHTTPS موثقة في ملفات HOSTED المرفقة بالإصدار. لم يُجرَ نشر على مدرسة فعلية. لا تتجاوز رفض التحقق.',
         'تقرير SYNC725_BUILD.json المرفق يحدد نتائج البناء وHTTP وPostgreSQL الفعلية. لم يُختبر تثبيت systemd أو HTTPS أو ترقية مثيل قائم بهذه البوابة، ولم يُنشر على مدرسة فعلية. لا تتجاوز رفض التحقق.')
@@ -195,7 +196,7 @@ def prepare_packager(destination, code, version):
 def main():
     config, commit = read_inputs()
     code, version = config['versionCode'], config['versionName']
-    if (code, version) not in ((725, '13.10.533'), (730, '13.10.538'), (731, '13.10.539'), (732, '13.10.540'), (734, '13.10.542')):
+    if (code, version) not in ((725, '13.10.533'), (730, '13.10.538'), (731, '13.10.539'), (732, '13.10.540'), (734, '13.10.542'), (735, '13.10.543')):
         raise ValueError('Review the packaging adapter for this unapproved release.')
     if sys.platform != 'linux' or os.environ.get('GITHUB_ACTIONS') != 'true' or os.environ.get('RUNNER_ENVIRONMENT') != 'github-hosted':
         raise ValueError('This build gate runs only on a disposable GitHub-hosted Linux runner.')

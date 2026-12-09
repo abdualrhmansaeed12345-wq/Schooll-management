@@ -270,7 +270,7 @@ def adapted(name):
     # be explicitly added here before the real APK is admitted to this gate.
     config = json.loads((ROOT / '.github/school725/inputs.json').read_text(encoding='utf-8'))
     code, version = config['versionCode'], config['versionName']
-    if (code, version) not in ((725, '13.10.533'), (730, '13.10.538'), (731, '13.10.539'), (732, '13.10.540'), (734, '13.10.542')):
+    if (code, version) not in ((725, '13.10.533'), (730, '13.10.538'), (731, '13.10.539'), (732, '13.10.540'), (734, '13.10.542'), (735, '13.10.543')):
         raise ValueError('Unreviewed production APK gate release.')
     path = ORIGINAL / name
     text = path.read_text(encoding='utf-8')
@@ -483,7 +483,7 @@ def main():
     area = Path(os.environ['RUNNER_TEMP']) / 'phone724'
     if args.action != 'cleanup':
         config, commit = read_inputs()
-        if ((config['versionCode'], config['versionName']) not in ((725, '13.10.533'), (730, '13.10.538'), (731, '13.10.539'), (732, '13.10.540'), (734, '13.10.542'))
+        if ((config['versionCode'], config['versionName']) not in ((725, '13.10.533'), (730, '13.10.538'), (731, '13.10.539'), (732, '13.10.540'), (734, '13.10.542'), (735, '13.10.543'))
                 or os.environ.get('GITHUB_ACTIONS') != 'true'
                 or os.environ.get('RUNNER_ENVIRONMENT') != 'github-hosted'
                 or os.environ.get('RUNNER_OS') != 'Linux'):
