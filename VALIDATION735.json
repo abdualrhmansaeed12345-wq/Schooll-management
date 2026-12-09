@@ -55,8 +55,8 @@
     "attempt": 1,
     "url": "https://github.com/abdualrhmansaeed12345-wq/Schooll-management/actions/runs/48287796580",
     "preliminaryJobsPassed": 6,
-    "installerAcceptanceCompleted": false,
-    "accepted": false,
+    "installerAcceptanceCompleted": true,
+    "accepted": true,
     "architecture": "x64",
     "exact734BaselinePin": {
       "format": 1,
@@ -75,7 +75,31 @@
       "receiptSha256": "1aa625cb73e886c5a0f10c3343bd9d3cef637ee040f5c1dc5eef90820a72af43"
     },
     "original722UpgradeRetested": false,
-    "original732UpgradeRetested": false
+    "original732UpgradeRetested": false,
+    "requiredJobsPassed": 7,
+    "conclusion": "success",
+    "installer": {
+      "filename": "SchoolSetup-735-x64.exe",
+      "bytes": 601727394,
+      "sha256": "19800bed28e225419953480e34a15a0b49390db3899933f3396832de340ccbb6"
+    },
+    "artifact": {
+      "id": 16275299407,
+      "name": "SchoolSetup-735-x64-48287796580",
+      "bytes": 601735150,
+      "sha256": "6448588b15093bea3654a6a80b09d30478bd71c8110832c786758e9867fa63a5",
+      "url": "https://github.com/abdualrhmansaeed12345-wq/Schooll-management/actions/runs/48287796580/artifacts/16275299407",
+      "expiresAt": "2026-12-23T11:24:12Z"
+    },
+    "verificationArtifact": {
+      "id": 16276497389,
+      "bytes": 162086,
+      "sha256": "460bfcf956b45e1170f1dba0f303833e03c3f5ee9c5a5e94a214b6e220335d81"
+    },
+    "actual734UpgradeTested": true,
+    "freshInstallTested": true,
+    "rollbackTested": true,
+    "desktopColdEntryTested": true
   },
   "syncQa": {
     "sourceCommit": "335cfa0223f91467fa4baa6294a8faa2b762776e",
