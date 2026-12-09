@@ -22,7 +22,9 @@ jobs:
       - uses: actions/setup-python@v5
         with: {python-version: '3.12'}
       - name: Check public metadata guards without signing material
-        run: python3 -B .github/school734/test_owner734.py
+        run: |
+          python3 -B .github/school734/test_owner734.py
+          python3 -B .github/school734/test_baseline_transfer734.py
       - name: Verify the committed application and the source-bound public signatures
         id: identity
         env:
@@ -35,6 +37,7 @@ jobs:
       - uses: actions/setup-java@v4
         with: {distribution: temurin, java-version: '21'}
       - name: Retrieve the pinned original-owner 732 QA assembly baseline
+        if: steps.identity.outputs.baseline_route == 'original-qa-artifact'
         uses: actions/download-artifact@v4
         with:
           # The historical origin stays pinned. Access to that repository or a
@@ -45,6 +48,11 @@ jobs:
           run-id: ${{ steps.identity.outputs.baseline_run }}
           name: ${{ steps.identity.outputs.baseline_artifact_name }}
           path: ${{ runner.temp }}/owner734-baseline
+      - name: Retrieve and hash-check the explicitly pinned saved-file transfer
+        if: steps.identity.outputs.baseline_route == 'verified-saved-apk-transfer-v1'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 -B .github/school734/owner734.py retrieve-baseline
       - name: Retrieve only the build identified by the signed digest request
         uses: actions/download-artifact@v4
         with:

@@ -143,16 +143,19 @@ class HarnessIntegration725(unittest.TestCase):
             return {node.name: node for node in ast.parse(text).body if isinstance(node, ast.FunctionDef)}
         old, new = functions(original), functions(adapted)
         self.assertEqual(set(old), set(new))
-        # Permit only the strict IME read and exact collapsed school-card opener.
-        # Keep all subsequent ordinary edit/save controls, ACK predicates,
+        # Permit only the strict IME read, exact collapsed school-card opener
+        # and scoped Save geometry helper. Keep ordinary edit fields, ACK predicates,
         # input validation and every other UI/home verifier unchanged in the AST.
         observation = ('    keyboard = shell("dumpsys", "input_method").stdout.decode(errors="replace")\n'
                        '    if "mInputShown=true" in keyboard or "isInputViewShown=true" in keyboard:')
         self.assertEqual(original.count(observation), 1)
         school_opener = '    click("بيانات المدرسة", scroll=4)'
         self.assertEqual(original.count(school_opener), 1)
+        school_save = '    click("حفظ بيانات المدرسة", scroll=30, timeout=150)'
+        self.assertEqual(original.count(school_save), 1)
         expected = functions(original.replace(observation, '    if observe_ime_visibility734(ADB):')
-                             .replace(school_opener, '    open_school_profile734(globals(), scroll=4)'))
+                             .replace(school_opener, '    open_school_profile734(globals(), scroll=4)')
+                             .replace(school_save, '    click_school_save734(globals(), scroll=30, timeout=150)'))
         for name in set(old) - {'snapshot', 'main'}:
             self.assertEqual(ast.dump(expected[name]), ast.dump(new[name]), name)
         old_assertions = [ast.dump(node) for node in ast.walk(old['snapshot']) if isinstance(node, ast.Call)
@@ -350,6 +353,8 @@ class SchoolEditorOpener734(unittest.TestCase):
         bindings = {key.value: value for key, value in zip(namespace.keys, namespace.values)}
         self.assertIsInstance(bindings['open_school_profile734'], ast.Name)
         self.assertEqual(bindings['open_school_profile734'].id, 'open_school_profile734')
+        self.assertIsInstance(bindings['click_school_save734'], ast.Name)
+        self.assertEqual(bindings['click_school_save734'].id, 'click_school_save734')
 
     def case(self, nodes=None, *, ack=True, tap_error=False, dump_delay=0):
         source, _ = gate.adapted('run-first-download724.py')
@@ -398,8 +403,16 @@ class SchoolEditorOpener734(unittest.TestCase):
                 self.assertIn(label, ('إعدادات النظام', 'مركز إعدادات النظام والمدرسة',
                                       'إعدادات المدرسة العامة'))
 
+        def scoped_save(runtime, *, scroll, timeout):
+            # This fixture isolates the profile opener. Keep its same one-save
+            # recorder; the real geometry helper has its own negative regressions.
+            self.assertIs(runtime, namespace)
+            self.assertEqual((scroll, timeout), (30, 150))
+            return click('حفظ بيانات المدرسة', scroll=scroll, timeout=timeout)
+
         namespace.update(
             shell=shell, dump=dump, click=click, stage=lambda name: None,
+            click_school_save734=scoped_save,
             open_menu=lambda: None,
             safety=lambda: ([], [{'saved': True}] if state['saves'] and ack else []),
             completed_save=lambda saves, before: saves[0] if saves else None,

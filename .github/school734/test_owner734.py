@@ -227,6 +227,7 @@ class Owner734Checks(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory, \
                 mock.patch.dict(OWNER.os.environ, {"RUNNER_TEMP": directory}), \
                 mock.patch.object(OWNER, "read_request", return_value=request), \
+                mock.patch.object(OWNER, "read_baseline_transfer_pin", return_value=None), \
                 mock.patch.object(OWNER.subprocess, "check_output", side_effect=responses) as api, \
                 mock.patch("builtins.print"):
             output = Path(directory) / "github-output"
@@ -331,6 +332,7 @@ class Owner734Checks(unittest.TestCase):
                     "Verified using v3 scheme (APK Signature Scheme v3): true"))
                 with mock.patch.object(OWNER, "BASELINE_SHA", digest), \
                         mock.patch.object(OWNER, "BASELINE_BYTES", 8), \
+                        mock.patch.object(OWNER, "read_baseline_transfer_pin", return_value=None), \
                         mock.patch.object(OWNER.subprocess, "check_output", return_value=signature) as verifier:
                     if mode == "good":
                         old, new = OWNER.verified_packages(temp, request, temp)

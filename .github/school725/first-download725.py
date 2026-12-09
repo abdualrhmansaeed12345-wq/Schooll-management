@@ -31,6 +31,7 @@ from offline_navigation730 import go_offline730
 from manager_identity732 import write_manager_identity732
 from cold_login734 import guarded_cold_login734
 from ime_visibility734 import observe_ime_visibility734
+from school_save_geometry734 import click_school_save734
 
 ORIGINAL = ROOT / '.github/school723'
 APP_PATH = 'source-673/SchoolManagement-673-Source/archive-source/src/SchoolManagement'
@@ -319,6 +320,8 @@ def adapted(name):
              '            and shell("getprop", "ro.kernel.qemu")', 1),
             ('    run("adb", "logcat", "-c")\n    launch()\n',
              '    run("adb", "logcat", "-c")\n    prepare_network724(ADB)\n    launch()\n', 1),
+            ('    click("حفظ بيانات المدرسة", scroll=30, timeout=150)',
+             '    click_school_save734(globals(), scroll=30, timeout=150)', 1),
             ('    click("بيانات المدرسة", scroll=4)',
              '    open_school_profile734(globals(), scroll=4)', 1),
             ('    keyboard = shell("dumpsys", "input_method").stdout.decode(errors="replace")\n'
@@ -524,7 +527,8 @@ def main():
               'go_offline730': go_offline730, 'write_manager_identity732': write_manager_identity732,
               'guarded_cold_login734': guarded_cold_login734,
                'open_school_profile734': open_school_profile734,
-              'observe_ime_visibility734': observe_ime_visibility734})
+              'observe_ime_visibility734': observe_ime_visibility734,
+              'click_school_save734': click_school_save734})
     finally:
         sys.argv = previous_argv
         if args.reuse_reviewed_build and args.action == 'prepare':

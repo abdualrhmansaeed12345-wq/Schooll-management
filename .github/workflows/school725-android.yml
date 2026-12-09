@@ -34,6 +34,7 @@ jobs:
           python3 -B .github/school725/test_first_download725.py
           python3 -B .github/school725/test_cold_login734.py
           python3 -B .github/school725/test_ime_visibility734.py
+          python3 -B .github/school725/test_school_save_geometry734.py
           python3 -B .github/school725/test_release730_adapters.py
           python3 -B .github/school725/test_navigation730.py
           python3 -B .github/school725/test_offline_navigation730.py
@@ -44,6 +45,7 @@ jobs:
           python3 -B .github/school732/test_owner732.py
           python3 -B .github/school734/test_production_host_capture734.py
           python3 -B .github/school734/test_owner734.py
+          python3 -B .github/school734/test_baseline_transfer734.py
       - name: Reserve Android build space while retaining the SDK
         run: bash .github/school723/prepare-runner-disk.sh android 18
       - uses: actions/setup-java@v4
