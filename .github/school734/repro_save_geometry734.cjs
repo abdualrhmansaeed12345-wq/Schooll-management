@@ -40,12 +40,12 @@ fs.mkdirSync(out,{recursive:true});
   await route.click();
   await page.waitForFunction(()=>!document.getElementById('drawer').classList.contains('open'));
   result.steps.push({stage:'settings',title:await page.locator('#headerTitle').innerText()});
-  await page.locator('#content').getByText('إعدادات المدرسة العامة',{exact:false}).first().click();
-  const profile=page.locator('[data-cfg-section="profile"]');
+  await page.locator('[data-sh-department="school"] > summary').click();
+  const profile=page.locator('[data-sh-card="profile"]');
   if(!await profile.evaluate(el=>el.open))await profile.locator(':scope > summary').click();
-  const basic=page.getByText('البيانات الأساسية',{exact:true});
-  if(await basic.count())await basic.first().click();
+  await profile.locator('button[data-sh-action="profile"][data-sh-action-index="0"]').click();
   await page.locator('#cfg_name').fill('SyntheticSchool734Edited');
+  await page.waitForTimeout(400);
   const save=page.getByRole('button',{name:'حفظ بيانات المدرسة',exact:true});
   for(let i=0;i<=30;i++){
    const geometry=await save.evaluate(el=>{
