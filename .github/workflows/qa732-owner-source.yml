@@ -1,0 +1,86 @@
+name: Export verified School 732 source and owner-signed QA packages
+on:
+  push:
+    branches: ['qa/732-owner-source-export']
+    paths:
+      - '.github/workflows/qa732-owner-source.yml'
+      - '.github/school732/owner-public-732.json'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  signed:
+    if: github.repository == 'abdualr/Schoolmanagement'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - uses: actions/setup-java@v4
+        with: {distribution: temurin, java-version: '21'}
+      - name: Install package-verification runtime without private signing keys
+        run: python3 -m pip install --disable-pip-version-check cryptography
+      - name: Check the exact unchanged 732 application tree
+        run: |
+          test "$(git rev-parse 'HEAD:source-673/SchoolManagement-673-Source/archive-source/src/SchoolManagement')" = 'ee3fd945284b4fb97bc783f775ded5e52e119754'
+      - uses: actions/download-artifact@v4
+        with:
+          name: School-732-detached-signing-inputs-47818498809
+          run-id: 47818498809
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/sign732-inputs
+      - name: Assemble the exact prior compiled package with owner-public detached signatures
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -B .github/school725/finish-local.py \
+            --inputs "$RUNNER_TEMP/sign732-inputs" \
+            --signed-request .github/school732/owner-public-732.json \
+            --detached-script source-673/SchoolManagement-673-Source/tools/update627/detached627.py \
+            --output "$RUNNER_TEMP/school732-owner-qa"
+      - name: Retain signed APK, signed AAB, SHA-256 manifests and independent verification
+        uses: actions/upload-artifact@v4
+        with:
+          name: SchoolManagement-732-OwnerSigned-APK-AAB-QA
+          path: ${{ runner.temp }}/school732-owner-qa/
+          if-no-files-found: error
+          retention-days: 14
+          compression-level: 0
+  source:
+    if: github.repository == 'abdualr/Schoolmanagement'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false, fetch-depth: 1}
+      - name: Export every tracked source file without rewriting existing code
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/school732-fullsource"
+          git archive --format=zip --output="$RUNNER_TEMP/school732-fullsource/SchoolManagement-732-FullSource.zip" HEAD
+          python3 - <<'PY'
+          import hashlib,json,os,pathlib,subprocess,zipfile
+          root=pathlib.Path(os.environ['RUNNER_TEMP'])/'school732-fullsource'
+          file=root/'SchoolManagement-732-FullSource.zip'
+          expect=set(subprocess.check_output(['git','ls-tree','-r','--name-only','-z','HEAD']).decode().split('\0'))-{''}
+          with zipfile.ZipFile(file) as z:
+              got=set(x.filename for x in z.infolist() if not x.is_dir())
+              if got!=expect or z.testzip() is not None:
+                  raise SystemExit('Full source ZIP failed exact file-set/integrity check')
+          sha=hashlib.sha256(file.read_bytes()).hexdigest()
+          (root/'SOURCE732-EXPORT.json').write_text(json.dumps({'sourceCommit':subprocess.check_output(['git','rev-parse','HEAD']).decode().strip(),'applicationTree':'ee3fd945284b4fb97bc783f775ded5e52e119754','files':len(expect),'fullTrackedFileSet':True,'bytes':file.stat().st_size,'sha256':sha},indent=2)+'\n')
+          (root/'SHA256SUMS.txt').write_text(sha+'  '+file.name+'\n')
+          print('Exported complete and verified source ZIP with',len(expect),'tracked files and SHA256',sha)
+          PY
+      - name: Retain full source archive and exact verification report
+        uses: actions/upload-artifact@v4
+        with:
+          name: SchoolManagement-732-Complete-Source-ZIP
+          path: ${{ runner.temp }}/school732-fullsource/
+          if-no-files-found: error
+          retention-days: 14
+          compression-level: 0

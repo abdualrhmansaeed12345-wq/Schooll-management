@@ -1,0 +1,11 @@
+'use strict';
+const fs=require('fs'),path=require('path'),M=require('./matrix.cjs'),H=require('../SyncPeriods448/ui-periods-harness.cjs'),B=require('../../Resources/Raw/operation-batch305.js'),D=require('../../Resources/Raw/operation-delta250.js');
+const file=process.argv[2];if(!file||fs.existsSync(file))throw Error('Provide a new evidence path');
+(async()=>{const started=new Date().toISOString(),cases=await M.cases(),ctx=H.context448(),rows=[];
+ for(const c of cases){let row={name:c.name,family:c.family,expected:c.accept};
+  if(c.fixtureError){row.fixtureError=c.fixtureError;row.ok=false;}
+  else{const x=c.input,result=H.validate448(ctx,x);Object.assign(row,{changes:x.changes.length,actual:result.accepted,error:result.error||null,canonicalChanges:result.result?.canonicalChanges350?.length||0,paths:[...new Set(x.changes.map(ch=>ch.path.slice(0,ch.path[0]==='v12'?2:1).join('.')))].sort()});row.ok=result.accepted===c.accept;
+   if(c.accept&&row.ok){let state=x.before;row.groups=[];for(const group of B.batches(x.changes,x.after,200)){const after=D.apply(state,group),packet={...x,before:state,after,changes:group},g=H.validate448(ctx,packet);row.groups.push({changes:group.length,accepted:g.accepted,error:g.error||null});if(!g.accepted)row.ok=false;state=after;}if(!D.equal(state,x.after)){row.collectionComparison=require('./snapshot-equality.cjs')(state,x.after);if(!row.collectionComparison.equal){row.ok=false;row.applyMismatch=true;}}}
+  }rows.push(row);console.log((row.ok?'PASS ':'FAIL ')+row.name+(row.error?' '+row.error:'')+(row.fixtureError?' '+row.fixtureError:'')+(row.groups?.some(g=>!g.accepted)?' GROUP '+JSON.stringify(row.groups.filter(g=>!g.accepted)):''));}
+ const report={version:490,syntheticOnly:true,startedAt:started,finishedAt:new Date().toISOString(),allApplicationOperationsVerified:false,checks:rows.length,passed:rows.filter(r=>r.ok).length,failed:rows.filter(r=>!r.ok),cases:rows};fs.writeFileSync(file,JSON.stringify(report,null,2)+'\n');console.log(JSON.stringify({checks:report.checks,passed:report.passed,failed:report.failed.length,evidence:file}));if(report.failed.length)process.exitCode=1;
+})().catch(e=>{console.error(e.stack);process.exitCode=1;});

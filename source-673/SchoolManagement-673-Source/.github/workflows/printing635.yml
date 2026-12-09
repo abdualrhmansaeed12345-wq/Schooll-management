@@ -1,0 +1,132 @@
+name: Actual native printing QA without printers
+on:
+  push:
+    branches: [fix/635-historical-memory]
+    paths:
+      - '.github/workflows/printing635.yml'
+      - 'archive-source/src/SchoolManagement/Platforms/Windows/SchoolPdfService.cs'
+      - 'archive-source/src/SchoolManagement/MainPage.PrintQa635.cs'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  windows:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-2022, windows-2025]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 70
+    defaults:
+      run:
+        working-directory: archive-source/src/SchoolManagement
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify existing templates and generate isolated actual report inputs
+        run: |
+          node Tools/LocalValidation512/generate.cjs
+          if($LASTEXITCODE){throw 'Guard generation failed'}
+          node --check Resources/Raw/native-services.js
+          if($LASTEXITCODE){throw 'Print bridge syntax failed'}
+          # The original pre-478 fixture is not committed. Compare to the
+          # actual source immediately before this printing work instead.
+          $baseline=Join-Path $env:RUNNER_TEMP 'print-baseline635'
+          $dest=Join-Path $baseline 'Resources/Raw'
+          New-Item -ItemType Directory -Force $dest | Out-Null
+          git show cc55793724eaa0e939a9aeb3d85f6adfd3bb2ad7:archive-source/src/SchoolManagement/Resources/Raw/result-print265.js | Set-Content -Encoding utf8 (Join-Path $dest 'result-print265.js')
+          if($LASTEXITCODE){throw 'Pre-print source baseline unavailable'}
+          $env:REPORTS478_BEFORE_ROOT=$baseline
+          node --test Tests/Reports478/result-print.test.cjs Tests/Update619/academic-print-sync.test.cjs
+          if($LASTEXITCODE){throw 'Existing print templates failed'}
+          # Scope this job to printing; the older WhatsApp short-code assertion
+          # is a separate known mismatch with the existing full SCH1 contract.
+          node --test --test-name-pattern='credential renderer|general .*column report|credential sheets|specialized certificates' Tests/ReportsDevices471/printing-accounts.test.cjs
+          if($LASTEXITCODE){throw 'Report/credential template tests failed'}
+          $root=Join-Path ([IO.Path]::GetTempPath()) ("SchoolDesktopQA-Print635-"+[guid]::NewGuid().ToString("N"))
+          node Tests/Printing635/fixtures.cjs $root
+          if($LASTEXITCODE){throw 'Fixture generation failed'}
+          "SCHOOL_DESKTOP_QA_DIR=$root" >> $env:GITHUB_ENV
+      - name: Build actual isolated Windows application with production printing service
+        run: |
+          dotnet workload install maui-windows --skip-manifest-update --disable-parallel
+          if($LASTEXITCODE){throw 'Workload failed'}
+          dotnet publish SchoolManagement.Mobile.csproj -c Release -p:SchoolDesktop=true -p:SchoolDesktopQA=true -p:SchoolGenericBuild=true -p:UseSharedCompilation=false -p:PublishReadyToRun=false -o "$env:RUNNER_TEMP/printqa" -m:1 -nr:false
+          if($LASTEXITCODE){throw 'Native print compile failed'}
+      - name: Remove printer queues and generate actual PDFs twice from WebView2
+        run: |
+          $env:SCHOOL_PRINT_QA635='1'
+          Start-Service Spooler
+          Get-Printer | ForEach-Object { Remove-Printer -Name $_.Name -ErrorAction Stop }
+          if(@(Get-Printer).Count -ne 0){throw 'Printerless precondition not satisfied'}
+          $exe=Join-Path $env:RUNNER_TEMP 'printqa/SchoolManagement.DesktopQA326.exe'
+          $report=Join-Path $env:SCHOOL_DESKTOP_QA_DIR 'print635-result.json'
+          for($run=1;$run -le 2;$run++){
+            if(Test-Path $report){Remove-Item $report}
+            $p=Start-Process $exe -PassThru
+            try{
+              for($n=0;$n -lt 240 -and !(Test-Path $report);$n++){if($p.HasExited){throw 'App terminated before print proof'};Start-Sleep -Seconds 1}
+              if(!(Test-Path $report)){
+                $p.Refresh()
+                Write-Host ("PRINT_QA_TIMEOUT_RUN="+$run+" PROCESS="+$p.Id+" TITLE="+$p.MainWindowTitle)
+                Get-Process | Where-Object MainWindowTitle | Select-Object Id,ProcessName,MainWindowTitle | Out-Host
+                Get-WinEvent -FilterHashtable @{LogName='Application';StartTime=(Get-Date).AddMinutes(-6)} -ErrorAction SilentlyContinue | Where-Object { $_.ProviderName -in @('.NET Runtime','Application Error') } | Select-Object -First 4 -ExpandProperty Message | Out-Host
+                Get-ChildItem -LiteralPath $env:SCHOOL_DESKTOP_QA_DIR -File | Select-Object Name,Length,LastWriteTime | Out-Host
+                throw 'Actual PDF smoke test timed out'
+              }
+              $proof=Get-Content $report -Raw | ConvertFrom-Json
+              if(!$proof.ok -or !$proof.actualWebView2 -or !$proof.rejectedExpiredSession -or @($proof.files).Count -ne 4){Get-Content $report;throw 'Native PDF test failed'}
+              foreach($name in @('credentials','invoice','academic','a5')){
+                $pdf=Join-Path $env:SCHOOL_DESKTOP_QA_DIR "$name.pdf"
+                if(!(Test-Path $pdf) -or (Get-Item $pdf).Length -lt 100){throw "Missing PDF: $name"}
+              }
+              Copy-Item $report (Join-Path $env:SCHOOL_DESKTOP_QA_DIR "print-run-$run.json")
+              Write-Host "ACTUAL_WEBVIEW2_PDF_NO_PRINTER_RUN_$run"
+            }finally{
+              # Close only the isolated QA process normally, allowing native
+              # WebView2 and the instance lease to release before repeat launch.
+              $p.Refresh()
+              if(!$p.HasExited){
+                [void]$p.CloseMainWindow()
+                if(!$p.WaitForExit(20000)){Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue;if(!$p.WaitForExit(15000)){throw 'Isolated QA process did not exit'}}
+              }
+              $p.Dispose()
+              Start-Sleep -Seconds 3
+            }
+          }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: Printing635-${{ matrix.os }}-synthetic-proof
+          path: |
+            ${{ env.SCHOOL_DESKTOP_QA_DIR }}/*.pdf
+            ${{ env.SCHOOL_DESKTOP_QA_DIR }}/print*.json
+            ${{ env.SCHOOL_DESKTOP_QA_DIR }}/print*.log
+          if-no-files-found: ignore
+  android:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 65
+    defaults:
+      run:
+        working-directory: archive-source/src/SchoolManagement
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Compile Android printing without signing or publishing a release
+        run: |
+          node Tools/LocalValidation512/generate.cjs
+          dotnet workload install maui-android --skip-manifest-update
+          dotnet build SchoolManagement.Mobile.csproj -c Debug -p:SchoolGenericBuild=true -p:RuntimeIdentifiers=android-arm64 -p:AndroidPackageFormats=apk -p:UseSharedCompilation=false

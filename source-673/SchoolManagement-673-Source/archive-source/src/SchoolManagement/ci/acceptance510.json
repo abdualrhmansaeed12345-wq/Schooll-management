@@ -1,0 +1,24 @@
+{
+  "release": 510,
+  "http": {
+    "auth": 221,
+    "staff": 80,
+    "transport": 97,
+    "academic": 183,
+    "registration": 798,
+    "audit": 314
+  },
+  "node": {
+    "connection": 37,
+    "auth": 30,
+    "transport": 41,
+    "staff": 38,
+    "academic": 90,
+    "registration": 60
+  },
+  "browser": {
+    "connection": 35,
+    "transport": 8,
+    "auth": 4
+  }
+}

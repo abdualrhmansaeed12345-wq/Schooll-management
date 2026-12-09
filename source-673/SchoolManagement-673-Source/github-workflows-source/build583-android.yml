@@ -1,0 +1,75 @@
+name: Android 583 candidate build
+on:
+  push:
+    branches: [fix/583-uniform-procurement]
+    paths: ['.github/workflows/build583-android.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+env:
+  SCHOOL_ANDROID_VERSION_CODE: "583"
+  SCHOOL_ANDROID_DISPLAY_VERSION: "13.10.391"
+jobs:
+  android:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      - name: Install Android and MAUI dependencies
+        run: |
+          set -euo pipefail
+          SDKMANAGER=$(find "$ANDROID_HOME/cmdline-tools" -type f -path '*/bin/sdkmanager' | sort -V | tail -n 1)
+          "$SDKMANAGER" --install "platforms;android-36" "build-tools;36.0.0"
+          dotnet workload install maui-android --skip-manifest-update
+      - name: Regenerate verified local guard bundle
+        working-directory: archive-source/src/SchoolManagement
+        run: node Tools/LocalValidation512/generate.cjs
+      - name: Build Android APK and AAB from exact tested sources
+        run: |
+          set -euo pipefail
+          mkdir work583
+          dotnet publish archive-source/src/SchoolManagement/SchoolManagement.Mobile.csproj -f net10.0-android36.0 -c Release -p:ApplicationVersion=583 -p:ApplicationDisplayVersion=13.10.391 -p:AndroidPackageFormats=apk -p:AndroidKeyStore=false -p:AndroidCreatePackagePerAbi=false -p:SchoolGenericBuild=true -p:UseCurrentRuntimeIdentifier=false -p:UseDefaultPublishRuntimeIdentifier=false
+          APK=$(find archive-source/src/SchoolManagement/bin/Release -type f -name 'com.alhumairi.schoolmanagement.apk' | head -1)
+          test -n "$APK"
+          cp "$APK" work583/unsigned.apk
+          dotnet publish archive-source/src/SchoolManagement/SchoolManagement.Mobile.csproj -f net10.0-android36.0 -c Release -p:ApplicationVersion=583 -p:ApplicationDisplayVersion=13.10.391 -p:AndroidPackageFormats=aab -p:AndroidKeyStore=false -p:SchoolGenericBuild=true -p:UseCurrentRuntimeIdentifier=false -p:UseDefaultPublishRuntimeIdentifier=false
+          AAB=$(find archive-source/src/SchoolManagement/bin/Release -type f -name 'com.alhumairi.schoolmanagement.aab' | head -1)
+          test -n "$AAB"
+          cp "$AAB" work583/unsigned.aab
+          cd work583
+          python3 - <<'PY'
+          import zipfile
+          for ext,prefix in [('apk','lib/'),('aab','base/lib/')]:
+              with zipfile.ZipFile('unsigned.'+ext) as z:
+                  assert z.testzip() is None
+                  abis={n[len(prefix):].split('/')[0] for n in z.namelist() if n.startswith(prefix) and n.endswith('.so')}
+                  assert {'armeabi-v7a','arm64-v8a','x86_64'}<=abis
+                  print('ACTUAL_ABIS',ext,sorted(abis))
+          PY
+          "$ANDROID_HOME/build-tools/36.0.0/aapt" dump badging unsigned.apk | grep -F "package: name='com.alhumairi.schoolmanagement' versionCode='583' versionName='13.10.391'"
+          sha256sum unsigned.apk unsigned.aab > unsigned583.sha256
+          cat unsigned583.sha256
+      - name: Prepare only the exact public signature requests for owner-key signing
+        env:
+          GH_TOKEN: ${{ github.token }}
+        working-directory: work583
+        run: |
+          set -euo pipefail
+          BT="$ANDROID_HOME/build-tools/36.0.0"
+          python3 -c 'import cryptography'
+          keytool -genkeypair -alias dummy -keyalg RSA -keysize 4096 -validity 365 -dname CN=temporary-placeholder -keystore dummy.p12 -storetype PKCS12 -storepass temporary123 -keypass temporary123 >/dev/null 2>&1
+          "$BT/zipalign" -P 16 -f 4 unsigned.apk aligned.apk
+          "$BT/apksigner" sign --ks dummy.p12 --ks-pass pass:temporary123 --ks-key-alias dummy --v1-signing-enabled false --v2-signing-enabled true --v3-signing-enabled true --v4-signing-enabled false --out placeholder-583.apk.tmp aligned.apk
+          jarsigner -keystore dummy.p12 -storepass temporary123 -sigalg SHA256withRSA -digestalg SHA-256 -sigfile SCHOOL -signedjar placeholder-583.aab.tmp unsigned.aab dummy >/dev/null
+          python3 ../tools/release580/detached.py request
+          sha256sum placeholder-583.*.tmp request583.json > intermediate583.sha256
+          cat intermediate583.sha256
+          rm -f dummy.p12
+          tag="qa-583-${GITHUB_RUN_ID}"
+          gh release create "$tag" --target "$GITHUB_SHA" --draft --prerelease --title "Android 583 candidate" --notes "Private QA; unsigned intermediates are not installable. Original-key verification and device smoke test required."
+          mv unsigned.apk SchoolManagement-583-UNSIGNED.apk
+          mv unsigned.aab SchoolManagement-583-UNSIGNED.aab
+          gh release upload "$tag" SchoolManagement-583-UNSIGNED.apk SchoolManagement-583-UNSIGNED.aab unsigned583.sha256 placeholder-583.apk.tmp placeholder-583.aab.tmp request583.json intermediate583.sha256

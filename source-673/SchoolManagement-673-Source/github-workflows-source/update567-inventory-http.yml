@@ -1,0 +1,52 @@
+name: 567 real inventory audit acceptance (synthetic tenant)
+on:
+  push:
+    branches: [fix/567-background-inventory-archive]
+    paths: [.github/workflows/update567-inventory-http.yml]
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  inventory-http:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/download-artifact@v4
+        with:
+          name: SyncApi-567-linux-x64-QA
+          run-id: 45468952487
+          github-token: ${{ github.token }}
+          path: runtime
+      - name: Verify and extract exactly tested Linux backend
+        run: |
+          set -euo pipefail
+          grep -Fx 3e47d1c7ba582fe3fd2833ef38676c7991a9714b runtime/SOURCE_COMMIT.txt
+          (cd runtime && sha256sum -c SHA256SUMS.txt)
+          mkdir "$RUNNER_TEMP/sync567"
+          tar -xzf runtime/SyncApi-567-linux-x64-QA.tar.gz -C "$RUNNER_TEMP/sync567"
+      - name: Generate and validate actual wire packets for inventory
+        working-directory: archive-source/src/SchoolManagement
+        run: |
+          set -euo pipefail
+          node Tools/LocalValidation512/generate.cjs --check
+          node Tests/OperationalScope461/generate-fixtures.cjs
+          node Tests/Update567/inventory-http-fixtures.cjs "$RUNNER_TEMP/inventory567.json"
+          node Tools/Release535/wire_cases535.cjs "$PWD" "$RUNNER_TEMP/inventory567.json"
+      - name: Real HTTP PostgreSQL acceptance and rejection evidence
+        working-directory: archive-source/src/SchoolManagement
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/inventory567-evidence"
+          python3 Tools/Historical566/http566.py --pg-bin "$(pg_config --bindir)" --pg-lib "$(pg_config --libdir)" --server "$RUNNER_TEMP/sync567/SchoolManagement.SyncApi" --source "$PWD/ServerV2/SchoolManagement.SyncApi" --cases "$RUNNER_TEMP/inventory567.json" --output "$RUNNER_TEMP/inventory567-evidence" | tee "$RUNNER_TEMP/inventory567.log"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: update567-inventory-http-evidence
+          path: |
+            ${{ runner.temp }}/inventory567-evidence/*.json
+            ${{ runner.temp }}/inventory567.log

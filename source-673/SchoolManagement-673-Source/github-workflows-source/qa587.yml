@@ -1,0 +1,22 @@
+name: Supplier payments and branch scope
+on:
+  push:
+    branches: [fix/587-supplier-payments-branch]
+    paths: ['archive-source/src/SchoolManagement/**', '.github/workflows/qa587.yml']
+permissions:
+  contents: read
+jobs:
+  regressions:
+    runs-on: ubuntu-24.04
+    defaults:
+      run:
+        working-directory: archive-source/src/SchoolManagement
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node Tools/LocalValidation512/generate.cjs --check
+      - run: node --test Tests/Update587/*.test.cjs Tests/Update586/*.test.cjs Tests/Update585/*.test.cjs Tests/Update584/*.test.cjs Tests/Update583/*.test.cjs Tests/Update571/uniform-finance.test.cjs Tests/Update568/tailor-scope.test.cjs Tests/Office495/office495.test.cjs Tests/SettingsSave/*.test.cjs Tests/YearSync477/year-ui-session477.test.cjs
+      - run: SCHOOL_SOURCE=$PWD node --test ../../release539/year539.test.cjs ../../release538/exams538.test.cjs
+      - run: node Tests/Update587/browser.cjs

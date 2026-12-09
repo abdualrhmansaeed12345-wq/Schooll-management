@@ -1,0 +1,78 @@
+name: Windows 593 exact installer client and file upgrade QA
+on:
+  push:
+    branches: [fix/593-debit-credit-tailor-sync]
+    paths: ['.github/workflows/windows593-exact-qa.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  exact-installer:
+    runs-on: windows-latest
+    timeout-minutes: 35
+    steps:
+      - name: Download exact private QA binaries and verify published checksums
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $ErrorActionPreference='Stop'
+          $dir=Join-Path $env:RUNNER_TEMP 'school593-exact-qa'
+          New-Item -ItemType Directory -Path $dir | Out-Null
+          foreach($item in @(
+            @{Id=798655109;Name='SchoolSetup589.exe';Hash='c39c04eb5c0b269cf824139ddc3d5466179bcbf844f14f5c6d52a4ec3fd9f13d'},
+            @{Id=799038103;Name='SchoolSetup593.exe';Hash='f494aeccb2fa78b7d2e9028a4a814456ce220a95f05917f44e464fdf88e6bb16'}
+          )){
+            $file=Join-Path $dir $item.Name
+            curl.exe --fail --silent --show-error --location --retry 3 --header 'Cache-Control: no-cache' --header "Authorization: Bearer $env:GH_TOKEN" --header 'Accept: application/octet-stream' --output $file "$env:GITHUB_API_URL/repos/$env:GITHUB_REPOSITORY/releases/assets/$($item.Id)?qa=$([guid]::NewGuid())"
+            if($LASTEXITCODE -ne 0 -or (Get-FileHash $file).Hash.ToLowerInvariant() -ne $item.Hash){throw "Exact installer download/hash failed for $($item.Name)"}
+          }
+      - name: Verify actual fresh installer, actual in-place file upgrade and desktop launch
+        shell: pwsh
+        run: |
+          $ErrorActionPreference='Stop'
+          $dir=Join-Path $env:RUNNER_TEMP 'school593-exact-qa'
+          $old=Join-Path $dir 'SchoolSetup589.exe'
+          $new=Join-Path $dir 'SchoolSetup593.exe'
+          $fresh=Join-Path $dir 'Fresh593'
+          $existing=Join-Path $dir 'Existing589'
+          $env:SCHOOL_SETUP_DIAGNOSTICS='1'
+          function Invoke-Setup($exe,$argsList){
+            $err=Join-Path $dir ('setup-error-'+[Guid]::NewGuid().ToString('N')+'.log')
+            $p=Start-Process -FilePath $exe -ArgumentList $argsList -WindowStyle Hidden -Wait -PassThru -RedirectStandardError $err
+            if($p.ExitCode -ne 0){Get-Content $err;throw "Installer returned $($p.ExitCode)"}
+          }
+          foreach($pair in @(@{Exe=$new;Root=$fresh},@{Exe=$old;Root=$existing})){
+            Invoke-Setup $pair.Exe @('--verify-self-payload')
+            Invoke-Setup $pair.Exe @('--extract-test',('"'+$pair.Root+'"'))
+            Invoke-Setup $pair.Exe @('--verify-package',('"'+$pair.Root+'"'))
+          }
+          $shell=Join-Path $env:WINDIR 'System32/WindowsPowerShell/v1.0/powershell.exe'
+          & $shell -NoProfile -NonInteractive -ExecutionPolicy Bypass -File (Join-Path $fresh 'Tools/SchoolSetup/Runtime.ps1') -Action InstallFiles
+          if($LASTEXITCODE -ne 0){throw 'Actual installation-files step failed'}
+          & $shell -NoProfile -NonInteractive -ExecutionPolicy Bypass -File (Join-Path $existing 'Tools/SchoolSetup/Runtime.ps1') -Action InstallFiles
+          if($LASTEXITCODE -ne 0){throw 'Previous installation-files step failed'}
+          # This is a file-only fixture. No school is registered, no ownership proof is forged, and no service is installed or started.
+          $data=Join-Path $existing 'Client/SchoolData'
+          New-Item -ItemType Directory -Force $data | Out-Null
+          $sentinel=Join-Path $data 'synthetic-preservation-test.bin'
+          [IO.File]::WriteAllBytes($sentinel,[Security.Cryptography.RandomNumberGenerator]::GetBytes(4096))
+          $before=(Get-FileHash $sentinel).Hash
+          Invoke-Setup $new @('--update-application',('"'+$existing+'"'),'All')
+          if((Get-FileHash $sentinel).Hash -ne $before){throw 'Synthetic user file changed'}
+          $rel=Get-Content (Join-Path $existing 'school-release.json') -Raw|ConvertFrom-Json
+          if($rel.Components.Client.Number -ne 593 -or $rel.Components.Sync.Number -ne 593){throw 'Wrong updated release'}
+          Invoke-Setup $new @('--verify-package',('"'+$existing+'"'))
+          if(Test-Path (Join-Path $existing 'application-update.pending')){throw 'Update remains pending'}
+          Write-Host 'EXACT_589_TO_593_FILE_UPGRADE_AND_SENTINEL_PRESERVATION_PASSED'
+          foreach($root in @($fresh,$existing)){
+            $client=Join-Path $root 'Client/SchoolManagement.Mobile.exe'
+            $proc=Start-Process -FilePath $client -WorkingDirectory (Split-Path $client) -PassThru
+            try{
+              Start-Sleep -Seconds 20
+              $proc.Refresh()
+              if($proc.HasExited){throw "Desktop startup failed: $($proc.ExitCode)"}
+              Write-Host "DESKTOP_PROCESS_RUNNING: $root"
+            }finally{if(!$proc.HasExited){Stop-Process -Id $proc.Id -Force}}
+          }
+          Write-Host 'File-only QA passed; registered school, host approval, live VPN, public tunnel, and actual school data are NOT certified.'

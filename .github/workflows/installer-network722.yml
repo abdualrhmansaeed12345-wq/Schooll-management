@@ -1,0 +1,106 @@
+name: Build installer-only network repair 722
+on:
+  push:
+    branches: [fix/721-installer-wine-network, installer-network722]
+    paths:
+      - .github/workflows/installer-network722.yml
+      - source-673/SchoolManagement-673-Source/archive-source/src/SchoolManagement/Tools/SchoolSetup/**
+      - source-673/SchoolManagement-673-Source/archive-source/src/SchoolManagement/Tests/SchoolSetup/**
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: installer-network722-${{ github.ref }}
+  cancel-in-progress: true
+env:
+  SCHOOL_APP: source-673/SchoolManagement-673-Source/archive-source/src/SchoolManagement
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 50
+    strategy:
+      fail-fast: false
+      matrix:
+        arch: [x64, x86]
+    steps:
+      - name: Keep committed source bytes and long paths
+        shell: pwsh
+        run: |
+          git config --global core.autocrlf false
+          git config --global core.longpaths true
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Download exact original Windows 719 payload from this repository
+        uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 47385020538
+          name: SchoolSetup-719-QA-${{ matrix.arch }}
+          path: ${{ runner.temp }}/original-installer722
+      - name: Build only the installer and exercise Windows repair safeguards
+        shell: pwsh
+        run: |
+          & "$env:GITHUB_WORKSPACE/$env:SCHOOL_APP/Tools/SchoolSetup/Build-NetworkRepair722.ps1" -Architecture '${{ matrix.arch }}' -OriginalInstaller "$env:RUNNER_TEMP/original-installer722/SchoolSetup-719-QA-${{ matrix.arch }}.exe" -OutputDirectory "$env:RUNNER_TEMP/installer-network722-${{ matrix.arch }}"
+      - name: Retain complete candidate installer
+        uses: actions/upload-artifact@v4
+        with:
+          name: SchoolSetup-network722-${{ matrix.arch }}
+          path: |
+            ${{ runner.temp }}/installer-network722-${{ matrix.arch }}/SchoolSetup.exe
+            ${{ runner.temp }}/installer-network722-${{ matrix.arch }}/SchoolSetup.sha256
+          if-no-files-found: error
+          retention-days: 7
+          compression-level: 0
+      - name: Retain smaller installer-only repair
+        uses: actions/upload-artifact@v4
+        with:
+          name: SchoolSetup-network722-${{ matrix.arch }}-small-repair
+          path: |
+            ${{ runner.temp }}/installer-network722-${{ matrix.arch }}/SchoolSetup-Repair.exe
+            ${{ runner.temp }}/installer-network722-${{ matrix.arch }}/SchoolSetup-Repair.sha256
+          if-no-files-found: error
+          retention-days: 7
+          compression-level: 0
+      - name: Retain actual results, failed checks and Windows screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: SchoolSetup-network722-${{ matrix.arch }}-verification
+          path: ${{ runner.temp }}/installer-network722-${{ matrix.arch }}/Reports/
+          if-no-files-found: warn
+          retention-days: 7
+  wine:
+    name: Actual Linux Wine smoke (not Winlator)
+    needs: windows
+    if: ${{ always() && needs.windows.result == 'success' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Download the exact smaller x64 repair from this run
+        uses: actions/download-artifact@v4
+        with:
+          name: SchoolSetup-network722-x64-small-repair
+          path: ${{ runner.temp }}/wine-installer722
+      - name: Install real Wine and run bounded executable checks
+        shell: bash
+        run: |
+          bash "$GITHUB_WORKSPACE/$SCHOOL_APP/Tools/SchoolSetup/Test-Wine722.sh" "$RUNNER_TEMP/wine-installer722" "$RUNNER_TEMP/wine-results722"
+      - name: Retain actual Wine results, including incompatibility failures
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: SchoolSetup-network722-actual-linux-wine
+          path: ${{ runner.temp }}/wine-results722/
+          if-no-files-found: warn
+          retention-days: 7

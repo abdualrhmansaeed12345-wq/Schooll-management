@@ -1,0 +1,22 @@
+name: Journal capacity 650 QA
+on:
+  push:
+    branches: ['fix/650-journal-payload-storage']
+permissions:
+  contents: read
+jobs:
+  storage:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: JS local planning regressions
+        run: node --test archive-source/src/SchoolManagement/Tests/Update648/local-journal-media.test.cjs archive-source/src/SchoolManagement/Tests/Update650/journal-payload.test.cjs
+      - name: Native SQLite large-journal regression
+        run: dotnet run --configuration Release --project archive-source/src/SchoolManagement/Tests/JournalCapacity649/JournalCapacity649.csproj

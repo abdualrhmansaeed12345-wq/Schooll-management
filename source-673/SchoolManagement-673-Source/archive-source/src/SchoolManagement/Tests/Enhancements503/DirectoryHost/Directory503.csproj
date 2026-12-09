@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+ <PropertyGroup><TargetFramework>net10.0</TargetFramework><ImplicitUsings>enable</ImplicitUsings><Nullable>enable</Nullable></PropertyGroup>
+ <ItemGroup>
+  <PackageReference Include="Npgsql" Version="10.0.0" />
+  <Compile Include="../../../ServerV2/SchoolManagement.SyncApi/Services/SchoolDirectory449*.cs" Link="Services/%(Filename)%(Extension)" />
+  <Compile Include="../../../ServerV2/SchoolManagement.SyncApi/Infrastructure/ApiErrors.cs" />
+  <Compile Include="../../../ServerV2/SchoolManagement.SyncApi/Infrastructure/SecretConfiguration.cs" />
+  <Compile Include="../../../SchoolRouteAttestation449.cs" />
+  <Compile Include="../../../SchoolDirectoryAuthority449.cs" />
+  <Compile Include="../../../SchoolHostRoute492.cs" />
+  <Compile Include="../../../SchoolDeviceGrant476.cs" />
+ </ItemGroup>
+</Project>

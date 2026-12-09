@@ -1,0 +1,4554 @@
+{
+  "format": 1,
+  "release": 510,
+  "version": "13.10.318",
+  "input_count": 909,
+  "source_aggregate_sha256": "3e033d19341e1f286802b2021ec6c31a8208ffd55a3052ecc017c70dea560f09",
+  "files": [
+    {
+      "path": ".github/workflows/android-apk507.yml",
+      "bytes": 3883,
+      "sha256": "2a1e6ae8463883e282f5ac607bbd63860b47f96695bbbc163c8ffa36f9f98a4a"
+    },
+    {
+      "path": ".github/workflows/android509.yml",
+      "bytes": 1890,
+      "sha256": "fa04e8b439cbc4cbd1e906ab7fa942e1807d7df06f4fd7af1980835da742840a"
+    },
+    {
+      "path": ".github/workflows/android510.yml",
+      "bytes": 1890,
+      "sha256": "4896302083e27212f0dd59f1938cf13266a0c106402be88272afa0f37f24248a"
+    },
+    {
+      "path": ".github/workflows/windows508.yml",
+      "bytes": 3134,
+      "sha256": "9129d71a538630b939c612f31e3b0a249f3e1edc2dc812f48044787ffdebd0db"
+    },
+    {
+      "path": ".github/workflows/windows509.yml",
+      "bytes": 2047,
+      "sha256": "658ea3144cdb0008060c4596509faa1589cced1910e88fb8d1a1b62b71252231"
+    },
+    {
+      "path": ".github/workflows/windows510.yml",
+      "bytes": 3307,
+      "sha256": "1db76662b87a2bdabadd9c1f2b858a5ca55e089b45a9be839bcf5eab0cbc4aab"
+    },
+    {
+      "path": "App.cs",
+      "bytes": 2245,
+      "sha256": "5dafda946b773fa6643418b50435a49d7e6efbc373ac6c8ae03373b0b0e0963d"
+    },
+    {
+      "path": "AppDocumentReadiness313.cs",
+      "bytes": 961,
+      "sha256": "847c2638bc097c6c9f19dbd21147fb384e560963a3b85495d549dd33c7070423"
+    },
+    {
+      "path": "AppNavigationPolicy.cs",
+      "bytes": 1036,
+      "sha256": "a3e0c69c24440c8548af78e1838a5cf439a13cf94a378702ef52d6dea458df84"
+    },
+    {
+      "path": "AppRecoveryPolicy387.cs",
+      "bytes": 424,
+      "sha256": "a66b30147a81a318f3364a85a05c5ab15d0e939667979c83e2a9b57b89ee3b2e"
+    },
+    {
+      "path": "ApprovedSnapshotBackup489.cs",
+      "bytes": 8126,
+      "sha256": "8ca9949b29840ad6e09dd0e5e9accd50845a3d3155ea9d967822058f436031a9"
+    },
+    {
+      "path": "Assets/CertificateSources/Amiri-Bold.ttf",
+      "bytes": 588208,
+      "sha256": "3cd4a96bf6dca38649c9c7b4ca11a3aed55e272ae377a667f6f2138994c4baec"
+    },
+    {
+      "path": "Assets/CertificateSources/Amiri-Regular.ttf",
+      "bytes": 612940,
+      "sha256": "2444788b85996d795f0db7e14f3f6bfc3ea1c985e391267db0269b9e40f3447d"
+    },
+    {
+      "path": "Assets/CertificateSources/OFL.txt",
+      "bytes": 4389,
+      "sha256": "72de68e5954f4fdd24702292ef5a32f003ca960ec9330dc86e5eefb5dffb9b22"
+    },
+    {
+      "path": "Assets/CertificateSources/QR-LICENSE",
+      "bytes": 1071,
+      "sha256": "3a850fa5f08101db6f40676c2786e10bd2cd5fff7b12ffdf1e0c434d4e49d90c"
+    },
+    {
+      "path": "Assets/CertificateSources/qrcode.js",
+      "bytes": 56694,
+      "sha256": "79ec86f82856005b1c887905cfccfcfbec3821ca61c7fd5a952faa5f778f791c"
+    },
+    {
+      "path": "Assets/Install-Runtime.cmd",
+      "bytes": 116,
+      "sha256": "5b6c4e9b50ab4d291ca8fda809cba429c2c9db1fee480cc7ec2acb19d6b9c2e6"
+    },
+    {
+      "path": "Assets/Install-Runtime.ps1",
+      "bytes": 770,
+      "sha256": "826223661e3d14753d5c3c0642c4d893616812e33ee94174d99c4a2e9662d334"
+    },
+    {
+      "path": "Assets/Install-Windows.cmd",
+      "bytes": 245,
+      "sha256": "8ab55bb5b4c725107515384092505db9390c350f36f94d7cf080820e1c655cce"
+    },
+    {
+      "path": "Assets/Install-Windows.ps1",
+      "bytes": 9053,
+      "sha256": "1251b9039737491b77f7670ca8ab873b1759efb4fb14fc07739f7a076584e758"
+    },
+    {
+      "path": "Assets/Start-School.cmd",
+      "bytes": 247,
+      "sha256": "e955d43761b0996200edee9f2379f7507d78c64ae3a755cf20d0b86cb9eeb64b"
+    },
+    {
+      "path": "Assets/Start-School.ps1",
+      "bytes": 1885,
+      "sha256": "e56f355ecbd6520d722fd34646a722cf719760835203403f18fdc15b2cf49d82"
+    },
+    {
+      "path": "AttachmentReadPolicy326.cs",
+      "bytes": 2508,
+      "sha256": "f3dfd3f1a05511a0db220f83371fd377b15f765b2640a442da6408c72e42af8d"
+    },
+    {
+      "path": "AutomaticBackupService.cs",
+      "bytes": 10942,
+      "sha256": "33da6a15566366ece0425aec8532c723a77df519a1118ed0debeba13657106cf"
+    },
+    {
+      "path": "BackupCodec.cs",
+      "bytes": 11459,
+      "sha256": "dadd394df3db37f81787ff81b84eba8a20235c89dfcdb2c8c998ee0a284a807f"
+    },
+    {
+      "path": "Deployment/Hosted495/hosted_contract494.py",
+      "bytes": 26102,
+      "sha256": "db07241695d3b0f405e047797f8442f7a26d4ab28a962f2d8110acdf4e03f686"
+    },
+    {
+      "path": "Deployment/Hosted495/legacy492-manifest.json",
+      "bytes": 10308,
+      "sha256": "775e6e9524fdb9f47c7d50d09fd08601810cdf85154370184de210c75675f101"
+    },
+    {
+      "path": "Deployment/Hosted503/hosted_contract494.py",
+      "bytes": 26492,
+      "sha256": "c6f79dcc03bbfaa4f46132eda2658ff5613e32d27ea6f2dfc88833056cc04522"
+    },
+    {
+      "path": "Deployment/Hosted508/.dockerignore",
+      "bytes": 71,
+      "sha256": "bb022b93eb423c8c76b76bed60f18d083a30511e567257af5708eb321e6f7103"
+    },
+    {
+      "path": "Deployment/Hosted508/.railwayignore",
+      "bytes": 71,
+      "sha256": "bb022b93eb423c8c76b76bed60f18d083a30511e567257af5708eb321e6f7103"
+    },
+    {
+      "path": "Deployment/Hosted508/Dockerfile",
+      "bytes": 357,
+      "sha256": "536e666743f1484d36b55fd021f55020a07b7e10830698f7c83c8e62c26a3d90"
+    },
+    {
+      "path": "Deployment/Hosted508/Hosted-Windows508.ps1",
+      "bytes": 410,
+      "sha256": "6a5c401444144d9e9b760fbf6f0735d1cb847ffd4c6ac9304eef0739a8610d33"
+    },
+    {
+      "path": "Deployment/Hosted508/README_AR.md",
+      "bytes": 13791,
+      "sha256": "0cfaf36dc30dbf01a1a4123a06bed3d37f6ecd9d96b69f98d3777ebd38c6d2cd"
+    },
+    {
+      "path": "Deployment/Hosted508/backup-ubuntu.sh",
+      "bytes": 125,
+      "sha256": "f9de73563aad0efc8336d977dc2d6bfbfeb2bf0a7606004f39d15bb11a94afe5"
+    },
+    {
+      "path": "Deployment/Hosted508/bootstrap_secret508.py",
+      "bytes": 5086,
+      "sha256": "e3bb6ce112a8c49e59e07bbd2d2e47eeccf593024d9f8bad516e27e09fc7c151"
+    },
+    {
+      "path": "Deployment/Hosted508/check-https.py",
+      "bytes": 2260,
+      "sha256": "318747e2393ddc02e875d640f551e93853e53769a057a26b34468cdc73003bf8"
+    },
+    {
+      "path": "Deployment/Hosted508/configure-login-ubuntu.py",
+      "bytes": 4150,
+      "sha256": "88ea51131ba1d11efc69c5722c83d579872b5196d5f894cf7886234a978d4acf"
+    },
+    {
+      "path": "Deployment/Hosted508/container.py",
+      "bytes": 1442,
+      "sha256": "ee0455b470433ea3a58257df05700f7544346dc416e8142def4bcab494106841"
+    },
+    {
+      "path": "Deployment/Hosted508/hosted-operator508.py",
+      "bytes": 5702,
+      "sha256": "7f4827359b047b9b3faa0963b2f72766ddd70a4f6fd0cdb3d2b142ed4bab8182"
+    },
+    {
+      "path": "Deployment/Hosted508/hosted-windows508.py",
+      "bytes": 18110,
+      "sha256": "a7e1d518449a6ec221ddd7ace6c6210d4f65c65aad11856917d44562e4a3e19d"
+    },
+    {
+      "path": "Deployment/Hosted508/hosted_contract494.py",
+      "bytes": 28878,
+      "sha256": "e3d719b616bfd4b430aae78d8f7e8cab8fb43e9ec8196d5c1afc44012bb2c928"
+    },
+    {
+      "path": "Deployment/Hosted508/install-ubuntu.sh",
+      "bytes": 6531,
+      "sha256": "5cd1d8eb5009a698c8b786da364bd446f0759e979c8157b0da3114e5993a2f49"
+    },
+    {
+      "path": "Deployment/Hosted508/issue-invite-ubuntu.sh",
+      "bytes": 125,
+      "sha256": "f764b18a8d16879ba5ee5b21a04ede0138915940a143bb8c199a6950b2821f65"
+    },
+    {
+      "path": "Deployment/Hosted508/legacy492-manifest.json",
+      "bytes": 10308,
+      "sha256": "775e6e9524fdb9f47c7d50d09fd08601810cdf85154370184de210c75675f101"
+    },
+    {
+      "path": "Deployment/Hosted508/update-ubuntu.py",
+      "bytes": 27524,
+      "sha256": "11bea21627b6396ad3c66f0db231e9649740066c3256ff6a5b1cbd8eb0006844"
+    },
+    {
+      "path": "Deployment/Hosted508/verify-package.py",
+      "bytes": 1597,
+      "sha256": "445569f72cc029cb19e86c4eac38b6101558a8ea3cfe7f10f61f5319588536df"
+    },
+    {
+      "path": "Deployment/Hosted510/.dockerignore",
+      "bytes": 71,
+      "sha256": "bb022b93eb423c8c76b76bed60f18d083a30511e567257af5708eb321e6f7103"
+    },
+    {
+      "path": "Deployment/Hosted510/.railwayignore",
+      "bytes": 71,
+      "sha256": "bb022b93eb423c8c76b76bed60f18d083a30511e567257af5708eb321e6f7103"
+    },
+    {
+      "path": "Deployment/Hosted510/Dockerfile",
+      "bytes": 357,
+      "sha256": "536e666743f1484d36b55fd021f55020a07b7e10830698f7c83c8e62c26a3d90"
+    },
+    {
+      "path": "Deployment/Hosted510/Hosted-Windows508.ps1",
+      "bytes": 410,
+      "sha256": "6a5c401444144d9e9b760fbf6f0735d1cb847ffd4c6ac9304eef0739a8610d33"
+    },
+    {
+      "path": "Deployment/Hosted510/README_AR.md",
+      "bytes": 14506,
+      "sha256": "3345ceb0f5b21c3c7bce3a6b79089fcb10a8a0772a6b43f55ab377711821484a"
+    },
+    {
+      "path": "Deployment/Hosted510/backup-ubuntu.sh",
+      "bytes": 125,
+      "sha256": "f9de73563aad0efc8336d977dc2d6bfbfeb2bf0a7606004f39d15bb11a94afe5"
+    },
+    {
+      "path": "Deployment/Hosted510/bootstrap_secret508.py",
+      "bytes": 5086,
+      "sha256": "e3bb6ce112a8c49e59e07bbd2d2e47eeccf593024d9f8bad516e27e09fc7c151"
+    },
+    {
+      "path": "Deployment/Hosted510/check-https.py",
+      "bytes": 2260,
+      "sha256": "318747e2393ddc02e875d640f551e93853e53769a057a26b34468cdc73003bf8"
+    },
+    {
+      "path": "Deployment/Hosted510/configure-login-ubuntu.py",
+      "bytes": 4150,
+      "sha256": "88ea51131ba1d11efc69c5722c83d579872b5196d5f894cf7886234a978d4acf"
+    },
+    {
+      "path": "Deployment/Hosted510/container.py",
+      "bytes": 1442,
+      "sha256": "ee0455b470433ea3a58257df05700f7544346dc416e8142def4bcab494106841"
+    },
+    {
+      "path": "Deployment/Hosted510/hosted-operator508.py",
+      "bytes": 5702,
+      "sha256": "7f4827359b047b9b3faa0963b2f72766ddd70a4f6fd0cdb3d2b142ed4bab8182"
+    },
+    {
+      "path": "Deployment/Hosted510/hosted-windows508.py",
+      "bytes": 19892,
+      "sha256": "432790e44f709b2dbfc1c1d576f9056dd5ba0a80cedfcec2dc4892b5db8703c6"
+    },
+    {
+      "path": "Deployment/Hosted510/hosted_contract494.py",
+      "bytes": 29684,
+      "sha256": "5a280e692485f80e6df7754a2b39a1785a9fb26527708407369d5f5b71076b4c"
+    },
+    {
+      "path": "Deployment/Hosted510/install-ubuntu.sh",
+      "bytes": 6531,
+      "sha256": "8b1a622b86b16c0eb50d118753a2ad3f4f58f1a773f6ec259174f7cdf0af0d0a"
+    },
+    {
+      "path": "Deployment/Hosted510/issue-invite-ubuntu.sh",
+      "bytes": 125,
+      "sha256": "f764b18a8d16879ba5ee5b21a04ede0138915940a143bb8c199a6950b2821f65"
+    },
+    {
+      "path": "Deployment/Hosted510/legacy492-manifest.json",
+      "bytes": 10308,
+      "sha256": "775e6e9524fdb9f47c7d50d09fd08601810cdf85154370184de210c75675f101"
+    },
+    {
+      "path": "Deployment/Hosted510/update-ubuntu.py",
+      "bytes": 27524,
+      "sha256": "11bea21627b6396ad3c66f0db231e9649740066c3256ff6a5b1cbd8eb0006844"
+    },
+    {
+      "path": "Deployment/Hosted510/verify-package.py",
+      "bytes": 1597,
+      "sha256": "72a355805b84a8622b02a6e88db17e8c071954150593d18a330052771395091d"
+    },
+    {
+      "path": "Deployment/Hybrid435/Initialize-LocalSchool435.ps1",
+      "bytes": 8839,
+      "sha256": "0b917b0a4e4f17cc2f2c16a2dd733d8f3e0f013743bd3e27ae459b314accbf75"
+    },
+    {
+      "path": "Deployment/Hybrid435/Start-LocalSchool435.ps1",
+      "bytes": 5219,
+      "sha256": "1628df89b3f29343006e9753f9110c1d36002e73a83d4fd145ea22dc9ac11079"
+    },
+    {
+      "path": "DesktopSetupSmoke.cs",
+      "bytes": 22060,
+      "sha256": "e3c9990e81a3fcc4352c96aee67c3bbc5e482f469e8e7649fc80581f13b6afae"
+    },
+    {
+      "path": "Directory.Build.props",
+      "bytes": 587,
+      "sha256": "910662eeb4aa410596ca086283d57e87ff25bb9786db0376e24f0e6d97a62461"
+    },
+    {
+      "path": "Directory.Build.targets",
+      "bytes": 416,
+      "sha256": "ee58ed5c25cfc43601f9ae5440dc9fb6aab190e4f8452585fb350b787b914cf8"
+    },
+    {
+      "path": "Docs/RELEASE508_AR.txt",
+      "bytes": 1961,
+      "sha256": "06815997306374858f84d5c83f19acd9aa487a108c7418840cd7548a2f6566f6"
+    },
+    {
+      "path": "EmbeddedUiAssets.cs",
+      "bytes": 1154,
+      "sha256": "47f27b6988f992cf22535e3dadd3bbd1e38b3ddaca7236ea035c1364e8e5aa0b"
+    },
+    {
+      "path": "ExcelWorkbookReader.cs",
+      "bytes": 20090,
+      "sha256": "9fb68fc7c3315dae2a70bb63e0c493e35b4187dd3af87e438152fe272b550bc8"
+    },
+    {
+      "path": "ExcelWorkbookWriter.cs",
+      "bytes": 9521,
+      "sha256": "7787a3cfc899ca8daad3f6cddebcc0c7308a7cc1795a34b83b873c102b98771c"
+    },
+    {
+      "path": "FastHealth.cs",
+      "bytes": 3604,
+      "sha256": "22fc17adfae8c90f9e30488b85c305caf4f9fac7b57b941424ebffc20d6498ae"
+    },
+    {
+      "path": "FastHealthSmoke.cs",
+      "bytes": 1939,
+      "sha256": "67ee0c4c337c85effa127b80aa036cc0f4e5423ba0014cb79b285fe3a6b26b81"
+    },
+    {
+      "path": "HostedRestoreTrust489.cs",
+      "bytes": 3528,
+      "sha256": "a137aa3a07eb547221655cc0fc302f67935f2e8c79ab05fa6cfa8e272a713dc0"
+    },
+    {
+      "path": "HostedSchoolProfile489.cs",
+      "bytes": 9993,
+      "sha256": "dc4bb469d9e9a853b5312475430d9236acd6426f151a0b42a6c4d4d980194ed3"
+    },
+    {
+      "path": "HybridConnectionProblem436.cs",
+      "bytes": 1914,
+      "sha256": "f9575dcdc65c13d97232c5da375514c8952dfabf98ccbc644b5959b961d97834"
+    },
+    {
+      "path": "HybridHttpTransport435.cs",
+      "bytes": 25080,
+      "sha256": "3ca3ed45e5a1a90d8310339209af5386bf8325186bf89c9046a83f60a031ff24"
+    },
+    {
+      "path": "HybridInternetPolicy461.cs",
+      "bytes": 1952,
+      "sha256": "8fcc8db7aa30cce35e3aebc659fe56ba5db0b547e781a60a870d881519e3f0fd"
+    },
+    {
+      "path": "HybridLanDiscovery437.cs",
+      "bytes": 5381,
+      "sha256": "f0986fbf1c4e7bf1c5a549bde5bcf935f5069ffbe18f8eb6e5937bc902caffc2"
+    },
+    {
+      "path": "HybridProfile435.cs",
+      "bytes": 10192,
+      "sha256": "f44b014e28b52839266c167f9c95b06516f93c88066544fc48015b09ecfef491"
+    },
+    {
+      "path": "HybridRestoreTrust461.cs",
+      "bytes": 3737,
+      "sha256": "d246217a62ff89c4016d509f8d86bc3a9c9c08b95e04dc07e816ae987e8c46b5"
+    },
+    {
+      "path": "LatestBackgroundWork328.cs",
+      "bytes": 1294,
+      "sha256": "4eea1cf9d027a1fa669e39fe4ecc022bb1fdad2fff140f7f7faba11c63b4c164"
+    },
+    {
+      "path": "LegacyRecovery387.cs",
+      "bytes": 4666,
+      "sha256": "8590763e42601042093071d05d9e6c59ee9c75682be69a728ffdaa44f9944dea"
+    },
+    {
+      "path": "MainPage.ApprovedSnapshot489.cs",
+      "bytes": 7657,
+      "sha256": "a84e82e0f254b6f76ab6bb7af8a200a86401219c75957d9f3e09f0c20fd511ec"
+    },
+    {
+      "path": "MainPage.BackupQa406.cs",
+      "bytes": 2423,
+      "sha256": "e80df69bff582467d4bd577efdf721ffc2ca9107a5f53f43cab8bd17b0d9747f"
+    },
+    {
+      "path": "MainPage.DeviceApproval476.cs",
+      "bytes": 1277,
+      "sha256": "7f5decae79a1d9ec529db40d1d969c7472ef7cf4f445cc13411f742ac0f49396"
+    },
+    {
+      "path": "MainPage.Hosted489.cs",
+      "bytes": 16340,
+      "sha256": "56183afa608ecf82574aa37120254c5479742a3187554c46c1e6880bb6f8a27d"
+    },
+    {
+      "path": "MainPage.Hybrid435.cs",
+      "bytes": 32872,
+      "sha256": "294ade8c6b94561cc4cb19ca29ddaee203eb0d8501697d39f593f219381f47fa"
+    },
+    {
+      "path": "MainPage.Lifecycle250.cs",
+      "bytes": 4821,
+      "sha256": "e514ae7dda9532fc70852f954add9ab0dbbf5157032d6bf37243b123fa0c3410"
+    },
+    {
+      "path": "MainPage.Network436.cs",
+      "bytes": 2642,
+      "sha256": "7f7efd1724aa03286b532b76b66d23dc17110e3106cff950ccfb1222a467da5c"
+    },
+    {
+      "path": "MainPage.PortableBackup406.cs",
+      "bytes": 3592,
+      "sha256": "020e9e1b0d2bcfa39511d6a3a00999135d16c7fc5e075d3165cbf88035917b4d"
+    },
+    {
+      "path": "MainPage.QaRecovery387.cs",
+      "bytes": 7546,
+      "sha256": "14f37a0012da08d8c9a98940a26d2268bbb14f59a4d3b1af3d74c1b2a128508d"
+    },
+    {
+      "path": "MainPage.Query326.cs",
+      "bytes": 7513,
+      "sha256": "59eb7c464ab1fbcc9b32ebf1f143b4ea96e98a9b15508dacf136ebe5cc221c7b"
+    },
+    {
+      "path": "MainPage.QueryDiagnostics326.cs",
+      "bytes": 3299,
+      "sha256": "28656e297d1dc4c9637a9b5a49939acab53e71d3c998070369b9dbbd04dc6f57"
+    },
+    {
+      "path": "MainPage.RememberedLogin406.cs",
+      "bytes": 5018,
+      "sha256": "3df126ec6fcaa10146ebec424b5264c7fcdf82de0a7f9a1accc3231150754d3a"
+    },
+    {
+      "path": "MainPage.SchoolLicense417.cs",
+      "bytes": 7649,
+      "sha256": "1a8ce5172737459cb995a9904eea3639248260aca277bc331516ffefd0e843b4"
+    },
+    {
+      "path": "MainPage.SchoolRecovery489.cs",
+      "bytes": 3132,
+      "sha256": "5a2079241b79f1a21e3c3cd50067abb3a1dcb4e3e9a0a3e03625c3df786e6c84"
+    },
+    {
+      "path": "MainPage.SqliteWorkspace292.cs",
+      "bytes": 2203,
+      "sha256": "27e6e960f292dea372a318a55ad42388d967c90d2df18302637019f70756418b"
+    },
+    {
+      "path": "MainPage.StaffDevice406.cs",
+      "bytes": 4515,
+      "sha256": "e94078ff7144ee22b2e2118720be482a5ce6881976fe524d5c629311aeaa412b"
+    },
+    {
+      "path": "MainPage.SyncQa407.cs",
+      "bytes": 4117,
+      "sha256": "58e2d7f397214544f28e4b17d359e585c4ae2d1aaa518c3fafa21cef5bfbd6e8"
+    },
+    {
+      "path": "MainPage.cs",
+      "bytes": 150599,
+      "sha256": "3e1aac3b5689e033dfd5c093002526b043b9463c14140ab67130bc8c0a8e2ee2"
+    },
+    {
+      "path": "MauiProgram.cs",
+      "bytes": 421,
+      "sha256": "16e91213cbfba66d8b8f871cb7b1f091f831f8f6a799e0de3ff542edf40481ac"
+    },
+    {
+      "path": "NativeDocumentResource447.cs",
+      "bytes": 2558,
+      "sha256": "6fc0a06ee7a43beb740bc73a4dc48a5e5faffa19b31721296f4dd5f7378f84ee"
+    },
+    {
+      "path": "NativeImportRead453.cs",
+      "bytes": 6378,
+      "sha256": "89f736d40333f65bcc42791c4514e2d36243caa7dc05bec5a5d619f351051c35"
+    },
+    {
+      "path": "NativeLoginProof.cs",
+      "bytes": 18998,
+      "sha256": "2aa5ea454b8b120127ef6fc78d4dfd347066f3cde32867cd564c10093d4d2e3b"
+    },
+    {
+      "path": "NativeRecoveryBackup387.cs",
+      "bytes": 2065,
+      "sha256": "4ff54c7688d5eda9ccd1af93634aaa13317b31f2fea2a385b584e1202a74a759"
+    },
+    {
+      "path": "NativeRecoveryView387.cs",
+      "bytes": 7751,
+      "sha256": "37857e6f4f2d7c21b121b51cb2f4141405b72e74f8082a0723be795016529605"
+    },
+    {
+      "path": "NativeSaveProgress446.cs",
+      "bytes": 3452,
+      "sha256": "83921a381a04bd978ac23c6716701144c8c5d3500ae08d603b8cc1b971ce78e8"
+    },
+    {
+      "path": "NativeStartupDiagnostics327.cs",
+      "bytes": 4061,
+      "sha256": "3e9042de5b9f7d22316dcc28023281ae3b774de35eb6bf5a4fec0c9fb3132311"
+    },
+    {
+      "path": "NativeSyncDiagnostics.cs",
+      "bytes": 782,
+      "sha256": "6fd63cfee9ea2d734ca5c7f365a2b1aeaff0a748d0d14a7ccdb7ead37dbae24f"
+    },
+    {
+      "path": "PackagedSchoolConnection435.cs",
+      "bytes": 4268,
+      "sha256": "4451133fd3a16f3229480dbd9071464f0afab94521d2c8bb34fbac44e6c42f18"
+    },
+    {
+      "path": "Platforms/Android/AndroidManifest.xml",
+      "bytes": 1529,
+      "sha256": "1de781cc5ef278198d95984a1dd7978d54ad628bf7c3c8ad2c0224456bf7abe9"
+    },
+    {
+      "path": "Platforms/Android/AppJavascriptBridge.cs",
+      "bytes": 1555,
+      "sha256": "36d0a55e37d064718151314f2b1e94e434aae67c4acd196225f3340ba3f503f3"
+    },
+    {
+      "path": "Platforms/Android/BiometricService.cs",
+      "bytes": 7598,
+      "sha256": "de00d2d87c4f33597cb8b5966f6fdc863a021986c9cecc501f7463d5f6049135"
+    },
+    {
+      "path": "Platforms/Android/DocumentDestinationService.cs",
+      "bytes": 3814,
+      "sha256": "6f00cc13c88654da7a85317be8e8238a7d2fbc53df167a097c00695dfbc6c003"
+    },
+    {
+      "path": "Platforms/Android/DownloadService.cs",
+      "bytes": 2044,
+      "sha256": "48629e32526eacecbcf57c4dd180b8983ab9f198fb4e94a5a45a5a34c65ea1df"
+    },
+    {
+      "path": "Platforms/Android/MainActivity.cs",
+      "bytes": 3789,
+      "sha256": "a42ca016ceb7f76f9ef76ca69e6a319edd6053864190926f5912c89d824fc0f6"
+    },
+    {
+      "path": "Platforms/Android/MainApplication.cs",
+      "bytes": 415,
+      "sha256": "50d69884daf9bdda53741492f94bab895065d4bfcea842cea6e4f599b1267fee"
+    },
+    {
+      "path": "Platforms/Android/SchoolLanSocket435.cs",
+      "bytes": 5478,
+      "sha256": "0cd934532235835db7d5b1211f3910a87718f66bbbac058e7cb4f29933e66581"
+    },
+    {
+      "path": "Platforms/Android/SchoolLocalHotspot497.cs",
+      "bytes": 39393,
+      "sha256": "9dce05e4ab6c08593dc442a86cb4574e7e69cb21b270ae462a920c5d76dc43a6"
+    },
+    {
+      "path": "Platforms/Android/SchoolNotificationService.cs",
+      "bytes": 15268,
+      "sha256": "d55b533211eab5f2db5a0eb1dd21d76bfe2d3ff77748c8e6391ee669c215ea4e"
+    },
+    {
+      "path": "Platforms/Android/SchoolPrintService.cs",
+      "bytes": 1714,
+      "sha256": "8052d8d1cbce7d97133493b92cd23069ffe69f93030ef4b23d92dca919a9ec70"
+    },
+    {
+      "path": "Platforms/Android/SchoolWebViewHandler.cs",
+      "bytes": 7231,
+      "sha256": "134e7690b36697fc06233c08714dcd06ca5652d022afc816b4187a55718d4314"
+    },
+    {
+      "path": "Platforms/Android/proguard-r8-optimized.cfg",
+      "bytes": 3519,
+      "sha256": "dd4fe974c2defaafbf9496a2388f9135686b106b96574cda1a344181d103d0e8"
+    },
+    {
+      "path": "Platforms/Windows/App.xaml",
+      "bytes": 232,
+      "sha256": "09af0cc442026418e52ece91c6d5d6770ccadab0f8990acac6232455e5eb2560"
+    },
+    {
+      "path": "Platforms/Windows/App.xaml.cs",
+      "bytes": 1793,
+      "sha256": "61a8d940bf25397e011f6862c096c6eb74d0d4f6bb98952b8092db56ba6e385c"
+    },
+    {
+      "path": "Platforms/Windows/BiometricService.cs",
+      "bytes": 384,
+      "sha256": "4fd2d36090b66eaf4b9a187eec3da3e9304fc5d5936efb06b385ae13a77851c6"
+    },
+    {
+      "path": "Platforms/Windows/DocumentDestinationService.cs",
+      "bytes": 1496,
+      "sha256": "3dc931f7f14618f3eed290aa23d72a29a42baadabd00c3a8bc2526d0537b1f95"
+    },
+    {
+      "path": "Platforms/Windows/DownloadService.cs",
+      "bytes": 1335,
+      "sha256": "5ba28c3e5a47e9ebcc8c1f2a2b5c3b9bb3458952b9e40cb40816eef624432f5c"
+    },
+    {
+      "path": "Platforms/Windows/SchoolLanNetwork435.cs",
+      "bytes": 12163,
+      "sha256": "d97c18bb6f5c514122fc150107005ff162d2ad65a2ede58bd93e9d05963a552f"
+    },
+    {
+      "path": "Platforms/Windows/SchoolNotificationService.cs",
+      "bytes": 5527,
+      "sha256": "453b3cc6821517b9ed6798b344aadd4217009e7c90a8740032e560e3db48aa97"
+    },
+    {
+      "path": "Platforms/Windows/SchoolPdfService.cs",
+      "bytes": 4284,
+      "sha256": "a7f8a72025543ce64e2ec1f611d86054238619e27dceacdb7c0113f2ea962d1c"
+    },
+    {
+      "path": "Platforms/Windows/SchoolWebViewHandler.cs",
+      "bytes": 12452,
+      "sha256": "b56345b25f0206945973f261f1de073d4bfb22418554be34ab3a94ff9e6c72a8"
+    },
+    {
+      "path": "Platforms/Windows/SchoolWifiSettings435.cs",
+      "bytes": 4495,
+      "sha256": "e1db1e0987eee5a5df8b24db544983f6387676fb7765f84dd26b68e3b875209f"
+    },
+    {
+      "path": "Platforms/Windows/app.manifest",
+      "bytes": 592,
+      "sha256": "1f6c128d04d1c3bc3c25edc969afc177936073978aebf4f3f2ea7943fa2055ef"
+    },
+    {
+      "path": "PortableProofBackup406.cs",
+      "bytes": 10054,
+      "sha256": "0fd12b0489ee255a82f3aff50f7efbd0538b07fcd2e7ef3274dc42720e99c57e"
+    },
+    {
+      "path": "PortableRestoreIdentity461.cs",
+      "bytes": 3114,
+      "sha256": "fc4ad411e4348428798bbd4940eb4d58240f53368a3f0a67cc186b28805204fe"
+    },
+    {
+      "path": "README.md",
+      "bytes": 728,
+      "sha256": "4a24d07ade7bd6f406010c152e505a3c757449c6be4cc98f40a65ac9a1caee6f"
+    },
+    {
+      "path": "RecoveryArchive387.cs",
+      "bytes": 18238,
+      "sha256": "6be464eae76644f016e77629982e54eb1f80e1aa18543045777556aa217578ca"
+    },
+    {
+      "path": "RecoveryVault387.cs",
+      "bytes": 3318,
+      "sha256": "1cb7e73f71808cf4bb5ad349adc89bcae0d5ed6b6244626a04c880b316848fb9"
+    },
+    {
+      "path": "RememberedLogin406.cs",
+      "bytes": 1088,
+      "sha256": "843195fa212c9905c670b4571eef097b347ee4fa8a908552253c8d40fd4bb35d"
+    },
+    {
+      "path": "Resources/AppIcon/appicon.svg",
+      "bytes": 252,
+      "sha256": "476811db916241736c0f88bac1c8ff51edcf0a743083ad90e4433edc20be5059"
+    },
+    {
+      "path": "Resources/AppIcon/appiconfg.svg",
+      "bytes": 736,
+      "sha256": "be0ef0acdcee20c9607939581be7534689d268a85eaabfc7cdd7749fd302d86e"
+    },
+    {
+      "path": "Resources/Raw/academic-core.js",
+      "bytes": 20925,
+      "sha256": "6a32fe8b17bc60f0d7d2ab2d06ad7ce7ee8fd6c2e6d470847a7d59169a2dff28"
+    },
+    {
+      "path": "Resources/Raw/academic-history292-core.js",
+      "bytes": 30965,
+      "sha256": "2a356260dfa52c8de05e6227bc00e1a678823e3500f70ec5a1f7f5851ffbdd05"
+    },
+    {
+      "path": "Resources/Raw/academic-history292.css",
+      "bytes": 3365,
+      "sha256": "f40b78385c9d395d3ed7f8665fa5bda04a927dd6ac2bfce098f8589de262ad3c"
+    },
+    {
+      "path": "Resources/Raw/academic-history292.js",
+      "bytes": 3694,
+      "sha256": "9c4ae1c605919d4d384843b9a2df3fec54538d2c07007f5ca222b83457b2b9b8"
+    },
+    {
+      "path": "Resources/Raw/academic-structure292-core.js",
+      "bytes": 73997,
+      "sha256": "e9d7815d4daba33caafa9299e1d14e2aca0d824f43d31330b4123b2d811c9c7e"
+    },
+    {
+      "path": "Resources/Raw/academic-structure292.css",
+      "bytes": 4024,
+      "sha256": "feda51bdaccb9c1a72fbb535155cd56d91a0e5c63aa5c9694abe28bff68ffc0d"
+    },
+    {
+      "path": "Resources/Raw/academic-structure292.js",
+      "bytes": 49869,
+      "sha256": "a93cdf5db513bb752ad5bddb3c2117156e7b9a4998ace6dcf6a96eda90218636"
+    },
+    {
+      "path": "Resources/Raw/academic-year-scope326.js",
+      "bytes": 5701,
+      "sha256": "e0d53c8c0f71ed28211169bba49bf6c0d52cac7da46fda2e756ada933bceb7c7"
+    },
+    {
+      "path": "Resources/Raw/academic.js",
+      "bytes": 43609,
+      "sha256": "df08e30f388c0eb69a0815d45a4a80d1c253885e313ec49d8f8f6ca61463d258"
+    },
+    {
+      "path": "Resources/Raw/account-directory.js",
+      "bytes": 292,
+      "sha256": "8990b90305586965a33f90c8d422a223a579d4c453674f6abeaae0ca94cab83a"
+    },
+    {
+      "path": "Resources/Raw/account-management292.js",
+      "bytes": 22705,
+      "sha256": "4adca6cf108037dd7180c50be1eb4aa5f8548f71a38d14cb0504b044653374af"
+    },
+    {
+      "path": "Resources/Raw/accountant263.css",
+      "bytes": 1257,
+      "sha256": "33b591c8e9bd6df5169d972f207d3522cdc7a4e44364f56a04e2296d52046ce8"
+    },
+    {
+      "path": "Resources/Raw/accounting-chart-repair292.js",
+      "bytes": 2458,
+      "sha256": "198aab77b27e4c0fc7accdd01b46eea3c9fc9a97a4ca4b40f1b5f992b5a78482"
+    },
+    {
+      "path": "Resources/Raw/accounting-v56-core.js",
+      "bytes": 28694,
+      "sha256": "e50353939818bd5eb2c59934f7e0865e8955d15fff4d193db166dde7e4777e73"
+    },
+    {
+      "path": "Resources/Raw/accounting-v56.js",
+      "bytes": 32718,
+      "sha256": "aa3183d75ff716eabb46249a58a37824bd47280c017fc39439e59513f5245e30"
+    },
+    {
+      "path": "Resources/Raw/active-scroll415.js",
+      "bytes": 2954,
+      "sha256": "5fb4d97cc71fcc01f9c1dd1366a286bdea4479f20040ec92269259f01b91fcd0"
+    },
+    {
+      "path": "Resources/Raw/admin-account-access.css",
+      "bytes": 3688,
+      "sha256": "a3313a7abc4af6b9becc60e39bbfb9b4d41a27a4bd1e1ab4890862857b682a01"
+    },
+    {
+      "path": "Resources/Raw/admin-auto-sync.js",
+      "bytes": 159462,
+      "sha256": "8163978467f119dc4568c9779a801f4134696fdffb0c9fc2b7e6db19592d5dbb"
+    },
+    {
+      "path": "Resources/Raw/admin-cleanup-v38.css",
+      "bytes": 2080,
+      "sha256": "d52e0554ee2efdac172f3d26577ffc9132e0f2de0b89a327e627d436c06668d2"
+    },
+    {
+      "path": "Resources/Raw/admin-cleanup-v38.js",
+      "bytes": 7274,
+      "sha256": "f2dedfb3696495fb464580391128e27eed9b4c75bffc0dc59f61cd2633510324"
+    },
+    {
+      "path": "Resources/Raw/admin-layout252.css",
+      "bytes": 1940,
+      "sha256": "b7030822a2c50cdd9896a8c0c1ccc0167f8385e99475b9bfc6e4bd5fd3603273"
+    },
+    {
+      "path": "Resources/Raw/admin-lists326.js",
+      "bytes": 7610,
+      "sha256": "b117f3894bdf97ee4d47b494319eccf9b8806e36dd43c193a579531ad9ac4c09"
+    },
+    {
+      "path": "Resources/Raw/admin-report-v69.css",
+      "bytes": 2710,
+      "sha256": "bc20e3d916fa399026e239980f71b380dd8f3c2b146e410eaa5060b601bbe279"
+    },
+    {
+      "path": "Resources/Raw/admin-report-v69.js",
+      "bytes": 698,
+      "sha256": "7461e51402e604ffacf8f41b21132cc014f13568c0d4237de0d3d493fee01fb8"
+    },
+    {
+      "path": "Resources/Raw/admin-roles-v40.js",
+      "bytes": 809,
+      "sha256": "225b79fe859a8f6be7e199e76ad99256ddc9281ef98843960c95cde1eff21209"
+    },
+    {
+      "path": "Resources/Raw/admin-school-link.js",
+      "bytes": 17875,
+      "sha256": "72d3874084e874cbcf10d0ee73303650d1c6d570cf026b20e60c7ec2730161d4"
+    },
+    {
+      "path": "Resources/Raw/admin-unified-v68.css",
+      "bytes": 2574,
+      "sha256": "5082bc4e5b72f9bf240452e8bfc83c1d186fba90a1a3ade56e4a190fac8c454d"
+    },
+    {
+      "path": "Resources/Raw/admin-unified-v68.js",
+      "bytes": 6848,
+      "sha256": "276b73a812f0bd94245ab1fb2ebf815b4ce6d39815e56c00894b6d514c30a2dd"
+    },
+    {
+      "path": "Resources/Raw/android-header-compact.css",
+      "bytes": 5579,
+      "sha256": "d2ca698b0d75afac4ba4cdf94c2fab11cc46287eb1a0c02212f34d90c5fa31ef"
+    },
+    {
+      "path": "Resources/Raw/android-invoice-student-picker-v65.css",
+      "bytes": 3454,
+      "sha256": "e17c63d7d5c7f421de979c01d67f7f4fa3c67efe9cce12c3a39914b7abe41f26"
+    },
+    {
+      "path": "Resources/Raw/android-invoice-student-picker-v65.js",
+      "bytes": 4598,
+      "sha256": "f350beeb6d9f610fb6229bee3f4b4bcbd7fe51b4e5b130368d3a2f283b402181"
+    },
+    {
+      "path": "Resources/Raw/app-host.js",
+      "bytes": 1126,
+      "sha256": "0617e6b2248c679a6c101eec47c71d0839647635a3f600d27d46af2c6a09cbc1"
+    },
+    {
+      "path": "Resources/Raw/appearance-bottom-v56.js",
+      "bytes": 2274,
+      "sha256": "ae2c2870eb07947e316289979a66399be6f7d7b98b618a87794147071e59f866"
+    },
+    {
+      "path": "Resources/Raw/appearance.js",
+      "bytes": 21855,
+      "sha256": "6b8bbd6a405f6d39ebe76e34ac4a1d262c9f38c05800a3c7286ead6a71b5193f"
+    },
+    {
+      "path": "Resources/Raw/attachment-compression326.js",
+      "bytes": 12406,
+      "sha256": "136f45a55c0d9c86f1fbd216126f973266623d5ade365088f29cfcf9e45b389c"
+    },
+    {
+      "path": "Resources/Raw/attendance-core.js",
+      "bytes": 13960,
+      "sha256": "f194a0953a3e01e61f4658edbbf8b06056f8827d5b49c294af19911fd2839f64"
+    },
+    {
+      "path": "Resources/Raw/attendance-tools250.js",
+      "bytes": 2924,
+      "sha256": "df077a8ec5a7a5ec60367c13363c4dd8ce0764289eb2e2a9f532b78664150ca9"
+    },
+    {
+      "path": "Resources/Raw/attendance-ui.js",
+      "bytes": 46378,
+      "sha256": "02e3b3da1c8ecaf4e43a6b68c2fee11a2c869ffda306f39e47a53ca5d01eade9"
+    },
+    {
+      "path": "Resources/Raw/audit-policy390-core.js",
+      "bytes": 2193,
+      "sha256": "cf0cbfa654a422ff5c5e4439d19eb71de01f1d945641aa14fd517634a66d46e4"
+    },
+    {
+      "path": "Resources/Raw/background-sync349.js",
+      "bytes": 30804,
+      "sha256": "9a63256e57ff54f5ef6b67f3c81857ecba667e3bc43eb8ccf8b8ffff1debce7c"
+    },
+    {
+      "path": "Resources/Raw/billing-core.js",
+      "bytes": 9691,
+      "sha256": "2c189ec83de9f0d3679e638eb243659fb42afc38b6811be92e7b582502cf5582"
+    },
+    {
+      "path": "Resources/Raw/billing-ui.js",
+      "bytes": 12732,
+      "sha256": "5edff3a482bd4ad6b4736f2f53b05e44ba21363c5d9208a6d770df62ed59dbab"
+    },
+    {
+      "path": "Resources/Raw/bottom-tab-color-fix.js",
+      "bytes": 1061,
+      "sha256": "82f5c70ff0f86776fcdf9651e2b6c595ea4e81562a3444286f43916ff42678ff"
+    },
+    {
+      "path": "Resources/Raw/branches250-core.js",
+      "bytes": 14944,
+      "sha256": "1d6e1c6354a21d165715398469284e7b1c9889cd523b2a79e4f03cb62d98a464"
+    },
+    {
+      "path": "Resources/Raw/branches250-guard415.js",
+      "bytes": 6329,
+      "sha256": "ce34a782daf68dcd5b1b17acd311fbbc9861ecdcbaefd0f75829c2299d0e36b5"
+    },
+    {
+      "path": "Resources/Raw/branches250.js",
+      "bytes": 14695,
+      "sha256": "5dc8f36102b69b74de219f2ce71452c22972774cf762c946876f5e1a051d5720"
+    },
+    {
+      "path": "Resources/Raw/breadcrumb277.css",
+      "bytes": 727,
+      "sha256": "d050ce57a7555208decf1f4798865aa278691bc89127736011eedd8d0ee0547d"
+    },
+    {
+      "path": "Resources/Raw/breadcrumb277.js",
+      "bytes": 4856,
+      "sha256": "bf011a478bedc233c781570a1c99b8f1c5cbe816478e07bc5d6f836d30c5caf4"
+    },
+    {
+      "path": "Resources/Raw/certificate-assets.js",
+      "bytes": 537635,
+      "sha256": "52c03aa2addef00486ca38b7ddc5c27c7c30ecd48cca4ba45606636cd47b8624"
+    },
+    {
+      "path": "Resources/Raw/certificate-core.js",
+      "bytes": 15739,
+      "sha256": "f45cc31767fcac79924a62b7d7113adb0ab76e54f086ecbbc669cbc95f7bb811"
+    },
+    {
+      "path": "Resources/Raw/certificate-lifecycle292-core.js",
+      "bytes": 16531,
+      "sha256": "0b12a32c88dc75d49775fc80eb81d8c6f1c01d42bfcb77ec2c26749c6701c7d7"
+    },
+    {
+      "path": "Resources/Raw/certificate-lifecycle292.js",
+      "bytes": 4917,
+      "sha256": "8dcb2ec41747eeb584e59953c3bf9b8e7768d7cf3c377bb7f790ef0b74ad832e"
+    },
+    {
+      "path": "Resources/Raw/certificate-pdf.js",
+      "bytes": 3368,
+      "sha256": "8ae47fbdb10d60a16648a36921f0df13542bf33ae15a61dad9b9619f02d36c96"
+    },
+    {
+      "path": "Resources/Raw/certificate-templates.js",
+      "bytes": 27237,
+      "sha256": "8d185473bc26570f2979a3c562c743d7b09e4d2705b53055cc8e66c047368e6f"
+    },
+    {
+      "path": "Resources/Raw/certificates.css",
+      "bytes": 1501,
+      "sha256": "d64f589ddf5bc723dbe40cd882ff4fc48123907a848d207d04a0f7c776c23c6c"
+    },
+    {
+      "path": "Resources/Raw/certificates.js",
+      "bytes": 24791,
+      "sha256": "75df07278896a3dd275e756446ef267c21125131a77902903280421825abae05"
+    },
+    {
+      "path": "Resources/Raw/certificates/FONT-LICENSE.txt",
+      "bytes": 4389,
+      "sha256": "72de68e5954f4fdd24702292ef5a32f003ca960ec9330dc86e5eefb5dffb9b22"
+    },
+    {
+      "path": "Resources/Raw/certificates/QR-LICENSE.txt",
+      "bytes": 1071,
+      "sha256": "3a850fa5f08101db6f40676c2786e10bd2cd5fff7b12ffdf1e0c434d4e49d90c"
+    },
+    {
+      "path": "Resources/Raw/certificates/jspdf-LICENSE.txt",
+      "bytes": 1142,
+      "sha256": "dc388ec35ff463288cdde3588a36fd4ed12a45deff053243b37309acc9ef583b"
+    },
+    {
+      "path": "Resources/Raw/certificates/jspdf.umd.min.js",
+      "bytes": 420165,
+      "sha256": "e6551fcdc32f09d6853b2c5126d18d01d9447e0da618a41a11ebeee0f6c20d54"
+    },
+    {
+      "path": "Resources/Raw/certificates/qrcode.js",
+      "bytes": 56694,
+      "sha256": "79ec86f82856005b1c887905cfccfcfbec3821ca61c7fd5a952faa5f778f791c"
+    },
+    {
+      "path": "Resources/Raw/certificates/yemen-emblem.svg",
+      "bytes": 69100,
+      "sha256": "e485af7d8da6cb57aee716947bd50fb3e9a6edcb11c5ac693d3b2ea88e200ee1"
+    },
+    {
+      "path": "Resources/Raw/class-head-core.js",
+      "bytes": 6653,
+      "sha256": "32efaebd5842d2a63c481e551fa136498a62d57b3d8657a4aff0e7ddeb0a9335"
+    },
+    {
+      "path": "Resources/Raw/class-study-types250.js",
+      "bytes": 11407,
+      "sha256": "6fc38f052f8327c2c4fbdee49bbee9ac229acd5ae6030993a9bb4a9d976ce630"
+    },
+    {
+      "path": "Resources/Raw/class-views250.js",
+      "bytes": 8286,
+      "sha256": "f82118ad20f6420bcca97f563954e2b2ffafb0df02609125481fd4ecf7405b75"
+    },
+    {
+      "path": "Resources/Raw/close-readiness268.js",
+      "bytes": 10180,
+      "sha256": "a24e233e647113c101b95cecd38d468721c3c74cc3676de95a68be535d673d61"
+    },
+    {
+      "path": "Resources/Raw/cloud-school-grant417.js",
+      "bytes": 6117,
+      "sha256": "de63bdf091ace855e392b764288fbb639a2d2a03a4808e6fa29f7fe40a96cee3"
+    },
+    {
+      "path": "Resources/Raw/communications-v56.js",
+      "bytes": 21345,
+      "sha256": "b015a9e3c8a97e64709d052c3f85d7b6975510f9a7186152a13aaaf316cf5525"
+    },
+    {
+      "path": "Resources/Raw/compact-settings-ui.css",
+      "bytes": 9716,
+      "sha256": "4464f272758d5b99874d32d0f30fe7fd06c9863731fd1acf390f67d2bcaee3d3"
+    },
+    {
+      "path": "Resources/Raw/compact-settings-ui.js",
+      "bytes": 8982,
+      "sha256": "30f460ccd892a5d48e645a7aac8d27c5cb49e9825afe608381adbb3e7cad2004"
+    },
+    {
+      "path": "Resources/Raw/credential-print465.js",
+      "bytes": 5725,
+      "sha256": "643c492e5a140b242443a1566ed9b78fe2873bcf8fbc629824809dd70dba1cb4"
+    },
+    {
+      "path": "Resources/Raw/currency-input-cleanup250.js",
+      "bytes": 1681,
+      "sha256": "6d5f8f0a5789c2d1d59b780085d2fbeeb59cafe99453ec995b8fe93358751211"
+    },
+    {
+      "path": "Resources/Raw/curriculum-books-auto.js",
+      "bytes": 16794,
+      "sha256": "9c0a5557522b892bf24ef65dafa22b7419f2a8c154e73a3333bc8acd81ad8b18"
+    },
+    {
+      "path": "Resources/Raw/curriculum-books-core389.js",
+      "bytes": 5987,
+      "sha256": "17f5388d00b273287463143cccf58bc352fba9b6474bb6b8361402eafe3d3dda"
+    },
+    {
+      "path": "Resources/Raw/data-requests.js",
+      "bytes": 10016,
+      "sha256": "0e5ff0053836058f723a0579be7029b3e99a7100c31d9bde7e798500c5feb36a"
+    },
+    {
+      "path": "Resources/Raw/date-defaults.js",
+      "bytes": 632,
+      "sha256": "59c9852355cbc9eec0ea7f303ecacb8fe06a962f54525f222671ee5e4c134d2f"
+    },
+    {
+      "path": "Resources/Raw/deletion290.js",
+      "bytes": 6153,
+      "sha256": "e7f7f4aa4b7c1660e96b0b2ecd9cae8bbdc806c63e83d11d351bd8cdeab33464"
+    },
+    {
+      "path": "Resources/Raw/desktop-usability250.css",
+      "bytes": 3401,
+      "sha256": "1e86c31f7ff8f2a35e302afeff6efdfc11c6251978ab6faa5f797770110e0d8a"
+    },
+    {
+      "path": "Resources/Raw/desktop-wheel250.js",
+      "bytes": 1266,
+      "sha256": "e59eb5c52448370d525277e002356cdd32bd4643451127a7664d4a9b2e3df973"
+    },
+    {
+      "path": "Resources/Raw/device-access250.js",
+      "bytes": 20072,
+      "sha256": "f261b8b44bc9b7647e9e8714d9710d84070ee324f9fc6b9ba00a89fbc4d71527"
+    },
+    {
+      "path": "Resources/Raw/device-revocations326.js",
+      "bytes": 18647,
+      "sha256": "066b4759828b996a51153cde457ef7f88667047d022e6f83fb05335b3cd8d847"
+    },
+    {
+      "path": "Resources/Raw/documents-core.js",
+      "bytes": 4613,
+      "sha256": "05cf4efede79f55c92f5da5c66aa443bcc1bd9811bff59ebbd70a594a2d39a60"
+    },
+    {
+      "path": "Resources/Raw/documents.js",
+      "bytes": 10506,
+      "sha256": "eb5c8ea0d50a2ba75222eb7550f473a3b8784093842f19ff590ca59765f301c2"
+    },
+    {
+      "path": "Resources/Raw/empty-account-actions.js",
+      "bytes": 3244,
+      "sha256": "565244913d0c6eb73c8d1a423951e9b2105d7bc05bda9eef553cf012df43369e"
+    },
+    {
+      "path": "Resources/Raw/entry-bootstrap.js",
+      "bytes": 4919,
+      "sha256": "c5b9d7e2f8ecd71321635b39242795ff84c3ae3aa97e7e949d4b6f558577ed0f"
+    },
+    {
+      "path": "Resources/Raw/entry-demo-seed.js",
+      "bytes": 26363,
+      "sha256": "ee3b766a173208b156d30cc848c85312d7170b8cbc00357458525eb48c9c3bb7"
+    },
+    {
+      "path": "Resources/Raw/entry-design.css",
+      "bytes": 19974,
+      "sha256": "0e907b9ef304d7f64ff88617f5f3e66e499214aec92242813e404789c30113ba"
+    },
+    {
+      "path": "Resources/Raw/entry-responsive.css",
+      "bytes": 10877,
+      "sha256": "57cb37f4da923b7facfcbfbdd928cdc4f42d43fdac892495d75e33e80440e983"
+    },
+    {
+      "path": "Resources/Raw/entry-workspace.js",
+      "bytes": 29087,
+      "sha256": "a4b1d9842f013a814bb60a011f2dc9cf864c25fa8c8b303387652711da9bd28b"
+    },
+    {
+      "path": "Resources/Raw/erp-core.js",
+      "bytes": 96085,
+      "sha256": "d36c687f7b809989c7cf61c67dfaf7d3241573efe90e0fc47aecebd3476d335f"
+    },
+    {
+      "path": "Resources/Raw/erp-integration.js",
+      "bytes": 6788,
+      "sha256": "9dd9300d9f3052f2d4f53034509ba3fcdce72f2b233fd9cef0e40b0919a9e4bd"
+    },
+    {
+      "path": "Resources/Raw/erp.js",
+      "bytes": 175982,
+      "sha256": "5ac2267da3022d623245fce1de6cb1ef4535545534a1921f3a89824ab858886f"
+    },
+    {
+      "path": "Resources/Raw/exam-grid-core.js",
+      "bytes": 6643,
+      "sha256": "94fba899cc175acfaf385105632b5cba80199b1471a967ccd5c358da8860bb86"
+    },
+    {
+      "path": "Resources/Raw/exam-grid-ui.js",
+      "bytes": 11371,
+      "sha256": "7671a084790cf19d32d86d2e0b6fb3ab2ea6f20450e636b0dd751fe3cb9b9e7a"
+    },
+    {
+      "path": "Resources/Raw/exam-grid.css",
+      "bytes": 7166,
+      "sha256": "bd5adf9a2627ee614cea7a033665469b41b3c0bf7cdd2f0269cbb9997d95e8ec"
+    },
+    {
+      "path": "Resources/Raw/exam-holiday250.js",
+      "bytes": 2039,
+      "sha256": "d0b22baf6d2a6eb23054470f77295234308ed6d84405784b1ffc878632247f00"
+    },
+    {
+      "path": "Resources/Raw/experience-core.js",
+      "bytes": 6670,
+      "sha256": "75fd9d6bb15f01ec75a933167faddad337ce46a965eda3f18a66aed7a3957640"
+    },
+    {
+      "path": "Resources/Raw/experience.css",
+      "bytes": 19756,
+      "sha256": "3818315d47ed39cddbe55c951999e05610fa74d206b35e9fd798ba363ebb53f9"
+    },
+    {
+      "path": "Resources/Raw/experience.js",
+      "bytes": 55361,
+      "sha256": "0189ac4dfdde325a3ab23cdba0a3bf507b29f29d0b60542c4fd169cc28b1653e"
+    },
+    {
+      "path": "Resources/Raw/family-attendance-core.js",
+      "bytes": 5861,
+      "sha256": "3ad154e3d761138db4c613dd4e48a90238a093222c65723cf837087a5d49fe7a"
+    },
+    {
+      "path": "Resources/Raw/family-schedule-core.js",
+      "bytes": 8324,
+      "sha256": "cf34acf60934ba62a9e3247d3c55e91a2af15878f945b4c5a184f13f46635559"
+    },
+    {
+      "path": "Resources/Raw/fast-health.js",
+      "bytes": 3023,
+      "sha256": "62b595396977031ea169c4b348ceffc963d6f844b6c68fe2a7f9f7a47510a52a"
+    },
+    {
+      "path": "Resources/Raw/fee-import285.js",
+      "bytes": 11355,
+      "sha256": "c89b3c9d34af3a58da4bbe73a8a0d6234089c7ac199cc139a38aa9ab189dc747"
+    },
+    {
+      "path": "Resources/Raw/fee-policy250-core.js",
+      "bytes": 19093,
+      "sha256": "5c45bd9d1438471552caa8033646c28ea1b4b6713fc9320190447d12d89ab9da"
+    },
+    {
+      "path": "Resources/Raw/fee-policy250-ui.js",
+      "bytes": 16206,
+      "sha256": "46ef39de37b2c12889769de85773156236cf7e0f060df954c0eb96fb421f0df0"
+    },
+    {
+      "path": "Resources/Raw/fee-policy250.js",
+      "bytes": 4785,
+      "sha256": "7642b2bbdd70f4b2e818d62979242c37d1eaf3807010393477d8b6ec9155a7b9"
+    },
+    {
+      "path": "Resources/Raw/fee-policy263.css",
+      "bytes": 1562,
+      "sha256": "d0c13e98683bed221b79d8ff42b87ac8b8d6a2c8fc1d07f25b8e6a491a8a4c3b"
+    },
+    {
+      "path": "Resources/Raw/fee-settings292-core.js",
+      "bytes": 14504,
+      "sha256": "1eed53cf021daf2f8fb8a2a1cd2c84d61d500fcdcf4d994cc34873c914ed1f84"
+    },
+    {
+      "path": "Resources/Raw/finance-center-v54.js",
+      "bytes": 33617,
+      "sha256": "5a66653b41936d34a3af7fe4e001efc0063e246ca7b8e7af83245689ad954ae6"
+    },
+    {
+      "path": "Resources/Raw/finance-core.js",
+      "bytes": 56382,
+      "sha256": "b319c345a048e852aa234d8864a7db3fbaca29b1663a9cf1f7343ca61ef631e1"
+    },
+    {
+      "path": "Resources/Raw/finance-reports-center-v54.css",
+      "bytes": 13700,
+      "sha256": "26d169314947486dfb31c553e58905a7cdd40a09eb51c51da1450350288b3d06"
+    },
+    {
+      "path": "Resources/Raw/finance-ui.js",
+      "bytes": 58870,
+      "sha256": "bad4e7f99edc9809525ca4f4443a4f2270bfa142ad89d8c3dbbeb823f557a59c"
+    },
+    {
+      "path": "Resources/Raw/finance250-ui.js",
+      "bytes": 48051,
+      "sha256": "641f894f402e7e42accef73993d9cf4d1e475072d69236ed308bcb7329d77f30"
+    },
+    {
+      "path": "Resources/Raw/financial-close250.js",
+      "bytes": 1813,
+      "sha256": "c202527a305489698b54600901065ec3cba1acfa0216a5263365ce91c0f111c3"
+    },
+    {
+      "path": "Resources/Raw/financial-management292-core.js",
+      "bytes": 33479,
+      "sha256": "f14c88c6d0873a2664f51f5ba2e9d56579d16b106ee47fe3caa8e22879f0404f"
+    },
+    {
+      "path": "Resources/Raw/financial-management292.css",
+      "bytes": 24519,
+      "sha256": "15d6b1500416ee75b840ee46c05a34ddd6ba11705ee2171f437c14a5a51c60f9"
+    },
+    {
+      "path": "Resources/Raw/financial-management292.js",
+      "bytes": 33949,
+      "sha256": "138301c7595165b1831d17f46eff3333450d605358d4d68751dc112c3e353b2f"
+    },
+    {
+      "path": "Resources/Raw/financial-year326-core.js",
+      "bytes": 33344,
+      "sha256": "77451f0bbcd386bfb00d9585485b3932628096b20d00a57dfbc38d896cf45cb0"
+    },
+    {
+      "path": "Resources/Raw/first-login-otp.js",
+      "bytes": 4616,
+      "sha256": "fcd9219b821f0fdbe9b12d1c5940d9a2e37d5048cd949a2475b34dd104553fb7"
+    },
+    {
+      "path": "Resources/Raw/first-login-phone283.js",
+      "bytes": 5798,
+      "sha256": "3715da1f95d4fca9ae4cff42a8eb5ee328e07cedb33b0aee318bbdc100701f80"
+    },
+    {
+      "path": "Resources/Raw/first-run-school-setup.css",
+      "bytes": 2471,
+      "sha256": "a6e4ac13e7afac5968c356d5ba60a31197f2adf532ae77c40b49ffac01baf2d0"
+    },
+    {
+      "path": "Resources/Raw/first-run-school-setup.js",
+      "bytes": 7691,
+      "sha256": "7cb66c5529d03e9a7d714b9cb66c5ce38b27522f42af6179e4f0f2c36d032534"
+    },
+    {
+      "path": "Resources/Raw/floor-supervisors-v51.js",
+      "bytes": 10493,
+      "sha256": "06503f5aebd42192392a5c7852081b175fdbeea909390a0b54b0a109a2b66fa5"
+    },
+    {
+      "path": "Resources/Raw/fonts/OFL-Tajawal.txt",
+      "bytes": 4371,
+      "sha256": "184de01d11c016e7d7bb2f2f81db9a036171acb5374f006e74a36828faca1f12"
+    },
+    {
+      "path": "Resources/Raw/grade-approval-notice416-core.js",
+      "bytes": 5515,
+      "sha256": "7b6e0bdbee897d399d08ddf233b4c7933db0c5e8d33c75cd6bd85ba73e2f75a5"
+    },
+    {
+      "path": "Resources/Raw/grade-component-settings323.js",
+      "bytes": 6016,
+      "sha256": "a13e088dad5a02e15583c60ab329fd85d5782c6d3694d2516f8ea8b3e696c696"
+    },
+    {
+      "path": "Resources/Raw/grade-events290.js",
+      "bytes": 4655,
+      "sha256": "e38f1a599641e7332cbd632561c6444831328828a6841b71d6320b60b2f94a8f"
+    },
+    {
+      "path": "Resources/Raw/grade-import-approval387.js",
+      "bytes": 9679,
+      "sha256": "c4b4814bce2a4a1da8fad7824f4d0d27c1e0bd6a6887e4cf1729a1b0a5479766"
+    },
+    {
+      "path": "Resources/Raw/grade-import-core332.js",
+      "bytes": 16548,
+      "sha256": "680bc1edf2f78a66aa8cb15a5654ba124381c46ac07f647c61f78e8197e31d51"
+    },
+    {
+      "path": "Resources/Raw/grade-import332.js",
+      "bytes": 13078,
+      "sha256": "851fb0a3862fcd400a5ed04de4e10d32ed1ee929cf12f1297655503a264e3fe4"
+    },
+    {
+      "path": "Resources/Raw/grade-policy-core.js",
+      "bytes": 47019,
+      "sha256": "18fd3ee50b9f3e840f90844951802266be3c77700d3aa59f1ea8b95e766ddd1d"
+    },
+    {
+      "path": "Resources/Raw/grade-scope-settings326.js",
+      "bytes": 18803,
+      "sha256": "acf21d6f7459bbe5b9c403d9e61c5bc0c5020e3abbda8d27b6d47e50fa0e0dd3"
+    },
+    {
+      "path": "Resources/Raw/grade-workflow-core.js",
+      "bytes": 38489,
+      "sha256": "83aef11317a8a5131778c8743be3e3b8b7a74ecf2cbd6de72a8b191bd4675370"
+    },
+    {
+      "path": "Resources/Raw/grade-workflow.js",
+      "bytes": 60997,
+      "sha256": "3a1095cd55e6744a140c3b9ca047424690849d32935a094a7a18a82ae9933cc1"
+    },
+    {
+      "path": "Resources/Raw/guardian-provision292.js",
+      "bytes": 9096,
+      "sha256": "d6b7ff52f4d2ef3ba3e6aeb9b93e38326d2109beca2f5af0b68f2b00f1517637"
+    },
+    {
+      "path": "Resources/Raw/historical-import452-core.js",
+      "bytes": 28584,
+      "sha256": "afc1461e56a2fdc5948b4019275a7ba61c5d9c4a033da52cc1496c550992ba35"
+    },
+    {
+      "path": "Resources/Raw/historical-results-v72.js",
+      "bytes": 9960,
+      "sha256": "8f79b785fd935c5f63bd0d608422fc9c3781a6dc3e312ac2a938fbac9c7d9f32"
+    },
+    {
+      "path": "Resources/Raw/holiday-v57.js",
+      "bytes": 6004,
+      "sha256": "826864b9984b16e8e8345dc499d048b406b518de73c6904a79efc37a61fb72b6"
+    },
+    {
+      "path": "Resources/Raw/homework-actions.js",
+      "bytes": 4902,
+      "sha256": "901b870af913be12ed77b1f9e4e277ad392704f30f7130e2a7e4aaae712381ec"
+    },
+    {
+      "path": "Resources/Raw/hosted-school489-core.js",
+      "bytes": 4561,
+      "sha256": "5c9d60a24ff05a186c5db3244dedae25b71c6e69f28a2594aa23c4187547e0e4"
+    },
+    {
+      "path": "Resources/Raw/hosted-school489.css",
+      "bytes": 3922,
+      "sha256": "e5fcedeb41813fccb4490133d9799d4a45db7b2238b8795ad044bb48de38eb1b"
+    },
+    {
+      "path": "Resources/Raw/hosted-school489.js",
+      "bytes": 15240,
+      "sha256": "eabf7f92a49256c6877be150733865899e42ee4f46228f33d37941a2ffdb6ab5"
+    },
+    {
+      "path": "Resources/Raw/hybrid-school435-core.js",
+      "bytes": 8559,
+      "sha256": "2f76b4068e91f6ff60192a2ff2a1e29fe6c95b519dff772ff18a6c39a57c4b8a"
+    },
+    {
+      "path": "Resources/Raw/hybrid-school435.css",
+      "bytes": 2101,
+      "sha256": "f205d07c088b2f61f1c3c0167f4a381c785c25da81616b91046347a8232926b0"
+    },
+    {
+      "path": "Resources/Raw/hybrid-school435.js",
+      "bytes": 36326,
+      "sha256": "6aa44d84ad1957e8f03fea69afd131eb85c2a160caa2ae05a21d4e70b54ffa77"
+    },
+    {
+      "path": "Resources/Raw/input-activity302.js",
+      "bytes": 1136,
+      "sha256": "c3a39e1d2552dc4063c19a8a9574b21a09e1a5a90d8831322f8609901150b9c3"
+    },
+    {
+      "path": "Resources/Raw/installments250-core.js",
+      "bytes": 7541,
+      "sha256": "3ca4b999394c03a6a2b073bd3112702e0f6a9327179ec866b2e6c46bdccbcc96"
+    },
+    {
+      "path": "Resources/Raw/interaction260.css",
+      "bytes": 1390,
+      "sha256": "1cfe543d86acf398b7a95f0a680daae0d97529a88ac154fe379d3b8f1995bfc7"
+    },
+    {
+      "path": "Resources/Raw/inventory-management292-core.js",
+      "bytes": 72154,
+      "sha256": "581311adaa0479dcc8897dcb56aa08b58d3c5ec07c86fe113e2edd96683bb5dd"
+    },
+    {
+      "path": "Resources/Raw/inventory-management292.css",
+      "bytes": 8199,
+      "sha256": "eed53d60b0c31136213cba82f85f22ad700f5f0eedc014ae951d9bb10b92dbfb"
+    },
+    {
+      "path": "Resources/Raw/inventory-management292.js",
+      "bytes": 55528,
+      "sha256": "4b1938251fd592b57df70824425658e5f1299edf0d9e4dcc5ffdc63842554b1b"
+    },
+    {
+      "path": "Resources/Raw/invoice-display-v40.js",
+      "bytes": 2457,
+      "sha256": "0aa23feef7eeec12cdb9a2daba4561802ba380816f0a306c48b6297fd7590899"
+    },
+    {
+      "path": "Resources/Raw/invoice-paid-transport-v40.css",
+      "bytes": 1011,
+      "sha256": "6b579813d9dba4c0c69b7c6ba56556177b12fa2abceed35b3ed4a5c9654de744"
+    },
+    {
+      "path": "Resources/Raw/invoice-paid-transport-v40.js",
+      "bytes": 15725,
+      "sha256": "7e5dc96b2d94ce7b9ddbb84e1d7d532381f8d202fbaa04ecf357668f59e62e99"
+    },
+    {
+      "path": "Resources/Raw/invoice-redesign.css",
+      "bytes": 15570,
+      "sha256": "0b91355f4c44117739f816bbb249a2609e7b1b253ef0002fea571f6085fbb48b"
+    },
+    {
+      "path": "Resources/Raw/invoice-redesign.js",
+      "bytes": 9025,
+      "sha256": "9f87375759d0d8b56dbd969bff31d72f3d9f5a4b224562e0bb6f0d2a6092f77c"
+    },
+    {
+      "path": "Resources/Raw/invoice-sync-repair303.js",
+      "bytes": 2550,
+      "sha256": "3baf10366b6a536395a58b0a41fd37e38dede9063e4c2f203cd3bd1542204892"
+    },
+    {
+      "path": "Resources/Raw/invoice-total-live-v41.js",
+      "bytes": 894,
+      "sha256": "33612df536cba5d36ebaf0fad2ffa590a44fa45711cfe0237df55ad0cd40e7dd"
+    },
+    {
+      "path": "Resources/Raw/ledger250-core.js",
+      "bytes": 35508,
+      "sha256": "c9911ae9460135f8794715a27f5fda28733d103d6ec5bb13768c1cab90b3f081"
+    },
+    {
+      "path": "Resources/Raw/local-baseline428.js",
+      "bytes": 12607,
+      "sha256": "12f09b3aa06bfc48bfeeab0adfde5b88be6f098a3e056ccec5961f54d0dc2d69"
+    },
+    {
+      "path": "Resources/Raw/local-checkpoint403.js",
+      "bytes": 8435,
+      "sha256": "f9292eb8abbcfb70044f48fad0dd5fb88a1eb6efd872dff79733e60c7608cc01"
+    },
+    {
+      "path": "Resources/Raw/local-save-parts403.js",
+      "bytes": 6789,
+      "sha256": "929281c779ed33d75ebe6f749dba446573c69fc8e13b13bf6489b8438dcd6aa9"
+    },
+    {
+      "path": "Resources/Raw/local-school-grant417.js",
+      "bytes": 13765,
+      "sha256": "4eccd0a65f37ba7862ddc40804e270ffad315d2ca6bba3a0f691f6ae91255ffc"
+    },
+    {
+      "path": "Resources/Raw/local-year-sync316.js",
+      "bytes": 10483,
+      "sha256": "f2fa0e614e06a0cc5810b4c538cafce8bb777f6015dd69872bb38f9187ae44f9"
+    },
+    {
+      "path": "Resources/Raw/login-input-touch-fix.css",
+      "bytes": 1779,
+      "sha256": "bf2a1f12a04ca5003ee7e0bd173ae32bc70a6351ff86cf8c37e669be55a09663"
+    },
+    {
+      "path": "Resources/Raw/login-input-touch-fix.js",
+      "bytes": 1492,
+      "sha256": "cadd6b93264128e696df58642f41d65bbfdf76d19067963f6e2851341a95865e"
+    },
+    {
+      "path": "Resources/Raw/login-responsive.js",
+      "bytes": 3282,
+      "sha256": "e7587a7b92760ff50d307be282af4dcc69631b35fbffe1ede101c23101b0308f"
+    },
+    {
+      "path": "Resources/Raw/login-school-link.js",
+      "bytes": 12536,
+      "sha256": "ff5da821af7a62cf7ddb64581b95a251124267308d5c1d01806d44edc4fcba49"
+    },
+    {
+      "path": "Resources/Raw/login-top-school.css",
+      "bytes": 1519,
+      "sha256": "9332caca564a6f1198b197464f19e48b3fd0680f1a050518929cb616aa4e93bc"
+    },
+    {
+      "path": "Resources/Raw/login-top-school.js",
+      "bytes": 730,
+      "sha256": "195a96af300f79f4543d113f965072a56eb831ee3fee3d573b8f83f577b0c995"
+    },
+    {
+      "path": "Resources/Raw/management-interaction306.css",
+      "bytes": 1350,
+      "sha256": "6294430ddb21d9a97fac187907ad2d88d805ceac8469fd0e1f7bed18e3234a3a"
+    },
+    {
+      "path": "Resources/Raw/management-interaction306.js",
+      "bytes": 5909,
+      "sha256": "8e72722e38d531423d776686b19fd1c1f59396083ed85b42cd82130377c4c82e"
+    },
+    {
+      "path": "Resources/Raw/mobile-settings-tabs-v66.css",
+      "bytes": 1149,
+      "sha256": "57989073302834d2301dfd90565b666133e72016cf3e762205fb62f8955e5a97"
+    },
+    {
+      "path": "Resources/Raw/mobile-settings-tabs-v66.js",
+      "bytes": 989,
+      "sha256": "a773a20c6ae821dfb67652826b973cd91a0543eab3d746f288b729a3bf40076b"
+    },
+    {
+      "path": "Resources/Raw/mobile-touch-layout.css",
+      "bytes": 4580,
+      "sha256": "467949c295c3fdebbb5b1bdcb92bf3061e929aef54c76e746d86ef68e23654b2"
+    },
+    {
+      "path": "Resources/Raw/money-display-core.js",
+      "bytes": 1133,
+      "sha256": "bb434d4752d69912c6ed3ac9c698489d5101603a800d11bfebef7de7e139aaf6"
+    },
+    {
+      "path": "Resources/Raw/money-display-ui.js",
+      "bytes": 7612,
+      "sha256": "07b116a94f967960280559018b121a64cadcd67655ce35955605aef16cafeebd"
+    },
+    {
+      "path": "Resources/Raw/money-display.css",
+      "bytes": 1554,
+      "sha256": "e5e9fbdda07ab6a4a2311abb8f0aba72df841a0ebaddac8d810637a2dcc62583"
+    },
+    {
+      "path": "Resources/Raw/native-services.js",
+      "bytes": 12537,
+      "sha256": "63e950268ad0476269e1fcd9ba96cc8cd525767e990bc2602aac98e15c0804bc"
+    },
+    {
+      "path": "Resources/Raw/navigation-redesign.js",
+      "bytes": 108004,
+      "sha256": "7850b0cecfeddeaeac2e4e0ac200f6669223b750b418f3046343492497f6dd7b"
+    },
+    {
+      "path": "Resources/Raw/navigation.js",
+      "bytes": 50837,
+      "sha256": "c64c381f146aa8ebacd15ec3c37b7dd6dd340d1aa38b805e8bb0e3c114e385c8"
+    },
+    {
+      "path": "Resources/Raw/notification-admin255.js",
+      "bytes": 21548,
+      "sha256": "02056b5a96ab733612e484b031a3e5f8c9ba82552f402ca515af8c2e183da721"
+    },
+    {
+      "path": "Resources/Raw/notification-routes255.js",
+      "bytes": 3513,
+      "sha256": "67210729ace5675713a711a8bdb91067f9ad127535161682f163c050eb9dbb40"
+    },
+    {
+      "path": "Resources/Raw/notification-year312-core.js",
+      "bytes": 14003,
+      "sha256": "278bb8ac33e72700c2c09825d9c5dc8c3b26083a480d944b0dcad8d7c9e270e8"
+    },
+    {
+      "path": "Resources/Raw/notifications250.js",
+      "bytes": 9562,
+      "sha256": "6d12f867d427cdac609887e228b6e8abee4c962875398236f55736e908af2f9c"
+    },
+    {
+      "path": "Resources/Raw/numeric-input-ux294.js",
+      "bytes": 832,
+      "sha256": "e3a0fed91517f393d2f328b99f61038e48e6055463410e9c8afaf5553ea66d9c"
+    },
+    {
+      "path": "Resources/Raw/office-sync.js",
+      "bytes": 41539,
+      "sha256": "d10ff3d1e3050d28071375c49521e06c8d2bf6f9b195a41ba47ea44f5aac6ece"
+    },
+    {
+      "path": "Resources/Raw/office.js",
+      "bytes": 28548,
+      "sha256": "0334a36f097b33f42bc66aa73050d870c90fd5968001ecaa8938fd297e71df3d"
+    },
+    {
+      "path": "Resources/Raw/official-finance-print250.js",
+      "bytes": 21893,
+      "sha256": "5a454551f5f7c1472336fb5c329da492bec821c9d6fc9bc9d1ed4c9c46428a67"
+    },
+    {
+      "path": "Resources/Raw/official-prints.js",
+      "bytes": 31948,
+      "sha256": "0fad4d3a9c6fb67c628682cea5928127fbfa687c60c4a7db458a6b91387d98a7"
+    },
+    {
+      "path": "Resources/Raw/offline-data.js",
+      "bytes": 4122,
+      "sha256": "1e4d65f0f23e1889115d936eb01ac7c77e5aeed4d7e9471728b816a684b90dfc"
+    },
+    {
+      "path": "Resources/Raw/online-activation299.js",
+      "bytes": 30754,
+      "sha256": "5a2583158eb3209eb70d7481a72c6bcebb1ea1f4d9695fa9949502108059a3f3"
+    },
+    {
+      "path": "Resources/Raw/online-registration-core.js",
+      "bytes": 60764,
+      "sha256": "748b5eeb0d878af2d2c58f70c3188b9dd022e9a93a1730d7c1ee8afed4d7a26b"
+    },
+    {
+      "path": "Resources/Raw/online-registration-ui275.css",
+      "bytes": 3738,
+      "sha256": "d13d167ccd493688adbdfb283cbc88322480cfb2cfb5b1b2a58765f14540d993"
+    },
+    {
+      "path": "Resources/Raw/online-registration-ui275.js",
+      "bytes": 69676,
+      "sha256": "4f60fb5a2dedd15149d9a4574bb0d672969f75fdc44fb20ec8503cde98a4ed0f"
+    },
+    {
+      "path": "Resources/Raw/operation-batch305.js",
+      "bytes": 42579,
+      "sha256": "cae3272667bc664c547d415cbe3941df79edc8f7fdfce00df6c2ef88173ca009"
+    },
+    {
+      "path": "Resources/Raw/operation-delta250.js",
+      "bytes": 7838,
+      "sha256": "5f300c903bac3362e89aaa726e4fbd630f8125382a55ea654d34bd3448d65d3b"
+    },
+    {
+      "path": "Resources/Raw/operation-sync250.js",
+      "bytes": 11048,
+      "sha256": "76e08c5d560ddf5b10e3c2b2f84d89c1b62bfdf807a4f6d7e19973a846e94884"
+    },
+    {
+      "path": "Resources/Raw/operation-usage413-core.js",
+      "bytes": 5225,
+      "sha256": "aa004430b305b5641dd3fb81d6fcbba3f4dd97b9440fdd56562107cdbb06af19"
+    },
+    {
+      "path": "Resources/Raw/operations-redesign.js",
+      "bytes": 18685,
+      "sha256": "919825aecbde19528ecd990401a940fadc6185d4f3efdfd94ab3b8d8fb4d788c"
+    },
+    {
+      "path": "Resources/Raw/operations-repair-ui.js",
+      "bytes": 10411,
+      "sha256": "c5e49f22884216165ee6d17e7b8b586f0196db7890f1b52c824cb488ea8fba52"
+    },
+    {
+      "path": "Resources/Raw/operations-repair.css",
+      "bytes": 8654,
+      "sha256": "a72686ff5c942c41e788d6ec5a04f068a9c7c2f1cd38758fa91aca9d7a6c1d7b"
+    },
+    {
+      "path": "Resources/Raw/operations-safety-core.js",
+      "bytes": 8370,
+      "sha256": "177763658cd755194791d5674345b17d1462a5c54fe74dc20e134e10a56a6c92"
+    },
+    {
+      "path": "Resources/Raw/operations.js",
+      "bytes": 40102,
+      "sha256": "e3803dfe047d3c0ebcc448fcfb7a7b943cda26533678a8a55f1de643df2e5453"
+    },
+    {
+      "path": "Resources/Raw/owner-license-public413.js",
+      "bytes": 771,
+      "sha256": "c0009205f119067646a2802e169be2145e1903c7c6b67be2de086e943a92fd70"
+    },
+    {
+      "path": "Resources/Raw/parent-tabs-v71.css",
+      "bytes": 6634,
+      "sha256": "4003b5e00206ab73a5ceefb8e82a0a048346ef98f9e7a76431daecc1e3bea929"
+    },
+    {
+      "path": "Resources/Raw/parent-tabs-v71.js",
+      "bytes": 325,
+      "sha256": "92c4afe2f57d86a1af43e90797d42e7923698dde767bf2472673fe7c94e0972e"
+    },
+    {
+      "path": "Resources/Raw/password-change.js",
+      "bytes": 14935,
+      "sha256": "0e91317502bce80692f0f4bdebc1821fe1b6051b4e9b7f5c956b9d0735e52ed4"
+    },
+    {
+      "path": "Resources/Raw/payroll-v57-core.js",
+      "bytes": 18825,
+      "sha256": "795e6a1418db029a0d996f6911d3514016d426dae8dcb399dfb6b13209844ead"
+    },
+    {
+      "path": "Resources/Raw/phone-policy250.js",
+      "bytes": 9218,
+      "sha256": "c21e6b76dc7a3ae73c526366e32dbefd590cbd1de5865d7dacedcf490db40a67"
+    },
+    {
+      "path": "Resources/Raw/portal-core.js",
+      "bytes": 34221,
+      "sha256": "01094bb8fc4d196fdae5707a49f5b3e6cae74cb82aa5c7d7419f0b57ffc8197d"
+    },
+    {
+      "path": "Resources/Raw/portal-gallery313.js",
+      "bytes": 4542,
+      "sha256": "f1e9ba6faa7fb3dde58874262211bd85b5af44277f9fce216a538a54f1302ff7"
+    },
+    {
+      "path": "Resources/Raw/portal-login.js",
+      "bytes": 23751,
+      "sha256": "8e7a9e4ddd9831cc7129e1aa51219dc79315156d127577cb2f2d9cde842d410d"
+    },
+    {
+      "path": "Resources/Raw/portal-proof-store276.js",
+      "bytes": 6983,
+      "sha256": "7d39729cb6aa67a4b4c5578c35ec4a90b7aa94be2bf5ed47c7859422000e3b48"
+    },
+    {
+      "path": "Resources/Raw/portal-tabs.css",
+      "bytes": 16990,
+      "sha256": "e716b630ee85a64d57f958741d6ecd6f41531986d878248f7af031754fdb7213"
+    },
+    {
+      "path": "Resources/Raw/portal-tabs.js",
+      "bytes": 88960,
+      "sha256": "33ff4e98a20ab6d9e068d725d66f47acbe445c13655dbdbc7bb2174e7d3696ae"
+    },
+    {
+      "path": "Resources/Raw/portal.css",
+      "bytes": 33781,
+      "sha256": "da1e2e6226a3c8516db4a3ef9f8422fe2aa222989a92fc8aeceef444da9a1848"
+    },
+    {
+      "path": "Resources/Raw/portal.js",
+      "bytes": 182470,
+      "sha256": "4e62bf97a6006b337f593b157ba88715d5605fe733f319bdb982282344e58925"
+    },
+    {
+      "path": "Resources/Raw/purchase-grade415-core.js",
+      "bytes": 6433,
+      "sha256": "0eb0dd64f74d936683969cb69922676877bee22089358fe751873e71c63aad88"
+    },
+    {
+      "path": "Resources/Raw/purchase-invoice-redesign.css",
+      "bytes": 8379,
+      "sha256": "788f2c4d3f3e71968cff3e15d09335d81134085d289a76f3df7870cf9ca87195"
+    },
+    {
+      "path": "Resources/Raw/purchase-invoice-redesign.js",
+      "bytes": 6513,
+      "sha256": "e84bed56a47c8bd2131700feb8c4a96b30e8e58c6f3fa5d16ee5711f679caa83"
+    },
+    {
+      "path": "Resources/Raw/purchase-payments-v34.css",
+      "bytes": 6642,
+      "sha256": "9fe3c931aa1b3a758a1d941a8ea41b95ee850f838212d7bbbe5a0bd6caa76982"
+    },
+    {
+      "path": "Resources/Raw/purchase-payments-v34.js",
+      "bytes": 27513,
+      "sha256": "4106b6cc485e3e2bafcc54b7a7b1a7784fd7e502720d76d97551ea97b7f0f02c"
+    },
+    {
+      "path": "Resources/Raw/purchase-print265.js",
+      "bytes": 8299,
+      "sha256": "84a2fd3e12e8c33c3e17963b29f60b716c75d38956bd285c10f8c7bbf1da8ff9"
+    },
+    {
+      "path": "Resources/Raw/query-operations-v18.css",
+      "bytes": 2446,
+      "sha256": "5f912b984dd94c489d7553f6306a78baf1d93a78c33bf11f31c5cd0f34883dbe"
+    },
+    {
+      "path": "Resources/Raw/query-operations-v18.js",
+      "bytes": 5668,
+      "sha256": "6decd5bad03ed471bed8b5c5277413f4716e392916d3cbd59ba7daca3b850416"
+    },
+    {
+      "path": "Resources/Raw/query326.js",
+      "bytes": 23360,
+      "sha256": "a24cb06791b4d35b24c20a5cbf0bbae1e050bff81ea06f5d1a3a899b19ec6f25"
+    },
+    {
+      "path": "Resources/Raw/quick-add.css",
+      "bytes": 5178,
+      "sha256": "1b4559db6d0d4fcb22ded7a586351584cc1213c2a3120fe54f6b13b94fa73a99"
+    },
+    {
+      "path": "Resources/Raw/quick-add.js",
+      "bytes": 13077,
+      "sha256": "2f27dc319c4488ddd19a388dd9f810fe270f20d3c10e44297ab299aa6b0a9a64"
+    },
+    {
+      "path": "Resources/Raw/record-ids302.js",
+      "bytes": 709,
+      "sha256": "bcacc8d78e8af55450dfcae2a507a4088fa16f0e1d62a055a54dee1ed075670d"
+    },
+    {
+      "path": "Resources/Raw/release-support.css",
+      "bytes": 2061,
+      "sha256": "631bf53af70134bd8608b6e9df6b4f5897dff35c099e54ebad0318ad51e89de3"
+    },
+    {
+      "path": "Resources/Raw/release-support.js",
+      "bytes": 9177,
+      "sha256": "eb47653d126b1a4cbdaea21bd9b7e39eace2f585d27ccdb73424d22858429d53"
+    },
+    {
+      "path": "Resources/Raw/release255-ui.css",
+      "bytes": 4915,
+      "sha256": "8edd587e6262354e2b2c3b3ee4fde59f5be06f51b2d1d90f050ad101c7420b09"
+    },
+    {
+      "path": "Resources/Raw/release255-ui.js",
+      "bytes": 3677,
+      "sha256": "2a1c1e2e01d136bc057872e8241372165860e0282ce4dee7349f9e02041cee3f"
+    },
+    {
+      "path": "Resources/Raw/release256-scroll.js",
+      "bytes": 1992,
+      "sha256": "0d9dd2f042442626601a94d828563ae155cacb0f2d3f112697198e6a77d09bf8"
+    },
+    {
+      "path": "Resources/Raw/release256-ui.css",
+      "bytes": 1883,
+      "sha256": "14060d7d7d368a78826b4de4c1e90f72d0dd9c88d1c3bf5915d5dc5c3fd9db45"
+    },
+    {
+      "path": "Resources/Raw/release257-gender.js",
+      "bytes": 22804,
+      "sha256": "20dd020349bc38124467e551cedcfd8124c12bbe326ba606e5d2b5438eac48b6"
+    },
+    {
+      "path": "Resources/Raw/release257-ui.css",
+      "bytes": 4924,
+      "sha256": "eaeeee73131e2bad5be8ad21dc53d9574f6b938f33ea11d07a16936e97aed692"
+    },
+    {
+      "path": "Resources/Raw/release266.css",
+      "bytes": 2204,
+      "sha256": "0705c05d814e3b071774d4f628945cb7e7ac7b55a2a11c6a203bbbba9f3134e7"
+    },
+    {
+      "path": "Resources/Raw/release268.css",
+      "bytes": 5362,
+      "sha256": "e8a523b43e68bfac583b9cc311bbc15ca81473b1a598dce464fe542921f98af3"
+    },
+    {
+      "path": "Resources/Raw/reliable-sync.js",
+      "bytes": 33969,
+      "sha256": "2c6941824631e0b40f2d1b135ab996df564fe56db809cdd86d5d023fcaf7903a"
+    },
+    {
+      "path": "Resources/Raw/reports-center-v28.js",
+      "bytes": 14115,
+      "sha256": "a7b9cb581e4a81bcf3ea00a93e322a70f8164699b0a76ca6b282115f723cc79a"
+    },
+    {
+      "path": "Resources/Raw/reports-center-v56.js",
+      "bytes": 84325,
+      "sha256": "b9e7b833ce65e087787d1f13eae0377f04dad36771a69ddc94577213e57e806c"
+    },
+    {
+      "path": "Resources/Raw/reports-center292.js",
+      "bytes": 149598,
+      "sha256": "11cdd576ac4b8cfba2a75fcd500a8a87f19c05bb2309021f905427a4e1d253e1"
+    },
+    {
+      "path": "Resources/Raw/reports-certificates-v31.css",
+      "bytes": 2353,
+      "sha256": "277336bd4d2b6776a6e950d8d477047838862d19cf74a4e4eef1c162348d80c1"
+    },
+    {
+      "path": "Resources/Raw/reports-certificates-v31.js",
+      "bytes": 9990,
+      "sha256": "fd915325373df691e8db2a939c790cd3572265f44cb361541bb2af36e46f8901"
+    },
+    {
+      "path": "Resources/Raw/request-decision406-core.js",
+      "bytes": 6409,
+      "sha256": "11a84d26b864ce98e4b0b87904c021dfbab97e82c86ca4234846791f61e9e150"
+    },
+    {
+      "path": "Resources/Raw/requested-upgrades.css",
+      "bytes": 10832,
+      "sha256": "8d6ca6cdab7fb2513baf941b97d4208ea0b43bb6a4dbb263b4b7a784ce066966"
+    },
+    {
+      "path": "Resources/Raw/requested-upgrades.js",
+      "bytes": 9845,
+      "sha256": "4bd8ee0cd9208a4c4e020441768dacc5b4eaf06bf4e4bc29201d4ccc23ec8b4a"
+    },
+    {
+      "path": "Resources/Raw/responsive-overflow.css",
+      "bytes": 9795,
+      "sha256": "3e32213c699820dbb749190fa3396364559c3909d9ae517dd382d2f0f46180ba"
+    },
+    {
+      "path": "Resources/Raw/result-print265.js",
+      "bytes": 23731,
+      "sha256": "5c5061bc13a8b81ff1547c42bce504364dfa314f01d8f0cfaf2c1acf415a9fa1"
+    },
+    {
+      "path": "Resources/Raw/returns-print265.js",
+      "bytes": 4461,
+      "sha256": "2b6921d8401c7a16ac26f2c1a8900afd5e138d231a54d4a093272162b1d4f152"
+    },
+    {
+      "path": "Resources/Raw/role-permissions292-core.js",
+      "bytes": 20380,
+      "sha256": "99c88783c49dc40d4be258e88da31d4d11b73b608d5506a4a77ad710c0c902e8"
+    },
+    {
+      "path": "Resources/Raw/role-permissions292.css",
+      "bytes": 867,
+      "sha256": "83a8812ebc09ace41bb03198684b21c7c062fe7c78d269b2f1d0af7f1aa2cc9d"
+    },
+    {
+      "path": "Resources/Raw/role-templates250.js",
+      "bytes": 13797,
+      "sha256": "3ba1103a4ea7735504aedc35ba7ca009ec06f36be8e5701058b358bc860946a0"
+    },
+    {
+      "path": "Resources/Raw/role-templates253.css",
+      "bytes": 1077,
+      "sha256": "9db78ad130748f99fb796968248779900dde1d5d193e2bdb8ce7761438b88146"
+    },
+    {
+      "path": "Resources/Raw/role-templates253.js",
+      "bytes": 31559,
+      "sha256": "16fdca8f2030e1aa1584b654260113c75bac904084814159427f813ffdfa395d"
+    },
+    {
+      "path": "Resources/Raw/roles-finance-v30.css",
+      "bytes": 2253,
+      "sha256": "9aa0e2c651bb5cbf18f3eb3d959e563064de8d2c55cb61be9f1c6c507f192cfd"
+    },
+    {
+      "path": "Resources/Raw/roles-finance-v30.js",
+      "bytes": 15899,
+      "sha256": "ef8ffd5e2aef82ad2df4cc670ee23cc15f14602287c9b79d71846f6e24d6814e"
+    },
+    {
+      "path": "Resources/Raw/route-final250.js",
+      "bytes": 2565,
+      "sha256": "eb2c69111916542662b39c5cc9d8fea891e9ed3126de9dc9e26e68be7178e36d"
+    },
+    {
+      "path": "Resources/Raw/salary-contract458-core.js",
+      "bytes": 7419,
+      "sha256": "f89fd5efd72c35eb3639952133bc8c72d072940bb22d22963970d2f8df839759"
+    },
+    {
+      "path": "Resources/Raw/salary-handover413-core.js",
+      "bytes": 10247,
+      "sha256": "7a8b76fefc490acd463ee521503d5609099160cd20a081ac128bfde5c7784b9b"
+    },
+    {
+      "path": "Resources/Raw/salary-handover413.css",
+      "bytes": 2709,
+      "sha256": "657e4743e355547317d5bf76e5b39bda78e606bf4a8a658fa1c04b08d8cc18b9"
+    },
+    {
+      "path": "Resources/Raw/salary-handover413.js",
+      "bytes": 11896,
+      "sha256": "e17ed6307bf4e8023d2e12204c20f74287bcd3604eb71a1edbd5651f2c058aee"
+    },
+    {
+      "path": "Resources/Raw/salary-policy292.js",
+      "bytes": 16203,
+      "sha256": "d9ba22b29f9e55e2ad544582bdcdcd1ab9bb41094edb1524655891800180f5f4"
+    },
+    {
+      "path": "Resources/Raw/save-success.css",
+      "bytes": 1247,
+      "sha256": "71c9a7d44a24b587e9724b0b5b1d1d9b39e96ad1b69f44da17caec089fbc3ae5"
+    },
+    {
+      "path": "Resources/Raw/save-success.js",
+      "bytes": 8565,
+      "sha256": "39b892f1293065aadcc7f1cf967f64c8e7c4248b7838e7b6b25f947dc82c85a4"
+    },
+    {
+      "path": "Resources/Raw/schedule-publication289-core.js",
+      "bytes": 4883,
+      "sha256": "93c34b5cb7393c7b55ab9558805b93a31c738e1823d1b3027fc04eda7376156c"
+    },
+    {
+      "path": "Resources/Raw/school-connection-core.js",
+      "bytes": 6732,
+      "sha256": "ce7b97c26259cf8c1e22e97ce8a1f10e79d2abe3298578c4fb8ff89d0215207a"
+    },
+    {
+      "path": "Resources/Raw/school-connection.js",
+      "bytes": 44660,
+      "sha256": "8f96730571f47da0338fcaf2242e5f9b5edd8d0280b55b538b1c77e90e530dd1"
+    },
+    {
+      "path": "Resources/Raw/school-design-core.js",
+      "bytes": 14967,
+      "sha256": "5fdf30944477d8b32d05cc56b14a16128c081130f97b14cf2aff470e4a08e28a"
+    },
+    {
+      "path": "Resources/Raw/school-design.css",
+      "bytes": 48952,
+      "sha256": "9f566875493a8231acb1dd2d804dc4f39264c9a8dfaf47d629864564c97ef673"
+    },
+    {
+      "path": "Resources/Raw/school-design.js",
+      "bytes": 77025,
+      "sha256": "41a6f7e1ec9b469da4bb1f20a6a55bbfe654757ac65fdab607804c47c873a513"
+    },
+    {
+      "path": "Resources/Raw/school-https-core.js",
+      "bytes": 548,
+      "sha256": "ecb14574847f48461c27307d8829878393c38bf07f8c1c4f155081a57708b3cb"
+    },
+    {
+      "path": "Resources/Raw/school-https-repair.js",
+      "bytes": 2116,
+      "sha256": "48c9fede07f956902553a863ae8bca8063478bd2d6d33d1a0c6522a3aebbd61e"
+    },
+    {
+      "path": "Resources/Raw/school-identity.js",
+      "bytes": 11255,
+      "sha256": "70be9910f25938f16266baee013efde2f8e32e69948eda3a1ca3c30d78f4d82a"
+    },
+    {
+      "path": "Resources/Raw/school-integration-v17.css",
+      "bytes": 6023,
+      "sha256": "d3509ed0d542926cdbd2fc895de9eae34a25751ee2e160f202a6e11bd2e0fa71"
+    },
+    {
+      "path": "Resources/Raw/school-integration-v17.js",
+      "bytes": 24723,
+      "sha256": "41ca225c141f5a08448e02177645e6540b24b3238f4ce355173473b1d1a716f5"
+    },
+    {
+      "path": "Resources/Raw/school-layouts.js",
+      "bytes": 37602,
+      "sha256": "46f4fd9933fe475d3a58ea113c2ad015e513e6577a4f87a78958971036c85a4b"
+    },
+    {
+      "path": "Resources/Raw/school-provisioning449.js",
+      "bytes": 5197,
+      "sha256": "32a8c58f065e1c5e5240abe0a25e4df26a463a141d8195067af51052814917e0"
+    },
+    {
+      "path": "Resources/Raw/school-server.js",
+      "bytes": 18083,
+      "sha256": "486d8969c5b9517a7cd599fd5b92969bf362a8ba62c169a9d0955cb803a6485f"
+    },
+    {
+      "path": "Resources/Raw/school-settings.js",
+      "bytes": 71281,
+      "sha256": "afd15873f907fff6a3e2cd83373764feb9b6bf97e3a11df8bc64f0d9b4530dea"
+    },
+    {
+      "path": "Resources/Raw/school-setup-core.js",
+      "bytes": 7719,
+      "sha256": "b2c0aa4bb10b5fa83b49aeeeedeab8b779d9c5148e3f0da8628314d194afe7dc"
+    },
+    {
+      "path": "Resources/Raw/school-setup.css",
+      "bytes": 2420,
+      "sha256": "618c3f853053dad670dc5f2741ab89d39bb816c2f4d2f0b4ef0549e592192384"
+    },
+    {
+      "path": "Resources/Raw/school-setup.js",
+      "bytes": 39602,
+      "sha256": "efa2298e80aaccb9f1982876aac651a742baa7c1be356b21a244cdcba5f7d6af"
+    },
+    {
+      "path": "Resources/Raw/school-structure-v55.js",
+      "bytes": 24612,
+      "sha256": "3682f1257744b35f8243dc8e9f27384934f36db885f6d04ff6a6b76344473bca"
+    },
+    {
+      "path": "Resources/Raw/school-sync-actions.js",
+      "bytes": 9855,
+      "sha256": "6c983bb452c65b91d20df5e2dae2feddcc3106e9da54acc101b8b5c47bb9bae4"
+    },
+    {
+      "path": "Resources/Raw/school-sync-center.css",
+      "bytes": 12049,
+      "sha256": "6979fffe4ae799d4b08db82404de2ee47f6b08439eeb8a923a2f9808ca71ff59"
+    },
+    {
+      "path": "Resources/Raw/school-sync-center.js",
+      "bytes": 84888,
+      "sha256": "81759f48a511590cc155d82c191f98c64d5b7c4099eabc09ef753a9d1b627b52"
+    },
+    {
+      "path": "Resources/Raw/scoped-delta349.js",
+      "bytes": 1624,
+      "sha256": "8cf41c4377ffe02f0505715681ca78cd1761073007f9c05a0e7cacbc57c6ba98"
+    },
+    {
+      "path": "Resources/Raw/search-stability292.js",
+      "bytes": 5936,
+      "sha256": "e42eb4b732b2fb46255da5243017aed0e45e3d96ae8bf19074ab822ba9d4728a"
+    },
+    {
+      "path": "Resources/Raw/security-policy-v40.js",
+      "bytes": 1377,
+      "sha256": "087184340a30a728d041f0037c930cf7c2e3d7032dca582ea45b4c63f03a598b"
+    },
+    {
+      "path": "Resources/Raw/security.js",
+      "bytes": 3935,
+      "sha256": "a9fe35980c928cb347e217e1d63fce9f2ebed578c05451393ebf3e54e103ad66"
+    },
+    {
+      "path": "Resources/Raw/session-actions-v30.js",
+      "bytes": 753,
+      "sha256": "ac7df82c818797ae238a1ba3206b5a32f815dd5850f99fb9fdcd12d29a160ccc"
+    },
+    {
+      "path": "Resources/Raw/session-continuity250.js",
+      "bytes": 4938,
+      "sha256": "85c3ee7d92ec7773b04a52d0f48aac3d317694f485eb9bf64d4a167cd8a3e198"
+    },
+    {
+      "path": "Resources/Raw/session-top-cleanup-v40.js",
+      "bytes": 656,
+      "sha256": "8655c073f6fc1ec6044739b2865baa7926e1d34bbb4012b4ca3053b7f10c6b25"
+    },
+    {
+      "path": "Resources/Raw/signed-school-license413-core.js",
+      "bytes": 6621,
+      "sha256": "d372ef7a1b3608a6a4dd10339a2995f534081b2b112a14d82569e52ee7759997"
+    },
+    {
+      "path": "Resources/Raw/staff-attendance-v56-core.js",
+      "bytes": 6231,
+      "sha256": "19dbe1e6338da5d0377ea0da1960e4136ef77e5d3191f9fde8a59f111f3bf082"
+    },
+    {
+      "path": "Resources/Raw/staff-attendance-v56.js",
+      "bytes": 18501,
+      "sha256": "0331d435f16bdb0f736f0200ff739077c4568141477332aaeadabeb1caef7ab4"
+    },
+    {
+      "path": "Resources/Raw/staff-day-actions.js",
+      "bytes": 8087,
+      "sha256": "53b0a46699543ceea02f88080111f89e02e3318415883e0ca45dc62068ac167a"
+    },
+    {
+      "path": "Resources/Raw/staff-device406-core.js",
+      "bytes": 14093,
+      "sha256": "f7cec3106c3c73723ffc5e0e07edd4f18151eced6ce2c9fa9b67d5c7e9302a43"
+    },
+    {
+      "path": "Resources/Raw/staff-device406.js",
+      "bytes": 11900,
+      "sha256": "7e8723eca7c9854a6e41fc1db561fa1d142405ac7b84da42bb95bff91c24e657"
+    },
+    {
+      "path": "Resources/Raw/staff-record-form.js",
+      "bytes": 14238,
+      "sha256": "9caba1faf5021f5f7540b490b98b64dc07eac97c6430a56864691b4be31e2031"
+    },
+    {
+      "path": "Resources/Raw/student-attachments292-core.js",
+      "bytes": 34937,
+      "sha256": "05df465495b4aa77e730d533a967885850667ebd1f466d3481df33d3428750e3"
+    },
+    {
+      "path": "Resources/Raw/student-attachments292.js",
+      "bytes": 28987,
+      "sha256": "8530f8c7f2b9595322c53df10bb113b74f754181b18306fe50d4504244a65011"
+    },
+    {
+      "path": "Resources/Raw/student-consistency.js",
+      "bytes": 14484,
+      "sha256": "c4918e92e56650a249b7e00422aa76b5698caec1168e6889c94954bf05b774fc"
+    },
+    {
+      "path": "Resources/Raw/student-files.js",
+      "bytes": 9104,
+      "sha256": "f7ec62e75c0b5d69b093c31ef2f3c4730861a44a8c927be464134fea2e5aa994"
+    },
+    {
+      "path": "Resources/Raw/student-identity-core.js",
+      "bytes": 5118,
+      "sha256": "0faadc9cbdb9435be601f0c34d4a856d91ab5bf42322babb0b41a16fb52bda50"
+    },
+    {
+      "path": "Resources/Raw/student-import-core.js",
+      "bytes": 16204,
+      "sha256": "5f18ddc0f5a0f5312407a97631a4fb87ffd578b8c1fe86e7141d8237aac90661"
+    },
+    {
+      "path": "Resources/Raw/student-import.js",
+      "bytes": 13096,
+      "sha256": "2a5ad3336bf1bf317e6468aea747016b0befc306871191756bde4886748e63ea"
+    },
+    {
+      "path": "Resources/Raw/student-invoice-entry-v42.js",
+      "bytes": 284,
+      "sha256": "d6fac223957ee7e4cf4f7c989fc8f0a769fd4e41af0d795e726310458bf5ff87"
+    },
+    {
+      "path": "Resources/Raw/student-invoice-live-redesign.css",
+      "bytes": 12169,
+      "sha256": "2ebced794378d86af909285fc0174bce1c050aa4c6d36504aa791934b377733a"
+    },
+    {
+      "path": "Resources/Raw/student-invoice-live-redesign.js",
+      "bytes": 9607,
+      "sha256": "c490035a83019373dedbfee5d571a6bc8edfba1a05b7a07a3d904497f50e8862"
+    },
+    {
+      "path": "Resources/Raw/student-invoice-total-v43.js",
+      "bytes": 3442,
+      "sha256": "7f9e58c2b44443288d88551a0d74fbffae962f5befa210e10a5d5671227363e6"
+    },
+    {
+      "path": "Resources/Raw/student-invoice-unified-v47.js",
+      "bytes": 6113,
+      "sha256": "6097d25556f5dfc955613d01b6bb0a4b18eb10d263fd052cb5bdcdd725b391d4"
+    },
+    {
+      "path": "Resources/Raw/student-management292-core.js",
+      "bytes": 69928,
+      "sha256": "fdbf609eb1882f592114eadc6bd742537c0567afa48be2447e3dcec6c1a2d1e3"
+    },
+    {
+      "path": "Resources/Raw/student-management292.css",
+      "bytes": 11200,
+      "sha256": "50b418406be6ba50a7cf33aaea0806a0257c0b717911c2385b6623680a735541"
+    },
+    {
+      "path": "Resources/Raw/student-management292.js",
+      "bytes": 99160,
+      "sha256": "cb0c73e06d44e83a37fbe37453cfffc75d940beb3863452e63cf766041627aea"
+    },
+    {
+      "path": "Resources/Raw/student-photo-editor.css",
+      "bytes": 1448,
+      "sha256": "244110d3996693ec9d8c21964f9f0cf628b306ce1bcfe1c8577bf6e487efacc1"
+    },
+    {
+      "path": "Resources/Raw/student-photo-editor.js",
+      "bytes": 4357,
+      "sha256": "b35979c7d51c022617cc39575e9b27250b5daa8c00d7f770451b2561a675822d"
+    },
+    {
+      "path": "Resources/Raw/student-registration-search-core.js",
+      "bytes": 2150,
+      "sha256": "78bab0c85fa68c65a6d495513c293642dda1d07051bb2cf13ed7ba877cd00bb7"
+    },
+    {
+      "path": "Resources/Raw/student-wallet-card.js",
+      "bytes": 12550,
+      "sha256": "b263aaf2b23064caba52031d87ca2d12d48a9aa0f3f18550cde7574c7ba4b9f2"
+    },
+    {
+      "path": "Resources/Raw/study-types250.js",
+      "bytes": 8106,
+      "sha256": "2d832809dee6bfb3bc6993beb93321d10157673b82b6cc5e1f91805ebbcf281e"
+    },
+    {
+      "path": "Resources/Raw/sync-ack317.js",
+      "bytes": 206126,
+      "sha256": "6d512c3c1c09ac17771934cbb07eaa336ac86728029da8766fc0a6b1cbefca80"
+    },
+    {
+      "path": "Resources/Raw/sync-conflict-ui.js",
+      "bytes": 5748,
+      "sha256": "88cefa33792ff646f03e60d1de5f02632f01cae92caf1894656c40819107cd3b"
+    },
+    {
+      "path": "Resources/Raw/sync-conflict305-core.js",
+      "bytes": 5657,
+      "sha256": "efed33197846f74f8c0e322252a0fd3835a51de3500d5fa7f713901a56fbd7bb"
+    },
+    {
+      "path": "Resources/Raw/sync-endpoint.js",
+      "bytes": 3384,
+      "sha256": "a90df8fe007051d0d30e7fc83a849f52b05aa0cbbd8d5b6d9d4811c34366713f"
+    },
+    {
+      "path": "Resources/Raw/sync-identity-actions.js",
+      "bytes": 20653,
+      "sha256": "f48a2b874e2f52e55790698a1627c2b1073b0ab84e67d447ede72f667b7260e2"
+    },
+    {
+      "path": "Resources/Raw/sync-issue415-core.js",
+      "bytes": 20588,
+      "sha256": "f7c3103f2dcba2531b39d712d41d88e421f5148d7ce1f891077887c4da4450d0"
+    },
+    {
+      "path": "Resources/Raw/sync-merge.js",
+      "bytes": 25039,
+      "sha256": "3b4c482c1002ffcc14968225a003875e5a0368ce4cabf0c94591e04bc5577ef0"
+    },
+    {
+      "path": "Resources/Raw/sync-profile-core.js",
+      "bytes": 7620,
+      "sha256": "2c52eee6bd9d8d80308d5156a2b5d5252edc35e2c9a5b5df6726e25f78259df4"
+    },
+    {
+      "path": "Resources/Raw/sync-provider-core412.js",
+      "bytes": 7197,
+      "sha256": "759fa39bc7e9842f880fec256e8662956d018f39ad37bb3e00358014ac482157"
+    },
+    {
+      "path": "Resources/Raw/sync-stability292.js",
+      "bytes": 4724,
+      "sha256": "3f103d6bb9c8f78b2758d85c74886b5d1a41148b5b9422d1acd7e34314e01e51"
+    },
+    {
+      "path": "Resources/Raw/sync-v2-client.js",
+      "bytes": 11580,
+      "sha256": "ee112074ce74e69bd36679596b957de70914d73d396d142e172fd15372b41f6d"
+    },
+    {
+      "path": "Resources/Raw/synced-view-refresh-248.js",
+      "bytes": 1772,
+      "sha256": "8e0bb71c6a142acb895ad2cb00a6383f5885afe0b8353d265ba4302f9a534e38"
+    },
+    {
+      "path": "Resources/Raw/tables.css",
+      "bytes": 4504,
+      "sha256": "f5feecae4797f6d6eab9cc9b20e0220a532d5e440647c2ed29781bdb910ece05"
+    },
+    {
+      "path": "Resources/Raw/tables.js",
+      "bytes": 5335,
+      "sha256": "b9ad214ed259f50579d35307c87ed12a5c0c1e66b93dbc4b3417f9b08705a9a8"
+    },
+    {
+      "path": "Resources/Raw/teacher-daily-prep-v64.css",
+      "bytes": 10677,
+      "sha256": "deecc18315ab2eef588e77c6764245516120bd4b2102f6158ea58efac1ff916c"
+    },
+    {
+      "path": "Resources/Raw/teacher-daily-prep-v64.js",
+      "bytes": 24748,
+      "sha256": "37b39be887ab955c5045f24ca0e4fbe2a3ea1db0384be12a7e4a220e95305da7"
+    },
+    {
+      "path": "Resources/Raw/teacher-grade-entry326.css",
+      "bytes": 6255,
+      "sha256": "e4369c1c23281ac0acac8431717bb16085a684e6fd0ea9142199c186c62e0d2d"
+    },
+    {
+      "path": "Resources/Raw/teacher-grade-entry326.js",
+      "bytes": 39210,
+      "sha256": "8b389900fa93d44441cf99939ef39754940eeac8f48a6f06fcbd919e18cae1cb"
+    },
+    {
+      "path": "Resources/Raw/teacher-home-core.js",
+      "bytes": 4341,
+      "sha256": "3b8d1825585f462440caa64b0e6c1314e75a4f2ceaa56b2ab583885f89cdd123"
+    },
+    {
+      "path": "Resources/Raw/teacher-homework-scores.js",
+      "bytes": 11114,
+      "sha256": "e41fe831a338ce420275f439edf0eada12db2ef68606cfc2a8b251ff4f3e56e3"
+    },
+    {
+      "path": "Resources/Raw/teacher-inline-services-v42.js",
+      "bytes": 10035,
+      "sha256": "c8c6f51f85be9cbbce353f573206e3196c3602db499da8c00d3370d475829c52"
+    },
+    {
+      "path": "Resources/Raw/teacher-portal-tabs.js",
+      "bytes": 11454,
+      "sha256": "7d7c54442f2a415edfaeb990018f4ed14df62d17d03cf134c0af661562498669"
+    },
+    {
+      "path": "Resources/Raw/teacher-publishing-core.js",
+      "bytes": 13134,
+      "sha256": "4b9b395e8ee51d4c03731273c5f688f3ff60fd1d41be4d3b0c6062ac126c3ca0"
+    },
+    {
+      "path": "Resources/Raw/teacher-salary-v30.js",
+      "bytes": 17847,
+      "sha256": "ad2e28fae2b2821a57380510ccb63f28f5c296cef0cf05b2f2a60523dfad0f0a"
+    },
+    {
+      "path": "Resources/Raw/teacher-tools.js",
+      "bytes": 17727,
+      "sha256": "3fcb0b4864836ca8b1ca0a5f8b9dd9ef26da089d6fbff051b57a7b9d58f55c52"
+    },
+    {
+      "path": "Resources/Raw/teacher-workflow-v67.css",
+      "bytes": 5046,
+      "sha256": "eae64af782687215275d1a5e7e43a873e8cd476711184d03cd503f035780728e"
+    },
+    {
+      "path": "Resources/Raw/teacher-workflow-v67.js",
+      "bytes": 29941,
+      "sha256": "7ff9b769587e98bc5b4bbbf66ec2e50acad00e7776a76b154d1e5f0734200f34"
+    },
+    {
+      "path": "Resources/Raw/touch-compact-248.css",
+      "bytes": 9975,
+      "sha256": "a217ee7d5c13a11c7ce11e430447d96a8656d632dcbdde6757d3e3c46d35b6c4"
+    },
+    {
+      "path": "Resources/Raw/touch-compact-248.js",
+      "bytes": 2023,
+      "sha256": "14535bcc2dea5a6fa0bb78c49d20daa95f60d0669ee161e416a4235f88a69352"
+    },
+    {
+      "path": "Resources/Raw/touch-scroll-anywhere.js",
+      "bytes": 2924,
+      "sha256": "c4417d3fb4042a051932246065ebc77b95315c2fcde046bec0f8c48560251b7d"
+    },
+    {
+      "path": "Resources/Raw/transport-billing.js",
+      "bytes": 6074,
+      "sha256": "ec21a05b93da0adeb7dacc9cb49d706c6e14ae6fe9b2bd4dfd67f05c9b7a6ee6"
+    },
+    {
+      "path": "Resources/Raw/transport-management292-core.js",
+      "bytes": 95243,
+      "sha256": "1ecfe16707b97c70bed8fc97747216b647058de2b8845083464c8d2481f6026e"
+    },
+    {
+      "path": "Resources/Raw/transport-management292.css",
+      "bytes": 5549,
+      "sha256": "57b8a17500dd7c2141fb386d6e3bb57e3f40c7c20239aef43d24399ddf65b2c5"
+    },
+    {
+      "path": "Resources/Raw/transport-management292.js",
+      "bytes": 57372,
+      "sha256": "fe1ed4f10cbd8555e1f2df0f3b0ee8690f4c5f8013ba6350a740a42ef65e1f14"
+    },
+    {
+      "path": "Resources/Raw/transport-select-v31.js",
+      "bytes": 2148,
+      "sha256": "efe829321180fed0598a7719b82f11aaa7b9af2b07838bd8f7f105c3798a60ac"
+    },
+    {
+      "path": "Resources/Raw/ui-cleanup250.js",
+      "bytes": 1138,
+      "sha256": "ed2c1bb6b5029a653c94bf53437b51b30f20dbbdb901e4502bb45fd4ecbf54f1"
+    },
+    {
+      "path": "Resources/Raw/ui-density308.css",
+      "bytes": 10653,
+      "sha256": "769cbfc49ade2233ab8a81ba38bee395fc9b966c573a9b3824090599bde3124d"
+    },
+    {
+      "path": "Resources/Raw/ui-polish.css",
+      "bytes": 11013,
+      "sha256": "2bf34ca40a12a0a2ac34fa3e504860795a19f1dbd28a894efcf2d47eb268726b"
+    },
+    {
+      "path": "Resources/Raw/ui-recovery292.js",
+      "bytes": 3563,
+      "sha256": "df653cf0dfb7e8f3caa0f53e65c1a18635f369a774baf43575b0a9a834c659ca"
+    },
+    {
+      "path": "Resources/Raw/ui/books.png",
+      "bytes": 34480,
+      "sha256": "609fd181580ac9f4dbf0c5ca14366b932f081a73b74dbe32454a2de2606cb877"
+    },
+    {
+      "path": "Resources/Raw/ui/bus.png",
+      "bytes": 90878,
+      "sha256": "d43e4ff30585c5b1a2bade60f72b470a02972001ca73fdd727fe21b8dd2e35c9"
+    },
+    {
+      "path": "Resources/Raw/ui/school.png",
+      "bytes": 93434,
+      "sha256": "d7a23e56c013c1cee34efbb0e533e89c3eec8860e6c0e625b2b55622da470d58"
+    },
+    {
+      "path": "Resources/Raw/update-notice250.js",
+      "bytes": 2477,
+      "sha256": "dbf716941e5e28f36a0d13b1da8ba9c27ccfa73551a2954948e89121dc05b335"
+    },
+    {
+      "path": "Resources/Raw/usability250.js",
+      "bytes": 4359,
+      "sha256": "d074ef34b428f2814c4a107128b5facd9b1fd11b2007257271b5661e98039c22"
+    },
+    {
+      "path": "Resources/Raw/v55-system.css",
+      "bytes": 6046,
+      "sha256": "7615222e453ba81b231731cbfb43ceb3bb428c224f8215292de991f18cf75524"
+    },
+    {
+      "path": "Resources/Raw/v56-system.css",
+      "bytes": 9438,
+      "sha256": "663c1c44cb6cef7f66fba201278a99a5e825261132b85cf3fd954e647ce66f82"
+    },
+    {
+      "path": "Resources/Raw/v57-final.css",
+      "bytes": 2298,
+      "sha256": "7b9ea3f63de8973f66ab4cdd6aca94bf8c8b95778d44587b6cbfc186a73acf67"
+    },
+    {
+      "path": "Resources/Raw/v60-core.js",
+      "bytes": 44296,
+      "sha256": "3e9d7e652533fdcb731347537ca5a70870bd2fe14e22ed978e7faff6e2868463"
+    },
+    {
+      "path": "Resources/Raw/v60-system.css",
+      "bytes": 6760,
+      "sha256": "491751940ac900a57b04381a58c17575c3fddeb9c8b8e35074db251d8bda6e40"
+    },
+    {
+      "path": "Resources/Raw/v60-system.js",
+      "bytes": 63217,
+      "sha256": "a37e3ea46c90530eba9773860d951f368c3b11afd46daf1cf236543e326f7ab5"
+    },
+    {
+      "path": "Resources/Raw/v61-core.js",
+      "bytes": 3536,
+      "sha256": "21bb625f65519c031330bc41044a350e7ca1f0dd02a1aca56420c99b6fe4023a"
+    },
+    {
+      "path": "Resources/Raw/v61-operational-fixes.css",
+      "bytes": 2211,
+      "sha256": "716db5642eee04058ea6e7553dc15053873bd5b41cb1c8c1af9c8bcd678c69c0"
+    },
+    {
+      "path": "Resources/Raw/v61-operational-fixes.js",
+      "bytes": 26734,
+      "sha256": "03f6a1801fda72598b027ce4a840022a1d5df5d3f44a2fdddbb6a6ff9dfcd0f9"
+    },
+    {
+      "path": "Resources/Raw/v62-report-design.css",
+      "bytes": 10685,
+      "sha256": "08d053fec5826165c1d5bc28acd51416872561fedf3ac6a081fd16aadf68d2a9"
+    },
+    {
+      "path": "Resources/Raw/v62-report-design.js",
+      "bytes": 4970,
+      "sha256": "d463e6c13924772518054802d3b8ec0be006ebef51fb1450711db1bb9cff05ce"
+    },
+    {
+      "path": "Resources/Raw/v63-report-layout.js",
+      "bytes": 711,
+      "sha256": "a840fb7b45cb64de7c4426d44cf59949ce132523509b5911cbaa7538e4e7c2e0"
+    },
+    {
+      "path": "Resources/Raw/v72-ui-fixes.css",
+      "bytes": 1176,
+      "sha256": "f637b2a4d207d2f947b55495a92cbcc9c5360ee06d574e2f9409348c1dc1c640"
+    },
+    {
+      "path": "Resources/Raw/viewport250.js",
+      "bytes": 3265,
+      "sha256": "e20d8ecfcad0f6701fbeadd8a410cf982a3e0098b92077c3adf33f80f615c8ef"
+    },
+    {
+      "path": "Resources/Raw/workflow.js",
+      "bytes": 22674,
+      "sha256": "168f156509d9836eb6010c3b409f4f32482707a9ab42964b83d3c8c4df74b849"
+    },
+    {
+      "path": "Resources/Raw/workspace-core.js",
+      "bytes": 18978,
+      "sha256": "305b9ca47e8a727a5bd5a062afd2bd2ce1094d3c1c8f7bd46886838d16bac31c"
+    },
+    {
+      "path": "Resources/Raw/workspace.css",
+      "bytes": 73997,
+      "sha256": "e8e68c3c6d2be77a2c3fd77ad320fa5c99d3a9e68957dc2899b19ac2a67823f7"
+    },
+    {
+      "path": "Resources/Raw/workspace.js",
+      "bytes": 76358,
+      "sha256": "b5fa5ffaaa0b5acf1c4f7ac8970699041f031d2faf4a726ef642d8514735b918"
+    },
+    {
+      "path": "Resources/Raw/year-closing292-core.js",
+      "bytes": 67285,
+      "sha256": "9c3059fdfe025d01c219163ebaef78e1f0c50c4e5f617ebcad8be2f00e67b28a"
+    },
+    {
+      "path": "Resources/Raw/year-closing292.css",
+      "bytes": 2915,
+      "sha256": "5c977a7ddaa56279a4bdc775534258b5427fb6859f4a70dceddd9e9156ee34a4"
+    },
+    {
+      "path": "Resources/Raw/year-closing292.js",
+      "bytes": 44034,
+      "sha256": "8d3a5edc3317f2a277bec057dacee9e4a6fb03457776957fc63e2e53ea490ff8"
+    },
+    {
+      "path": "Resources/Raw/year-registration292.js",
+      "bytes": 94477,
+      "sha256": "7b110c11fac23286ce252816a0599d6d9ad3988ddb12e198b59f042d725790b4"
+    },
+    {
+      "path": "Resources/Raw/year-reset283.js",
+      "bytes": 4861,
+      "sha256": "e0b53a299ff3918bfa89b0b959c9180d59e498bc2320441ad85bc3ba867f7996"
+    },
+    {
+      "path": "Resources/xml/network_security_config.xml",
+      "bytes": 244,
+      "sha256": "f1b8fdc79ce3f5d595785b37bd0813f029bfd9a6ad2998d65d474e995e8ce95c"
+    },
+    {
+      "path": "SchoolAppApproval481.cs",
+      "bytes": 8526,
+      "sha256": "b572f8303b74dfa3204b5bccca3218d6545b78382ca62d84f236a054e0152ec0"
+    },
+    {
+      "path": "SchoolApplicationApprovalBridge481.cs",
+      "bytes": 8470,
+      "sha256": "b591c0658dcde24a4d5ffde40f40ef5edae27c61c036629664b7a6147fd6d9c9"
+    },
+    {
+      "path": "SchoolApplicationApprovalView481.cs",
+      "bytes": 6068,
+      "sha256": "f1a34c18a372318e930c4a948a71041c01aab26c2fc9f9a796b75808c15db683"
+    },
+    {
+      "path": "SchoolApplicationAuthorization481.cs",
+      "bytes": 8966,
+      "sha256": "40361aaeb2c564fa72694370d45cb0c81c0b4cf5f3aa0fd371f0d7d1cc2bb762"
+    },
+    {
+      "path": "SchoolDataBinding476.cs",
+      "bytes": 38982,
+      "sha256": "208a2563cdc04b6e175018d32918715d22caf757616d0cd7769ca85cc8259b95"
+    },
+    {
+      "path": "SchoolDataBinding481.cs",
+      "bytes": 5493,
+      "sha256": "ab8c469642c1612b044c62daae0e581ebf916bbe39855e7104960e0bdc290639"
+    },
+    {
+      "path": "SchoolDeviceApprovalView476.cs",
+      "bytes": 5250,
+      "sha256": "29a85bf1f6daf4f820f816c14662467bf40df2c28079b00c3892402988a9a359"
+    },
+    {
+      "path": "SchoolDeviceGrant476.cs",
+      "bytes": 8631,
+      "sha256": "ec32a8ecded998bc14e38f8dce5cf57168e71bc1b52cc3f25391585e5332c662"
+    },
+    {
+      "path": "SchoolDirectory449.cs",
+      "bytes": 12197,
+      "sha256": "28010bdc7dbd9edb6892d090b8d6e267e8524e7260584d2825a790fb03cfd8fb"
+    },
+    {
+      "path": "SchoolDirectoryAuthority449.cs",
+      "bytes": 518,
+      "sha256": "ba6b9e593384927c56ec70927f50599af7497a60e179c803f84d159949301ae6"
+    },
+    {
+      "path": "SchoolFirstConnection459.cs",
+      "bytes": 12185,
+      "sha256": "65a73580af03bd4476d6af5e97e92bdab407161d5d9b217bffd5747d73da9760"
+    },
+    {
+      "path": "SchoolHostAuthorization476.cs",
+      "bytes": 21745,
+      "sha256": "c30414cf61b5b33d741bf8bb57846084354aed61b26437ed1e105208e613723a"
+    },
+    {
+      "path": "SchoolHostRoute492.cs",
+      "bytes": 13055,
+      "sha256": "951994573ea2957d470c6e1d4fb2c3e5f8e70f1945c0bb2960aa17018091ff02"
+    },
+    {
+      "path": "SchoolHostRouteAuthorization492.cs",
+      "bytes": 3399,
+      "sha256": "009a05fb36c924c64c3a76bc8bb0813a6d450c16246c295d9cb68f9cf8c8e166"
+    },
+    {
+      "path": "SchoolInstallationProof476.cs",
+      "bytes": 10044,
+      "sha256": "495295452b1e781d04145c8c46d46be45aa77b5d1d711d58f85b6c0f0a6c19df"
+    },
+    {
+      "path": "SchoolInstanceLease415.cs",
+      "bytes": 921,
+      "sha256": "60796d67df2b78225efb844f6d5da73fd2ed0f28834a1180e8a5f1cb8283d23b"
+    },
+    {
+      "path": "SchoolLicenseClock476.cs",
+      "bytes": 1312,
+      "sha256": "fbab0969e6e1a45a09fd796caf27ae0665159e370813db03491baad1b0305ff0"
+    },
+    {
+      "path": "SchoolLicenseClockRepair476.cs",
+      "bytes": 4530,
+      "sha256": "4c89542c04f2fd70a22be0d58c78829f574a552c036a873b120214e4675a8535"
+    },
+    {
+      "path": "SchoolLoginCard462.cs",
+      "bytes": 5530,
+      "sha256": "98907772463942792eda842c772a0a54fa8ec9cdb96ff486d771679d16602f86"
+    },
+    {
+      "path": "SchoolManagement.Mobile.csproj",
+      "bytes": 8249,
+      "sha256": "46c7fee7f37d09a34a33375311f6076fd5042f2751b1eb51a046ddc97fda3e4b"
+    },
+    {
+      "path": "SchoolManagerTrust499.cs",
+      "bytes": 4304,
+      "sha256": "80f0ffa5e8b986b59993c5b97451d9a601731e41b066a947cdf99e599667d32f"
+    },
+    {
+      "path": "SchoolNativeSaveCodec335.cs",
+      "bytes": 2540,
+      "sha256": "1cac7e2ff8fc8881f8c23db7066a6df1193676dd7908fd3ae75446fe6f8de4de"
+    },
+    {
+      "path": "SchoolPrintLayout.cs",
+      "bytes": 858,
+      "sha256": "38e7a6d3a58b9eb544e180d8154ea4567b752006a224d543d0e169d619aa2dd3"
+    },
+    {
+      "path": "SchoolProvisioning449.cs",
+      "bytes": 7823,
+      "sha256": "b9c823059d10b8e26f924dd936e10aa30a9c62d941b9d6b8ce0333c0b1841b85"
+    },
+    {
+      "path": "SchoolQaHttpRelay326.cs",
+      "bytes": 9795,
+      "sha256": "4155e4a637d45ec3eb308914fdf1140442531f5a5e9a56fc36db5bf4f22de629"
+    },
+    {
+      "path": "SchoolQaIsolation326.cs",
+      "bytes": 254,
+      "sha256": "a49181b3e0e8dd7bada6a8adc2d3b1afb89471358fdeb972699ccd2b438b3567"
+    },
+    {
+      "path": "SchoolRouteAttestation449.cs",
+      "bytes": 17196,
+      "sha256": "cb70e126f075d310fa2d1859299c34535828e8d19eaaa58aad4da93eb3f9ba50"
+    },
+    {
+      "path": "SchoolRouteRefresh450.cs",
+      "bytes": 7140,
+      "sha256": "751eb31619834e0ff69a8693af012983051080fba24a9d2e7711f2466262abb9"
+    },
+    {
+      "path": "SchoolSignedGrant417.cs",
+      "bytes": 5575,
+      "sha256": "27bfdb8b94f04bacf7e5b2506c6a087a43a9cf5ac9efb22ee9be2a4946486fbe"
+    },
+    {
+      "path": "SchoolSqliteQuery326.cs",
+      "bytes": 76331,
+      "sha256": "5f24ea31d5ce4d004c855308be828918b1bcf69374bf13b3cfa14234ddc19eb8"
+    },
+    {
+      "path": "SchoolSqliteSyncOutbox.cs",
+      "bytes": 25340,
+      "sha256": "9a5b2a9f44298f3c9062500d6c2af755012651eec89f0c0cf332877716925d8d"
+    },
+    {
+      "path": "SchoolSqliteWorkspaceStore.Backup403.cs",
+      "bytes": 3959,
+      "sha256": "de81faefcfee295122b2a40c42fc5676fe0f256976e17be214cb95b61f85d520"
+    },
+    {
+      "path": "SchoolSqliteWorkspaceStore.Parts403.cs",
+      "bytes": 19361,
+      "sha256": "8b4ae13ec7ef0665af89161d116c8e83bab66fe41c02e8426bdb22bb69e1ed16"
+    },
+    {
+      "path": "SchoolSqliteWorkspaceStore.Startup447.cs",
+      "bytes": 8371,
+      "sha256": "d2b788d96b6807912c20aaafa7aa9e0982490060f12b1dac4099d4fe419e1c3c"
+    },
+    {
+      "path": "SchoolSqliteWorkspaceStore.cs",
+      "bytes": 71121,
+      "sha256": "b1e13d91b075a4f5d043391a07d1c505ebd87f9f54ce8588b3a7045eb8091b73"
+    },
+    {
+      "path": "SchoolStorage.cs",
+      "bytes": 3676,
+      "sha256": "2bd64e1ad85cd346cb63df3dcd22fc294653e4299e7cc42ca48c4f5639777430"
+    },
+    {
+      "path": "SchoolWebView.cs",
+      "bytes": 431,
+      "sha256": "e235e8578fadce8f28ab8c082c15381b1db598354bb768ed306ba867174ba44e"
+    },
+    {
+      "path": "ServerV2/SchoolManagement.SyncApi/BusinessRules/native-api337-administration451.js",
+      "bytes": 17313,
+      "sha256": "2d2acb93401282e3279634c708ea3ebae298839d2e39ca6b7161fc59bfe67df2"
+    },
+    {
+      "path": "ServerV2/SchoolManagement.SyncApi/BusinessRules/native-api337-attachments454.js",
+      "bytes": 17389,
+      "sha256": "ec93f43396fb6c487aabb88cd1ac8ef456b381cdc72b2eb85b6f1ae728526455"
+    },
+    {
+      "path": "ServerV2/SchoolManagement.SyncApi/BusinessRules/native-api337-books.js",
+      "bytes": 13077,
+      "sha256": "e16fb29b2865117760935db9d07fb6a31d4f246036ab8018eecc9a1c31972f2e"
+    },
+    {
+      "path": "ServerV2/SchoolManagement.SyncApi/BusinessRules/native-api337-financial.js",
+      "bytes": 75890,
+      "sha256": "8bfb340bb63defc2757c59455f6286895d245d0b4cc7562ed3136e81b324fcd9"
+    },
+    {
+      "path": "ServerV2/SchoolManagement.SyncApi/BusinessRules/native-api337-gender.js",
+      "bytes": 10947,
+      "sha256": "c269b31501c51a6d33ec5c3236b7812bd0648fcd4888be2a9cfd6c1cd80a52c7"
+    },
+    {
+      "path": "ServerV2/SchoolManagement.SyncApi/BusinessRules/native-api337-historical452.js",
+      "bytes": 8847,
+      "sha256": "d6b651899d60c05c87270dd473a11aa38d4dfb588f9705725bb04d47839c0297"
+    },
+    {
+      "path": "ServerV2/SchoolManagement.SyncApi/BusinessRules/native-api337-infrastructure.js",
+      "bytes": 49147,
+      "sha256": "68968f0bc0c9f7dbf3f87bb4a865d51bd03fb6e760a44e8bffe435e9248113bc"
+    },
+    {
+      "path": "ServerV2/SchoolManagement.SyncApi/BusinessRules/native-api337-inventory463.js",
+      "bytes": 22797,
+      "sha256": "ba8e0444f41e1764a6e5c1195b97f3ab554305a13a82ac1e4fb26c53fe82a659"
+    },
+    {
+      "path": "ServerV2/SchoolManagement.SyncApi/BusinessRules/native-api337-metadata.js",
+      "bytes": 58672,
+      "sha256": "a4df68984b558cc0055660a12fe7e8da4b9ebf6692a75f151012b06dbf207bf6"
+    },
+    {
+      "path": "ServerV2/SchoolManagement.SyncApi/BusinessRules/native-api337-office.js",
+      "bytes": 44595,
+      "sha256": "219df40da5777a2181468f8a7b6896bb36131d428e2cccade22a50d53dba72da"
+    },
+    {
+      "path": "ServerV2/SchoolManagement.SyncApi/BusinessRules/native-api337-registration.js",
+      "bytes": 24038,
+      "sha256": "11db03e567a75715ef5d9691ee9c727aacd295494398f1a60e5d7cad4573d460"
+    },
+    {
+      "path": "ServerV2/SchoolManagement.SyncApi/BusinessRules/native-api337-rules.js",
+      "bytes": 70348,
+      "sha256": "0acc3c04713de78a070bb7e92a552349fbfe537db38da9fd4b34047042f32b3e"
+    },
+    {
+      "path": "ServerV2/SchoolManagement.SyncApi/BusinessRules/native-api337-transport.js",
+      "bytes": 24928,
+      "sha256": "eb647cb1a173ca7b0b498bc99cf95215a3108a3e2254ad05bb88aecef5668c11"
+    },
+    {
+      "path": "ServerV2/SchoolManagement.SyncApi/BusinessRules/native-api337-year-create.js",
+      "bytes": 35419,
+      "sha256": "8faeaae30aa92577684a1d74a8af1a6f5a1ff766d2f233253ad9acb0f684d31b"
+    },
+    {
+      "path": "ServerV2/SchoolManagement.SyncApi/BusinessRules/native-api337-years.js",
+      "bytes": 20783,
+      "sha256": "85f5f8f7ed5f69d7f1cbc3562f6de36aa89271aaec9a2849051161856e00c14b"
+    },
+    {
+      "path": "ServerV2/SchoolManagement.SyncApi/BusinessRules/native-api361-payments.js",
+      "bytes": 6962,
+      "sha256": "63de9e55fefbc4000fa513fe89d43bd151d1c8060968373430742e14299b6ca4"
+    },
+    {
+      "path": "ServerV2/SchoolManagement.SyncApi/BusinessRules/native-api362-portal.js",
+      "bytes": 64657,
+      "sha256": "4da523f7d28c900764ab1ed928bf5750df4959a4eed93dce8c601c560d8cf40e"
+    },
+    {
+      "path": "ServerV2/SchoolManagement.SyncApi/BusinessRules/native-api406-staff.js",
+      "bytes": 15506,
+      "sha256": "a995df1a8dbf21ee63d4f3753e68bb8f23dd7f7984a4cd247eb52ed83e795e8e"
+    },
+    {
+      "path": "ServerV2/SchoolManagement.SyncApi/BusinessRules/native-api445-financial-management.js",
+      "bytes": 13788,
+      "sha256": "600e54810c5abb9b6b236524bd2fe930bfa031b470154821c7c555d6b7c9b72e"
+    },
+    {
+      "path": "ServerV2/SchoolManagement.SyncApi/Contracts/SyncContracts.cs",
+      "bytes": 3190,
+      "sha256": "8979ffc5f46d77acd411d537602b180a50d6c22aaee07ffd90ed9a598de2189e"
+    },
+    {
+      "path": "ServerV2/SchoolManagement.SyncApi/HostedSql/008_hosted_invites489.sql",
+      "bytes": 1209,
+      "sha256": "9813e94c0293fa39ba170a815e05524123cf5103cea38b22d7c25e53c6bd674d"
+    },
+    {
+      "path": "ServerV2/SchoolManagement.SyncApi/Infrastructure/ApiErrors.cs",
+      "bytes": 309,
+      "sha256": "9c2eea82b69cb5c10953251145685092e0cb057f245ed99d49b189aea7cdc522"
+    },
+    {
+      "path": "ServerV2/SchoolManagement.SyncApi/Infrastructure/Database.cs",
+      "bytes": 3537,
+      "sha256": "2eacbd1b6e70f8ec8f5f38253bf3320b76855388b1ccc6a3e0f1cdc664ef14d9"
+    },
+    {
+      "path": "ServerV2/SchoolManagement.SyncApi/Infrastructure/Hashing.cs",
+      "bytes": 3661,
+      "sha256": "f1cd9b7f1f319f1e85c59e0b06a6b54a9617f4b4e8b43212debeb1396e2649a3"
+    },
+    {
+      "path": "ServerV2/SchoolManagement.SyncApi/Infrastructure/HostedSchoolInvitations489.cs",
+      "bytes": 4612,
+      "sha256": "78760a7f32a096bcd62c719dc69f04b3f3bcf97323224e0705c65ce51ca0ba7d"
+    },
+    {
+      "path": "ServerV2/SchoolManagement.SyncApi/Infrastructure/JsonDelta.cs",
+      "bytes": 7989,
+      "sha256": "7b13e6a1c8abb5b170a419efcd2a9aeb53b65556e2138b4fdd3261282b090559"
+    },
+    {
+      "path": "ServerV2/SchoolManagement.SyncApi/Infrastructure/NativeRules.AcademicScope401.cs",
+      "bytes": 6532,
+      "sha256": "a2665b0955372fa10c795fd248f089e71d300c90a51185f4a0bf2f927da8ad89"
+    },
+    {
+      "path": "ServerV2/SchoolManagement.SyncApi/Infrastructure/NativeRules.AccountScope460.cs",
+      "bytes": 4411,
+      "sha256": "999c664ddb3ee4eac20cb8eb62614f03856272be12c0aa1dfc6a6650297a295c"
+    },
+    {
+      "path": "ServerV2/SchoolManagement.SyncApi/Infrastructure/NativeRules.FinancialAccounts423.cs",
+      "bytes": 3206,
+      "sha256": "b45cd5a8949759c3aa44c89d0000015395768c37228495efe4fbd90aac12a347"
+    },
+    {
+      "path": "ServerV2/SchoolManagement.SyncApi/Infrastructure/NativeRules.GradeImports393.cs",
+      "bytes": 10906,
+      "sha256": "ac48d5db5b18a0bea9dabae9c99d4f7187179916d9d8abec6493d4c945e0e926"
+    },
+    {
+      "path": "ServerV2/SchoolManagement.SyncApi/Infrastructure/NativeRules.GradePartition484.cs",
+      "bytes": 1097,
+      "sha256": "b86b8b95037efc19668fb0c0550fa6509805d528168c7e215d7144f2a46a7e2b"
+    },
+    {
+      "path": "ServerV2/SchoolManagement.SyncApi/Infrastructure/NativeRules.GradePublications425.cs",
+      "bytes": 9392,
+      "sha256": "9051d10f7a42c45a3084eaef34bf4d7a55cbbc653b81cdddb10df19c23507b4b"
+    },
+    {
+      "path": "ServerV2/SchoolManagement.SyncApi/Infrastructure/NativeRules.GuardianContactScope460.cs",
+      "bytes": 8816,
+      "sha256": "ff037f84c701230695cf697e0dd4ad839e3b7f66ce6ce630681e8d1e69ecde22"
+    },
+    {
+      "path": "ServerV2/SchoolManagement.SyncApi/Infrastructure/NativeRules.HistoricalScope452.cs",
+      "bytes": 3253,
+      "sha256": "b5db3dc83ee136864bcb1ef0374f3f5686ab62a0a8a5a6a9b9047c1462df4c76"
+    },
+    {
+      "path": "ServerV2/SchoolManagement.SyncApi/Infrastructure/NativeRules.InventorySettingsShape463.cs",
+      "bytes": 5703,
+      "sha256": "0fb2782ffdb1f3fd4085bc8ebec87bd33e43489154d5bb3ec2a5031ac654d554"
+    },
+    {
+      "path": "ServerV2/SchoolManagement.SyncApi/Infrastructure/NativeRules.NotificationClearScope461.cs",
+      "bytes": 10273,
+      "sha256": "1924092eeaba9e7907bc3f59fe3fda4163fc145ccd6c709b048c3a8a7dcb77eb"
+    },
+    {
+      "path": "ServerV2/SchoolManagement.SyncApi/Infrastructure/NativeRules.OperationalAccountScope461.cs",
+      "bytes": 5966,
+      "sha256": "063c7a52f3a91447aba0cdb800d665decdfbe55af1ba02a1e0afdb62d5d965c9"
+    },
+    {
+      "path": "ServerV2/SchoolManagement.SyncApi/Infrastructure/NativeRules.Registration395.cs",
+      "bytes": 2973,
+      "sha256": "5d95598f8a05d0b9e3703518575fa29e06bbab54bf5edee71cc78509aa0e62ac"
+    },
+    {
+      "path": "ServerV2/SchoolManagement.SyncApi/Infrastructure/NativeRules.RegistrationScope402.cs",
+      "bytes": 4010,
+      "sha256": "01bdc2be800142db7bcd76b64bf783d3ab229f8478f90f0ef946ad805d30840c"
+    },
+    {
+      "path": "ServerV2/SchoolManagement.SyncApi/Infrastructure/NativeRules.YearClose431.cs",
+      "bytes": 18467,
+      "sha256": "4a946ddabb34aa4bb8342e42ca83ca8f59269354588004ab8aa575fab88c2c55"
+    },
+    {
+      "path": "ServerV2/SchoolManagement.SyncApi/Infrastructure/NativeRules.YearCloseCompare432.cs",
+      "bytes": 8637,
+      "sha256": "97cb9bda93d9fb75b9f682740db76023bf3c4d40ccbf00b88e9cd690800bfe3e"
+    },
+    {
+      "path": "ServerV2/SchoolManagement.SyncApi/Infrastructure/NativeRules.YearCompare431.cs",
+      "bytes": 5320,
+      "sha256": "2b30295969f1ced6577c0bce1601b18cd0bb2ea1dec23b24ca79aa69f6db939d"
+    },
+    {
+      "path": "ServerV2/SchoolManagement.SyncApi/Infrastructure/NativeRules.YearCreation389.cs",
+      "bytes": 16112,
+      "sha256": "ccea2016c0a6e0cb54d0d47716045d0f82c5f4673482871dc3ee9a4b01c4d385"
+    },
+    {
+      "path": "ServerV2/SchoolManagement.SyncApi/Infrastructure/NativeRules.YearLifecycle391.cs",
+      "bytes": 4720,
+      "sha256": "3c4cc23da0a9b80fb701a9e23b9696f7a5ed6725e0e642f790e565ece9f52b3a"
+    },
+    {
+      "path": "ServerV2/SchoolManagement.SyncApi/Infrastructure/NativeRules.cs",
+      "bytes": 19440,
+      "sha256": "f07a4344b97a3f01c91074451f2a1a45695d55cb2f924cee0ec517e1da866b5c"
+    },
+    {
+      "path": "ServerV2/SchoolManagement.SyncApi/Infrastructure/OfficeReadProjection465.cs",
+      "bytes": 4870,
+      "sha256": "9c7c010654070a6b6fa3426f5b6801491f4f9ab1928babb6526b5b3ee50d9c04"
+    },
+    {
+      "path": "ServerV2/SchoolManagement.SyncApi/Infrastructure/SchoolAuth.cs",
+      "bytes": 1563,
+      "sha256": "5444ec36d21aa93511b7dc9600a9464fef69413cdbcf8acfd173037f2388ca98"
+    },
+    {
+      "path": "ServerV2/SchoolManagement.SyncApi/Infrastructure/SchoolBinaryImport.cs",
+      "bytes": 3386,
+      "sha256": "2be020c28c5b4424eda298b68b05b11f5de0d7f4342a238719d84b8ea4105e66"
+    },
+    {
+      "path": "ServerV2/SchoolManagement.SyncApi/Infrastructure/SchoolDocumentStore.OfficeRead454.cs",
+      "bytes": 3944,
+      "sha256": "ac23e4feadea18b7706ef60c88e34255b63a011e04ba65e3d632e6c3fb50c80f"
+    },
+    {
+      "path": "ServerV2/SchoolManagement.SyncApi/Infrastructure/SchoolDocumentStore.YearMedia453.cs",
+      "bytes": 7396,
+      "sha256": "eb095653602e184b868b35a496bacce58b2141a621c6e38453a56252aed86db7"
+    },
+    {
+      "path": "ServerV2/SchoolManagement.SyncApi/Infrastructure/SchoolDocumentStore.cs",
+      "bytes": 36637,
+      "sha256": "6b90d9a57a2b0f1f9ca10a20e2101bd53a3661c3a5b0a4d53c3e733920b96f56"
+    },
+    {
+      "path": "ServerV2/SchoolManagement.SyncApi/Infrastructure/SecretConfiguration.cs",
+      "bytes": 716,
+      "sha256": "6585d9e67b082ebe13bf262a68d998915f7815b24fb5b50f303e93578fe61565"
+    },
+    {
+      "path": "ServerV2/SchoolManagement.SyncApi/Infrastructure/SnapshotValidator.cs",
+      "bytes": 20946,
+      "sha256": "bbeb908b4f0fe5eef36ea189a1d1ec84b517aa44f62b026c618f87ba3ec31659"
+    },
+    {
+      "path": "ServerV2/SchoolManagement.SyncApi/Infrastructure/StudentAttachmentFileValidation454.cs",
+      "bytes": 9807,
+      "sha256": "95638950575a171522f5bb56a295e52734c72285bfbdc47d5e16125e77443231"
+    },
+    {
+      "path": "ServerV2/SchoolManagement.SyncApi/Infrastructure/SupabaseDatabasePolicy.cs",
+      "bytes": 4980,
+      "sha256": "36859e8df354f79feefff021efe23e3117ebf761a35ba919b12aec6d9563fcb5"
+    },
+    {
+      "path": "ServerV2/SchoolManagement.SyncApi/Infrastructure/SyncPerformance425.cs",
+      "bytes": 1977,
+      "sha256": "15cf8633c8b1df194b87581465dcc0c5cd97b643f0e037ba1762f9f354463a3c"
+    },
+    {
+      "path": "ServerV2/SchoolManagement.SyncApi/Program.cs",
+      "bytes": 8067,
+      "sha256": "5215c213092d1e02c45fbddade655fd3c35cceb553c5da4623273497fe010886"
+    },
+    {
+      "path": "ServerV2/SchoolManagement.SyncApi/Properties/launchSettings.json",
+      "bytes": 297,
+      "sha256": "e90f87d16b2770646bf38fbf6cb2bd7fecbeae53ff617a047c70be9409b8154f"
+    },
+    {
+      "path": "ServerV2/SchoolManagement.SyncApi/SchoolManagement.SyncApi.csproj",
+      "bytes": 6416,
+      "sha256": "8bcdf79a77661823b015944d4fc2b85218ed3a773bc196e11c8e970681c52574"
+    },
+    {
+      "path": "ServerV2/SchoolManagement.SyncApi/Services/NativeSyncService.AcademicStages463.cs",
+      "bytes": 1933,
+      "sha256": "828e3765f441548107dd4eb80f88d85f3c094d04b38f83ac1eaf2a61dcc9bdff"
+    },
+    {
+      "path": "ServerV2/SchoolManagement.SyncApi/Services/NativeSyncService.Ack.cs",
+      "bytes": 29691,
+      "sha256": "64cd7b0dae687a18267e6cdb9634658c2a155ce463efdf23d38b1add8f7ba1ce"
+    },
+    {
+      "path": "ServerV2/SchoolManagement.SyncApi/Services/NativeSyncService.Administration451.cs",
+      "bytes": 4349,
+      "sha256": "88fafafef8326d94a6ceecedef1883c7b8eded21266ebc6fe80be042d339b65e"
+    },
+    {
+      "path": "ServerV2/SchoolManagement.SyncApi/Services/NativeSyncService.AdministrativeScope445.cs",
+      "bytes": 4476,
+      "sha256": "0558005a32ec2d7dc5e74ddb76ee1ed62d91531dd7b8394e86f09e9eb3c445e5"
+    },
+    {
+      "path": "ServerV2/SchoolManagement.SyncApi/Services/NativeSyncService.Attachments454.cs",
+      "bytes": 12854,
+      "sha256": "707c35e9b7ec30f508f4faf2c51fec59ade38e355d76962c6fae26cbd5b4bcaa"
+    },
+    {
+      "path": "ServerV2/SchoolManagement.SyncApi/Services/NativeSyncService.Attendance362.cs",
+      "bytes": 4219,
+      "sha256": "7561a91a29691d4eddfff6d88b787ca59bec6036e8782bbba44d3cc02678a1fd"
+    },
+    {
+      "path": "ServerV2/SchoolManagement.SyncApi/Services/NativeSyncService.AttendanceCohort492.cs",
+      "bytes": 9087,
+      "sha256": "fff3bae129f1c578fcf24e9441bcdb362c8331b6b6b9675e037d930dd9663a60"
+    },
+    {
+      "path": "ServerV2/SchoolManagement.SyncApi/Services/NativeSyncService.Bootstrap373.cs",
+      "bytes": 5928,
+      "sha256": "3e6a2c4c8d263ed51c429ccd8680665933373a6ccbfca67ef6f4d835f3ccd32d"
+    },
+    {
+      "path": "ServerV2/SchoolManagement.SyncApi/Services/NativeSyncService.BootstrapCompatibility503.cs",
+      "bytes": 3728,
+      "sha256": "97386e68f6b59897b5d8542f850273a58d8d4209f50c8f9383f24beb28540117"
+    },
+    {
+      "path": "ServerV2/SchoolManagement.SyncApi/Services/NativeSyncService.BootstrapDefaults504.cs",
+      "bytes": 15810,
+      "sha256": "2a4d865e6bb41218e4a90c7b8c474e8e5b7723f783c28d26394c43c53a027376"
+    },
+    {
+      "path": "ServerV2/SchoolManagement.SyncApi/Services/NativeSyncService.BootstrapDefinitions504.cs",
+      "bytes": 12377,
+      "sha256": "e453d3cee9ed2ed4c670753f5f595db171163a90f492b37115365caa4acf3839"
+    },
+    {
+      "path": "ServerV2/SchoolManagement.SyncApi/Services/NativeSyncService.BootstrapRetry505.cs",
+      "bytes": 868,
+      "sha256": "e77c4ad33fe2386df8c730d074b4a4282a3e80324cf63d65ef45947da6524736"
+    },
+    {
+      "path": "ServerV2/SchoolManagement.SyncApi/Services/NativeSyncService.Building449.cs",
+      "bytes": 7797,
+      "sha256": "d3c42d82fa5ae1d7bfc3a05b742e1a819d91f657780196f7c380c68a25d90876"
+    },
+    {
+      "path": "ServerV2/SchoolManagement.SyncApi/Services/NativeSyncService.CashScope445.cs",
+      "bytes": 9217,
+      "sha256": "c7651415dd3efa2969a04347c560f29e09273f724d40eaef6a83f29b8247530b"
+    },
+    {
+      "path": "ServerV2/SchoolManagement.SyncApi/Services/NativeSyncService.Cohort.cs",
+      "bytes": 25870,
+      "sha256": "1ece4577ceb0a22745b25ed90a0e5484761e0446b9bf64e8f3a00dd80d5ac185"
+    },
+    {
+      "path": "ServerV2/SchoolManagement.SyncApi/Services/NativeSyncService.Compatibility.cs",
+      "bytes": 9058,
+      "sha256": "3b17539068e4ca38c098e7234533b9560cb4968c7f7bf6db89190f4c06ad2245"
+    },
+    {
+      "path": "ServerV2/SchoolManagement.SyncApi/Services/NativeSyncService.CredentialFirstLogin508.cs",
+      "bytes": 9940,
+      "sha256": "5bc089af7d927d65d3bc8ed6c043b1f9377d86d7dea6ff4c6cf8664795018a83"
+    },
+    {
+      "path": "ServerV2/SchoolManagement.SyncApi/Services/NativeSyncService.Devices357.cs",
+      "bytes": 16241,
+      "sha256": "d20a01f132f9973878246fd563b16fffd89d06809f79d48b93892b0ada309d06"
+    },
+    {
+      "path": "ServerV2/SchoolManagement.SyncApi/Services/NativeSyncService.FamilyDevices471.cs",
+      "bytes": 5925,
+      "sha256": "a0dff31aabb33f1d1a833eb8bb24dcf28b48ccfdc6b71dfdbb2d92d8726be84c"
+    },
+    {
+      "path": "ServerV2/SchoolManagement.SyncApi/Services/NativeSyncService.FeeInvoice404.cs",
+      "bytes": 8393,
+      "sha256": "87d3552a999d03ef03e33397ee0617422fdf90ce66087426f05a2297dc638c22"
+    },
+    {
+      "path": "ServerV2/SchoolManagement.SyncApi/Services/NativeSyncService.FeeMutation470.cs",
+      "bytes": 4699,
+      "sha256": "f740c5067e13e212c039d9b2b61e7c8b9e2ed4c1541abb21bf862e2827b91d89"
+    },
+    {
+      "path": "ServerV2/SchoolManagement.SyncApi/Services/NativeSyncService.FinancialScope423.cs",
+      "bytes": 3853,
+      "sha256": "62808181bcc479bdc33891d34606e38a994734c778b9f93db6d305e1d479d4ae"
+    },
+    {
+      "path": "ServerV2/SchoolManagement.SyncApi/Services/NativeSyncService.FirstRunSeed504.cs",
+      "bytes": 27239,
+      "sha256": "6f1db8c57d396942b02adc24e482a6c709c49cc374676c15b40e3b40cb25c26b"
+    },
+    {
+      "path": "ServerV2/SchoolManagement.SyncApi/Services/NativeSyncService.GradeReferences442.cs",
+      "bytes": 2124,
+      "sha256": "30a7eaec04e5177bdd182456e9a38e5fa487587306ceb708785191e33b25c322"
+    },
+    {
+      "path": "ServerV2/SchoolManagement.SyncApi/Services/NativeSyncService.Historical452.cs",
+      "bytes": 17207,
+      "sha256": "9d9ae54679fa0b67abd367a44e2b1769520ea90ac359f41f9c5fa59f4d540df4"
+    },
+    {
+      "path": "ServerV2/SchoolManagement.SyncApi/Services/NativeSyncService.Hosted489.cs",
+      "bytes": 6666,
+      "sha256": "ca8b3ea352926244125766be4ae37acd7db595318188d970f7c1de5da430df64"
+    },
+    {
+      "path": "ServerV2/SchoolManagement.SyncApi/Services/NativeSyncService.Identity424.cs",
+      "bytes": 9689,
+      "sha256": "e555aa50c40b9fe0b47379a14ff4d56ac244965c521ce6b22e671113302e338e"
+    },
+    {
+      "path": "ServerV2/SchoolManagement.SyncApi/Services/NativeSyncService.Import.cs",
+      "bytes": 9393,
+      "sha256": "5367a8a8abc9ca0ce170f3f689d0fb0f5acce61a3bee98c8bf35bdbb8480992c"
+    },
+    {
+      "path": "ServerV2/SchoolManagement.SyncApi/Services/NativeSyncService.InventorySettings463.cs",
+      "bytes": 1016,
+      "sha256": "227df336321f97b207ddb5dd318145e674aa7803ebc16d32927a6025eb7ff52b"
+    },
+    {
+      "path": "ServerV2/SchoolManagement.SyncApi/Services/NativeSyncService.LegacyFeeSeed504.cs",
+      "bytes": 5373,
+      "sha256": "6d4cd9a376c4dc13df32280035323fb3a71870f21eddf00c230814fb4fbbe155"
+    },
+    {
+      "path": "ServerV2/SchoolManagement.SyncApi/Services/NativeSyncService.License421.cs",
+      "bytes": 2174,
+      "sha256": "073230ef3beb88021df0d4514ba4f05f88d8805b6070fafa782d74e6ccd362da"
+    },
+    {
+      "path": "ServerV2/SchoolManagement.SyncApi/Services/NativeSyncService.License499.cs",
+      "bytes": 3488,
+      "sha256": "bbdfb4be16aec87b6fe93b8c35ca09ce1c3494ddb2fc51d59aac28796ac05aef"
+    },
+    {
+      "path": "ServerV2/SchoolManagement.SyncApi/Services/NativeSyncService.LinkedDevices509.cs",
+      "bytes": 22316,
+      "sha256": "ffe66642bd9a595995f457c2f036345f71fd83ec6155c6c3fe4fabbac3087f8c"
+    },
+    {
+      "path": "ServerV2/SchoolManagement.SyncApi/Services/NativeSyncService.Login461.cs",
+      "bytes": 1389,
+      "sha256": "8bfe2a51f2bf268cd11f85bb37c89cafd194f0eb09a9e9791e0dfdf53f04d1be"
+    },
+    {
+      "path": "ServerV2/SchoolManagement.SyncApi/Services/NativeSyncService.ModuleInitialization506.cs",
+      "bytes": 2940,
+      "sha256": "30ffbe4fd78c34934484a4d918419dea1fb212ddcf11cd8b5676218b33865954"
+    },
+    {
+      "path": "ServerV2/SchoolManagement.SyncApi/Services/NativeSyncService.NotificationClear461.cs",
+      "bytes": 3913,
+      "sha256": "6275cd35fac2f2c920686e61057f219d2fce687bf0dfe863f034db1ad0f2da34"
+    },
+    {
+      "path": "ServerV2/SchoolManagement.SyncApi/Services/NativeSyncService.Notifications404.cs",
+      "bytes": 30524,
+      "sha256": "2e16a132e4dc96f519d66e9a0d832f589b1c7a352ebd9504cd04509d59bbafdd"
+    },
+    {
+      "path": "ServerV2/SchoolManagement.SyncApi/Services/NativeSyncService.Office.cs",
+      "bytes": 14718,
+      "sha256": "f7e9628766b5468e30958330b7dc4f930d8a38dfec9dc9812b4c31da162fad69"
+    },
+    {
+      "path": "ServerV2/SchoolManagement.SyncApi/Services/NativeSyncService.Password387.cs",
+      "bytes": 7233,
+      "sha256": "f2195820507fe8009ee64f2176c9516338da3c6aca8bb54026695bdb0585f29a"
+    },
+    {
+      "path": "ServerV2/SchoolManagement.SyncApi/Services/NativeSyncService.PaymentDuplicate427.cs",
+      "bytes": 2227,
+      "sha256": "cb96845ad9f91d3976e683d7b64eedc4081b619462770887e43f2ab70bbbe182"
+    },
+    {
+      "path": "ServerV2/SchoolManagement.SyncApi/Services/NativeSyncService.Portal.cs",
+      "bytes": 44638,
+      "sha256": "7b4794b2ee5054c74850d952a0425a863ded7ced6a01517c5ee014f2fc5df0de"
+    },
+    {
+      "path": "ServerV2/SchoolManagement.SyncApi/Services/NativeSyncService.Proofs361.cs",
+      "bytes": 5783,
+      "sha256": "119276812ca9d4f0b3879639fc61dca4de1be124ea9df2c0bb948c4b5123e47a"
+    },
+    {
+      "path": "ServerV2/SchoolManagement.SyncApi/Services/NativeSyncService.PublicationAcl404.cs",
+      "bytes": 1984,
+      "sha256": "869719d4ec485a146380e876e20daecd91681d2cec5033b1c9fb884288b3b67e"
+    },
+    {
+      "path": "ServerV2/SchoolManagement.SyncApi/Services/NativeSyncService.ReceiptScope445.cs",
+      "bytes": 15498,
+      "sha256": "8c24236fdd686bd094769242148290907de8497202b27c7f731bf18b893704ef"
+    },
+    {
+      "path": "ServerV2/SchoolManagement.SyncApi/Services/NativeSyncService.Registration.cs",
+      "bytes": 13094,
+      "sha256": "a7bac563c59582897fa4c6c1fa2f8204a536836dbe85c838f439958e4d2e679a"
+    },
+    {
+      "path": "ServerV2/SchoolManagement.SyncApi/Services/NativeSyncService.Registration399.cs",
+      "bytes": 8248,
+      "sha256": "820ef7a11f5ed15a540eadc2b242004e7e5bd80d52707df670621f4f48c1cc4e"
+    },
+    {
+      "path": "ServerV2/SchoolManagement.SyncApi/Services/NativeSyncService.Repair461.cs",
+      "bytes": 16864,
+      "sha256": "6b8b6848a20e373c66df393d111959a3b44eee97df6bd785065cf5f87ab4fa44"
+    },
+    {
+      "path": "ServerV2/SchoolManagement.SyncApi/Services/NativeSyncService.SecurityKey509.cs",
+      "bytes": 1318,
+      "sha256": "65bb848b01798bc70a9102fbbd98453e187b6cc30c4987da88b0522b67879c74"
+    },
+    {
+      "path": "ServerV2/SchoolManagement.SyncApi/Services/NativeSyncService.StaffScope445.cs",
+      "bytes": 2663,
+      "sha256": "f1b8e33a28edd2f5f7dd82f435102e4364601dd3f7cabedbeea0bf1182800401"
+    },
+    {
+      "path": "ServerV2/SchoolManagement.SyncApi/Services/NativeSyncService.Transport509.cs",
+      "bytes": 11147,
+      "sha256": "42cb054e0a013c73c1a92220b03ffe0f0bc74130a3e94081b4eaae2e86220365"
+    },
+    {
+      "path": "ServerV2/SchoolManagement.SyncApi/Services/NativeSyncService.Validation.cs",
+      "bytes": 86852,
+      "sha256": "8cbe42ba76b481da6bc293559ad5b7bc17b6f1934296431306eb044add5d77a7"
+    },
+    {
+      "path": "ServerV2/SchoolManagement.SyncApi/Services/NativeSyncService.Views349.cs",
+      "bytes": 6219,
+      "sha256": "940bfd5aea0cc15cdff1cb2e782e774f2d540ec7892698fb572cd63bcb723a80"
+    },
+    {
+      "path": "ServerV2/SchoolManagement.SyncApi/Services/NativeSyncService.YearCurriculum510.cs",
+      "bytes": 1039,
+      "sha256": "7331b755e0ff507e014fb89d6a1e1d99264ac077602e957fd477456f45131a8c"
+    },
+    {
+      "path": "ServerV2/SchoolManagement.SyncApi/Services/NativeSyncService.YearInitialization486.cs",
+      "bytes": 1315,
+      "sha256": "f56f0d3dafd9df594ca5cc2c0556935286200eaabb0aee721bbd89883a49e894"
+    },
+    {
+      "path": "ServerV2/SchoolManagement.SyncApi/Services/NativeSyncService.cs",
+      "bytes": 50176,
+      "sha256": "6bce55496259791d3a3d7fda182fcc2e9c5ec48b1c8180279762f3451f097b3c"
+    },
+    {
+      "path": "ServerV2/SchoolManagement.SyncApi/Services/SchoolDirectory449Protocol.cs",
+      "bytes": 9987,
+      "sha256": "d609f6abfeafdecc5e9d92498cedabe847396a2d3c0cac5a654ed77201ae4436"
+    },
+    {
+      "path": "ServerV2/SchoolManagement.SyncApi/Services/SchoolDirectory449Routes.cs",
+      "bytes": 6354,
+      "sha256": "3f6170b6847344613a4dad0f4b17b8d0a1952cdd3742e56f7d29fa6c77233629"
+    },
+    {
+      "path": "ServerV2/SchoolManagement.SyncApi/Services/SchoolDirectory449Service.cs",
+      "bytes": 16645,
+      "sha256": "3b19bd1f6d67d109f679fdc40d1ec7f802160259dd817415f866e36f92bcb4f5"
+    },
+    {
+      "path": "ServerV2/SchoolManagement.SyncApi/Services/SchoolDirectory449Signer.cs",
+      "bytes": 3999,
+      "sha256": "1e2dc3e6d70257b1a8f88df48565819c033f3509548aa01069dfa0f6a5603d66"
+    },
+    {
+      "path": "ServerV2/SchoolManagement.SyncApi/Services/SchoolDirectory449Store.cs",
+      "bytes": 1422,
+      "sha256": "52a0eb2187f1af816a8946ec7a203bb9d9e62695e29c86f0af50aa1fdde9b793"
+    },
+    {
+      "path": "ServerV2/SchoolManagement.SyncApi/Services/SyncService.Records.cs",
+      "bytes": 17423,
+      "sha256": "4942d9558cbd9efcdb1403371cf913063119272d10a716a960b617d327df89c2"
+    },
+    {
+      "path": "ServerV2/SchoolManagement.SyncApi/Services/SyncService.cs",
+      "bytes": 34376,
+      "sha256": "acdb4ec649db9a1ddce3924b0c25a78f7a71745e1719ee2da91b93ee227ed2aa"
+    },
+    {
+      "path": "ServerV2/SchoolManagement.SyncApi/Sql/001_init.sql",
+      "bytes": 2708,
+      "sha256": "c9e7f48f3865df2f24c56f13f4a545655ceb1ed4b5e4b9380f2918c0a97fd7ca"
+    },
+    {
+      "path": "ServerV2/SchoolManagement.SyncApi/Sql/002_school_accounts.sql",
+      "bytes": 3460,
+      "sha256": "f3ec3c38f67710d1fc4af22c851684879cf1392dd9cd979287112264b17ab397"
+    },
+    {
+      "path": "ServerV2/SchoolManagement.SyncApi/Sql/003_record_storage.sql",
+      "bytes": 2027,
+      "sha256": "16fe0b5df3e32e9e45e9b460c5bd53561b9f742339483ac9ec05638de727cd71"
+    },
+    {
+      "path": "ServerV2/SchoolManagement.SyncApi/Sql/004_export_budget.sql",
+      "bytes": 395,
+      "sha256": "e67966ecd4109efc4cef93c17f3eb87f4d75130f4d7e000c50651018db0b5640"
+    },
+    {
+      "path": "ServerV2/SchoolManagement.SyncApi/Sql/005_native_ack.sql",
+      "bytes": 4938,
+      "sha256": "0aab1f9db2940490065d46fe3c1267af73e2050bc22d3c521987b1d587e55486"
+    },
+    {
+      "path": "ServerV2/SchoolManagement.SyncApi/Sql/006_native_registration.sql",
+      "bytes": 247,
+      "sha256": "42c5a1f22da456d7667db9a11617aeb168e4518126f7d56a71cc6e9f18894f2a"
+    },
+    {
+      "path": "ServerV2/SchoolManagement.SyncApi/Sql/007_online_proofs.sql",
+      "bytes": 527,
+      "sha256": "0abe273709008e416b2174ea3be6634205e443cf889241962853dba3f5c3df01"
+    },
+    {
+      "path": "ServerV2/SchoolManagement.SyncApi/appsettings.json",
+      "bytes": 340,
+      "sha256": "c6b2db1b2b9d52a84ba74d17ef18bdca739136ed3fb9e7ded73cd8c9b01f6574"
+    },
+    {
+      "path": "StaffDeviceGateway406.cs",
+      "bytes": 2641,
+      "sha256": "f1df7bcf2a46e7b3f13c06d2861f104d89eb372933726920f169f7ae4a071d96"
+    },
+    {
+      "path": "StartupPage.cs",
+      "bytes": 4254,
+      "sha256": "d74201b9f152cc51d237d434e5cf5a9ec15079a880c100bf6265ca94cb8f5294"
+    },
+    {
+      "path": "StudentAttachmentService.cs",
+      "bytes": 5586,
+      "sha256": "7cf42a403d5e76b5263b82867635981a04d52ae8c66ea366edbe2102e8755dfb"
+    },
+    {
+      "path": "SyncEndpointConnector.cs",
+      "bytes": 4835,
+      "sha256": "b6af9ef877121d41acdadeb78b5d15f520f864982f805db8e8d36ed1f683052d"
+    },
+    {
+      "path": "SyncEndpointPolicy.cs",
+      "bytes": 2886,
+      "sha256": "f0941e2ee4cde647f2160d03d7992c7c7dbdc4183ed99dfcd08c817ab17c4764"
+    },
+    {
+      "path": "SyncHttpTransport.cs",
+      "bytes": 3738,
+      "sha256": "5949fd01e43e11e2d7e1325750ca2a9a21a7e014f1e1caa6ef3b7d81aca9475a"
+    },
+    {
+      "path": "SyncResponseBody412.cs",
+      "bytes": 2367,
+      "sha256": "6df78a5ed483f064fc0eabc49af95037f361b47ad512e8b1a3eb4092da2e9f74"
+    },
+    {
+      "path": "SyncTlsDiagnostics.cs",
+      "bytes": 1936,
+      "sha256": "e359339d4f4d801b4d6794d993ae84b1d05adea64604a7b45f9fa0bec95e5c4f"
+    },
+    {
+      "path": "Tests/AcademicSync510/boundary510.test.cjs",
+      "bytes": 19078,
+      "sha256": "ad1b89df3a4f88d35faf1447bfc9a9a013b1f1b99f210b8ae1bb25ea8363a681"
+    },
+    {
+      "path": "Tests/AcademicSync510/cases510.cjs",
+      "bytes": 8376,
+      "sha256": "b99a36fe9c2543a38827f62fd1c725dd2eeebed2c95facfbb284a2b5cc363559"
+    },
+    {
+      "path": "Tests/AcademicSync510/harness510.cjs",
+      "bytes": 9772,
+      "sha256": "2211fb85125acdf22a5aebd166bb262e2f31a75036a9bb6433bae24a21b07fa0"
+    },
+    {
+      "path": "Tests/AcademicSync510/http510.py",
+      "bytes": 22468,
+      "sha256": "6874bd568f0b13203fb976aba41220e61cbed95b97e40ad356229feea703cfb0"
+    },
+    {
+      "path": "Tests/AcademicSync510/journal509.fixture.json",
+      "bytes": 6638,
+      "sha256": "712055b0a80fff8d454af310e11774e6121e95acd1950f2f057002575d94ca0c"
+    },
+    {
+      "path": "Tests/AcademicSync510/legacy-academic509.fixture.json",
+      "bytes": 2073,
+      "sha256": "906c73197794f3eb75f54e9284d66e287d0ad628a10c0637a0b3abf25f72fc91"
+    },
+    {
+      "path": "Tests/AcademicSync510/legacy-compat510.test.cjs",
+      "bytes": 5160,
+      "sha256": "d86104a430ee828744f94301c06eca57aa3b282b484f0b594330a2bd32a8008a"
+    },
+    {
+      "path": "Tests/AcademicSync510/manual-compat510.test.cjs",
+      "bytes": 5815,
+      "sha256": "0eb514f4d48a54d4f1d517a12d09a6f310c21f2c513743a378df383cb10cf478"
+    },
+    {
+      "path": "Tests/AcademicSync510/repro510.cjs",
+      "bytes": 2059,
+      "sha256": "07359b34ecdb0af4dd31f5fc26994bce94639beea026e319c743d955e18e4294"
+    },
+    {
+      "path": "Tests/AcademicSync510/year-ui-extract.cjs",
+      "bytes": 3330,
+      "sha256": "73ed7405fe4eff65fd0f57669468bac3eb7051ba4c2d6ab66ef8e8bc2df995b4"
+    },
+    {
+      "path": "Tests/AcademicSync510/year-ui.fixture.json",
+      "bytes": 25414,
+      "sha256": "ab33544df44598fdb8b2148801b11415895ea07213cda11830766d864fc97f83"
+    },
+    {
+      "path": "Tests/ActivitiesSync475/fixtures.cjs",
+      "bytes": 4914,
+      "sha256": "4dd847cab84a49c19aa1c0651bd0f2ff836c6ed337d49cb5ddd1a1411d48f92d"
+    },
+    {
+      "path": "Tests/AuthDevices509/auth-device.browser.test.cjs",
+      "bytes": 11248,
+      "sha256": "c9725e85ea654a5f9043030f043835a4bc93c55b47d8feae30e6223b11077afd"
+    },
+    {
+      "path": "Tests/AuthDevices509/auth-device509.test.cjs",
+      "bytes": 14686,
+      "sha256": "85224a44ad670f47da7b900e0c79696562fdde379f5cbbdc38141d0de1f73e19"
+    },
+    {
+      "path": "Tests/AuthDevices509/http509.py",
+      "bytes": 19638,
+      "sha256": "cdc10015fe49cf0149a8db48102e4aa668fba4c9bbb01e8b3beddd4233ba8baa"
+    },
+    {
+      "path": "Tests/BuildingSync474/fixtures.cjs",
+      "bytes": 6513,
+      "sha256": "f9f18692f61c5508eeda59a86933ce8307806e068d0cb3e1985c34bfad57fcd6"
+    },
+    {
+      "path": "Tests/Connection508/Native/Connection508.Native.csproj",
+      "bytes": 793,
+      "sha256": "d3508ea101d5a34e917feff9ffb4adf7c9f0ddb72ce877f644d9d41ad27ea871"
+    },
+    {
+      "path": "Tests/Connection508/Native/Program.cs",
+      "bytes": 6480,
+      "sha256": "0d08577aee772ba730d1219e5edf882cb265a99e76b7f2980c68132be78cf6f0"
+    },
+    {
+      "path": "Tests/Connection508/Startup/Program.cs",
+      "bytes": 2035,
+      "sha256": "150f1fb5866939cfc5f1e92b17a46cfeac0d630b7c6d564aebbda61823e2097f"
+    },
+    {
+      "path": "Tests/Connection508/Startup/Startup508.csproj",
+      "bytes": 344,
+      "sha256": "135d0cb1f1ccd038b9a37c17a88b9cb74d806cc83d23f34715c780d0b5af298d"
+    },
+    {
+      "path": "Tests/Connection508/bridge_relocation.test.py",
+      "bytes": 30749,
+      "sha256": "6802da58918f288a84e1323ea64a43940aa26e2ce1ea508bc83830725bc208df"
+    },
+    {
+      "path": "Tests/Connection508/client.browser.test.cjs",
+      "bytes": 28021,
+      "sha256": "d328ac9a720655600cd6722daa10f603193d67a0e8686c4e890fbe1a9e882e68"
+    },
+    {
+      "path": "Tests/Connection508/first-login.test.cjs",
+      "bytes": 20586,
+      "sha256": "2d13ec39419652a4ae8dcd50999a6320940d509a92e226c1351fab9532463cab"
+    },
+    {
+      "path": "Tests/Enhancements503/creator-login503.test.cjs",
+      "bytes": 3306,
+      "sha256": "d4c6e14fb0c26bc3904a2f252ab5dbe8eda5d3099720fb063bbeefdc01c36bfa"
+    },
+    {
+      "path": "Tests/EnrollmentSync477/http-cases.cjs",
+      "bytes": 11581,
+      "sha256": "9f931713fd986ac13940a4cecd7ce4c75a5ba6f67ecd3e3752f779c9e28ffda9"
+    },
+    {
+      "path": "Tests/Hosted495/fixtures494.py",
+      "bytes": 5164,
+      "sha256": "ae3df446fcfdea9ce2c3aeef2b94f774ef67c43b870d4d0834b2386516d1403a"
+    },
+    {
+      "path": "Tests/Hosted508/bootstrap508.py",
+      "bytes": 12478,
+      "sha256": "155a29f6214bcd4283e39be6a99a338f0a58ba9ba174fce69d8b8a3e90592af1"
+    },
+    {
+      "path": "Tests/Hosted508/deployment508.py",
+      "bytes": 7816,
+      "sha256": "ad2669aba4d88a6e8f0151b7fc39513df6f149919c0af180d765da234809ff93"
+    },
+    {
+      "path": "Tests/Hosted508/http508.py",
+      "bytes": 26485,
+      "sha256": "879b777e3ded1c58ee47916fffd0ca1a5b34e69d1cf86a40959aaac0f4c7e27c"
+    },
+    {
+      "path": "Tests/Hosted508/relocation508.py",
+      "bytes": 39785,
+      "sha256": "f1c5279c75a4fc7d56d88cfe38aea10bf2d262c2caee3cf62d74641df2895c1c"
+    },
+    {
+      "path": "Tests/Hosted510/bootstrap510.py",
+      "bytes": 12802,
+      "sha256": "5337860c9006f7a7948bafe599c90dbfde70c318f28606a777f7d10e2b9efb51"
+    },
+    {
+      "path": "Tests/Hosted510/deployment510.py",
+      "bytes": 10470,
+      "sha256": "d7367462814a7a89ea4092926cdba3ec7efca4161d89644ae23103258c006132"
+    },
+    {
+      "path": "Tests/Hosted510/verify_previous510.py",
+      "bytes": 4180,
+      "sha256": "0e6b8a36af3b714b1e12d1ddb17db98c0ced87969984a8c8b81e98d410b5a391"
+    },
+    {
+      "path": "Tests/HostedDiscovery507/ClientNative/ClientNativeBoundaries507.cs",
+      "bytes": 15978,
+      "sha256": "71c3551df5e640611fc070a2189ff5cb60cc3cce513b4fa9a0b3ef5346d22840"
+    },
+    {
+      "path": "Tests/Problem499/first-device-key.test.cjs",
+      "bytes": 6124,
+      "sha256": "82ad6abb5e18edafe2cdc1269754daa3c95c05edd9b886add5c3eae2667b57c2"
+    },
+    {
+      "path": "Tests/RegistrationSync505/fixtures.cjs",
+      "bytes": 2871,
+      "sha256": "325bdf304d22a23b327bce77eaf06699f048392466ab757c5b3e293aa21a0948"
+    },
+    {
+      "path": "Tests/RegistrationSync510/cases.cjs",
+      "bytes": 6401,
+      "sha256": "8275dd64ea9e9d842249a40c41a1d6a732a4b21bcda6041f384a731265f0de00"
+    },
+    {
+      "path": "Tests/RegistrationSync510/financial-cases.cjs",
+      "bytes": 4093,
+      "sha256": "dc8347ae46e938276656e3c4edca4a2cef6bb67650211afd3f465b3af51065f3"
+    },
+    {
+      "path": "Tests/RegistrationSync510/financial.test.cjs",
+      "bytes": 954,
+      "sha256": "ceaecc1a7624f4edcb543bb20533b000864cc01e40e56adf7c0be478a8011d53"
+    },
+    {
+      "path": "Tests/RegistrationSync510/http510.py",
+      "bytes": 24730,
+      "sha256": "9fb12dbb90f0521a09bc072ee6a60ddbd82dfd87335fefc42f85d49e34540247"
+    },
+    {
+      "path": "Tests/RegistrationSync510/registration.test.cjs",
+      "bytes": 2004,
+      "sha256": "27244f8897665d2635ca35d44b16090acc4573da66e938c57498579efe093efc"
+    },
+    {
+      "path": "Tests/RegistrationSync510/retry.test.cjs",
+      "bytes": 2702,
+      "sha256": "fcce115bbceb7cbe94124b855471660df4ece5d48e5ddb6f69dad4b3fb17f7dd"
+    },
+    {
+      "path": "Tests/RegistrationSync510/rollback.test.cjs",
+      "bytes": 2664,
+      "sha256": "1a2f5c8862f99fca36af3d2b71f9729fd17fea79175cc1ce173235e856e7b23b"
+    },
+    {
+      "path": "Tests/RegistrationSync510/ui-fixture.cjs",
+      "bytes": 5835,
+      "sha256": "fc5766423a579a77a7977570a8877d0bc6721ed0f32748822c866fa90d533177"
+    },
+    {
+      "path": "Tests/RegistrationSync510/ui.test.cjs",
+      "bytes": 5517,
+      "sha256": "399b441ef7c8c0e09c35b95f7c698f73579aa7919cb16723006c47e5c0dcab9b"
+    },
+    {
+      "path": "Tests/Regression451/backend-fixtures.cjs",
+      "bytes": 9317,
+      "sha256": "f381cdd3efe3b8cdd38fa75878d1acfb1ffca763b54157037504ce486faec8f8"
+    },
+    {
+      "path": "Tests/Regression451/notification-fixtures451.cjs",
+      "bytes": 5552,
+      "sha256": "ffe4904535da7da3e0f2da5451f99a29ec12ef2c01f4b94446a938b5c4b74f06"
+    },
+    {
+      "path": "Tests/ResourceCompletion508/Fixture508.cs",
+      "bytes": 3321,
+      "sha256": "91b349eb9357a8d8b1165366afafb83b9b3897ab1816d4e57035b72fe29133e6"
+    },
+    {
+      "path": "Tests/ResourceCompletion508/Fixture508.csproj",
+      "bytes": 764,
+      "sha256": "146f3050a8a14f49d0418010c8192edade0d22d8853e6b41b4dac897f3bf6eda"
+    },
+    {
+      "path": "Tests/ResourceCompletion508/run.py",
+      "bytes": 7746,
+      "sha256": "17b3154ac4da75eb9e6e4de7dfcea13970f4952107284f6c6e3442b614aeac0c"
+    },
+    {
+      "path": "Tests/ResourceCompletion508/unchanged.js",
+      "bytes": 74,
+      "sha256": "7f3961bb0ad584785c89ec3f6269d8c69aaffd4defe9c582b5b65d264d239590"
+    },
+    {
+      "path": "Tests/StaffSync509/cases509.cjs",
+      "bytes": 2175,
+      "sha256": "c9d21469a84aa9b0676773eb435ac6825b6ab2bdd719a17155bc672a074ee22c"
+    },
+    {
+      "path": "Tests/StaffSync509/fixture.cjs",
+      "bytes": 2606,
+      "sha256": "19c1b116e9d4be4a3d439d5e7c052fef58f8458d8a20c69dd0e909b842442246"
+    },
+    {
+      "path": "Tests/StaffSync509/http509.py",
+      "bytes": 17062,
+      "sha256": "93487551a9dd5b7f4cdada23cb8d10df4f09c279ac431da683afb81828d92cd0"
+    },
+    {
+      "path": "Tests/StaffSync509/staff-sync.test.cjs",
+      "bytes": 18112,
+      "sha256": "8d448c81eebe13be40a3bdea342426d0df50b23e6c33d3c886a73aaa0b405981"
+    },
+    {
+      "path": "Tests/Sync445/financial-management-fixture.cjs",
+      "bytes": 5516,
+      "sha256": "bd26d34ab3547d2da46e56ad359f4985130ebde10e7bcfb93575ecc29328efde"
+    },
+    {
+      "path": "Tests/Sync445/history-actions.cjs",
+      "bytes": 4285,
+      "sha256": "4361406afb0544503fcd499ef48e78273de5bb043db19594866d69c4c34eac62"
+    },
+    {
+      "path": "Tests/Sync445/history-fixture.cjs",
+      "bytes": 9280,
+      "sha256": "5d8ce6b98fce4293872994fc68283d7ee206e3c861ee2756d2f2466725ef615d"
+    },
+    {
+      "path": "Tests/Sync445/year-fixture.cjs",
+      "bytes": 5829,
+      "sha256": "d3cb16e20faaf7ba7ee8dd5b7ef4dc95d6486c68742febc7242f420ff1475198"
+    },
+    {
+      "path": "Tests/SyncAudit510/cases.cjs",
+      "bytes": 3608,
+      "sha256": "8c8369467c2ddb74aeb58a78f3a9bff2c3ba5ad91e08f9657a20597ee039a38d"
+    },
+    {
+      "path": "Tests/SyncAudit510/http510.py",
+      "bytes": 16308,
+      "sha256": "340bcac2226a53e730405ca3b30a4f743438ad8d8fcecb960fe31ba7bdb99bc6"
+    },
+    {
+      "path": "Tests/SyncMutations470/fixtures.cjs",
+      "bytes": 6653,
+      "sha256": "28999a4cedbfe78272b743cf9cd594ee49011642817ace02e1145a22a2d22a11"
+    },
+    {
+      "path": "Tests/SyncPeriods448/ui-periods-harness.cjs",
+      "bytes": 5381,
+      "sha256": "8c49f3db2cca7ef53dfb6058c2ff76dcd7719f035bc01e3ade57d9de34de13f1"
+    },
+    {
+      "path": "Tests/TeacherNotifications461/fixtures.cjs",
+      "bytes": 7071,
+      "sha256": "1f524353b5707ce2d40d6b344337c595d83f90fe36116f07cfb73708a860aa36"
+    },
+    {
+      "path": "Tests/Transport509/README.md",
+      "bytes": 4155,
+      "sha256": "ed3bc9d1e7900ad9a693a4593a99e05df1ae50b34904bab556efd43d5fae0dad"
+    },
+    {
+      "path": "Tests/Transport509/account-ui-extract.cjs",
+      "bytes": 1655,
+      "sha256": "82b87b166aa3655a239d1b25f13964feb62bb4a2e1e7a77a10b069ae0d6702cc"
+    },
+    {
+      "path": "Tests/Transport509/account-ui.fixture.json",
+      "bytes": 11198,
+      "sha256": "0701dc62591ac30a480ae3ad2510bed69f7942cedc74936994a5535057facc11"
+    },
+    {
+      "path": "Tests/Transport509/browser.test.cjs",
+      "bytes": 20247,
+      "sha256": "8b73cce8885fd6baca1e447985d3fe1732e45813eb925c52b099a4885fc6c445"
+    },
+    {
+      "path": "Tests/Transport509/cases.cjs",
+      "bytes": 3729,
+      "sha256": "4df090df9f3c6fca8d465c1e625c05c0eb6bea61fd55dfe7ea27d1a0ea5e7a26"
+    },
+    {
+      "path": "Tests/Transport509/durable-ui.test.cjs",
+      "bytes": 4874,
+      "sha256": "53f7bc7dbd4d3600dfdfcde8617d0be8f43e179ff1d452301bad90ed2a8365de"
+    },
+    {
+      "path": "Tests/Transport509/fixture.cjs",
+      "bytes": 3199,
+      "sha256": "f011d36b9226bdf1f60e64be3c7d34b75db111bd3465f9cf8bd9db4fc630ccb8"
+    },
+    {
+      "path": "Tests/Transport509/http509.py",
+      "bytes": 28456,
+      "sha256": "d0f6f52e0e1b0d30499af94099d740184db9624090c3d35733aaee5d0c25b643"
+    },
+    {
+      "path": "Tests/Transport509/transport.test.cjs",
+      "bytes": 15570,
+      "sha256": "27620312d14805165d9b97ee54772a7c2e5c2fdd4aec9b337d29455303cdf0a9"
+    },
+    {
+      "path": "Tools/CompatibleUpdate508/CompatibleKit508.cs",
+      "bytes": 27946,
+      "sha256": "10da799463473277279d48e270ca42417dba7a5932bf5da0940ca3e51f9d63b4"
+    },
+    {
+      "path": "Tools/CompatibleUpdate508/CompatibleUpdate508.csproj",
+      "bytes": 838,
+      "sha256": "2a15a86803f06b0e2444fd00bd8abf18f4181908e7fe1f079489058cc240c902"
+    },
+    {
+      "path": "Tools/CompatibleUpdate508/PUBLISHER_AR.txt",
+      "bytes": 3755,
+      "sha256": "b7477450112069d671d296a3562d9cb90f55dcfb8c8a2cdc609cbbc476a1e467"
+    },
+    {
+      "path": "Tools/CompatibleUpdate508/Program.cs",
+      "bytes": 4515,
+      "sha256": "19b2a60e60217c4cb43dc4f0c848079b9ab53a9102060f557a71dc53c7c1cbd7"
+    },
+    {
+      "path": "Tools/CompatibleUpdate508/README_AR.txt",
+      "bytes": 5739,
+      "sha256": "acedf19532e6404a31e3b187a2e88d7e6026e2284b44d554930867e92b2ab033"
+    },
+    {
+      "path": "Tools/CompatibleUpdate508/Tests/CompatibleUpdate508.Tests.csproj",
+      "bytes": 470,
+      "sha256": "3316c4afef3dfd753a117c986b9a9bd0ef73305dd4c9c2e9d66b9a4188f56e7c"
+    },
+    {
+      "path": "Tools/CompatibleUpdate508/Tests/Program.cs",
+      "bytes": 20286,
+      "sha256": "d627e4b7f7fdd2ac8f5bc8e075cc68abb547aeeb7c948361d2910375a02ff2a9"
+    },
+    {
+      "path": "Tools/CompatibleUpdate508/publisher508.py",
+      "bytes": 14012,
+      "sha256": "5a7ed331ca63a50aaf49a75f891d23717b2a6e52da49f7c33bb44c94317a388f"
+    },
+    {
+      "path": "Tools/CompatibleUpdate510/CompatibleKit510.cs",
+      "bytes": 27946,
+      "sha256": "bcf0bf24bfcac64c7811435d8aa5c0d420f2a17c0820e8c91af6abb532744793"
+    },
+    {
+      "path": "Tools/CompatibleUpdate510/CompatibleUpdate510.csproj",
+      "bytes": 838,
+      "sha256": "1ad72c8b3ce060ca4f5e5a768cf3060fe16fd559ff5b3ef6228168afb77956e0"
+    },
+    {
+      "path": "Tools/CompatibleUpdate510/PUBLISHER_AR.txt",
+      "bytes": 3755,
+      "sha256": "55d387cf80f755d5dc0a158f32decccebb9d4141cfddfd72bd992de1a5836f6d"
+    },
+    {
+      "path": "Tools/CompatibleUpdate510/Program.cs",
+      "bytes": 4515,
+      "sha256": "ee38b932add7f7269a9cdce6a637bfbdc6b22591ac06071ac724a61ecf06b2c6"
+    },
+    {
+      "path": "Tools/CompatibleUpdate510/README_AR.txt",
+      "bytes": 5739,
+      "sha256": "e2551b8048152f2ba2d484d6cc347788d20458201e0e7d0fbf94f841a1589a2c"
+    },
+    {
+      "path": "Tools/CompatibleUpdate510/Tests/CompatibleUpdate510.Tests.csproj",
+      "bytes": 470,
+      "sha256": "307d063da691614d8a6ae740226b2c64bee76c3ac5c9a22d164d08331ef3c242"
+    },
+    {
+      "path": "Tools/CompatibleUpdate510/Tests/Program.cs",
+      "bytes": 20286,
+      "sha256": "17b2958a03d99367098ea3cbd6629c61237dae81d9e5c2d1424bb316d36a2b37"
+    },
+    {
+      "path": "Tools/CompatibleUpdate510/publisher510.py",
+      "bytes": 14012,
+      "sha256": "191da54d847e38b7a1927cee18d3433cccc74d4cb44b499085fb3b898cae5872"
+    },
+    {
+      "path": "Tools/Hybrid435/bridge/bridge_test.go",
+      "bytes": 12262,
+      "sha256": "e7344e21ec0954b5fc4d16087c680843d89dfcef586af8d66d0255a44eb7a0cb"
+    },
+    {
+      "path": "Tools/Hybrid435/bridge/config.go",
+      "bytes": 9177,
+      "sha256": "c7765af9aff0bd48239ba89812265663a37a24c44a0bf0b5f1bdf5dd70517c23"
+    },
+    {
+      "path": "Tools/Hybrid435/bridge/discovery.go",
+      "bytes": 3157,
+      "sha256": "4182f1e2e1a261f7a9ef673da21c9eabd28355e51a2abb0d58210adbce8df7b9"
+    },
+    {
+      "path": "Tools/Hybrid435/bridge/discovery_test.go",
+      "bytes": 3062,
+      "sha256": "8cd1e04db42ded6ee8541d919f22b0ff5ee5e5054ae9c0455cabafff1b129466"
+    },
+    {
+      "path": "Tools/Hybrid435/bridge/go.mod",
+      "bytes": 33,
+      "sha256": "b27973b94187a1345a5137e4cb1294dffa442011af8fc24f9ab8fbd6c3985d01"
+    },
+    {
+      "path": "Tools/Hybrid435/bridge/local.go",
+      "bytes": 6259,
+      "sha256": "9d844d88275c2f4e88021624a5d57e55e52612322844b137d5e53458735140e8"
+    },
+    {
+      "path": "Tools/Hybrid435/bridge/main.go",
+      "bytes": 5474,
+      "sha256": "e8c0d94059e5cbbbdc7f1fb5f127a36afc383f59fee822d810f8ea7524d630ad"
+    },
+    {
+      "path": "Tools/Hybrid435/bridge/protocol.go",
+      "bytes": 5402,
+      "sha256": "b670b9e7486d4bf79a0fb1ef1e6ba341958baabcaa52feb8312612dcda1e14e1"
+    },
+    {
+      "path": "Tools/Hybrid435/bridge/public469.go",
+      "bytes": 3500,
+      "sha256": "c39a5b261adffce45e2f7d661770ae5dc96ed3c2b4571ea09cde74e3d05bd32b"
+    },
+    {
+      "path": "Tools/Hybrid435/bridge/public469_test.go",
+      "bytes": 6304,
+      "sha256": "d918ee372a6b4732d7b0563cf9cf2b6b0e3b7d125d64d706cad0940e0e5edaa9"
+    },
+    {
+      "path": "Tools/Hybrid435/bridge/relay.go",
+      "bytes": 6830,
+      "sha256": "b337b934b59baec58a76ce4804a4bc1fa61e4d1ee4817ef987a0001a55922dc7"
+    },
+    {
+      "path": "Tools/Release510/README_AR.md",
+      "bytes": 8082,
+      "sha256": "905d1fd6254fe9c47c8d0985ae4877f471ab51b2f2152390e50485fbf08e8bcb"
+    },
+    {
+      "path": "Tools/Release510/VerifyJar510.java",
+      "bytes": 2210,
+      "sha256": "8b7e84c528867d8d11c73e6723af0c1ea1fb74b66cf08efd26919adef3eff181"
+    },
+    {
+      "path": "Tools/Release510/WindowsInspect510/Program.cs",
+      "bytes": 3371,
+      "sha256": "084fd7b2bedaf50d134cf23ad861a274df2b9485a198764ebde632e1b51876be"
+    },
+    {
+      "path": "Tools/Release510/WindowsInspect510/WindowsInspect510.csproj",
+      "bytes": 284,
+      "sha256": "d9f94121f34faf1c40cdff6fecef322f7e558ed48b13010d0674371088859d86"
+    },
+    {
+      "path": "Tools/Release510/android510.py",
+      "bytes": 17000,
+      "sha256": "6b5b87cb037a6df8982d2066d968ec16c3cc2281c8b76f2a4a78bbf89027b93c"
+    },
+    {
+      "path": "Tools/Release510/build_sync_package510.py",
+      "bytes": 15304,
+      "sha256": "7ce5299454011cc35b15f931ab87ecab9d257b15e81b6ff7b2414c4104272d5f"
+    },
+    {
+      "path": "Tools/Release510/tests/test_android510.py",
+      "bytes": 5728,
+      "sha256": "3df1746b9aa86f2e17519d171913c41b22c33525137c723b2d8a240bfd6918c9"
+    },
+    {
+      "path": "Tools/Release510/tests/test_runtime510.py",
+      "bytes": 5684,
+      "sha256": "abb816cefaa5760918d2c2918c2be1c272fc499d0cad80cd018d4f94f2934042"
+    },
+    {
+      "path": "Tools/Release510/tests/test_windows510.py",
+      "bytes": 6090,
+      "sha256": "45a73b9fe7101d8fd0760432f1dc9159c2c53f91d9fffa6b5b9879722829cd6f"
+    },
+    {
+      "path": "Tools/Release510/windows510.py",
+      "bytes": 23570,
+      "sha256": "77459be7abab863a43146022316623badfc4fcdb22f6ce80fdd86e91440f5c46"
+    },
+    {
+      "path": "Tools/ResourceCompletion508/Program.cs",
+      "bytes": 23698,
+      "sha256": "3a78ce048e670491d53785a4f473bcaab681164dd89a19a082868b870f0a3241"
+    },
+    {
+      "path": "Tools/ResourceCompletion508/ResourceCompletion508.csproj",
+      "bytes": 751,
+      "sha256": "30f8be2df000b55fd2409e2acebddac8f58c7ca9803a9bfe0801201408f24bff"
+    },
+    {
+      "path": "Tools/SchoolSetup/ApplicationApproval481.cs",
+      "bytes": 13063,
+      "sha256": "09e801ddcddba0511213bb12db2cde4c99f7db6541af37ec09cde09ce78dd78f"
+    },
+    {
+      "path": "Tools/SchoolSetup/ApplicationUpdate.cs",
+      "bytes": 15333,
+      "sha256": "1e134dd0325ecdc68176b102176628badd493667186256e0a1983eb07b54d4c5"
+    },
+    {
+      "path": "Tools/SchoolSetup/AssemblyInfo.cs",
+      "bytes": 97,
+      "sha256": "58b1fd5589f7a068605208126aa7dcdaab3316e0112c92105b2f0f596d08101b"
+    },
+    {
+      "path": "Tools/SchoolSetup/BackendRuntimeRequirements464.cs",
+      "bytes": 11065,
+      "sha256": "1527506f6a26ab658201fe13b7618afb45bcb6f7b6d3c2230c6a7ac6a843e3ba"
+    },
+    {
+      "path": "Tools/SchoolSetup/BridgeRouteReload450.cs",
+      "bytes": 17126,
+      "sha256": "1067faa919e1c90fa19cf8c35a42487331b7602e1ad06017e71a07e281097b46"
+    },
+    {
+      "path": "Tools/SchoolSetup/Build-ClientRefresh.ps1",
+      "bytes": 1303,
+      "sha256": "7dcb913c9acbfc43441fb2ef3bf46ba9f635362322193b35461432d30ea018f0"
+    },
+    {
+      "path": "Tools/SchoolSetup/Build-Setup.ps1",
+      "bytes": 10363,
+      "sha256": "d1144feb40594abf1925a345c1a2e96059c6368bae2bd3240d060cf9a7bc60df"
+    },
+    {
+      "path": "Tools/SchoolSetup/Build-SetupRepair.ps1",
+      "bytes": 3961,
+      "sha256": "562420fdbce3f728fc6b9b9e11182df232bfe463b55a8961e5f25f1ab3f9fca8"
+    },
+    {
+      "path": "Tools/SchoolSetup/BundleRefresh/BundleRefresh.csproj",
+      "bytes": 432,
+      "sha256": "030a233f8c4b77bde92de8cc490f78493de17d698d52e3281036201da1bb7ef3"
+    },
+    {
+      "path": "Tools/SchoolSetup/BundleRefresh/FullPackageBuilder462.cs",
+      "bytes": 18479,
+      "sha256": "7ca1a04774182266fb223018de03645976fae236dff8649b562d549cc7039bec"
+    },
+    {
+      "path": "Tools/SchoolSetup/BundleRefresh/Program.cs",
+      "bytes": 7939,
+      "sha256": "e7f5e9d0ee6b093dcfd12009b617288d5766fc0c56c2358ddc04945c42d6693d"
+    },
+    {
+      "path": "Tools/SchoolSetup/HostOwnerAdoption476.cs",
+      "bytes": 7542,
+      "sha256": "144d273227ed5886ef2ff370f729e5575da9d0157429de237f6c2fcf39e1dc41"
+    },
+    {
+      "path": "Tools/SchoolSetup/HostRoutePublication492.cs",
+      "bytes": 10072,
+      "sha256": "9e5ae08b8af834e508163135064012d5781eb958aabdb32fc6fafa767d8c0095"
+    },
+    {
+      "path": "Tools/SchoolSetup/HostStartupPolicy508.cs",
+      "bytes": 1682,
+      "sha256": "eeef83d7ea30b5105ca4fefbed816317c20fe669959a8482b94ff66f07ab0dd3"
+    },
+    {
+      "path": "Tools/SchoolSetup/InstallationLocation453.cs",
+      "bytes": 8886,
+      "sha256": "1142f2f246f68278066218ccd76469dedbace597cf54a2909825c652a3a75f65"
+    },
+    {
+      "path": "Tools/SchoolSetup/InstallationRemoval476.cs",
+      "bytes": 8606,
+      "sha256": "e57566632f84b4df840dd8f48f2db88efa160fa42cc4ce874bf5cc2b680c7e60"
+    },
+    {
+      "path": "Tools/SchoolSetup/Program.cs",
+      "bytes": 12621,
+      "sha256": "6e2c7975544cd133b9e859f52a1ec0b6e4b999f3bde78c84da37052f7c9f2087"
+    },
+    {
+      "path": "Tools/SchoolSetup/Provisioning449.cs",
+      "bytes": 53291,
+      "sha256": "4311806cecab7ff76238b4760bca2984e860e76caef15d9ad124a0bf70ba7358"
+    },
+    {
+      "path": "Tools/SchoolSetup/README_AR.txt",
+      "bytes": 38953,
+      "sha256": "fb984b89cb55d98f6052e220e645e866cd5b2dc2d394432a7a2368c8eed57d31"
+    },
+    {
+      "path": "Tools/SchoolSetup/Runtime.ps1",
+      "bytes": 23711,
+      "sha256": "40aa1a8f3802087d1d0d14abc8345d2a8504ed49405027d7cd0e2901bd5e1e61"
+    },
+    {
+      "path": "Tools/SchoolSetup/RuntimePackageReadiness464.cs",
+      "bytes": 4161,
+      "sha256": "ae9f6f29f2109519d60f03eb8e25d3a3b46d0d5d47537104846815d32ba6f2ac"
+    },
+    {
+      "path": "Tools/SchoolSetup/SchoolLoginCode462.cs",
+      "bytes": 5390,
+      "sha256": "6d774f2e40ea1cc5a33508ebf1c4968f6c675aa8e963e9ff86b8c0f2d01663de"
+    },
+    {
+      "path": "Tools/SchoolSetup/SchoolService.cs",
+      "bytes": 10407,
+      "sha256": "6295faa4832c098b2779082bbf1aa4b35fed7ca8260c007700d24f5391886584"
+    },
+    {
+      "path": "Tools/SchoolSetup/SchoolSetup.csproj",
+      "bytes": 1840,
+      "sha256": "ebe5492aea26bb38fba15e91fcd666663b6d7d7d2fb5d51d594725c7252afbf0"
+    },
+    {
+      "path": "Tools/SchoolSetup/SetupInput.cs",
+      "bytes": 3626,
+      "sha256": "60ba3ab563d28f0820821d297f2aa329e9a29013e297f9614652e947ed9ceb45"
+    },
+    {
+      "path": "Tools/SchoolSetup/SetupRuntimeToolRequirements493.cs",
+      "bytes": 1982,
+      "sha256": "182f90897bfe0cc9e816e7f6a42a5f2b09121173d9e7854dc0a8e53dce144c9d"
+    },
+    {
+      "path": "Tools/SchoolSetup/SetupToolsUpdate.cs",
+      "bytes": 6628,
+      "sha256": "3f90fbfdfa43bdfe610bed4e7b07786141d02c36818d8256613a9275c8b8d921"
+    },
+    {
+      "path": "Tools/SchoolSetup/Test-SourceFree.ps1",
+      "bytes": 6558,
+      "sha256": "2721ad7876bf3a45650153ca2ee2e10fad06865e81509d4394b363792abbb9f9"
+    },
+    {
+      "path": "Tools/SchoolSetup/Uninstall476.cs",
+      "bytes": 16704,
+      "sha256": "eb07ddf236e3216fe6cdca5351ba946590dde02ead17b4b1287f9924e7800993"
+    },
+    {
+      "path": "Tools/SchoolSetup/UpdateRecovery.cs",
+      "bytes": 4228,
+      "sha256": "b59b54a6aba3375cd111adaed940fd853308a503d5805f140d4bece512d09d75"
+    },
+    {
+      "path": "Tools/SchoolSetup/WindowsUpdateLifecycle.cs",
+      "bytes": 8994,
+      "sha256": "ef52205c095f36160fa9d3fe71a68ec309741edc69bb4dd140fbbfc489278a45"
+    },
+    {
+      "path": "Tools/SchoolSetup/Wizard.cs",
+      "bytes": 47931,
+      "sha256": "8794c119ae2cd811d00f1e4a1e19fed15d2b735e78f5a2069936f3dd98de924d"
+    },
+    {
+      "path": "Tools/SchoolSetup/WizardTheme476.cs",
+      "bytes": 26924,
+      "sha256": "109c9952bff81872d72b53a28a294506a45b186b6414d6d3b6b0a2ab5c4b7e7b"
+    },
+    {
+      "path": "Tools/SchoolSetup/app.manifest",
+      "bytes": 565,
+      "sha256": "c400c608dc04b1227f41a21dfaf0fa4d25d5f244b857fd24e1d018353ed695e5"
+    },
+    {
+      "path": "Tools/SchoolSetup/funnel469.cjs",
+      "bytes": 2732,
+      "sha256": "99f68b63e8034cf5d1094ae97f27221d59fe00958303394e19bc2612ad000f90"
+    },
+    {
+      "path": "Tools/SchoolSetup/phone-test.cjs",
+      "bytes": 11406,
+      "sha256": "fcaf8058fcc4fd707d7968997484519cfa2eca5325be9fbd8eb7e11be9c46bbc"
+    },
+    {
+      "path": "Tools/SchoolSetup/public-dns469.cjs",
+      "bytes": 3849,
+      "sha256": "7f2d5bd461cd1be80bfce5288623e8b367c0414ae4dc8ee833ef9cd9aa92e244"
+    },
+    {
+      "path": "Tools/SchoolSetup/public-route469.cjs",
+      "bytes": 13437,
+      "sha256": "724a0cdf668fa097fd97df9ecb27a506a5cbc45f7c680ba2be351883c10502ed"
+    },
+    {
+      "path": "Tools/SchoolSetup/vpn-route450.cjs",
+      "bytes": 24068,
+      "sha256": "61972b94b9d6c315dfd9837f50fba6b73bff61fe935dc3c95ddc094c862cc9d8"
+    },
+    {
+      "path": "Tools/ServerMigration508/BRIDGE_RELOCATION_AR.md",
+      "bytes": 17275,
+      "sha256": "5b35190eeefcc50a6bcfa87a5235866055b95d09859cb9a38b96576c2f6d98f1"
+    },
+    {
+      "path": "Tools/ServerMigration508/MIGRATION_AR.md",
+      "bytes": 25539,
+      "sha256": "6bb0b11f7a4ea6d28f8fee2d044420e85fe5b25831531c1654692fda0934a44c"
+    },
+    {
+      "path": "Tools/ServerMigration508/bridge_relocation508.py",
+      "bytes": 49058,
+      "sha256": "985f87a98b551e15072e46cd1686dedbea6c14d320d2e7baf8837ba3a4cec7ab"
+    },
+    {
+      "path": "Tools/ServerMigration508/build_bridge508.py",
+      "bytes": 4304,
+      "sha256": "1dc1ede528a3c19376115f0488ae2354fba2715d9b3abfd5f9febf1c27e2d6cc"
+    },
+    {
+      "path": "Tools/ServerMigration508/build_package.py",
+      "bytes": 11351,
+      "sha256": "8fbd880002624026db7b15e63f627142545b8bcec24d1843b55a0541a4162095"
+    },
+    {
+      "path": "Tools/ServerMigration508/migration508.py",
+      "bytes": 67974,
+      "sha256": "831dc0da6bad6942465778c4def99b21d91e93439f2d63f6cd8221c9db70371d"
+    },
+    {
+      "path": "Tools/ServerMigration508/requirements508.txt",
+      "bytes": 25,
+      "sha256": "887ce1875cb0a0e42c18e61475e9ec1e261f870263d5976524bba47cfd60f109"
+    },
+    {
+      "path": "Tools/SourceDelivery435/Allow-LocalSchoolPhones435.ps1",
+      "bytes": 10104,
+      "sha256": "7cc1285339823dc7fbf5c758669736b675c8eb13d97b62f25547173a9396b3e7"
+    },
+    {
+      "path": "Tools/SourceDelivery435/Configure-SchoolFunnel469.ps1",
+      "bytes": 1044,
+      "sha256": "22a8c8f547251dc28ccb0db41ccdce31f9325c5c01aba8b5d19f7790fca0b19f"
+    },
+    {
+      "path": "Tools/SourceDelivery435/Configure-SchoolVpn459.ps1",
+      "bytes": 2775,
+      "sha256": "d7f275d5f7d54ce319005270c06bd7d1a49405e083cd73edbb364b14e38eea27"
+    },
+    {
+      "path": "Tools/SourceDelivery435/Install-DownloadedPostgres435.ps1",
+      "bytes": 3260,
+      "sha256": "effe37b99b7705e3f04b9a15bc715f2cc7fe1278d37378838d8adab8e3a864cf"
+    },
+    {
+      "path": "Tools/SourceDelivery435/LocalHostRuntime435.ps1",
+      "bytes": 4478,
+      "sha256": "5bc38853a1900b87ce9f9e3c24172cc5ee1becbd8d9cbd74d5fbb18fa5752573"
+    },
+    {
+      "path": "Tools/SourceDelivery435/ProjectPaths435.ps1",
+      "bytes": 4119,
+      "sha256": "d0035c99e365f4724f8ebf12763f3828aa07f7d576f78864202e111c736707c0"
+    },
+    {
+      "path": "Tools/SourceDelivery435/SchoolBootstrap459.ps1",
+      "bytes": 14216,
+      "sha256": "d84ce2b3c91e8f6d2e9d62e32804f4b2df226553c9b9fc2d30f0c056b1a11abf"
+    },
+    {
+      "path": "Tools/SourceDelivery435/TailscaleClient460.ps1",
+      "bytes": 8978,
+      "sha256": "8451771361796cd4f914532ef362ba99fd8b67151c9c33e78956fca923547b93"
+    },
+    {
+      "path": "Tools/SourceDelivery435/verify-local-connection435.cjs",
+      "bytes": 4249,
+      "sha256": "6228ef7a8d6ad08ea017498e3e36e862de9e0546149664d0ccc2f12db76f916a"
+    },
+    {
+      "path": "UiDocumentScripts356.cs",
+      "bytes": 494,
+      "sha256": "b9d95f38ce1d57a0cb09d620c80d5f28558b412836cb277a003542d76770823e"
+    },
+    {
+      "path": "UiFontEmbedding308.cs",
+      "bytes": 1155,
+      "sha256": "a782928c9a7510debb40f540df7f07936c47c462c20a8231d86e0e550c10569a"
+    },
+    {
+      "path": "UiStartupChunks403.cs",
+      "bytes": 3824,
+      "sha256": "7c530a69f173197a8e5cc07ceb888da34b10dbdf49db38ac23bf1e7810aff6f7"
+    },
+    {
+      "path": "UiStartupPayload401.cs",
+      "bytes": 603,
+      "sha256": "e9f293a4a14b968dfd40499e5ea0f4388c2730ce198061ad8e4f7a845ff89131"
+    },
+    {
+      "path": "VerifiedDocumentWrite461.cs",
+      "bytes": 3106,
+      "sha256": "f4116fb56403c6439e5b981c7c33befb7143609b5d96ce9e6322c2eb6ab591b1"
+    },
+    {
+      "path": "WindowsSchoolData450.cs",
+      "bytes": 7808,
+      "sha256": "ebefe1558b0964edb28425127273fbe573eaafbd1cae3d8dae7b129336c2992d"
+    },
+    {
+      "path": "WorkspaceHost.MultiSchool489.cs",
+      "bytes": 13611,
+      "sha256": "69f0906fc154f51b2670beab247d832996135fade9926816d59cc3ef706bd305"
+    },
+    {
+      "path": "WorkspaceHost.cs",
+      "bytes": 16408,
+      "sha256": "0458b7818fe902ae5dee080ba6740a93ef208587bff52b853757609ddd81a954"
+    },
+    {
+      "path": "WorkspaceMetadata423.cs",
+      "bytes": 2213,
+      "sha256": "67ae552a8fc2cb31a0eece548f519305fe9242a579558bbfa513bedc86073c5b"
+    },
+    {
+      "path": "WorkspacePolicy.cs",
+      "bytes": 21331,
+      "sha256": "4744f7681e1446b9244e58ce5cbd238a1b1988bfb5093a9af4570614d0eaf757"
+    },
+    {
+      "path": "ci/acceptance510.json",
+      "bytes": 368,
+      "sha256": "d81996438f721c6de9eb475244d80d4bb89f1900fb000f4e63b321909fb0fe20"
+    },
+    {
+      "path": "ci/android509-build.sh",
+      "bytes": 1914,
+      "sha256": "0dbf25c4375f7278bfbf8e43cf3d2887af73e8c3965b166326cf09043008002f"
+    },
+    {
+      "path": "ci/android510-build.sh",
+      "bytes": 1914,
+      "sha256": "fcceed03d050db30177b15406660591aa9d83bdd228adfd0939f784110ccf77c"
+    },
+    {
+      "path": "ci/release508-source-checkpoint.json",
+      "bytes": 15383,
+      "sha256": "46704a28d5b24113fc85ddc07810207a3b5088714f21a0bb7aae0634368bce5e"
+    },
+    {
+      "path": "ci/runtime509-proof.py",
+      "bytes": 8591,
+      "sha256": "b5f61ae9d607dfe03a7fad97a417bc1e45875b08ee277e3747b0f6ac576fd018"
+    },
+    {
+      "path": "ci/runtime510-proof.py",
+      "bytes": 10301,
+      "sha256": "ce0efeb733bd4f9bd28c2f5eb1f18390a1d8cf84070debd105e02dbcc8401484"
+    },
+    {
+      "path": "ci/staff-qualification510.fixture.json",
+      "bytes": 4770,
+      "sha256": "882585fa5a9b6928850d40cee132fec1c3e318c9545d98810e2c1177feb7bddf"
+    },
+    {
+      "path": "ci/staff-qualification510.py",
+      "bytes": 8196,
+      "sha256": "b74330319f2a25e4ec4b15998bc55a88f72d23489b51396d9b3801470dc83370"
+    },
+    {
+      "path": "ci/verify-windows508-inputs.py",
+      "bytes": 4422,
+      "sha256": "d5dc8ff7e8afd85bad1d9e2a5f00d0db672bebf5152024c00d886d918e9fb1a1"
+    },
+    {
+      "path": "ci/verify-windows509-inputs.py",
+      "bytes": 4687,
+      "sha256": "e2cbbd5f0255397592e8406031fc6702484126ea6d0ebc5e13cf08c193667558"
+    },
+    {
+      "path": "ci/verify-windows510-inputs.py",
+      "bytes": 4957,
+      "sha256": "1f7e5d8c9319ac84dbb25f9838bf21c39b2730065f2e9ce2e03e93177c81e508"
+    },
+    {
+      "path": "ci/windows508-build.ps1",
+      "bytes": 6824,
+      "sha256": "35627c9645652869af4e9cf62165ca01fbafb24fd4f8417b8697bb8dc39afd54"
+    },
+    {
+      "path": "ci/windows508-prerequisites.ps1",
+      "bytes": 5003,
+      "sha256": "f38f76a76279904ff7126988f0337af94170f43033b0f1568184eca4d066006e"
+    },
+    {
+      "path": "ci/windows508-source-manifest.json",
+      "bytes": 137683,
+      "sha256": "01cf38d45db0069ed6e1c1be11404c96a3ce1b7bd9528e5c07716f7a5c75bb92"
+    },
+    {
+      "path": "ci/windows508-source-parts.json",
+      "bytes": 33,
+      "sha256": "731e96ded8269136173ccc1931cd8e8b1bfacef67e2f6b9da7ddab7f51fc077f"
+    },
+    {
+      "path": "ci/windows509-build.ps1",
+      "bytes": 9704,
+      "sha256": "7ba1ab8c7132b0657588ef516a52b594962c3931ca653dfb253a8fd74ff71d5d"
+    },
+    {
+      "path": "ci/windows509-prerequisites.ps1",
+      "bytes": 3905,
+      "sha256": "0a2faa758a1a50b387fcb91632f9493d0e93300416133b63a5253cfcfcbf2277"
+    },
+    {
+      "path": "ci/windows509-source-manifest.json",
+      "bytes": 142850,
+      "sha256": "de37fd27b84ccc97c902cd4636247063ec516ef10d51969f4e1ad17bf99738c6"
+    },
+    {
+      "path": "ci/windows509-source-parts.json",
+      "bytes": 24,
+      "sha256": "787bada9addda12a1b07a52908fdde9703cf9790a48bd8508eb0344d130f644d"
+    },
+    {
+      "path": "ci/windows510-build.ps1",
+      "bytes": 15589,
+      "sha256": "0770db831849d58d9ddc977e80bbdd62756c78ee505d0da054448f83ee5a9a33"
+    },
+    {
+      "path": "ci/windows510-prerequisites.ps1",
+      "bytes": 3905,
+      "sha256": "84ad34e091a1c72dcb31b038d21de11a68181c7f19b8a893408a8013cd56ddc7"
+    },
+    {
+      "path": "global.json",
+      "bytes": 108,
+      "sha256": "7edce68b51c28c0bd8d98242f65bd9a77f4bcb80222e2ec111601a891d31a1c0"
+    }
+  ]
+}

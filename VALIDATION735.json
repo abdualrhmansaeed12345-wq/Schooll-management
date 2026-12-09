@@ -1,0 +1,307 @@
+{
+  "format": 1,
+  "release": 735,
+  "versionName": "13.10.543",
+  "applicationId": "com.alhumairi.schoolmanagement",
+  "repository": "abdualrhmansaeed12345-wq/Schooll-management",
+  "applicationPath": "source-673/SchoolManagement-673-Source/archive-source/src/SchoolManagement",
+  "applicationTree": "cc326fafc0280081396fd222a6343f42c8aaeed7",
+  "status": "windows-and-sync-packages-verified-android-not-yet-accepted",
+  "asOfDate": "2026-12-09",
+  "dateTimezone": "Asia/Aden",
+  "releaseAccepted": false,
+  "change": {
+    "area": "mounted login accessibility after logout",
+    "file": "source-673/SchoolManagement-673-Source/archive-source/src/SchoolManagement/Resources/Raw/index.html",
+    "behavior": "Remove the stale aria-hidden attribute when the login view is shown by logoutToLogin.",
+    "dataMigrationRequired": false
+  },
+  "source": {
+    "commit": "335cfa0223f91467fa4baa6294a8faa2b762776e",
+    "branch": "build/725-android-735-verify-20261209",
+    "run": 48289280674,
+    "attempt": 1,
+    "accepted": false,
+    "url": "https://github.com/abdualrhmansaeed12345-wq/Schooll-management/actions/runs/48289280674",
+    "allSevenSourceGatesRequired": true,
+    "originalDeadlinesAndAssertionsPreserved": true,
+    "status": "in_progress",
+    "requiredJobsPassedAtSnapshot": 6,
+    "pendingJobAtSnapshot": {
+      "id": 148255375546,
+      "name": "Production APK school download and cold reopen"
+    },
+    "nativeRuntime": {
+      "job": 148252169032,
+      "completedAt": "2026-12-09T11:50:42Z",
+      "conclusion": "success",
+      "artifactId": 16277144935,
+      "artifactBytes": 24611642,
+      "artifactSha256": "37ff338c83c275cc9c3bfb69c08c1aa1107bacd51bd393499069b3d8a4385991",
+      "productionLoginFlowCovered": false
+    }
+  },
+  "priorSource": {
+    "run": 48281324421,
+    "attempt": 1,
+    "conclusion": "failure",
+    "url": "https://github.com/abdualrhmansaeed12345-wq/Schooll-management/actions/runs/48281324421",
+    "failures": [
+      {
+        "job": 148224458094,
+        "kind": "native-runtime-warm-deadline",
+        "deadlineSeconds": 1800,
+        "completedNativePages": 2867,
+        "enteredFinalCanonicalVerificationAtSeconds": 1696.7014038,
+        "finalCanonicalVerificationCompleted": false
+      },
+      {
+        "job": 148227947452,
+        "kind": "adb-inspection-transport",
+        "stage": "navigation730-reopened-students",
+        "message": "ADB logcat-read transport did not recover within the bounded inspection attempts."
+      }
+    ]
+  },
+  "windows": {
+    "commit": "472ce1521be2abd94cf0e8800d1ea8ff962d3188",
+    "branch": "build/735-windows-20261209",
+    "run": 48287796580,
+    "attempt": 1,
+    "url": "https://github.com/abdualrhmansaeed12345-wq/Schooll-management/actions/runs/48287796580",
+    "preliminaryJobsPassed": 6,
+    "installerAcceptanceCompleted": true,
+    "accepted": true,
+    "architecture": "x64",
+    "exact734BaselinePin": {
+      "format": 1,
+      "route": "verified-saved-windows734-carrier-v1",
+      "repository": "abdualrhmansaeed12345-wq/Schooll-management",
+      "repositoryId": 1489506690,
+      "run": 48284506665,
+      "attempt": 1,
+      "sourceCommit": "82614cad9f1fad4cee1f5d82a9665e1ec8eb1b37",
+      "branch": "transfer/735-windows-carrier-20261209",
+      "workflow": ".github/workflows/windows735-carrier-receiver.yml",
+      "artifactId": 16273992051,
+      "artifactName": "School-734-Windows-Carrier-Verified-48284506665-1",
+      "archiveBytes": 601720131,
+      "archiveSha256": "636003081b785a5d164172aa882d4e188a767b38c47dcefaad6d1ca2e4952101",
+      "receiptSha256": "1aa625cb73e886c5a0f10c3343bd9d3cef637ee040f5c1dc5eef90820a72af43"
+    },
+    "original722UpgradeRetested": false,
+    "original732UpgradeRetested": false,
+    "requiredJobsPassed": 7,
+    "conclusion": "success",
+    "installer": {
+      "filename": "SchoolSetup-735-x64.exe",
+      "bytes": 601727394,
+      "sha256": "19800bed28e225419953480e34a15a0b49390db3899933f3396832de340ccbb6"
+    },
+    "artifact": {
+      "id": 16275299407,
+      "name": "SchoolSetup-735-x64-48287796580",
+      "bytes": 601735150,
+      "sha256": "6448588b15093bea3654a6a80b09d30478bd71c8110832c786758e9867fa63a5",
+      "url": "https://github.com/abdualrhmansaeed12345-wq/Schooll-management/actions/runs/48287796580/artifacts/16275299407",
+      "expiresAt": "2026-12-23T11:24:12Z"
+    },
+    "verificationArtifact": {
+      "id": 16276497389,
+      "bytes": 162086,
+      "sha256": "460bfcf956b45e1170f1dba0f303833e03c3f5ee9c5a5e94a214b6e220335d81"
+    },
+    "actual734UpgradeTested": true,
+    "freshInstallTested": true,
+    "rollbackTested": true,
+    "desktopColdEntryTested": true,
+    "authenticode": {
+      "status": "NotSigned",
+      "certificateThumbprint": null
+    },
+    "checksPassed": 128,
+    "desktopScope": "Exact installed desktop initial and cold admission UI; genuine SAPP481 request, no fabricated approval.",
+    "actualSchoolApproved": false,
+    "actualSchoolServiceStarted": false,
+    "actualAuthenticatedSchoolEdit": false,
+    "largeWindowsSchoolCapacityTest": false,
+    "productionSchoolTouched": false,
+    "finalReportReadback": {
+      "run": 48293590275,
+      "attempt": 1,
+      "job": 148267096519,
+      "commit": "e5900b20cdfe7ccc403011b615e3c98cc35f10c9",
+      "artifactId": 16279183097,
+      "artifactBytes": 135829,
+      "artifactSha256": "f770fe1c50f1b377ab1375b232f44c861f0dd31ebd685dae15251578ce9965e4",
+      "url": "https://github.com/abdualrhmansaeed12345-wq/Schooll-management/actions/runs/48293590275",
+      "allRequiredReportContractsVerified": true,
+      "finalExecutableBytesRehashedByThisReader": false
+    }
+  },
+  "syncQa": {
+    "sourceCommit": "472ce1521be2abd94cf0e8800d1ea8ff962d3188",
+    "applicationTree": "cc326fafc0280081396fd222a6343f42c8aaeed7",
+    "run": 48287796580,
+    "attempt": 1,
+    "sourceArtifact": {
+      "format": 1,
+      "route": "successful-windows735-sync-qa-artifact-v1",
+      "repository": "abdualrhmansaeed12345-wq/Schooll-management",
+      "repositoryId": 1489506690,
+      "run": 48287796580,
+      "attempt": 1,
+      "sourceCommit": "472ce1521be2abd94cf0e8800d1ea8ff962d3188",
+      "branch": "build/735-windows-20261209",
+      "workflow": ".github/workflows/school735-windows.yml",
+      "artifactId": 16274284809,
+      "artifactName": "SchoolManagement-SyncApi-735-linux-x64-48287796580",
+      "archiveBytes": 54508489,
+      "archiveSha256": "9fbe91ba4fb94bbdab66d8598da8e44d475d38fab587606593fccf4cc560c02f"
+    },
+    "deliveryArtifact": {
+      "id": 16279826947,
+      "name": "School-Sync735-Verified-WindowsSource-472ce152-48293590275",
+      "bytes": 54508489,
+      "sha256": "d7c77010369a1976a56bbe1b90cd54879b46d3c24422a8121873ba9bfd22772e",
+      "expiresAt": "2026-12-23T11:39:38Z",
+      "url": "https://github.com/abdualrhmansaeed12345-wq/Schooll-management/actions/runs/48293590275/artifacts/16279826947"
+    },
+    "verificationRun": 48293590275,
+    "verificationArtifactId": 16279183097,
+    "outerFiles": [
+      {
+        "filename": "SHA256SUMS.txt",
+        "bytes": 376,
+        "sha256": "f6c9e7bcb4c9d926593f468d26bba6c90a5752772f3a29c187fc61d0a2191072"
+      },
+      {
+        "filename": "SYNC725_BUILD.json",
+        "bytes": 51921,
+        "sha256": "912efce9f29824de64b97c6feb94ff8e3877d90893c0848554e84384bd187b21"
+      },
+      {
+        "filename": "SYNC735-PACKAGE-REPORT.json",
+        "bytes": 575,
+        "sha256": "21db2198edff3c1a0cedf089412331980aa375352262deadde44f67e6bfc146c"
+      },
+      {
+        "filename": "SchoolManagement.SyncApi-735-linux-x64-QA.zip",
+        "bytes": 54454002,
+        "sha256": "e601c3e851aca655347d9fda0e0339f15764dcf27e1581107d0dc1a3fea8feef"
+      },
+      {
+        "filename": "school-sync-735.sh",
+        "bytes": 889,
+        "sha256": "0ed69f03bdabe2cfe1aceb89c0fc1b7eb11ad4bd6f77556b5ceb61d1301436d7"
+      }
+    ],
+    "manifestFilesVerified": 452,
+    "testedRuntimeFilesVerified": 424,
+    "allFourOuterChecksumsVerified": true,
+    "exactOuterAndInnerMembershipVerified": true,
+    "successfulWindowsSourceWorkflow": true,
+    "sourceWorkflowAccepted": true,
+    "androidSourceWorkflowAcceptedAtReadback": false,
+    "productionReady": false,
+    "productionDeployed": false,
+    "actualSystemdInstallTested": false,
+    "actualSystemdUpgradeTested": false,
+    "httpsProvisioningTested": false,
+    "liveSchoolTouched": false,
+    "largeAndroidSchoolVerified": false,
+    "previousPackageUpgradeTested": false,
+    "systemdExecuted": false
+  },
+  "sourceArchive": {
+    "originalProjectPathsAndModesVerified": 3618,
+    "currentFileInventoryVerified": true,
+    "inventoryRun": 48292437264,
+    "maximumBytesExclusive": 26000000,
+    "onlyOmittedTrackedPath": "SchoolManagement-734-Complete-Source-Under26MB.zip",
+    "omittedDuplicateBytes": 25210721,
+    "omittedDuplicateSha256": "cfbe60e1f4c192f57815bf187020615404d65bcc1f9b747295ce2a2d2ea6847c",
+    "inventorySourceCommit": "e90567f580df1aa174644c58164815b9677063fa",
+    "inventorySourceFiles": 3649,
+    "inventoryEstimatedArchiveBytes": 25398594,
+    "focusedExporterTestsPassed": 17,
+    "sourcePackageOnly": true,
+    "binaryAcceptanceVerifiedByExporter": false,
+    "finalArchiveReceipt": "SOURCE-EXPORT-RESULT.json generated after the selected source commit and distributed in the export verification artifact",
+    "finalArchiveMustBeIndependentlyReadBack": true,
+    "finalGitHubDownloadMustBeUnderMaximumBytes": true,
+    "extractionTool": "7-Zip or an equivalent ZIP extractor supporting PPMd and LZMA"
+  },
+  "ownerSigning": {
+    "certificateSha256": "99e0116fbd587dff38008c65fa9a52c388319980169e3e107fecb2b8f47264dc",
+    "privateKeyInRepository": false,
+    "privateKeySentToCI": false,
+    "acceptedApkAvailable": false,
+    "acceptedAabAvailable": false,
+    "sourceGateThenOriginalOwnerFreshInstallAndUpgradeRequired": true,
+    "executionEnvironmentAvailable": false,
+    "blocker": "The local execution/signing environment is unavailable; fresh source signing inputs have not been signed and accepted."
+  },
+  "deployment": {
+    "googlePlayPublished": false,
+    "liveSchoolDeploymentPerformed": false,
+    "physicalPhoneTested": false
+  },
+  "evidence": [
+    {
+      "kind": "logout-browser-diagnostic",
+      "run": 48277090759,
+      "acceptedAsNativeProof": false,
+      "url": "https://github.com/abdualrhmansaeed12345-wq/Schooll-management/actions/runs/48277090759"
+    },
+    {
+      "kind": "windows-both-powershell-preflight",
+      "run": 48287153481,
+      "testsPerShell": 31,
+      "url": "https://github.com/abdualrhmansaeed12345-wq/Schooll-management/actions/runs/48287153481"
+    },
+    {
+      "kind": "exact734-carrier-full-roundtrip",
+      "run": 48286615087,
+      "payloadEntriesVerified": 2655,
+      "url": "https://github.com/abdualrhmansaeed12345-wq/Schooll-management/actions/runs/48286615087"
+    },
+    {
+      "kind": "failed-vs-passed-runtime-artifact-inspection",
+      "run": 48289381852,
+      "acceptanceReplaced": false,
+      "url": "https://github.com/abdualrhmansaeed12345-wq/Schooll-management/actions/runs/48289381852"
+    },
+    {
+      "kind": "successful-windows-report-and-sync-readback",
+      "run": 48293590275,
+      "attempt": 1,
+      "verifierTestsPassed": 14,
+      "url": "https://github.com/abdualrhmansaeed12345-wq/Schooll-management/actions/runs/48293590275"
+    }
+  ],
+  "asOfUtc": "2026-12-09T11:51:53Z",
+  "priorSyncQa": [
+    {
+      "sourceCommit": "335cfa0223f91467fa4baa6294a8faa2b762776e",
+      "run": 48281324421,
+      "artifactId": 16272981342,
+      "archiveBytes": 54508481,
+      "archiveSha256": "40b859c0e7e39c9b65e4530a3f0757aaef11b5ef18b1339ecdc467f1eb1b95c9",
+      "url": "https://github.com/abdualrhmansaeed12345-wq/Schooll-management/actions/runs/48281324421/artifacts/16272981342",
+      "verificationRun": 48289929653,
+      "verificationArtifactId": 16275183064,
+      "manifestFilesVerified": 452,
+      "testedRuntimeFilesVerified": 424,
+      "allFourOuterChecksumsVerified": true,
+      "exactOuterAndInnerMembershipVerified": true,
+      "productionReady": false,
+      "actualSystemdInstallTested": false,
+      "actualSystemdUpgradeTested": false,
+      "httpsProvisioningTested": false,
+      "liveSchoolTouched": false,
+      "previousPackageUpgradeTested": false,
+      "sourceWorkflowAccepted": false
+    }
+  ]
+}

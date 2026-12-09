@@ -1,0 +1,88 @@
+name: Build 616 Android signing candidates
+on:
+  push:
+    branches: ['fix/616-financial-year-access']
+    paths: ['.github/workflows/delivery616.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+env:
+  SCHOOL_ANDROID_VERSION_CODE: '616'
+  SCHOOL_ANDROID_DISPLAY_VERSION: '13.10.424'
+jobs:
+  android:
+    permissions:
+      contents: write
+    env:
+      SCHOOL_ANDROID_VERSION_CODE: '616'
+      SCHOOL_ANDROID_DISPLAY_VERSION: '13.10.424'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install Android and MAUI dependencies
+        working-directory: archive-source/src/SchoolManagement
+        run: |
+          set -euo pipefail
+          SDKMANAGER=$(find "$ANDROID_HOME/cmdline-tools" -type f -path '*/bin/sdkmanager' | sort -V | tail -n 1)
+          "$SDKMANAGER" --install "platforms;android-36" "build-tools;36.0.0"
+          dotnet --version
+          dotnet workload install maui-android --skip-manifest-update
+          dotnet workload list
+      - name: Regenerate verified local guard bundle
+        working-directory: archive-source/src/SchoolManagement
+        run: node Tools/LocalValidation512/generate.cjs
+      - name: Run 615 registration, custody and previous regression suites
+        working-directory: archive-source/src/SchoolManagement
+        run: |
+          node Tools/LocalValidation512/generate.cjs --check
+          node --test Tests/Update615/*.test.cjs Tests/Sync447/worker-admission.test.cjs
+          node --test Tests/AttachmentSave453/*.test.cjs Tests/SyncMedia454/attachments454.test.cjs
+          node --test Tests/Sync461/rejected-workflow.test.cjs Tests/Sync461/repair-commit.test.cjs Tests/SyncSelfService472/*.test.cjs Tests/Update611/*.test.cjs Tests/Update610/*.test.cjs Tests/Update609/*.test.cjs Tests/Design554/*.test.cjs Tests/Update608/*.test.cjs Tests/Problem499/*.test.cjs Tests/Update607/*.test.cjs Tests/Update606/*.test.cjs
+      - working-directory: archive-source/src/SchoolManagement
+        run: node --test Tests/Update603/{profile-average,notices-audit}.test.cjs
+      - name: Build Android APK and AAB from exact tested sources
+        working-directory: archive-source/src/SchoolManagement
+        run: |
+          set -euo pipefail
+          mkdir -p "$GITHUB_WORKSPACE/work616"
+          dotnet --version
+          dotnet publish SchoolManagement.Mobile.csproj -f net10.0-android36.0 -c Release -p:ApplicationVersion=616 -p:ApplicationDisplayVersion=13.10.424 -p:AndroidPackageFormats=apk -p:AndroidKeyStore=false -p:AndroidCreatePackagePerAbi=false -p:SchoolGenericBuild=true -p:UseCurrentRuntimeIdentifier=false -p:UseDefaultPublishRuntimeIdentifier=false
+          APK=$(find bin/Release -type f -name 'com.alhumairi.schoolmanagement.apk' | head -1)
+          test -n "$APK"
+          cp "$APK" "$GITHUB_WORKSPACE/work616/unsigned.apk"
+          dotnet publish SchoolManagement.Mobile.csproj -f net10.0-android36.0 -c Release -p:ApplicationVersion=616 -p:ApplicationDisplayVersion=13.10.424 -p:AndroidPackageFormats=aab -p:AndroidKeyStore=false -p:SchoolGenericBuild=true -p:UseCurrentRuntimeIdentifier=false -p:UseDefaultPublishRuntimeIdentifier=false
+          AAB=$(find bin/Release -type f -name 'com.alhumairi.schoolmanagement.aab' | head -1)
+          test -n "$AAB"
+          cp "$AAB" "$GITHUB_WORKSPACE/work616/unsigned.aab"
+          cd "$GITHUB_WORKSPACE/work616"
+          python3 - <<'PY'
+          import zipfile
+          for ext,prefix in [('apk','lib/'),('aab','base/lib/')]:
+              with zipfile.ZipFile('unsigned.'+ext) as z:
+                  assert z.testzip() is None
+                  abis={n[len(prefix):].split('/')[0] for n in z.namelist() if n.startswith(prefix) and n.endswith('.so')}
+                  assert {'armeabi-v7a','arm64-v8a','x86_64'}<=abis
+                  print('ACTUAL_ABIS',ext,sorted(abis))
+          PY
+          "$ANDROID_HOME/build-tools/36.0.0/aapt" dump badging unsigned.apk | grep -F "package: name='com.alhumairi.schoolmanagement' versionCode='616' versionName='13.10.424'"
+          sha256sum unsigned.apk unsigned.aab > unsigned616.sha256
+          cat unsigned616.sha256
+      - name: Label unsigned candidates explicitly
+        working-directory: work616
+        run: |
+          mv unsigned.apk SchoolManagement-616-UNSIGNED.apk
+          mv unsigned.aab SchoolManagement-616-UNSIGNED.aab
+          sha256sum SchoolManagement-616-UNSIGNED.apk SchoolManagement-616-UNSIGNED.aab > SHA256SUMS.txt
+          git rev-parse HEAD > SOURCE_COMMIT.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Android-616-UNSIGNED-signing-candidates
+          path: work616/
+          if-no-files-found: error

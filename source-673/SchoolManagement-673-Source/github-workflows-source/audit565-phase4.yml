@@ -1,0 +1,141 @@
+name: Consolidated 565 phase 4 - geography, browser, HTTP and capacity regression
+on:
+  push:
+    branches: [audit/564-consolidated-20261124]
+    paths: [.github/workflows/audit565-phase4.yml]
+  workflow_dispatch:
+permissions:
+  contents: read
+defaults:
+  run:
+    shell: bash
+    working-directory: archive-source/src/SchoolManagement
+jobs:
+  restored-regression:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Restore original generated synthetic fixtures
+        run: |
+          set -euo pipefail
+          node Tests/OperationalScope461/generate-fixtures.cjs
+          mkdir -p artifacts/SyncPeriods448-20261028/ServerRules artifacts/LastUpdate465/Integration
+          node Tests/SyncPeriods448/server-fixtures.cjs > "$RUNNER_TEMP/generated-calendar-fixtures.json"
+      - name: Rerun previously blocked and critical business suites
+        run: |
+          set -euo pipefail
+          node Tools/LocalValidation512/generate.cjs --check
+          node --test --test-concurrency=4 Tests/SyncAudit463/*.test.cjs Tests/Bootstrap520/*core*.test.cjs Tests/SyncRecovery465/*.test.cjs Tests/Restore551/*.test.cjs Tests/Update55{5,6,7,8,9}/*.test.cjs Tests/Update56{0,1,2}/*.test.cjs Tests/YearSafety550/*.test.cjs Tests/Consolidated565/*.test.cjs | tee "$RUNNER_TEMP/phase4-unit.tap"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: Audit565-phase4-restored-regression-evidence
+          path: ${{ runner.temp }}/phase4-unit.tap
+  browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install test-only browser and DOM dependencies outside product source
+        run: |
+          set -euo pipefail
+          npm install --prefix "$RUNNER_TEMP/browser-test" --no-save --no-audit --no-fund playwright@1.58.2 linkedom@0.18.12
+          "$RUNNER_TEMP/browser-test/node_modules/.bin/playwright" install --with-deps chromium
+      - name: Verify school-profile settings and password prompt in existing tests
+        run: |
+          set -euo pipefail
+          export NODE_PATH="$RUNNER_TEMP/browser-test/node_modules"
+          export TEST_NODE_MODULES535="$NODE_PATH"
+          node --test --test-concurrency=2 Tests/Bootstrap520/settings.browser.test.cjs Tests/Update535/password.test.cjs | tee "$RUNNER_TEMP/phase4-browser.tap"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: Audit565-phase4-browser-evidence
+          path: ${{ runner.temp }}/phase4-browser.tap
+  native:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Run actual C sharp and Jint year guards
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/native-evidence"
+          node Tests/Update533/native-cases.cjs "$RUNNER_TEMP/years.json"
+          dotnet run --project Tests/Update533/NativeYear533.csproj -c Release -- "$RUNNER_TEMP/years.json" "$RUNNER_TEMP/native-evidence/years.json" | tee "$RUNNER_TEMP/native-evidence/year.log"
+          dotnet run --project Tests/Update542/YearGuardRegression542.csproj -c Release | tee "$RUNNER_TEMP/native-evidence/immutable-year.log"
+      - name: Run actual native financial geography and media guards
+        if: always()
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/native-evidence"
+          node Tests/Update535/cases.cjs "$RUNNER_TEMP/finance.json"
+          dotnet run --project Tests/Update535/NativeCases535.csproj -c Release -- "$RUNNER_TEMP/finance.json" "$RUNNER_TEMP/native-evidence/finance.json" | tee "$RUNNER_TEMP/native-evidence/finance.log"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: Audit565-phase4-native-guard-evidence
+          path: ${{ runner.temp }}/native-evidence
+  isolated-http:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 70
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Publish exact source SyncApi with hosted provisioning
+        run: |
+          dotnet publish ServerV2/SchoolManagement.SyncApi/SchoolManagement.SyncApi.csproj -c Release -r linux-x64 --self-contained true -p:IncludeHostedProvisioning489=true -o "$RUNNER_TEMP/sync-api"
+      - name: Run isolated PostgreSQL and real HTTP finance and media regression
+        run: |
+          set -euo pipefail
+          PG_BIN="$(pg_config --bindir)"
+          test -x "$PG_BIN/initdb"
+          test -x "$PG_BIN/psql"
+          mkdir -p "$RUNNER_TEMP/http-evidence"
+          node Tests/Update535/cases.cjs "$RUNNER_TEMP/http-cases.json"
+          node Tools/Release535/wire_cases535.cjs "$PWD" "$RUNNER_TEMP/http-cases.json"
+          python3 Tools/Release535/http535.py --pg-bin "$PG_BIN" --pg-lib "$(pg_config --libdir)" --server "$RUNNER_TEMP/sync-api/SchoolManagement.SyncApi" --source "$PWD/ServerV2/SchoolManagement.SyncApi" --cases "$RUNNER_TEMP/http-cases.json" --output "$RUNNER_TEMP/http-evidence" | tee "$RUNNER_TEMP/http-test.log"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: Audit565-phase4-isolated-HTTP-evidence
+          path: |
+            ${{ runner.temp }}/http-evidence/*.json
+            ${{ runner.temp }}/http-test.log
+  isolated-capacity:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - name: Test real SQLite storage and backup with original 2000-student synthetic fixture
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/capacity-evidence"
+          dotnet run --project Tests/StorageCapacity453/StorageCapacity453.csproj -c Release -p:RuntimeIdentifier=linux-x64 -- "$RUNNER_TEMP/capacity-work" "$RUNNER_TEMP/capacity-images.json" | tee "$RUNNER_TEMP/capacity-evidence/test.log"
+          find "$RUNNER_TEMP/capacity-work" -maxdepth 1 -name '*.json' -size -5M -exec cp {} "$RUNNER_TEMP/capacity-evidence/" \;
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: Audit565-phase4-capacity-evidence
+          path: ${{ runner.temp }}/capacity-evidence

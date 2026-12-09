@@ -1,0 +1,4 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup><OutputType>Exe</OutputType><TargetFramework>net10.0</TargetFramework><ImplicitUsings>enable</ImplicitUsings><Nullable>enable</Nullable><Compatibility445Source Condition="'$(Compatibility445Source)' == ''">../../ServerV2/SchoolManagement.SyncApi/Services/NativeSyncService.Compatibility.cs</Compatibility445Source></PropertyGroup>
+  <ItemGroup><Compile Include="$(Compatibility445Source)" Link="NativeSyncService.Compatibility.cs" /><Compile Include="../../ServerV2/SchoolManagement.SyncApi/Infrastructure/ApiErrors.cs" Link="ApiErrors.cs" /></ItemGroup>
+</Project>

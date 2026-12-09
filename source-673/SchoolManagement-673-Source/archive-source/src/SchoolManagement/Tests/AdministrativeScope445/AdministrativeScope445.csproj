@@ -1,0 +1,4 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup><OutputType>Exe</OutputType><TargetFramework>net10.0</TargetFramework><ImplicitUsings>enable</ImplicitUsings><Nullable>enable</Nullable><AdministrativeScope445Source Condition="'$(AdministrativeScope445Source)' == ''">../../ServerV2/SchoolManagement.SyncApi/Services/NativeSyncService.AdministrativeScope445.cs</AdministrativeScope445Source></PropertyGroup>
+  <ItemGroup><Compile Include="$(AdministrativeScope445Source)" Link="NativeSyncService.AdministrativeScope445.cs" Condition="Exists('$(AdministrativeScope445Source)')" /></ItemGroup>
+</Project>

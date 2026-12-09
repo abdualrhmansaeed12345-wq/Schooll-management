@@ -1,0 +1,234 @@
+name: Verify 723 startup integrity and bounded backup transport
+on:
+  push:
+    branches: [fix/723-large-school-capacity]
+    paths:
+      - .github/workflows/school723-capacity.yml
+      - .github/workflows/school723-android.yml
+      - .github/school723/prepare-runner-disk.sh
+      - .github/school723/prepare-android.sh
+      - .github/school723/prepare-device.sh
+      - .github/school723/launch-android.sh
+      - .github/school723/run-capacity-device.sh
+      - .github/school723/run-large-application.py
+      - .github/school723/adb_inspection724.py
+      - .github/school723/prepare-first-download724.py
+      - .github/school723/install-test-ca724.py
+      - .github/school723/run-first-download724.py
+      - source-673/SchoolManagement-673-Source/archive-source/src/SchoolManagement/**
+      - source-673/SchoolManagement-673-Source/tools/update676/package_hosted676.py
+      - source-673/SchoolManagement-673-Source/tools/update676/school-sync-723.sh.in
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: school723-capacity-${{ github.ref }}
+  cancel-in-progress: true
+env:
+  APP: source-673/SchoolManagement-673-Source/archive-source/src/SchoolManagement
+jobs:
+  quick:
+    name: Startup and format regressions (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-2025]
+    steps:
+      - name: Preserve committed source bytes on Windows
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: git config --global core.autocrlf false
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - uses: actions/setup-dotnet@v4
+        with: {dotnet-version: 10.0.x}
+      - uses: actions/setup-node@v4
+        with: {node-version: '22'}
+      - name: Exercise production loader guards and native format compatibility
+        shell: pwsh
+        run: |
+          $ErrorActionPreference='Stop'
+          [Console]::OutputEncoding=[Text.UTF8Encoding]::new($false)
+          $OutputEncoding=[Text.UTF8Encoding]::new($false)
+          Set-Location "$env:GITHUB_WORKSPACE/$env:APP"
+          $reports=Join-Path $env:RUNNER_TEMP 'capacity723-quick'
+          New-Item -ItemType Directory -Path $reports | Out-Null
+          function Run723([string]$Name,[string]$File,[string[]]$Arguments) {
+            & $File @Arguments 2>&1 | Tee-Object -FilePath (Join-Path $reports ($Name+'.txt'))
+            if($LASTEXITCODE -ne 0){throw "$Name failed with exit code $LASTEXITCODE"}
+          }
+          Run723 'generated-validation' 'node' @('Tools/LocalValidation512/generate.cjs','--check')
+          Run723 'startup-integrity-production-js' 'node' @('Tests/StartupIntegrity723/startup-integrity723.test.cjs')
+          Run723 'lazy-media-production-js' 'node' @('--test','Tests/LazyMedia723/lazy-media723.test.cjs','Tests/LazyMedia723/text-proof724.test.cjs')
+          Run723 'bounded-first-download-production-js' 'node' @('--test','Tests/FirstDownload724/native-stage.test.cjs')
+          Run723 'lazy-workspace-native-regression' 'dotnet' @('run','--project','Tests/LazyWorkspace723/LazyWorkspace723.csproj','-c','Release')
+          Run723 'bounded-first-download-native-regression' 'dotnet' @('run','--project','Tests/BootstrapStage724/BootstrapStage724.csproj','-c','Release')
+          Run723 'native-text-summary-production-parity' 'dotnet' @('run','--project','Tests/LazyTextProof724/LazyTextProof724.csproj','-c','Release')
+          Run723 'cached-manager-native-selection' 'dotnet' @('run','--project','Tests/CacheSelection723/CacheSelection723.csproj','-c','Release')
+          Run723 'connection-native-metadata-callers' 'dotnet' @('run','--project','Tests/Connection508/Native/Connection508.Native.csproj','-c','Release')
+          Run723 'pristine-enrollment-integrity' 'node' @('Tests/Enrollment449/pristine449.tests.cjs')
+          Run723 'workspace-preservation-js' 'node' @('--test','Tests/SixYearSchool/large-workspace.test.cjs','Tests/Hosted494/isolated-login-baseline494.test.cjs')
+          Run723 'startup-native-policy' 'dotnet' @('run','--project','Tests/StartupIntegrity723/StartupIntegrity723.csproj','-c','Release')
+          Run723 'backup-stream-format-compatibility' 'dotnet' @('run','--project','Tests/BackupCapacity723/BackupCapacity723.csproj','-c','Release')
+          Run723 'first-sync-native-regression' 'dotnet' @('run','--project','Tests/FirstSync721/Proof.csproj','-c','Release')
+          $backupFixture=if($IsWindows){'C:/SchoolManagement_Build503_QA_R1/Backup22Synthetic'}else{Join-Path $env:RUNNER_TEMP 'Backup22Synthetic723'}
+          Run723 'original-backup-and-restore-regression' 'dotnet' @('run','--project','Tests/LoginBackup461/BackupRestore461.csproj','-c','Release','--',$backupFixture)
+          if($IsWindows){
+            Run723 'independent-portable-disaster-recovery' 'dotnet' @('run','--project','Tests/Enhancements503/Disaster/PortableDisaster503.csproj','-c','Release','--','C:/SchoolManagement_Build503_QA_R1/Disaster503R1')
+          }
+      - name: Retain exact quick-test output even on failure
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: School-723-capacity-quick-${{ runner.os }}
+          path: ${{ runner.temp }}/capacity723-quick/
+          if-no-files-found: warn
+          retention-days: 14
+  transport-five-gib:
+    name: Actual 5 GiB encrypted transport (not school UI capacity)
+    needs: quick
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - name: Reserve disk for actual 5 GiB files without lowering the test guard
+        shell: bash
+        run: bash .github/school723/prepare-runner-disk.sh capacity 22
+      - uses: actions/setup-dotnet@v4
+        with: {dotnet-version: 10.0.x}
+      - name: Write, decode and reopen real 5 GiB files with bounded memory
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$APP"
+          mkdir "$RUNNER_TEMP/capacity723-five-gib"
+          df -h "$RUNNER_TEMP" | tee "$RUNNER_TEMP/capacity723-five-gib/disk-before.txt"
+          /usr/bin/time -v dotnet run --project Tests/BackupCapacity723/BackupCapacity723.csproj -c Release -- --five-gib 2>&1 | tee "$RUNNER_TEMP/capacity723-five-gib/actual-test.txt"
+      - name: Retain actual byte counts, integrity hashes and memory measurements
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: School-723-real-five-gib-transport-only
+          path: ${{ runner.temp }}/capacity723-five-gib/
+          if-no-files-found: warn
+          retention-days: 14
+  native-school-restore:
+    name: Existing real 500 MiB school restoration and cold reopen
+    needs: quick
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - name: Reserve disk for the real native school restoration
+        shell: bash
+        run: bash .github/school723/prepare-runner-disk.sh capacity 18
+      - uses: actions/setup-dotnet@v4
+        with: {dotnet-version: 10.0.x}
+      - name: Preserve established native school restoration and truncation rollback
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$APP"
+          mkdir "$RUNNER_TEMP/capacity723-native-school"
+          /usr/bin/time -v dotnet run --project Tests/SixYearSchool/Native/Native.csproj -c Release -- --large-720 2>&1 | tee "$RUNNER_TEMP/capacity723-native-school/actual-500mib-native-restore.txt"
+      - name: Retain native school proof separately from UI proof
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: School-723-real-500mib-native-school-restore
+          path: ${{ runner.temp }}/capacity723-native-school/
+          if-no-files-found: warn
+          retention-days: 14
+  windows-compile:
+    name: Compile the actual Windows application with shared changes
+    needs: quick
+    runs-on: windows-2025
+    timeout-minutes: 40
+    steps:
+      - name: Preserve committed source bytes on Windows
+        shell: pwsh
+        run: git config --global core.autocrlf false
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - uses: actions/setup-dotnet@v4
+        with: {dotnet-version: 10.0.x}
+      - name: Compile the unchanged desktop mount with current native and WebView integration
+        shell: pwsh
+        run: |
+          $ErrorActionPreference='Stop'
+          Set-Location "$env:GITHUB_WORKSPACE/$env:APP"
+          New-Item -ItemType Directory -Path "$env:RUNNER_TEMP/capacity723-windows" | Out-Null
+          dotnet workload install maui-windows --skip-manifest-update 2>&1 | Tee-Object "$env:RUNNER_TEMP/capacity723-windows/workload.txt"
+          if($LASTEXITCODE -ne 0){exit $LASTEXITCODE}
+          dotnet build SchoolManagement.Mobile.csproj -f net10.0-windows10.0.19041.0 -c Release -p:SchoolDesktop=true -p:SchoolGenericBuild=true 2>&1 | Tee-Object "$env:RUNNER_TEMP/capacity723-windows/build.txt"
+          if($LASTEXITCODE -ne 0){exit $LASTEXITCODE}
+      - name: Retain desktop compile result without publishing a replacement installer
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: School-723-Windows-application-compile
+          path: ${{ runner.temp }}/capacity723-windows/
+          if-no-files-found: warn
+          retention-days: 14
+  native-five-gib-school:
+    name: Actual 5 GiB SQLite school, compact startup, save and reopen
+    needs: quick
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - name: Reserve disk for the actual 5 GiB SQLite school
+        shell: bash
+        run: bash .github/school723/prepare-runner-disk.sh capacity 22
+      - uses: actions/setup-dotnet@v4
+        with: {dotnet-version: '10.0.x'}
+      - uses: actions/setup-node@v4
+        with: {node-version: '22'}
+      - name: Verify distinct stored documents through the actual SQLite implementation
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$APP"
+          mkdir "$RUNNER_TEMP/capacity723-native-five-gib"
+          /usr/bin/time -v dotnet run --project Tests/LazyWorkspace723/LazyWorkspace723.csproj -c Release -- --five-gib 2>&1 | tee "$RUNNER_TEMP/capacity723-native-five-gib/actual-native-school.txt"
+      - name: Retain native school measurements separately from Android measurements
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: School-723-real-five-gib-native-school
+          path: ${{ runner.temp }}/capacity723-native-five-gib/
+          if-no-files-found: warn
+          retention-days: 14
+  native-gib-import:
+    name: Restore an actual encrypted school larger than 1 GiB
+    needs: quick
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - name: Reserve disk for the complete encrypted school and verified restore
+        shell: bash
+        run: bash .github/school723/prepare-runner-disk.sh capacity 18
+      - uses: actions/setup-dotnet@v4
+        with: {dotnet-version: '10.0.x'}
+      - name: Verify actual encrypted import, identity, metadata save and truncated rollback
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$APP"
+          mkdir "$RUNNER_TEMP/capacity723-gib-import"
+          /usr/bin/time -v dotnet run --project Tests/MappedImport723/MappedImport723.csproj -c Release 2>&1 | tee "$RUNNER_TEMP/capacity723-gib-import/actual-encrypted-import.txt"
+      - name: Retain measured native import proof without claiming Android import capacity
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: School-723-real-gib-encrypted-import
+          path: ${{ runner.temp }}/capacity723-gib-import/
+          if-no-files-found: warn
+          retention-days: 14

@@ -1,0 +1,41 @@
+'use strict';
+const {test}=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
+const base=path.resolve(__dirname,'../..'),read=p=>fs.readFileSync(path.join(base,p),'utf8');
+const A=require('../../Resources/Raw/account-management292.js'),P=require('../../Resources/Raw/portal-core.js');
+function fixture(){return{settings:{schoolCode:'SCH-TAILORQA',academicYearId:'Y1'},users:[],suppliers:[{id:'S1',name:'Assigned',active:true},{id:'S2',name:'Other',active:true},{id:'STOP',active:false}],v12:{}}}
+const manager={id:'M',username:'admin',role:'admin',active:true,isFullAdmin:true};
+test('tailor role creation requires a live supplier, full manager, no branch or duplicate account',()=>{
+ const db=fixture(),input={name:'Tailor',username:'tailorqa',role:'tailor',tailorSupplierId:'S1',active:true};
+ assert(A.roleOptions(db).some(r=>r.value==='tailor'));
+ assert.throws(()=>A.save(db,manager,null,{...input,tailorSupplierId:'STOP'}));
+ assert.throws(()=>A.save(db,manager,null,{...input,branchId:'B1'}));
+ assert.throws(()=>A.save(db,{id:'B',username:'branch',role:'manager',branchId:'B1',active:true},null,input));
+ const u=A.save(db,manager,null,{...input,prepared527:{staffId:'ST',officePermissions:{finance:{view:true}},financialAccountId:'CASH'}}).user;
+ assert.equal(u.role,'tailor');assert.equal(u.dataScope,'assigned');assert.equal(u.tailorSupplierId,'S1');assert.equal(u.isFullAdmin,false);assert.equal(u.staffId,undefined);assert.equal(u.financialAccountId,undefined);assert.deepEqual(u.officePermissions,{});
+ assert.equal(db.v12.accountAudit292[0].after.tailorSupplierId,'S1');assert.throws(()=>A.save(db,manager,null,{...input,username:'duplicate'}));
+ assert.throws(()=>A.save(db,manager,u,{...input,role:'employee'}));
+ assert(P.isPortal(u));assert(P.can(db,u,'uniform','view'));
+ for(const module of ['finance','students','grades','transport','notifications','inventory','staff'])assert.equal(P.can(db,u,module,'view'),false,module);
+ for(const action of ['add','edit','delete','approve','export'])assert.equal(P.can(db,u,'uniform',action),false,action);
+});
+test('actual server projector exposes only assigned active grade policies and approved requests; no finances or other pupils',()=>{
+ const db=fixture(),user={id:'U',username:'t',name:'Tailor',role:'tailor',tailorSupplierId:'S1',dataScope:'assigned',active:true,passwordHash:'secret',permissions:{finance:true}};
+ db.users=[user,{id:'OTHER',role:'admin',password:'secret'}];
+ db.schoolSupplies=[{id:'P1',name:'Grade 1',type:'uniform',tailorSupplierId:'S1',salePrice:100,cost:3},{id:'C1',name:'Shirt',type:'uniform',parentItemId:'P1'},{id:'P2',name:'Other',type:'uniform',tailorSupplierId:'S2'},{id:'BOOK',name:'Book',type:'book',tailorSupplierId:'S1'},{id:'OLD',name:'Old',type:'uniform',tailorSupplierId:'S1',active:false}];
+ db.students=[{id:'A',name:'Allowed pupil',phone:'private',photo:'private'},{id:'B',name:'Other pupil',phone:'private'}];db.invoices=[{id:'FIN',studentId:'A',total:500}];
+ const req=(id,itemId,studentId,status='approved',yearId='Y1')=>({id,itemId,studentId,itemType:'supply',kind:'parent_size',status,yearId,quantity:1,size:'M',purpose:'private'});
+ db.inventoryRequests292=[req('R1','C1','A'),req('R2','P2','B'),req('PENDING','P1','B','pending'),req('OLDYEAR','P1','B','approved','Y0'),req('BOOKREQ','BOOK','B')];
+ const src=read('ServerV2/SchoolManagement.SyncApi/BusinessRules/native-api337-rules.js'),start=src.indexOf('function projectScoped355(x)'),end=src.indexOf(" if(role==='driver'){",start);
+ assert(start>=0&&end>start);
+ const extract=src.slice(start,end)+'throw Error("Unexpected role");}';
+ const ctx=vm.createContext({C:P,rows:(d,k)=>d?.[k]||[],same:(a,b)=>String(a??'')===String(b??''),copy:x=>JSON.parse(JSON.stringify(x)),account:(d,u)=>d.users.find(x=>x.id===u.id)});
+ vm.runInContext(extract,ctx);
+ const out=ctx.projectScoped355({database:db,actor:user});const result=JSON.parse(JSON.stringify(out.database));
+ assert.deepEqual(result.tailorWork568.policies.map(x=>x.id),['P1']);
+ assert.deepEqual(result.tailorWork568.orders.map(x=>x.id),['R1']);
+ assert.equal(result.tailorWork568.orders[0].studentName,'Allowed pupil');assert.equal(result.tailorWork568.orders[0].size,'M');
+ for(const secret of ['private','secret','Other pupil','salePrice','cost','FIN','OTHER'])assert(!JSON.stringify(result).includes(secret),secret);
+ assert.equal(result.users.length,1);assert.deepEqual(result.students,[]);assert.equal(result.v12.scopedBootstrap,true);
+ db.suppliers[0].active=false;assert.equal(ctx.projectScoped355({database:db,actor:user}).database.tailorWork568.orders.length,0);
+ user.isFullAdmin=true;assert.equal(ctx.projectScoped355({database:db,actor:user}).database.tailorWork568.policies.length,0);
+});

@@ -1,0 +1,2411 @@
+{
+  "journal": {
+    "version": 1,
+    "endpoint": "https://legacy490.invalid/api/sync",
+    "schoolId": "SCH-ZCJDACX",
+    "deviceId": "SYNTHETIC-LEGACY490",
+    "userId": "ADM",
+    "createdAt": "2026-11-04T11:18:42.728Z",
+    "operations": [
+      {
+        "operationId": "OP-20261104-d9a122aa5e0529ec42690373b0be9535",
+        "entityType": "v12",
+        "entityId": "AUD-dab93241eb6bf751e933335f0bd594d0",
+        "recordName": "Data",
+        "action": "Update",
+        "payload": {
+          "changes": [
+            {
+              "path": [
+                "v12",
+                "auditChain",
+                {
+                  "id": "AUD-dab93241eb6bf751e933335f0bd594d0"
+                }
+              ],
+              "beforeExists": false,
+              "before": null,
+              "afterExists": true,
+              "after": {
+                "id": "AUD-dab93241eb6bf751e933335f0bd594d0",
+                "at": "2026-11-04T11:18:42.044Z",
+                "userId": "ADM",
+                "user": "Synthetic year manager",
+                "username": "yearadmin",
+                "role": "مدير النظام",
+                "action": "حفظ التحضير",
+                "detail": "",
+                "entity": "",
+                "entityId": "",
+                "prev": "10196025",
+                "hash": "8491baea"
+              }
+            },
+            {
+              "path": [
+                "attendance",
+                {
+                  "id": "LEG490-ATT-S1"
+                }
+              ],
+              "beforeExists": true,
+              "before": {
+                "id": "LEG490-ATT-S1",
+                "studentId": "S1",
+                "classId": "C1",
+                "yearId": 1,
+                "date": "2026-11-04",
+                "status": "حاضر",
+                "note": "",
+                "source": "admin",
+                "submitted": false,
+                "updatedBy": "ADM",
+                "updatedAt": "2026-11-04T11:18:37.299Z"
+              },
+              "afterExists": false,
+              "after": null
+            },
+            {
+              "path": [
+                "attendance",
+                {
+                  "id": "LEG490-ATT-S2"
+                }
+              ],
+              "beforeExists": true,
+              "before": {
+                "id": "LEG490-ATT-S2",
+                "studentId": "S2",
+                "classId": "C1",
+                "yearId": 1,
+                "date": "2026-11-04",
+                "status": "حاضر",
+                "note": "",
+                "source": "admin",
+                "submitted": false,
+                "updatedBy": "ADM",
+                "updatedAt": "2026-11-04T11:18:37.299Z"
+              },
+              "afterExists": false,
+              "after": null
+            },
+            {
+              "path": [
+                "attendance",
+                {
+                  "id": "LEG490-ATT-S3"
+                }
+              ],
+              "beforeExists": true,
+              "before": {
+                "id": "LEG490-ATT-S3",
+                "studentId": "S3",
+                "classId": "C1",
+                "yearId": 1,
+                "date": "2026-11-04",
+                "status": "حاضر",
+                "note": "",
+                "source": "admin",
+                "submitted": false,
+                "updatedBy": "ADM",
+                "updatedAt": "2026-11-04T11:18:37.299Z"
+              },
+              "afterExists": false,
+              "after": null
+            },
+            {
+              "path": [
+                "attendance",
+                {
+                  "id": "LEG490-ATT-S4"
+                }
+              ],
+              "beforeExists": true,
+              "before": {
+                "id": "LEG490-ATT-S4",
+                "studentId": "S4",
+                "classId": "C1",
+                "yearId": 1,
+                "date": "2026-11-04",
+                "status": "حاضر",
+                "note": "",
+                "source": "admin",
+                "submitted": false,
+                "updatedBy": "ADM",
+                "updatedAt": "2026-11-04T11:18:37.299Z"
+              },
+              "afterExists": false,
+              "after": null
+            },
+            {
+              "path": [
+                "attendance",
+                {
+                  "id": "LEG490-ATT-S5"
+                }
+              ],
+              "beforeExists": true,
+              "before": {
+                "id": "LEG490-ATT-S5",
+                "studentId": "S5",
+                "classId": "C1",
+                "yearId": 1,
+                "date": "2026-11-04",
+                "status": "حاضر",
+                "note": "",
+                "source": "admin",
+                "submitted": false,
+                "updatedBy": "ADM",
+                "updatedAt": "2026-11-04T11:18:37.299Z"
+              },
+              "afterExists": false,
+              "after": null
+            },
+            {
+              "path": [
+                "attendance",
+                {
+                  "id": "LEG490-ATT-S6"
+                }
+              ],
+              "beforeExists": true,
+              "before": {
+                "id": "LEG490-ATT-S6",
+                "studentId": "S6",
+                "classId": "C1",
+                "yearId": 1,
+                "date": "2026-11-04",
+                "status": "حاضر",
+                "note": "",
+                "source": "admin",
+                "submitted": false,
+                "updatedBy": "ADM",
+                "updatedAt": "2026-11-04T11:18:37.299Z"
+              },
+              "afterExists": false,
+              "after": null
+            },
+            {
+              "path": [
+                "attendance",
+                {
+                  "id": "LEG490-ATT-S7"
+                }
+              ],
+              "beforeExists": true,
+              "before": {
+                "id": "LEG490-ATT-S7",
+                "studentId": "S7",
+                "classId": "C1",
+                "yearId": 1,
+                "date": "2026-11-04",
+                "status": "حاضر",
+                "note": "",
+                "source": "admin",
+                "submitted": false,
+                "updatedBy": "ADM",
+                "updatedAt": "2026-11-04T11:18:37.299Z"
+              },
+              "afterExists": false,
+              "after": null
+            },
+            {
+              "path": [
+                "attendance",
+                {
+                  "id": "LEG490-ATT-S8"
+                }
+              ],
+              "beforeExists": true,
+              "before": {
+                "id": "LEG490-ATT-S8",
+                "studentId": "S8",
+                "classId": "C1",
+                "yearId": 1,
+                "date": "2026-11-04",
+                "status": "حاضر",
+                "note": "",
+                "source": "admin",
+                "submitted": false,
+                "updatedBy": "ADM",
+                "updatedAt": "2026-11-04T11:18:37.299Z"
+              },
+              "afterExists": false,
+              "after": null
+            },
+            {
+              "path": [
+                "attendance",
+                {
+                  "id": "LEG490-ATT-S9"
+                }
+              ],
+              "beforeExists": true,
+              "before": {
+                "id": "LEG490-ATT-S9",
+                "studentId": "S9",
+                "classId": "C1",
+                "yearId": 1,
+                "date": "2026-11-04",
+                "status": "حاضر",
+                "note": "",
+                "source": "admin",
+                "submitted": false,
+                "updatedBy": "ADM",
+                "updatedAt": "2026-11-04T11:18:37.299Z"
+              },
+              "afterExists": false,
+              "after": null
+            },
+            {
+              "path": [
+                "attendance",
+                {
+                  "id": "LEG490-ATT-S10"
+                }
+              ],
+              "beforeExists": true,
+              "before": {
+                "id": "LEG490-ATT-S10",
+                "studentId": "S10",
+                "classId": "C1",
+                "yearId": 1,
+                "date": "2026-11-04",
+                "status": "حاضر",
+                "note": "",
+                "source": "admin",
+                "submitted": false,
+                "updatedBy": "ADM",
+                "updatedAt": "2026-11-04T11:18:37.299Z"
+              },
+              "afterExists": false,
+              "after": null
+            },
+            {
+              "path": [
+                "attendance",
+                {
+                  "id": "LEG490-ATT-S11"
+                }
+              ],
+              "beforeExists": true,
+              "before": {
+                "id": "LEG490-ATT-S11",
+                "studentId": "S11",
+                "classId": "C1",
+                "yearId": 1,
+                "date": "2026-11-04",
+                "status": "حاضر",
+                "note": "",
+                "source": "admin",
+                "submitted": false,
+                "updatedBy": "ADM",
+                "updatedAt": "2026-11-04T11:18:37.299Z"
+              },
+              "afterExists": false,
+              "after": null
+            },
+            {
+              "path": [
+                "attendance",
+                {
+                  "id": "LEG490-ATT-S12"
+                }
+              ],
+              "beforeExists": true,
+              "before": {
+                "id": "LEG490-ATT-S12",
+                "studentId": "S12",
+                "classId": "C1",
+                "yearId": 1,
+                "date": "2026-11-04",
+                "status": "حاضر",
+                "note": "",
+                "source": "admin",
+                "submitted": false,
+                "updatedBy": "ADM",
+                "updatedAt": "2026-11-04T11:18:37.299Z"
+              },
+              "afterExists": false,
+              "after": null
+            },
+            {
+              "path": [
+                "attendance",
+                {
+                  "id": "LEG490-ATT-S13"
+                }
+              ],
+              "beforeExists": true,
+              "before": {
+                "id": "LEG490-ATT-S13",
+                "studentId": "S13",
+                "classId": "C1",
+                "yearId": 1,
+                "date": "2026-11-04",
+                "status": "حاضر",
+                "note": "",
+                "source": "admin",
+                "submitted": false,
+                "updatedBy": "ADM",
+                "updatedAt": "2026-11-04T11:18:37.299Z"
+              },
+              "afterExists": false,
+              "after": null
+            },
+            {
+              "path": [
+                "attendance",
+                {
+                  "id": "LEG490-ATT-S14"
+                }
+              ],
+              "beforeExists": true,
+              "before": {
+                "id": "LEG490-ATT-S14",
+                "studentId": "S14",
+                "classId": "C1",
+                "yearId": 1,
+                "date": "2026-11-04",
+                "status": "حاضر",
+                "note": "",
+                "source": "admin",
+                "submitted": false,
+                "updatedBy": "ADM",
+                "updatedAt": "2026-11-04T11:18:37.299Z"
+              },
+              "afterExists": false,
+              "after": null
+            },
+            {
+              "path": [
+                "attendance",
+                {
+                  "id": "LEG490-ATT-S15"
+                }
+              ],
+              "beforeExists": true,
+              "before": {
+                "id": "LEG490-ATT-S15",
+                "studentId": "S15",
+                "classId": "C1",
+                "yearId": 1,
+                "date": "2026-11-04",
+                "status": "حاضر",
+                "note": "",
+                "source": "admin",
+                "submitted": false,
+                "updatedBy": "ADM",
+                "updatedAt": "2026-11-04T11:18:37.299Z"
+              },
+              "afterExists": false,
+              "after": null
+            },
+            {
+              "path": [
+                "attendance",
+                {
+                  "id": "LEG490-ATT-S16"
+                }
+              ],
+              "beforeExists": true,
+              "before": {
+                "id": "LEG490-ATT-S16",
+                "studentId": "S16",
+                "classId": "C1",
+                "yearId": 1,
+                "date": "2026-11-04",
+                "status": "حاضر",
+                "note": "",
+                "source": "admin",
+                "submitted": false,
+                "updatedBy": "ADM",
+                "updatedAt": "2026-11-04T11:18:37.299Z"
+              },
+              "afterExists": false,
+              "after": null
+            },
+            {
+              "path": [
+                "attendance",
+                {
+                  "id": "LEG490-ATT-S17"
+                }
+              ],
+              "beforeExists": true,
+              "before": {
+                "id": "LEG490-ATT-S17",
+                "studentId": "S17",
+                "classId": "C1",
+                "yearId": 1,
+                "date": "2026-11-04",
+                "status": "حاضر",
+                "note": "",
+                "source": "admin",
+                "submitted": false,
+                "updatedBy": "ADM",
+                "updatedAt": "2026-11-04T11:18:37.299Z"
+              },
+              "afterExists": false,
+              "after": null
+            },
+            {
+              "path": [
+                "attendance",
+                {
+                  "id": "LEG490-ATT-S18"
+                }
+              ],
+              "beforeExists": true,
+              "before": {
+                "id": "LEG490-ATT-S18",
+                "studentId": "S18",
+                "classId": "C1",
+                "yearId": 1,
+                "date": "2026-11-04",
+                "status": "حاضر",
+                "note": "",
+                "source": "admin",
+                "submitted": false,
+                "updatedBy": "ADM",
+                "updatedAt": "2026-11-04T11:18:37.299Z"
+              },
+              "afterExists": false,
+              "after": null
+            },
+            {
+              "path": [
+                "attendance",
+                {
+                  "id": "LEG490-ATT-S19"
+                }
+              ],
+              "beforeExists": true,
+              "before": {
+                "id": "LEG490-ATT-S19",
+                "studentId": "S19",
+                "classId": "C1",
+                "yearId": 1,
+                "date": "2026-11-04",
+                "status": "حاضر",
+                "note": "",
+                "source": "admin",
+                "submitted": false,
+                "updatedBy": "ADM",
+                "updatedAt": "2026-11-04T11:18:37.299Z"
+              },
+              "afterExists": false,
+              "after": null
+            }
+          ]
+        },
+        "payloadJson": "{\"changes\":[{\"after\":{\"action\":\"حفظ التحضير\",\"at\":\"2026-11-04T11:18:42.044Z\",\"detail\":\"\",\"entity\":\"\",\"entityId\":\"\",\"hash\":\"8491baea\",\"id\":\"AUD-dab93241eb6bf751e933335f0bd594d0\",\"prev\":\"10196025\",\"role\":\"مدير النظام\",\"user\":\"Synthetic year manager\",\"userId\":\"ADM\",\"username\":\"yearadmin\"},\"afterExists\":true,\"before\":null,\"beforeExists\":false,\"path\":[\"v12\",\"auditChain\",{\"id\":\"AUD-dab93241eb6bf751e933335f0bd594d0\"}]},{\"after\":null,\"afterExists\":false,\"before\":{\"classId\":\"C1\",\"date\":\"2026-11-04\",\"id\":\"LEG490-ATT-S1\",\"note\":\"\",\"source\":\"admin\",\"status\":\"حاضر\",\"studentId\":\"S1\",\"submitted\":false,\"updatedAt\":\"2026-11-04T11:18:37.299Z\",\"updatedBy\":\"ADM\",\"yearId\":1},\"beforeExists\":true,\"path\":[\"attendance\",{\"id\":\"LEG490-ATT-S1\"}]},{\"after\":null,\"afterExists\":false,\"before\":{\"classId\":\"C1\",\"date\":\"2026-11-04\",\"id\":\"LEG490-ATT-S2\",\"note\":\"\",\"source\":\"admin\",\"status\":\"حاضر\",\"studentId\":\"S2\",\"submitted\":false,\"updatedAt\":\"2026-11-04T11:18:37.299Z\",\"updatedBy\":\"ADM\",\"yearId\":1},\"beforeExists\":true,\"path\":[\"attendance\",{\"id\":\"LEG490-ATT-S2\"}]},{\"after\":null,\"afterExists\":false,\"before\":{\"classId\":\"C1\",\"date\":\"2026-11-04\",\"id\":\"LEG490-ATT-S3\",\"note\":\"\",\"source\":\"admin\",\"status\":\"حاضر\",\"studentId\":\"S3\",\"submitted\":false,\"updatedAt\":\"2026-11-04T11:18:37.299Z\",\"updatedBy\":\"ADM\",\"yearId\":1},\"beforeExists\":true,\"path\":[\"attendance\",{\"id\":\"LEG490-ATT-S3\"}]},{\"after\":null,\"afterExists\":false,\"before\":{\"classId\":\"C1\",\"date\":\"2026-11-04\",\"id\":\"LEG490-ATT-S4\",\"note\":\"\",\"source\":\"admin\",\"status\":\"حاضر\",\"studentId\":\"S4\",\"submitted\":false,\"updatedAt\":\"2026-11-04T11:18:37.299Z\",\"updatedBy\":\"ADM\",\"yearId\":1},\"beforeExists\":true,\"path\":[\"attendance\",{\"id\":\"LEG490-ATT-S4\"}]},{\"after\":null,\"afterExists\":false,\"before\":{\"classId\":\"C1\",\"date\":\"2026-11-04\",\"id\":\"LEG490-ATT-S5\",\"note\":\"\",\"source\":\"admin\",\"status\":\"حاضر\",\"studentId\":\"S5\",\"submitted\":false,\"updatedAt\":\"2026-11-04T11:18:37.299Z\",\"updatedBy\":\"ADM\",\"yearId\":1},\"beforeExists\":true,\"path\":[\"attendance\",{\"id\":\"LEG490-ATT-S5\"}]},{\"after\":null,\"afterExists\":false,\"before\":{\"classId\":\"C1\",\"date\":\"2026-11-04\",\"id\":\"LEG490-ATT-S6\",\"note\":\"\",\"source\":\"admin\",\"status\":\"حاضر\",\"studentId\":\"S6\",\"submitted\":false,\"updatedAt\":\"2026-11-04T11:18:37.299Z\",\"updatedBy\":\"ADM\",\"yearId\":1},\"beforeExists\":true,\"path\":[\"attendance\",{\"id\":\"LEG490-ATT-S6\"}]},{\"after\":null,\"afterExists\":false,\"before\":{\"classId\":\"C1\",\"date\":\"2026-11-04\",\"id\":\"LEG490-ATT-S7\",\"note\":\"\",\"source\":\"admin\",\"status\":\"حاضر\",\"studentId\":\"S7\",\"submitted\":false,\"updatedAt\":\"2026-11-04T11:18:37.299Z\",\"updatedBy\":\"ADM\",\"yearId\":1},\"beforeExists\":true,\"path\":[\"attendance\",{\"id\":\"LEG490-ATT-S7\"}]},{\"after\":null,\"afterExists\":false,\"before\":{\"classId\":\"C1\",\"date\":\"2026-11-04\",\"id\":\"LEG490-ATT-S8\",\"note\":\"\",\"source\":\"admin\",\"status\":\"حاضر\",\"studentId\":\"S8\",\"submitted\":false,\"updatedAt\":\"2026-11-04T11:18:37.299Z\",\"updatedBy\":\"ADM\",\"yearId\":1},\"beforeExists\":true,\"path\":[\"attendance\",{\"id\":\"LEG490-ATT-S8\"}]},{\"after\":null,\"afterExists\":false,\"before\":{\"classId\":\"C1\",\"date\":\"2026-11-04\",\"id\":\"LEG490-ATT-S9\",\"note\":\"\",\"source\":\"admin\",\"status\":\"حاضر\",\"studentId\":\"S9\",\"submitted\":false,\"updatedAt\":\"2026-11-04T11:18:37.299Z\",\"updatedBy\":\"ADM\",\"yearId\":1},\"beforeExists\":true,\"path\":[\"attendance\",{\"id\":\"LEG490-ATT-S9\"}]},{\"after\":null,\"afterExists\":false,\"before\":{\"classId\":\"C1\",\"date\":\"2026-11-04\",\"id\":\"LEG490-ATT-S10\",\"note\":\"\",\"source\":\"admin\",\"status\":\"حاضر\",\"studentId\":\"S10\",\"submitted\":false,\"updatedAt\":\"2026-11-04T11:18:37.299Z\",\"updatedBy\":\"ADM\",\"yearId\":1},\"beforeExists\":true,\"path\":[\"attendance\",{\"id\":\"LEG490-ATT-S10\"}]},{\"after\":null,\"afterExists\":false,\"before\":{\"classId\":\"C1\",\"date\":\"2026-11-04\",\"id\":\"LEG490-ATT-S11\",\"note\":\"\",\"source\":\"admin\",\"status\":\"حاضر\",\"studentId\":\"S11\",\"submitted\":false,\"updatedAt\":\"2026-11-04T11:18:37.299Z\",\"updatedBy\":\"ADM\",\"yearId\":1},\"beforeExists\":true,\"path\":[\"attendance\",{\"id\":\"LEG490-ATT-S11\"}]},{\"after\":null,\"afterExists\":false,\"before\":{\"classId\":\"C1\",\"date\":\"2026-11-04\",\"id\":\"LEG490-ATT-S12\",\"note\":\"\",\"source\":\"admin\",\"status\":\"حاضر\",\"studentId\":\"S12\",\"submitted\":false,\"updatedAt\":\"2026-11-04T11:18:37.299Z\",\"updatedBy\":\"ADM\",\"yearId\":1},\"beforeExists\":true,\"path\":[\"attendance\",{\"id\":\"LEG490-ATT-S12\"}]},{\"after\":null,\"afterExists\":false,\"before\":{\"classId\":\"C1\",\"date\":\"2026-11-04\",\"id\":\"LEG490-ATT-S13\",\"note\":\"\",\"source\":\"admin\",\"status\":\"حاضر\",\"studentId\":\"S13\",\"submitted\":false,\"updatedAt\":\"2026-11-04T11:18:37.299Z\",\"updatedBy\":\"ADM\",\"yearId\":1},\"beforeExists\":true,\"path\":[\"attendance\",{\"id\":\"LEG490-ATT-S13\"}]},{\"after\":null,\"afterExists\":false,\"before\":{\"classId\":\"C1\",\"date\":\"2026-11-04\",\"id\":\"LEG490-ATT-S14\",\"note\":\"\",\"source\":\"admin\",\"status\":\"حاضر\",\"studentId\":\"S14\",\"submitted\":false,\"updatedAt\":\"2026-11-04T11:18:37.299Z\",\"updatedBy\":\"ADM\",\"yearId\":1},\"beforeExists\":true,\"path\":[\"attendance\",{\"id\":\"LEG490-ATT-S14\"}]},{\"after\":null,\"afterExists\":false,\"before\":{\"classId\":\"C1\",\"date\":\"2026-11-04\",\"id\":\"LEG490-ATT-S15\",\"note\":\"\",\"source\":\"admin\",\"status\":\"حاضر\",\"studentId\":\"S15\",\"submitted\":false,\"updatedAt\":\"2026-11-04T11:18:37.299Z\",\"updatedBy\":\"ADM\",\"yearId\":1},\"beforeExists\":true,\"path\":[\"attendance\",{\"id\":\"LEG490-ATT-S15\"}]},{\"after\":null,\"afterExists\":false,\"before\":{\"classId\":\"C1\",\"date\":\"2026-11-04\",\"id\":\"LEG490-ATT-S16\",\"note\":\"\",\"source\":\"admin\",\"status\":\"حاضر\",\"studentId\":\"S16\",\"submitted\":false,\"updatedAt\":\"2026-11-04T11:18:37.299Z\",\"updatedBy\":\"ADM\",\"yearId\":1},\"beforeExists\":true,\"path\":[\"attendance\",{\"id\":\"LEG490-ATT-S16\"}]},{\"after\":null,\"afterExists\":false,\"before\":{\"classId\":\"C1\",\"date\":\"2026-11-04\",\"id\":\"LEG490-ATT-S17\",\"note\":\"\",\"source\":\"admin\",\"status\":\"حاضر\",\"studentId\":\"S17\",\"submitted\":false,\"updatedAt\":\"2026-11-04T11:18:37.299Z\",\"updatedBy\":\"ADM\",\"yearId\":1},\"beforeExists\":true,\"path\":[\"attendance\",{\"id\":\"LEG490-ATT-S17\"}]},{\"after\":null,\"afterExists\":false,\"before\":{\"classId\":\"C1\",\"date\":\"2026-11-04\",\"id\":\"LEG490-ATT-S18\",\"note\":\"\",\"source\":\"admin\",\"status\":\"حاضر\",\"studentId\":\"S18\",\"submitted\":false,\"updatedAt\":\"2026-11-04T11:18:37.299Z\",\"updatedBy\":\"ADM\",\"yearId\":1},\"beforeExists\":true,\"path\":[\"attendance\",{\"id\":\"LEG490-ATT-S18\"}]},{\"after\":null,\"afterExists\":false,\"before\":{\"classId\":\"C1\",\"date\":\"2026-11-04\",\"id\":\"LEG490-ATT-S19\",\"note\":\"\",\"source\":\"admin\",\"status\":\"حاضر\",\"studentId\":\"S19\",\"submitted\":false,\"updatedAt\":\"2026-11-04T11:18:37.299Z\",\"updatedBy\":\"ADM\",\"yearId\":1},\"beforeExists\":true,\"path\":[\"attendance\",{\"id\":\"LEG490-ATT-S19\"}]}]}",
+        "payloadHash": "fcc89705339fc3f125506de7189764717c054995afe61d4cd2c660fe21b0f0bc",
+        "createdAt": "2026-11-04T11:18:42.728Z",
+        "baseRevision": 0,
+        "retryCount": 0,
+        "lastAttemptAt": null,
+        "status": "Pending",
+        "lastError": null,
+        "serverRevision": null,
+        "receivedByServer": null
+      },
+      {
+        "operationId": "OP-20261104-fa7077af281aa084e7d9aa7e9ddc1f24",
+        "entityType": "attendance",
+        "entityId": "LEG490-ATT-S20",
+        "recordName": "Data",
+        "action": "Update",
+        "payload": {
+          "changes": [
+            {
+              "path": [
+                "attendance",
+                {
+                  "id": "LEG490-ATT-S20"
+                }
+              ],
+              "beforeExists": true,
+              "before": {
+                "id": "LEG490-ATT-S20",
+                "studentId": "S20",
+                "classId": "C1",
+                "yearId": 1,
+                "date": "2026-11-04",
+                "status": "حاضر",
+                "note": "",
+                "source": "admin",
+                "submitted": false,
+                "updatedBy": "ADM",
+                "updatedAt": "2026-11-04T11:18:37.299Z"
+              },
+              "afterExists": false,
+              "after": null
+            },
+            {
+              "path": [
+                "attendanceLocks",
+                {
+                  "id": "A-mw20x3zp-lgiknaj2"
+                }
+              ],
+              "beforeExists": false,
+              "before": null,
+              "afterExists": true,
+              "after": {
+                "id": "A-mw20x3zp-lgiknaj2",
+                "classId": "C1",
+                "yearId": 1,
+                "date": "2026-11-04",
+                "locked": true,
+                "rosterIds": [
+                  "S1",
+                  "S2",
+                  "S3",
+                  "S4",
+                  "S5",
+                  "S6",
+                  "S7",
+                  "S8",
+                  "S9",
+                  "S10",
+                  "S11",
+                  "S12",
+                  "S13",
+                  "S14",
+                  "S15",
+                  "S16",
+                  "S17",
+                  "S18",
+                  "S19",
+                  "S20"
+                ],
+                "rosterCount": 20,
+                "presentCount": 20,
+                "exceptionCount": 0,
+                "storageMode": "exceptions-only",
+                "finalizedAt": "2026-11-04T11:18:42.037Z",
+                "finalizedBy": "yearadmin"
+              }
+            },
+            {
+              "path": [
+                "v6AuditLog",
+                {
+                  "id": "116591798428007"
+                }
+              ],
+              "beforeExists": false,
+              "before": null,
+              "afterExists": true,
+              "after": {
+                "id": 116591798428007,
+                "action": "حفظ التحضير",
+                "details": "",
+                "entityType": "",
+                "entityId": "",
+                "userId": "ADM",
+                "username": "yearadmin",
+                "userName": "Synthetic year manager",
+                "userRole": "مدير النظام",
+                "createdAt": "2026-11-04T11:18:42.045Z"
+              }
+            }
+          ]
+        },
+        "payloadJson": "{\"changes\":[{\"after\":null,\"afterExists\":false,\"before\":{\"classId\":\"C1\",\"date\":\"2026-11-04\",\"id\":\"LEG490-ATT-S20\",\"note\":\"\",\"source\":\"admin\",\"status\":\"حاضر\",\"studentId\":\"S20\",\"submitted\":false,\"updatedAt\":\"2026-11-04T11:18:37.299Z\",\"updatedBy\":\"ADM\",\"yearId\":1},\"beforeExists\":true,\"path\":[\"attendance\",{\"id\":\"LEG490-ATT-S20\"}]},{\"after\":{\"classId\":\"C1\",\"date\":\"2026-11-04\",\"exceptionCount\":0,\"finalizedAt\":\"2026-11-04T11:18:42.037Z\",\"finalizedBy\":\"yearadmin\",\"id\":\"A-mw20x3zp-lgiknaj2\",\"locked\":true,\"presentCount\":20,\"rosterCount\":20,\"rosterIds\":[\"S1\",\"S2\",\"S3\",\"S4\",\"S5\",\"S6\",\"S7\",\"S8\",\"S9\",\"S10\",\"S11\",\"S12\",\"S13\",\"S14\",\"S15\",\"S16\",\"S17\",\"S18\",\"S19\",\"S20\"],\"storageMode\":\"exceptions-only\",\"yearId\":1},\"afterExists\":true,\"before\":null,\"beforeExists\":false,\"path\":[\"attendanceLocks\",{\"id\":\"A-mw20x3zp-lgiknaj2\"}]},{\"after\":{\"action\":\"حفظ التحضير\",\"createdAt\":\"2026-11-04T11:18:42.045Z\",\"details\":\"\",\"entityId\":\"\",\"entityType\":\"\",\"id\":116591798428007,\"userId\":\"ADM\",\"userName\":\"Synthetic year manager\",\"userRole\":\"مدير النظام\",\"username\":\"yearadmin\"},\"afterExists\":true,\"before\":null,\"beforeExists\":false,\"path\":[\"v6AuditLog\",{\"id\":\"116591798428007\"}]}]}",
+        "payloadHash": "83b2860debda30d314feeb87bb5e5bf6a3a2ebbe42dff5e28c82f0753d4645c8",
+        "createdAt": "2026-11-04T11:18:42.728Z",
+        "baseRevision": 0,
+        "retryCount": 0,
+        "lastAttemptAt": null,
+        "status": "Pending",
+        "lastError": null,
+        "serverRevision": null,
+        "receivedByServer": null
+      }
+    ],
+    "groups": [
+      {
+        "operationIds": [
+          "OP-20261104-d9a122aa5e0529ec42690373b0be9535"
+        ],
+        "kind": "data",
+        "transactionId": "",
+        "changes": [
+          {
+            "path": [
+              "v12",
+              "auditChain",
+              {
+                "id": "AUD-dab93241eb6bf751e933335f0bd594d0"
+              }
+            ],
+            "beforeExists": false,
+            "before": null,
+            "afterExists": true,
+            "after": {
+              "id": "AUD-dab93241eb6bf751e933335f0bd594d0",
+              "at": "2026-11-04T11:18:42.044Z",
+              "userId": "ADM",
+              "user": "Synthetic year manager",
+              "username": "yearadmin",
+              "role": "مدير النظام",
+              "action": "حفظ التحضير",
+              "detail": "",
+              "entity": "",
+              "entityId": "",
+              "prev": "10196025",
+              "hash": "8491baea"
+            }
+          },
+          {
+            "path": [
+              "attendance",
+              {
+                "id": "LEG490-ATT-S1"
+              }
+            ],
+            "beforeExists": true,
+            "before": {
+              "id": "LEG490-ATT-S1",
+              "studentId": "S1",
+              "classId": "C1",
+              "yearId": 1,
+              "date": "2026-11-04",
+              "status": "حاضر",
+              "note": "",
+              "source": "admin",
+              "submitted": false,
+              "updatedBy": "ADM",
+              "updatedAt": "2026-11-04T11:18:37.299Z"
+            },
+            "afterExists": false,
+            "after": null
+          },
+          {
+            "path": [
+              "attendance",
+              {
+                "id": "LEG490-ATT-S2"
+              }
+            ],
+            "beforeExists": true,
+            "before": {
+              "id": "LEG490-ATT-S2",
+              "studentId": "S2",
+              "classId": "C1",
+              "yearId": 1,
+              "date": "2026-11-04",
+              "status": "حاضر",
+              "note": "",
+              "source": "admin",
+              "submitted": false,
+              "updatedBy": "ADM",
+              "updatedAt": "2026-11-04T11:18:37.299Z"
+            },
+            "afterExists": false,
+            "after": null
+          },
+          {
+            "path": [
+              "attendance",
+              {
+                "id": "LEG490-ATT-S3"
+              }
+            ],
+            "beforeExists": true,
+            "before": {
+              "id": "LEG490-ATT-S3",
+              "studentId": "S3",
+              "classId": "C1",
+              "yearId": 1,
+              "date": "2026-11-04",
+              "status": "حاضر",
+              "note": "",
+              "source": "admin",
+              "submitted": false,
+              "updatedBy": "ADM",
+              "updatedAt": "2026-11-04T11:18:37.299Z"
+            },
+            "afterExists": false,
+            "after": null
+          },
+          {
+            "path": [
+              "attendance",
+              {
+                "id": "LEG490-ATT-S4"
+              }
+            ],
+            "beforeExists": true,
+            "before": {
+              "id": "LEG490-ATT-S4",
+              "studentId": "S4",
+              "classId": "C1",
+              "yearId": 1,
+              "date": "2026-11-04",
+              "status": "حاضر",
+              "note": "",
+              "source": "admin",
+              "submitted": false,
+              "updatedBy": "ADM",
+              "updatedAt": "2026-11-04T11:18:37.299Z"
+            },
+            "afterExists": false,
+            "after": null
+          },
+          {
+            "path": [
+              "attendance",
+              {
+                "id": "LEG490-ATT-S5"
+              }
+            ],
+            "beforeExists": true,
+            "before": {
+              "id": "LEG490-ATT-S5",
+              "studentId": "S5",
+              "classId": "C1",
+              "yearId": 1,
+              "date": "2026-11-04",
+              "status": "حاضر",
+              "note": "",
+              "source": "admin",
+              "submitted": false,
+              "updatedBy": "ADM",
+              "updatedAt": "2026-11-04T11:18:37.299Z"
+            },
+            "afterExists": false,
+            "after": null
+          },
+          {
+            "path": [
+              "attendance",
+              {
+                "id": "LEG490-ATT-S6"
+              }
+            ],
+            "beforeExists": true,
+            "before": {
+              "id": "LEG490-ATT-S6",
+              "studentId": "S6",
+              "classId": "C1",
+              "yearId": 1,
+              "date": "2026-11-04",
+              "status": "حاضر",
+              "note": "",
+              "source": "admin",
+              "submitted": false,
+              "updatedBy": "ADM",
+              "updatedAt": "2026-11-04T11:18:37.299Z"
+            },
+            "afterExists": false,
+            "after": null
+          },
+          {
+            "path": [
+              "attendance",
+              {
+                "id": "LEG490-ATT-S7"
+              }
+            ],
+            "beforeExists": true,
+            "before": {
+              "id": "LEG490-ATT-S7",
+              "studentId": "S7",
+              "classId": "C1",
+              "yearId": 1,
+              "date": "2026-11-04",
+              "status": "حاضر",
+              "note": "",
+              "source": "admin",
+              "submitted": false,
+              "updatedBy": "ADM",
+              "updatedAt": "2026-11-04T11:18:37.299Z"
+            },
+            "afterExists": false,
+            "after": null
+          },
+          {
+            "path": [
+              "attendance",
+              {
+                "id": "LEG490-ATT-S8"
+              }
+            ],
+            "beforeExists": true,
+            "before": {
+              "id": "LEG490-ATT-S8",
+              "studentId": "S8",
+              "classId": "C1",
+              "yearId": 1,
+              "date": "2026-11-04",
+              "status": "حاضر",
+              "note": "",
+              "source": "admin",
+              "submitted": false,
+              "updatedBy": "ADM",
+              "updatedAt": "2026-11-04T11:18:37.299Z"
+            },
+            "afterExists": false,
+            "after": null
+          },
+          {
+            "path": [
+              "attendance",
+              {
+                "id": "LEG490-ATT-S9"
+              }
+            ],
+            "beforeExists": true,
+            "before": {
+              "id": "LEG490-ATT-S9",
+              "studentId": "S9",
+              "classId": "C1",
+              "yearId": 1,
+              "date": "2026-11-04",
+              "status": "حاضر",
+              "note": "",
+              "source": "admin",
+              "submitted": false,
+              "updatedBy": "ADM",
+              "updatedAt": "2026-11-04T11:18:37.299Z"
+            },
+            "afterExists": false,
+            "after": null
+          },
+          {
+            "path": [
+              "attendance",
+              {
+                "id": "LEG490-ATT-S10"
+              }
+            ],
+            "beforeExists": true,
+            "before": {
+              "id": "LEG490-ATT-S10",
+              "studentId": "S10",
+              "classId": "C1",
+              "yearId": 1,
+              "date": "2026-11-04",
+              "status": "حاضر",
+              "note": "",
+              "source": "admin",
+              "submitted": false,
+              "updatedBy": "ADM",
+              "updatedAt": "2026-11-04T11:18:37.299Z"
+            },
+            "afterExists": false,
+            "after": null
+          },
+          {
+            "path": [
+              "attendance",
+              {
+                "id": "LEG490-ATT-S11"
+              }
+            ],
+            "beforeExists": true,
+            "before": {
+              "id": "LEG490-ATT-S11",
+              "studentId": "S11",
+              "classId": "C1",
+              "yearId": 1,
+              "date": "2026-11-04",
+              "status": "حاضر",
+              "note": "",
+              "source": "admin",
+              "submitted": false,
+              "updatedBy": "ADM",
+              "updatedAt": "2026-11-04T11:18:37.299Z"
+            },
+            "afterExists": false,
+            "after": null
+          },
+          {
+            "path": [
+              "attendance",
+              {
+                "id": "LEG490-ATT-S12"
+              }
+            ],
+            "beforeExists": true,
+            "before": {
+              "id": "LEG490-ATT-S12",
+              "studentId": "S12",
+              "classId": "C1",
+              "yearId": 1,
+              "date": "2026-11-04",
+              "status": "حاضر",
+              "note": "",
+              "source": "admin",
+              "submitted": false,
+              "updatedBy": "ADM",
+              "updatedAt": "2026-11-04T11:18:37.299Z"
+            },
+            "afterExists": false,
+            "after": null
+          },
+          {
+            "path": [
+              "attendance",
+              {
+                "id": "LEG490-ATT-S13"
+              }
+            ],
+            "beforeExists": true,
+            "before": {
+              "id": "LEG490-ATT-S13",
+              "studentId": "S13",
+              "classId": "C1",
+              "yearId": 1,
+              "date": "2026-11-04",
+              "status": "حاضر",
+              "note": "",
+              "source": "admin",
+              "submitted": false,
+              "updatedBy": "ADM",
+              "updatedAt": "2026-11-04T11:18:37.299Z"
+            },
+            "afterExists": false,
+            "after": null
+          },
+          {
+            "path": [
+              "attendance",
+              {
+                "id": "LEG490-ATT-S14"
+              }
+            ],
+            "beforeExists": true,
+            "before": {
+              "id": "LEG490-ATT-S14",
+              "studentId": "S14",
+              "classId": "C1",
+              "yearId": 1,
+              "date": "2026-11-04",
+              "status": "حاضر",
+              "note": "",
+              "source": "admin",
+              "submitted": false,
+              "updatedBy": "ADM",
+              "updatedAt": "2026-11-04T11:18:37.299Z"
+            },
+            "afterExists": false,
+            "after": null
+          },
+          {
+            "path": [
+              "attendance",
+              {
+                "id": "LEG490-ATT-S15"
+              }
+            ],
+            "beforeExists": true,
+            "before": {
+              "id": "LEG490-ATT-S15",
+              "studentId": "S15",
+              "classId": "C1",
+              "yearId": 1,
+              "date": "2026-11-04",
+              "status": "حاضر",
+              "note": "",
+              "source": "admin",
+              "submitted": false,
+              "updatedBy": "ADM",
+              "updatedAt": "2026-11-04T11:18:37.299Z"
+            },
+            "afterExists": false,
+            "after": null
+          },
+          {
+            "path": [
+              "attendance",
+              {
+                "id": "LEG490-ATT-S16"
+              }
+            ],
+            "beforeExists": true,
+            "before": {
+              "id": "LEG490-ATT-S16",
+              "studentId": "S16",
+              "classId": "C1",
+              "yearId": 1,
+              "date": "2026-11-04",
+              "status": "حاضر",
+              "note": "",
+              "source": "admin",
+              "submitted": false,
+              "updatedBy": "ADM",
+              "updatedAt": "2026-11-04T11:18:37.299Z"
+            },
+            "afterExists": false,
+            "after": null
+          },
+          {
+            "path": [
+              "attendance",
+              {
+                "id": "LEG490-ATT-S17"
+              }
+            ],
+            "beforeExists": true,
+            "before": {
+              "id": "LEG490-ATT-S17",
+              "studentId": "S17",
+              "classId": "C1",
+              "yearId": 1,
+              "date": "2026-11-04",
+              "status": "حاضر",
+              "note": "",
+              "source": "admin",
+              "submitted": false,
+              "updatedBy": "ADM",
+              "updatedAt": "2026-11-04T11:18:37.299Z"
+            },
+            "afterExists": false,
+            "after": null
+          },
+          {
+            "path": [
+              "attendance",
+              {
+                "id": "LEG490-ATT-S18"
+              }
+            ],
+            "beforeExists": true,
+            "before": {
+              "id": "LEG490-ATT-S18",
+              "studentId": "S18",
+              "classId": "C1",
+              "yearId": 1,
+              "date": "2026-11-04",
+              "status": "حاضر",
+              "note": "",
+              "source": "admin",
+              "submitted": false,
+              "updatedBy": "ADM",
+              "updatedAt": "2026-11-04T11:18:37.299Z"
+            },
+            "afterExists": false,
+            "after": null
+          },
+          {
+            "path": [
+              "attendance",
+              {
+                "id": "LEG490-ATT-S19"
+              }
+            ],
+            "beforeExists": true,
+            "before": {
+              "id": "LEG490-ATT-S19",
+              "studentId": "S19",
+              "classId": "C1",
+              "yearId": 1,
+              "date": "2026-11-04",
+              "status": "حاضر",
+              "note": "",
+              "source": "admin",
+              "submitted": false,
+              "updatedBy": "ADM",
+              "updatedAt": "2026-11-04T11:18:37.299Z"
+            },
+            "afterExists": false,
+            "after": null
+          }
+        ],
+        "completed": false,
+        "usageEpoch327": "{\"license\":null,\"licenseId\":\"\",\"schoolId\":\"SCH-ZCJDACX\"}"
+      },
+      {
+        "operationIds": [
+          "OP-20261104-fa7077af281aa084e7d9aa7e9ddc1f24"
+        ],
+        "kind": "data",
+        "transactionId": "",
+        "changes": [
+          {
+            "path": [
+              "attendance",
+              {
+                "id": "LEG490-ATT-S20"
+              }
+            ],
+            "beforeExists": true,
+            "before": {
+              "id": "LEG490-ATT-S20",
+              "studentId": "S20",
+              "classId": "C1",
+              "yearId": 1,
+              "date": "2026-11-04",
+              "status": "حاضر",
+              "note": "",
+              "source": "admin",
+              "submitted": false,
+              "updatedBy": "ADM",
+              "updatedAt": "2026-11-04T11:18:37.299Z"
+            },
+            "afterExists": false,
+            "after": null
+          },
+          {
+            "path": [
+              "attendanceLocks",
+              {
+                "id": "A-mw20x3zp-lgiknaj2"
+              }
+            ],
+            "beforeExists": false,
+            "before": null,
+            "afterExists": true,
+            "after": {
+              "id": "A-mw20x3zp-lgiknaj2",
+              "classId": "C1",
+              "yearId": 1,
+              "date": "2026-11-04",
+              "locked": true,
+              "rosterIds": [
+                "S1",
+                "S2",
+                "S3",
+                "S4",
+                "S5",
+                "S6",
+                "S7",
+                "S8",
+                "S9",
+                "S10",
+                "S11",
+                "S12",
+                "S13",
+                "S14",
+                "S15",
+                "S16",
+                "S17",
+                "S18",
+                "S19",
+                "S20"
+              ],
+              "rosterCount": 20,
+              "presentCount": 20,
+              "exceptionCount": 0,
+              "storageMode": "exceptions-only",
+              "finalizedAt": "2026-11-04T11:18:42.037Z",
+              "finalizedBy": "yearadmin"
+            }
+          },
+          {
+            "path": [
+              "v6AuditLog",
+              {
+                "id": "116591798428007"
+              }
+            ],
+            "beforeExists": false,
+            "before": null,
+            "afterExists": true,
+            "after": {
+              "id": 116591798428007,
+              "action": "حفظ التحضير",
+              "details": "",
+              "entityType": "",
+              "entityId": "",
+              "userId": "ADM",
+              "username": "yearadmin",
+              "userName": "Synthetic year manager",
+              "userRole": "مدير النظام",
+              "createdAt": "2026-11-04T11:18:42.045Z"
+            }
+          }
+        ],
+        "completed": false,
+        "usageEpoch327": "{\"license\":null,\"licenseId\":\"\",\"schoolId\":\"SCH-ZCJDACX\"}"
+      }
+    ]
+  },
+  "original": [
+    {
+      "operationId": "OP-20261104-d9a122aa5e0529ec42690373b0be9535",
+      "entityType": "v12",
+      "entityId": "AUD-dab93241eb6bf751e933335f0bd594d0",
+      "action": "Update",
+      "payload": {
+        "changes": [
+          {
+            "path": [
+              "v12",
+              "auditChain",
+              {
+                "id": "AUD-dab93241eb6bf751e933335f0bd594d0"
+              }
+            ],
+            "beforeExists": false,
+            "before": null,
+            "afterExists": true,
+            "after": {
+              "id": "AUD-dab93241eb6bf751e933335f0bd594d0",
+              "at": "2026-11-04T11:18:42.044Z",
+              "userId": "ADM",
+              "user": "Synthetic year manager",
+              "username": "yearadmin",
+              "role": "مدير النظام",
+              "action": "حفظ التحضير",
+              "detail": "",
+              "entity": "",
+              "entityId": "",
+              "prev": "10196025",
+              "hash": "8491baea"
+            }
+          },
+          {
+            "path": [
+              "attendance",
+              {
+                "id": "LEG490-ATT-S1"
+              }
+            ],
+            "beforeExists": true,
+            "before": {
+              "id": "LEG490-ATT-S1",
+              "studentId": "S1",
+              "classId": "C1",
+              "yearId": 1,
+              "date": "2026-11-04",
+              "status": "حاضر",
+              "note": "",
+              "source": "admin",
+              "submitted": false,
+              "updatedBy": "ADM",
+              "updatedAt": "2026-11-04T11:18:37.299Z"
+            },
+            "afterExists": false,
+            "after": null
+          },
+          {
+            "path": [
+              "attendance",
+              {
+                "id": "LEG490-ATT-S2"
+              }
+            ],
+            "beforeExists": true,
+            "before": {
+              "id": "LEG490-ATT-S2",
+              "studentId": "S2",
+              "classId": "C1",
+              "yearId": 1,
+              "date": "2026-11-04",
+              "status": "حاضر",
+              "note": "",
+              "source": "admin",
+              "submitted": false,
+              "updatedBy": "ADM",
+              "updatedAt": "2026-11-04T11:18:37.299Z"
+            },
+            "afterExists": false,
+            "after": null
+          },
+          {
+            "path": [
+              "attendance",
+              {
+                "id": "LEG490-ATT-S3"
+              }
+            ],
+            "beforeExists": true,
+            "before": {
+              "id": "LEG490-ATT-S3",
+              "studentId": "S3",
+              "classId": "C1",
+              "yearId": 1,
+              "date": "2026-11-04",
+              "status": "حاضر",
+              "note": "",
+              "source": "admin",
+              "submitted": false,
+              "updatedBy": "ADM",
+              "updatedAt": "2026-11-04T11:18:37.299Z"
+            },
+            "afterExists": false,
+            "after": null
+          },
+          {
+            "path": [
+              "attendance",
+              {
+                "id": "LEG490-ATT-S4"
+              }
+            ],
+            "beforeExists": true,
+            "before": {
+              "id": "LEG490-ATT-S4",
+              "studentId": "S4",
+              "classId": "C1",
+              "yearId": 1,
+              "date": "2026-11-04",
+              "status": "حاضر",
+              "note": "",
+              "source": "admin",
+              "submitted": false,
+              "updatedBy": "ADM",
+              "updatedAt": "2026-11-04T11:18:37.299Z"
+            },
+            "afterExists": false,
+            "after": null
+          },
+          {
+            "path": [
+              "attendance",
+              {
+                "id": "LEG490-ATT-S5"
+              }
+            ],
+            "beforeExists": true,
+            "before": {
+              "id": "LEG490-ATT-S5",
+              "studentId": "S5",
+              "classId": "C1",
+              "yearId": 1,
+              "date": "2026-11-04",
+              "status": "حاضر",
+              "note": "",
+              "source": "admin",
+              "submitted": false,
+              "updatedBy": "ADM",
+              "updatedAt": "2026-11-04T11:18:37.299Z"
+            },
+            "afterExists": false,
+            "after": null
+          },
+          {
+            "path": [
+              "attendance",
+              {
+                "id": "LEG490-ATT-S6"
+              }
+            ],
+            "beforeExists": true,
+            "before": {
+              "id": "LEG490-ATT-S6",
+              "studentId": "S6",
+              "classId": "C1",
+              "yearId": 1,
+              "date": "2026-11-04",
+              "status": "حاضر",
+              "note": "",
+              "source": "admin",
+              "submitted": false,
+              "updatedBy": "ADM",
+              "updatedAt": "2026-11-04T11:18:37.299Z"
+            },
+            "afterExists": false,
+            "after": null
+          },
+          {
+            "path": [
+              "attendance",
+              {
+                "id": "LEG490-ATT-S7"
+              }
+            ],
+            "beforeExists": true,
+            "before": {
+              "id": "LEG490-ATT-S7",
+              "studentId": "S7",
+              "classId": "C1",
+              "yearId": 1,
+              "date": "2026-11-04",
+              "status": "حاضر",
+              "note": "",
+              "source": "admin",
+              "submitted": false,
+              "updatedBy": "ADM",
+              "updatedAt": "2026-11-04T11:18:37.299Z"
+            },
+            "afterExists": false,
+            "after": null
+          },
+          {
+            "path": [
+              "attendance",
+              {
+                "id": "LEG490-ATT-S8"
+              }
+            ],
+            "beforeExists": true,
+            "before": {
+              "id": "LEG490-ATT-S8",
+              "studentId": "S8",
+              "classId": "C1",
+              "yearId": 1,
+              "date": "2026-11-04",
+              "status": "حاضر",
+              "note": "",
+              "source": "admin",
+              "submitted": false,
+              "updatedBy": "ADM",
+              "updatedAt": "2026-11-04T11:18:37.299Z"
+            },
+            "afterExists": false,
+            "after": null
+          },
+          {
+            "path": [
+              "attendance",
+              {
+                "id": "LEG490-ATT-S9"
+              }
+            ],
+            "beforeExists": true,
+            "before": {
+              "id": "LEG490-ATT-S9",
+              "studentId": "S9",
+              "classId": "C1",
+              "yearId": 1,
+              "date": "2026-11-04",
+              "status": "حاضر",
+              "note": "",
+              "source": "admin",
+              "submitted": false,
+              "updatedBy": "ADM",
+              "updatedAt": "2026-11-04T11:18:37.299Z"
+            },
+            "afterExists": false,
+            "after": null
+          },
+          {
+            "path": [
+              "attendance",
+              {
+                "id": "LEG490-ATT-S10"
+              }
+            ],
+            "beforeExists": true,
+            "before": {
+              "id": "LEG490-ATT-S10",
+              "studentId": "S10",
+              "classId": "C1",
+              "yearId": 1,
+              "date": "2026-11-04",
+              "status": "حاضر",
+              "note": "",
+              "source": "admin",
+              "submitted": false,
+              "updatedBy": "ADM",
+              "updatedAt": "2026-11-04T11:18:37.299Z"
+            },
+            "afterExists": false,
+            "after": null
+          },
+          {
+            "path": [
+              "attendance",
+              {
+                "id": "LEG490-ATT-S11"
+              }
+            ],
+            "beforeExists": true,
+            "before": {
+              "id": "LEG490-ATT-S11",
+              "studentId": "S11",
+              "classId": "C1",
+              "yearId": 1,
+              "date": "2026-11-04",
+              "status": "حاضر",
+              "note": "",
+              "source": "admin",
+              "submitted": false,
+              "updatedBy": "ADM",
+              "updatedAt": "2026-11-04T11:18:37.299Z"
+            },
+            "afterExists": false,
+            "after": null
+          },
+          {
+            "path": [
+              "attendance",
+              {
+                "id": "LEG490-ATT-S12"
+              }
+            ],
+            "beforeExists": true,
+            "before": {
+              "id": "LEG490-ATT-S12",
+              "studentId": "S12",
+              "classId": "C1",
+              "yearId": 1,
+              "date": "2026-11-04",
+              "status": "حاضر",
+              "note": "",
+              "source": "admin",
+              "submitted": false,
+              "updatedBy": "ADM",
+              "updatedAt": "2026-11-04T11:18:37.299Z"
+            },
+            "afterExists": false,
+            "after": null
+          },
+          {
+            "path": [
+              "attendance",
+              {
+                "id": "LEG490-ATT-S13"
+              }
+            ],
+            "beforeExists": true,
+            "before": {
+              "id": "LEG490-ATT-S13",
+              "studentId": "S13",
+              "classId": "C1",
+              "yearId": 1,
+              "date": "2026-11-04",
+              "status": "حاضر",
+              "note": "",
+              "source": "admin",
+              "submitted": false,
+              "updatedBy": "ADM",
+              "updatedAt": "2026-11-04T11:18:37.299Z"
+            },
+            "afterExists": false,
+            "after": null
+          },
+          {
+            "path": [
+              "attendance",
+              {
+                "id": "LEG490-ATT-S14"
+              }
+            ],
+            "beforeExists": true,
+            "before": {
+              "id": "LEG490-ATT-S14",
+              "studentId": "S14",
+              "classId": "C1",
+              "yearId": 1,
+              "date": "2026-11-04",
+              "status": "حاضر",
+              "note": "",
+              "source": "admin",
+              "submitted": false,
+              "updatedBy": "ADM",
+              "updatedAt": "2026-11-04T11:18:37.299Z"
+            },
+            "afterExists": false,
+            "after": null
+          },
+          {
+            "path": [
+              "attendance",
+              {
+                "id": "LEG490-ATT-S15"
+              }
+            ],
+            "beforeExists": true,
+            "before": {
+              "id": "LEG490-ATT-S15",
+              "studentId": "S15",
+              "classId": "C1",
+              "yearId": 1,
+              "date": "2026-11-04",
+              "status": "حاضر",
+              "note": "",
+              "source": "admin",
+              "submitted": false,
+              "updatedBy": "ADM",
+              "updatedAt": "2026-11-04T11:18:37.299Z"
+            },
+            "afterExists": false,
+            "after": null
+          },
+          {
+            "path": [
+              "attendance",
+              {
+                "id": "LEG490-ATT-S16"
+              }
+            ],
+            "beforeExists": true,
+            "before": {
+              "id": "LEG490-ATT-S16",
+              "studentId": "S16",
+              "classId": "C1",
+              "yearId": 1,
+              "date": "2026-11-04",
+              "status": "حاضر",
+              "note": "",
+              "source": "admin",
+              "submitted": false,
+              "updatedBy": "ADM",
+              "updatedAt": "2026-11-04T11:18:37.299Z"
+            },
+            "afterExists": false,
+            "after": null
+          },
+          {
+            "path": [
+              "attendance",
+              {
+                "id": "LEG490-ATT-S17"
+              }
+            ],
+            "beforeExists": true,
+            "before": {
+              "id": "LEG490-ATT-S17",
+              "studentId": "S17",
+              "classId": "C1",
+              "yearId": 1,
+              "date": "2026-11-04",
+              "status": "حاضر",
+              "note": "",
+              "source": "admin",
+              "submitted": false,
+              "updatedBy": "ADM",
+              "updatedAt": "2026-11-04T11:18:37.299Z"
+            },
+            "afterExists": false,
+            "after": null
+          },
+          {
+            "path": [
+              "attendance",
+              {
+                "id": "LEG490-ATT-S18"
+              }
+            ],
+            "beforeExists": true,
+            "before": {
+              "id": "LEG490-ATT-S18",
+              "studentId": "S18",
+              "classId": "C1",
+              "yearId": 1,
+              "date": "2026-11-04",
+              "status": "حاضر",
+              "note": "",
+              "source": "admin",
+              "submitted": false,
+              "updatedBy": "ADM",
+              "updatedAt": "2026-11-04T11:18:37.299Z"
+            },
+            "afterExists": false,
+            "after": null
+          },
+          {
+            "path": [
+              "attendance",
+              {
+                "id": "LEG490-ATT-S19"
+              }
+            ],
+            "beforeExists": true,
+            "before": {
+              "id": "LEG490-ATT-S19",
+              "studentId": "S19",
+              "classId": "C1",
+              "yearId": 1,
+              "date": "2026-11-04",
+              "status": "حاضر",
+              "note": "",
+              "source": "admin",
+              "submitted": false,
+              "updatedBy": "ADM",
+              "updatedAt": "2026-11-04T11:18:37.299Z"
+            },
+            "afterExists": false,
+            "after": null
+          }
+        ]
+      },
+      "payloadJson": "{\"changes\":[{\"after\":{\"action\":\"حفظ التحضير\",\"at\":\"2026-11-04T11:18:42.044Z\",\"detail\":\"\",\"entity\":\"\",\"entityId\":\"\",\"hash\":\"8491baea\",\"id\":\"AUD-dab93241eb6bf751e933335f0bd594d0\",\"prev\":\"10196025\",\"role\":\"مدير النظام\",\"user\":\"Synthetic year manager\",\"userId\":\"ADM\",\"username\":\"yearadmin\"},\"afterExists\":true,\"before\":null,\"beforeExists\":false,\"path\":[\"v12\",\"auditChain\",{\"id\":\"AUD-dab93241eb6bf751e933335f0bd594d0\"}]},{\"after\":null,\"afterExists\":false,\"before\":{\"classId\":\"C1\",\"date\":\"2026-11-04\",\"id\":\"LEG490-ATT-S1\",\"note\":\"\",\"source\":\"admin\",\"status\":\"حاضر\",\"studentId\":\"S1\",\"submitted\":false,\"updatedAt\":\"2026-11-04T11:18:37.299Z\",\"updatedBy\":\"ADM\",\"yearId\":1},\"beforeExists\":true,\"path\":[\"attendance\",{\"id\":\"LEG490-ATT-S1\"}]},{\"after\":null,\"afterExists\":false,\"before\":{\"classId\":\"C1\",\"date\":\"2026-11-04\",\"id\":\"LEG490-ATT-S2\",\"note\":\"\",\"source\":\"admin\",\"status\":\"حاضر\",\"studentId\":\"S2\",\"submitted\":false,\"updatedAt\":\"2026-11-04T11:18:37.299Z\",\"updatedBy\":\"ADM\",\"yearId\":1},\"beforeExists\":true,\"path\":[\"attendance\",{\"id\":\"LEG490-ATT-S2\"}]},{\"after\":null,\"afterExists\":false,\"before\":{\"classId\":\"C1\",\"date\":\"2026-11-04\",\"id\":\"LEG490-ATT-S3\",\"note\":\"\",\"source\":\"admin\",\"status\":\"حاضر\",\"studentId\":\"S3\",\"submitted\":false,\"updatedAt\":\"2026-11-04T11:18:37.299Z\",\"updatedBy\":\"ADM\",\"yearId\":1},\"beforeExists\":true,\"path\":[\"attendance\",{\"id\":\"LEG490-ATT-S3\"}]},{\"after\":null,\"afterExists\":false,\"before\":{\"classId\":\"C1\",\"date\":\"2026-11-04\",\"id\":\"LEG490-ATT-S4\",\"note\":\"\",\"source\":\"admin\",\"status\":\"حاضر\",\"studentId\":\"S4\",\"submitted\":false,\"updatedAt\":\"2026-11-04T11:18:37.299Z\",\"updatedBy\":\"ADM\",\"yearId\":1},\"beforeExists\":true,\"path\":[\"attendance\",{\"id\":\"LEG490-ATT-S4\"}]},{\"after\":null,\"afterExists\":false,\"before\":{\"classId\":\"C1\",\"date\":\"2026-11-04\",\"id\":\"LEG490-ATT-S5\",\"note\":\"\",\"source\":\"admin\",\"status\":\"حاضر\",\"studentId\":\"S5\",\"submitted\":false,\"updatedAt\":\"2026-11-04T11:18:37.299Z\",\"updatedBy\":\"ADM\",\"yearId\":1},\"beforeExists\":true,\"path\":[\"attendance\",{\"id\":\"LEG490-ATT-S5\"}]},{\"after\":null,\"afterExists\":false,\"before\":{\"classId\":\"C1\",\"date\":\"2026-11-04\",\"id\":\"LEG490-ATT-S6\",\"note\":\"\",\"source\":\"admin\",\"status\":\"حاضر\",\"studentId\":\"S6\",\"submitted\":false,\"updatedAt\":\"2026-11-04T11:18:37.299Z\",\"updatedBy\":\"ADM\",\"yearId\":1},\"beforeExists\":true,\"path\":[\"attendance\",{\"id\":\"LEG490-ATT-S6\"}]},{\"after\":null,\"afterExists\":false,\"before\":{\"classId\":\"C1\",\"date\":\"2026-11-04\",\"id\":\"LEG490-ATT-S7\",\"note\":\"\",\"source\":\"admin\",\"status\":\"حاضر\",\"studentId\":\"S7\",\"submitted\":false,\"updatedAt\":\"2026-11-04T11:18:37.299Z\",\"updatedBy\":\"ADM\",\"yearId\":1},\"beforeExists\":true,\"path\":[\"attendance\",{\"id\":\"LEG490-ATT-S7\"}]},{\"after\":null,\"afterExists\":false,\"before\":{\"classId\":\"C1\",\"date\":\"2026-11-04\",\"id\":\"LEG490-ATT-S8\",\"note\":\"\",\"source\":\"admin\",\"status\":\"حاضر\",\"studentId\":\"S8\",\"submitted\":false,\"updatedAt\":\"2026-11-04T11:18:37.299Z\",\"updatedBy\":\"ADM\",\"yearId\":1},\"beforeExists\":true,\"path\":[\"attendance\",{\"id\":\"LEG490-ATT-S8\"}]},{\"after\":null,\"afterExists\":false,\"before\":{\"classId\":\"C1\",\"date\":\"2026-11-04\",\"id\":\"LEG490-ATT-S9\",\"note\":\"\",\"source\":\"admin\",\"status\":\"حاضر\",\"studentId\":\"S9\",\"submitted\":false,\"updatedAt\":\"2026-11-04T11:18:37.299Z\",\"updatedBy\":\"ADM\",\"yearId\":1},\"beforeExists\":true,\"path\":[\"attendance\",{\"id\":\"LEG490-ATT-S9\"}]},{\"after\":null,\"afterExists\":false,\"before\":{\"classId\":\"C1\",\"date\":\"2026-11-04\",\"id\":\"LEG490-ATT-S10\",\"note\":\"\",\"source\":\"admin\",\"status\":\"حاضر\",\"studentId\":\"S10\",\"submitted\":false,\"updatedAt\":\"2026-11-04T11:18:37.299Z\",\"updatedBy\":\"ADM\",\"yearId\":1},\"beforeExists\":true,\"path\":[\"attendance\",{\"id\":\"LEG490-ATT-S10\"}]},{\"after\":null,\"afterExists\":false,\"before\":{\"classId\":\"C1\",\"date\":\"2026-11-04\",\"id\":\"LEG490-ATT-S11\",\"note\":\"\",\"source\":\"admin\",\"status\":\"حاضر\",\"studentId\":\"S11\",\"submitted\":false,\"updatedAt\":\"2026-11-04T11:18:37.299Z\",\"updatedBy\":\"ADM\",\"yearId\":1},\"beforeExists\":true,\"path\":[\"attendance\",{\"id\":\"LEG490-ATT-S11\"}]},{\"after\":null,\"afterExists\":false,\"before\":{\"classId\":\"C1\",\"date\":\"2026-11-04\",\"id\":\"LEG490-ATT-S12\",\"note\":\"\",\"source\":\"admin\",\"status\":\"حاضر\",\"studentId\":\"S12\",\"submitted\":false,\"updatedAt\":\"2026-11-04T11:18:37.299Z\",\"updatedBy\":\"ADM\",\"yearId\":1},\"beforeExists\":true,\"path\":[\"attendance\",{\"id\":\"LEG490-ATT-S12\"}]},{\"after\":null,\"afterExists\":false,\"before\":{\"classId\":\"C1\",\"date\":\"2026-11-04\",\"id\":\"LEG490-ATT-S13\",\"note\":\"\",\"source\":\"admin\",\"status\":\"حاضر\",\"studentId\":\"S13\",\"submitted\":false,\"updatedAt\":\"2026-11-04T11:18:37.299Z\",\"updatedBy\":\"ADM\",\"yearId\":1},\"beforeExists\":true,\"path\":[\"attendance\",{\"id\":\"LEG490-ATT-S13\"}]},{\"after\":null,\"afterExists\":false,\"before\":{\"classId\":\"C1\",\"date\":\"2026-11-04\",\"id\":\"LEG490-ATT-S14\",\"note\":\"\",\"source\":\"admin\",\"status\":\"حاضر\",\"studentId\":\"S14\",\"submitted\":false,\"updatedAt\":\"2026-11-04T11:18:37.299Z\",\"updatedBy\":\"ADM\",\"yearId\":1},\"beforeExists\":true,\"path\":[\"attendance\",{\"id\":\"LEG490-ATT-S14\"}]},{\"after\":null,\"afterExists\":false,\"before\":{\"classId\":\"C1\",\"date\":\"2026-11-04\",\"id\":\"LEG490-ATT-S15\",\"note\":\"\",\"source\":\"admin\",\"status\":\"حاضر\",\"studentId\":\"S15\",\"submitted\":false,\"updatedAt\":\"2026-11-04T11:18:37.299Z\",\"updatedBy\":\"ADM\",\"yearId\":1},\"beforeExists\":true,\"path\":[\"attendance\",{\"id\":\"LEG490-ATT-S15\"}]},{\"after\":null,\"afterExists\":false,\"before\":{\"classId\":\"C1\",\"date\":\"2026-11-04\",\"id\":\"LEG490-ATT-S16\",\"note\":\"\",\"source\":\"admin\",\"status\":\"حاضر\",\"studentId\":\"S16\",\"submitted\":false,\"updatedAt\":\"2026-11-04T11:18:37.299Z\",\"updatedBy\":\"ADM\",\"yearId\":1},\"beforeExists\":true,\"path\":[\"attendance\",{\"id\":\"LEG490-ATT-S16\"}]},{\"after\":null,\"afterExists\":false,\"before\":{\"classId\":\"C1\",\"date\":\"2026-11-04\",\"id\":\"LEG490-ATT-S17\",\"note\":\"\",\"source\":\"admin\",\"status\":\"حاضر\",\"studentId\":\"S17\",\"submitted\":false,\"updatedAt\":\"2026-11-04T11:18:37.299Z\",\"updatedBy\":\"ADM\",\"yearId\":1},\"beforeExists\":true,\"path\":[\"attendance\",{\"id\":\"LEG490-ATT-S17\"}]},{\"after\":null,\"afterExists\":false,\"before\":{\"classId\":\"C1\",\"date\":\"2026-11-04\",\"id\":\"LEG490-ATT-S18\",\"note\":\"\",\"source\":\"admin\",\"status\":\"حاضر\",\"studentId\":\"S18\",\"submitted\":false,\"updatedAt\":\"2026-11-04T11:18:37.299Z\",\"updatedBy\":\"ADM\",\"yearId\":1},\"beforeExists\":true,\"path\":[\"attendance\",{\"id\":\"LEG490-ATT-S18\"}]},{\"after\":null,\"afterExists\":false,\"before\":{\"classId\":\"C1\",\"date\":\"2026-11-04\",\"id\":\"LEG490-ATT-S19\",\"note\":\"\",\"source\":\"admin\",\"status\":\"حاضر\",\"studentId\":\"S19\",\"submitted\":false,\"updatedAt\":\"2026-11-04T11:18:37.299Z\",\"updatedBy\":\"ADM\",\"yearId\":1},\"beforeExists\":true,\"path\":[\"attendance\",{\"id\":\"LEG490-ATT-S19\"}]}]}",
+      "payloadHash": "fcc89705339fc3f125506de7189764717c054995afe61d4cd2c660fe21b0f0bc",
+      "createdAt": "2026-11-04T11:18:42.728Z",
+      "baseRevision": 0
+    },
+    {
+      "operationId": "OP-20261104-fa7077af281aa084e7d9aa7e9ddc1f24",
+      "entityType": "attendance",
+      "entityId": "LEG490-ATT-S20",
+      "action": "Update",
+      "payload": {
+        "changes": [
+          {
+            "path": [
+              "attendance",
+              {
+                "id": "LEG490-ATT-S20"
+              }
+            ],
+            "beforeExists": true,
+            "before": {
+              "id": "LEG490-ATT-S20",
+              "studentId": "S20",
+              "classId": "C1",
+              "yearId": 1,
+              "date": "2026-11-04",
+              "status": "حاضر",
+              "note": "",
+              "source": "admin",
+              "submitted": false,
+              "updatedBy": "ADM",
+              "updatedAt": "2026-11-04T11:18:37.299Z"
+            },
+            "afterExists": false,
+            "after": null
+          },
+          {
+            "path": [
+              "attendanceLocks",
+              {
+                "id": "A-mw20x3zp-lgiknaj2"
+              }
+            ],
+            "beforeExists": false,
+            "before": null,
+            "afterExists": true,
+            "after": {
+              "id": "A-mw20x3zp-lgiknaj2",
+              "classId": "C1",
+              "yearId": 1,
+              "date": "2026-11-04",
+              "locked": true,
+              "rosterIds": [
+                "S1",
+                "S2",
+                "S3",
+                "S4",
+                "S5",
+                "S6",
+                "S7",
+                "S8",
+                "S9",
+                "S10",
+                "S11",
+                "S12",
+                "S13",
+                "S14",
+                "S15",
+                "S16",
+                "S17",
+                "S18",
+                "S19",
+                "S20"
+              ],
+              "rosterCount": 20,
+              "presentCount": 20,
+              "exceptionCount": 0,
+              "storageMode": "exceptions-only",
+              "finalizedAt": "2026-11-04T11:18:42.037Z",
+              "finalizedBy": "yearadmin"
+            }
+          },
+          {
+            "path": [
+              "v6AuditLog",
+              {
+                "id": "116591798428007"
+              }
+            ],
+            "beforeExists": false,
+            "before": null,
+            "afterExists": true,
+            "after": {
+              "id": 116591798428007,
+              "action": "حفظ التحضير",
+              "details": "",
+              "entityType": "",
+              "entityId": "",
+              "userId": "ADM",
+              "username": "yearadmin",
+              "userName": "Synthetic year manager",
+              "userRole": "مدير النظام",
+              "createdAt": "2026-11-04T11:18:42.045Z"
+            }
+          }
+        ]
+      },
+      "payloadJson": "{\"changes\":[{\"after\":null,\"afterExists\":false,\"before\":{\"classId\":\"C1\",\"date\":\"2026-11-04\",\"id\":\"LEG490-ATT-S20\",\"note\":\"\",\"source\":\"admin\",\"status\":\"حاضر\",\"studentId\":\"S20\",\"submitted\":false,\"updatedAt\":\"2026-11-04T11:18:37.299Z\",\"updatedBy\":\"ADM\",\"yearId\":1},\"beforeExists\":true,\"path\":[\"attendance\",{\"id\":\"LEG490-ATT-S20\"}]},{\"after\":{\"classId\":\"C1\",\"date\":\"2026-11-04\",\"exceptionCount\":0,\"finalizedAt\":\"2026-11-04T11:18:42.037Z\",\"finalizedBy\":\"yearadmin\",\"id\":\"A-mw20x3zp-lgiknaj2\",\"locked\":true,\"presentCount\":20,\"rosterCount\":20,\"rosterIds\":[\"S1\",\"S2\",\"S3\",\"S4\",\"S5\",\"S6\",\"S7\",\"S8\",\"S9\",\"S10\",\"S11\",\"S12\",\"S13\",\"S14\",\"S15\",\"S16\",\"S17\",\"S18\",\"S19\",\"S20\"],\"storageMode\":\"exceptions-only\",\"yearId\":1},\"afterExists\":true,\"before\":null,\"beforeExists\":false,\"path\":[\"attendanceLocks\",{\"id\":\"A-mw20x3zp-lgiknaj2\"}]},{\"after\":{\"action\":\"حفظ التحضير\",\"createdAt\":\"2026-11-04T11:18:42.045Z\",\"details\":\"\",\"entityId\":\"\",\"entityType\":\"\",\"id\":116591798428007,\"userId\":\"ADM\",\"userName\":\"Synthetic year manager\",\"userRole\":\"مدير النظام\",\"username\":\"yearadmin\"},\"afterExists\":true,\"before\":null,\"beforeExists\":false,\"path\":[\"v6AuditLog\",{\"id\":\"116591798428007\"}]}]}",
+      "payloadHash": "83b2860debda30d314feeb87bb5e5bf6a3a2ebbe42dff5e28c82f0753d4645c8",
+      "createdAt": "2026-11-04T11:18:42.728Z",
+      "baseRevision": 0
+    }
+  ],
+  "cycles": [],
+  "delta": [
+    {
+      "path": [
+        "v12",
+        "auditChain",
+        {
+          "id": "AUD-dab93241eb6bf751e933335f0bd594d0"
+        }
+      ],
+      "beforeExists": false,
+      "before": null,
+      "afterExists": true,
+      "after": {
+        "id": "AUD-dab93241eb6bf751e933335f0bd594d0",
+        "at": "2026-11-04T11:18:42.044Z",
+        "userId": "ADM",
+        "user": "Synthetic year manager",
+        "username": "yearadmin",
+        "role": "مدير النظام",
+        "action": "حفظ التحضير",
+        "detail": "",
+        "entity": "",
+        "entityId": "",
+        "prev": "10196025",
+        "hash": "8491baea"
+      }
+    },
+    {
+      "path": [
+        "attendance",
+        {
+          "id": "LEG490-ATT-S1"
+        }
+      ],
+      "beforeExists": true,
+      "before": {
+        "id": "LEG490-ATT-S1",
+        "studentId": "S1",
+        "classId": "C1",
+        "yearId": 1,
+        "date": "2026-11-04",
+        "status": "حاضر",
+        "note": "",
+        "source": "admin",
+        "submitted": false,
+        "updatedBy": "ADM",
+        "updatedAt": "2026-11-04T11:18:37.299Z"
+      },
+      "afterExists": false,
+      "after": null
+    },
+    {
+      "path": [
+        "attendance",
+        {
+          "id": "LEG490-ATT-S2"
+        }
+      ],
+      "beforeExists": true,
+      "before": {
+        "id": "LEG490-ATT-S2",
+        "studentId": "S2",
+        "classId": "C1",
+        "yearId": 1,
+        "date": "2026-11-04",
+        "status": "حاضر",
+        "note": "",
+        "source": "admin",
+        "submitted": false,
+        "updatedBy": "ADM",
+        "updatedAt": "2026-11-04T11:18:37.299Z"
+      },
+      "afterExists": false,
+      "after": null
+    },
+    {
+      "path": [
+        "attendance",
+        {
+          "id": "LEG490-ATT-S3"
+        }
+      ],
+      "beforeExists": true,
+      "before": {
+        "id": "LEG490-ATT-S3",
+        "studentId": "S3",
+        "classId": "C1",
+        "yearId": 1,
+        "date": "2026-11-04",
+        "status": "حاضر",
+        "note": "",
+        "source": "admin",
+        "submitted": false,
+        "updatedBy": "ADM",
+        "updatedAt": "2026-11-04T11:18:37.299Z"
+      },
+      "afterExists": false,
+      "after": null
+    },
+    {
+      "path": [
+        "attendance",
+        {
+          "id": "LEG490-ATT-S4"
+        }
+      ],
+      "beforeExists": true,
+      "before": {
+        "id": "LEG490-ATT-S4",
+        "studentId": "S4",
+        "classId": "C1",
+        "yearId": 1,
+        "date": "2026-11-04",
+        "status": "حاضر",
+        "note": "",
+        "source": "admin",
+        "submitted": false,
+        "updatedBy": "ADM",
+        "updatedAt": "2026-11-04T11:18:37.299Z"
+      },
+      "afterExists": false,
+      "after": null
+    },
+    {
+      "path": [
+        "attendance",
+        {
+          "id": "LEG490-ATT-S5"
+        }
+      ],
+      "beforeExists": true,
+      "before": {
+        "id": "LEG490-ATT-S5",
+        "studentId": "S5",
+        "classId": "C1",
+        "yearId": 1,
+        "date": "2026-11-04",
+        "status": "حاضر",
+        "note": "",
+        "source": "admin",
+        "submitted": false,
+        "updatedBy": "ADM",
+        "updatedAt": "2026-11-04T11:18:37.299Z"
+      },
+      "afterExists": false,
+      "after": null
+    },
+    {
+      "path": [
+        "attendance",
+        {
+          "id": "LEG490-ATT-S6"
+        }
+      ],
+      "beforeExists": true,
+      "before": {
+        "id": "LEG490-ATT-S6",
+        "studentId": "S6",
+        "classId": "C1",
+        "yearId": 1,
+        "date": "2026-11-04",
+        "status": "حاضر",
+        "note": "",
+        "source": "admin",
+        "submitted": false,
+        "updatedBy": "ADM",
+        "updatedAt": "2026-11-04T11:18:37.299Z"
+      },
+      "afterExists": false,
+      "after": null
+    },
+    {
+      "path": [
+        "attendance",
+        {
+          "id": "LEG490-ATT-S7"
+        }
+      ],
+      "beforeExists": true,
+      "before": {
+        "id": "LEG490-ATT-S7",
+        "studentId": "S7",
+        "classId": "C1",
+        "yearId": 1,
+        "date": "2026-11-04",
+        "status": "حاضر",
+        "note": "",
+        "source": "admin",
+        "submitted": false,
+        "updatedBy": "ADM",
+        "updatedAt": "2026-11-04T11:18:37.299Z"
+      },
+      "afterExists": false,
+      "after": null
+    },
+    {
+      "path": [
+        "attendance",
+        {
+          "id": "LEG490-ATT-S8"
+        }
+      ],
+      "beforeExists": true,
+      "before": {
+        "id": "LEG490-ATT-S8",
+        "studentId": "S8",
+        "classId": "C1",
+        "yearId": 1,
+        "date": "2026-11-04",
+        "status": "حاضر",
+        "note": "",
+        "source": "admin",
+        "submitted": false,
+        "updatedBy": "ADM",
+        "updatedAt": "2026-11-04T11:18:37.299Z"
+      },
+      "afterExists": false,
+      "after": null
+    },
+    {
+      "path": [
+        "attendance",
+        {
+          "id": "LEG490-ATT-S9"
+        }
+      ],
+      "beforeExists": true,
+      "before": {
+        "id": "LEG490-ATT-S9",
+        "studentId": "S9",
+        "classId": "C1",
+        "yearId": 1,
+        "date": "2026-11-04",
+        "status": "حاضر",
+        "note": "",
+        "source": "admin",
+        "submitted": false,
+        "updatedBy": "ADM",
+        "updatedAt": "2026-11-04T11:18:37.299Z"
+      },
+      "afterExists": false,
+      "after": null
+    },
+    {
+      "path": [
+        "attendance",
+        {
+          "id": "LEG490-ATT-S10"
+        }
+      ],
+      "beforeExists": true,
+      "before": {
+        "id": "LEG490-ATT-S10",
+        "studentId": "S10",
+        "classId": "C1",
+        "yearId": 1,
+        "date": "2026-11-04",
+        "status": "حاضر",
+        "note": "",
+        "source": "admin",
+        "submitted": false,
+        "updatedBy": "ADM",
+        "updatedAt": "2026-11-04T11:18:37.299Z"
+      },
+      "afterExists": false,
+      "after": null
+    },
+    {
+      "path": [
+        "attendance",
+        {
+          "id": "LEG490-ATT-S11"
+        }
+      ],
+      "beforeExists": true,
+      "before": {
+        "id": "LEG490-ATT-S11",
+        "studentId": "S11",
+        "classId": "C1",
+        "yearId": 1,
+        "date": "2026-11-04",
+        "status": "حاضر",
+        "note": "",
+        "source": "admin",
+        "submitted": false,
+        "updatedBy": "ADM",
+        "updatedAt": "2026-11-04T11:18:37.299Z"
+      },
+      "afterExists": false,
+      "after": null
+    },
+    {
+      "path": [
+        "attendance",
+        {
+          "id": "LEG490-ATT-S12"
+        }
+      ],
+      "beforeExists": true,
+      "before": {
+        "id": "LEG490-ATT-S12",
+        "studentId": "S12",
+        "classId": "C1",
+        "yearId": 1,
+        "date": "2026-11-04",
+        "status": "حاضر",
+        "note": "",
+        "source": "admin",
+        "submitted": false,
+        "updatedBy": "ADM",
+        "updatedAt": "2026-11-04T11:18:37.299Z"
+      },
+      "afterExists": false,
+      "after": null
+    },
+    {
+      "path": [
+        "attendance",
+        {
+          "id": "LEG490-ATT-S13"
+        }
+      ],
+      "beforeExists": true,
+      "before": {
+        "id": "LEG490-ATT-S13",
+        "studentId": "S13",
+        "classId": "C1",
+        "yearId": 1,
+        "date": "2026-11-04",
+        "status": "حاضر",
+        "note": "",
+        "source": "admin",
+        "submitted": false,
+        "updatedBy": "ADM",
+        "updatedAt": "2026-11-04T11:18:37.299Z"
+      },
+      "afterExists": false,
+      "after": null
+    },
+    {
+      "path": [
+        "attendance",
+        {
+          "id": "LEG490-ATT-S14"
+        }
+      ],
+      "beforeExists": true,
+      "before": {
+        "id": "LEG490-ATT-S14",
+        "studentId": "S14",
+        "classId": "C1",
+        "yearId": 1,
+        "date": "2026-11-04",
+        "status": "حاضر",
+        "note": "",
+        "source": "admin",
+        "submitted": false,
+        "updatedBy": "ADM",
+        "updatedAt": "2026-11-04T11:18:37.299Z"
+      },
+      "afterExists": false,
+      "after": null
+    },
+    {
+      "path": [
+        "attendance",
+        {
+          "id": "LEG490-ATT-S15"
+        }
+      ],
+      "beforeExists": true,
+      "before": {
+        "id": "LEG490-ATT-S15",
+        "studentId": "S15",
+        "classId": "C1",
+        "yearId": 1,
+        "date": "2026-11-04",
+        "status": "حاضر",
+        "note": "",
+        "source": "admin",
+        "submitted": false,
+        "updatedBy": "ADM",
+        "updatedAt": "2026-11-04T11:18:37.299Z"
+      },
+      "afterExists": false,
+      "after": null
+    },
+    {
+      "path": [
+        "attendance",
+        {
+          "id": "LEG490-ATT-S16"
+        }
+      ],
+      "beforeExists": true,
+      "before": {
+        "id": "LEG490-ATT-S16",
+        "studentId": "S16",
+        "classId": "C1",
+        "yearId": 1,
+        "date": "2026-11-04",
+        "status": "حاضر",
+        "note": "",
+        "source": "admin",
+        "submitted": false,
+        "updatedBy": "ADM",
+        "updatedAt": "2026-11-04T11:18:37.299Z"
+      },
+      "afterExists": false,
+      "after": null
+    },
+    {
+      "path": [
+        "attendance",
+        {
+          "id": "LEG490-ATT-S17"
+        }
+      ],
+      "beforeExists": true,
+      "before": {
+        "id": "LEG490-ATT-S17",
+        "studentId": "S17",
+        "classId": "C1",
+        "yearId": 1,
+        "date": "2026-11-04",
+        "status": "حاضر",
+        "note": "",
+        "source": "admin",
+        "submitted": false,
+        "updatedBy": "ADM",
+        "updatedAt": "2026-11-04T11:18:37.299Z"
+      },
+      "afterExists": false,
+      "after": null
+    },
+    {
+      "path": [
+        "attendance",
+        {
+          "id": "LEG490-ATT-S18"
+        }
+      ],
+      "beforeExists": true,
+      "before": {
+        "id": "LEG490-ATT-S18",
+        "studentId": "S18",
+        "classId": "C1",
+        "yearId": 1,
+        "date": "2026-11-04",
+        "status": "حاضر",
+        "note": "",
+        "source": "admin",
+        "submitted": false,
+        "updatedBy": "ADM",
+        "updatedAt": "2026-11-04T11:18:37.299Z"
+      },
+      "afterExists": false,
+      "after": null
+    },
+    {
+      "path": [
+        "attendance",
+        {
+          "id": "LEG490-ATT-S19"
+        }
+      ],
+      "beforeExists": true,
+      "before": {
+        "id": "LEG490-ATT-S19",
+        "studentId": "S19",
+        "classId": "C1",
+        "yearId": 1,
+        "date": "2026-11-04",
+        "status": "حاضر",
+        "note": "",
+        "source": "admin",
+        "submitted": false,
+        "updatedBy": "ADM",
+        "updatedAt": "2026-11-04T11:18:37.299Z"
+      },
+      "afterExists": false,
+      "after": null
+    },
+    {
+      "path": [
+        "attendance",
+        {
+          "id": "LEG490-ATT-S20"
+        }
+      ],
+      "beforeExists": true,
+      "before": {
+        "id": "LEG490-ATT-S20",
+        "studentId": "S20",
+        "classId": "C1",
+        "yearId": 1,
+        "date": "2026-11-04",
+        "status": "حاضر",
+        "note": "",
+        "source": "admin",
+        "submitted": false,
+        "updatedBy": "ADM",
+        "updatedAt": "2026-11-04T11:18:37.299Z"
+      },
+      "afterExists": false,
+      "after": null
+    },
+    {
+      "path": [
+        "attendanceLocks",
+        {
+          "id": "A-mw20x3zp-lgiknaj2"
+        }
+      ],
+      "beforeExists": false,
+      "before": null,
+      "afterExists": true,
+      "after": {
+        "id": "A-mw20x3zp-lgiknaj2",
+        "classId": "C1",
+        "yearId": 1,
+        "date": "2026-11-04",
+        "locked": true,
+        "rosterIds": [
+          "S1",
+          "S2",
+          "S3",
+          "S4",
+          "S5",
+          "S6",
+          "S7",
+          "S8",
+          "S9",
+          "S10",
+          "S11",
+          "S12",
+          "S13",
+          "S14",
+          "S15",
+          "S16",
+          "S17",
+          "S18",
+          "S19",
+          "S20"
+        ],
+        "rosterCount": 20,
+        "presentCount": 20,
+        "exceptionCount": 0,
+        "storageMode": "exceptions-only",
+        "finalizedAt": "2026-11-04T11:18:42.037Z",
+        "finalizedBy": "yearadmin"
+      }
+    },
+    {
+      "path": [
+        "v6AuditLog",
+        {
+          "id": "116591798428007"
+        }
+      ],
+      "beforeExists": false,
+      "before": null,
+      "afterExists": true,
+      "after": {
+        "id": 116591798428007,
+        "action": "حفظ التحضير",
+        "details": "",
+        "entityType": "",
+        "entityId": "",
+        "userId": "ADM",
+        "username": "yearadmin",
+        "userName": "Synthetic year manager",
+        "userRole": "مدير النظام",
+        "createdAt": "2026-11-04T11:18:42.045Z"
+      }
+    }
+  ]
+}

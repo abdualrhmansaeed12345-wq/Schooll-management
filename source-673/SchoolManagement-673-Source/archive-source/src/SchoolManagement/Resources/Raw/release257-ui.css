@@ -1,0 +1,44 @@
+body.sd-theme #shellView>.topbar{position:sticky!important;top:0!important;z-index:510!important}
+body.sd-theme .sd-header-buttons{display:flex;align-items:center;gap:5px}
+body.sd-theme .sd-header-buttons button{flex:0 0 auto}
+body.school-themed,body.school-themed button,body.school-themed input,body.school-themed select,body.school-themed textarea{font-family:var(--app-font-family,Tahoma,Arial,sans-serif)!important;font-weight:var(--app-font-weight,400);font-style:var(--app-font-style,normal)}
+body.school-themed{font-size:calc(14px * var(--app-scale,1))}
+.sw-page,.se-page,.v12-page,.school250-panel{gap:10px!important}
+.sw-page .cfg-grid,.sw-dialog .cfg-grid,.school250-grid,.v1393t-report-filters,.v55-primary-filters{gap:8px 10px!important}
+.sw-page .sw-card,.school250-panel,.v1393t-report-card{margin-block:8px!important;padding:14px!important}
+.sw-dialog>section{max-width:min(920px,96vw)!important}
+#erpDialog>section,#sfDialog>section{width:min(920px,96vw)!important}
+#erpDialog .cfg-grid,#sfDialog .cfg-grid{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:8px 10px!important}
+#erpDialog label,#sfDialog label{min-width:0!important}
+#erpDialog input,#sfDialog input,#erpDialog select,#sfDialog select{width:100%;box-sizing:border-box}
+.v1393t-report-card,.v1393t-report-table{border:1px solid #8298ab!important;border-radius:12px}
+.v1393t-report-table table{border-collapse:collapse;width:100%}
+.v1393t-report-table :is(th,td){border:1px solid #9aabba;padding:7px}
+.f257-account-tree{display:grid;gap:7px}
+.f257-account-node{border:1px solid #c8d6e4;border-radius:9px;background:#fff;padding:7px 10px}
+.f257-account-node summary,.f257-account-leaf>div:first-child{display:flex;align-items:center;gap:10px;cursor:pointer;list-style:none}
+.f257-account-node summary::-webkit-details-marker{display:none}
+.f257-account-node summary:before{content:'＋';color:#11649b;font-weight:800}
+.f257-account-node[open]>summary:before{content:'−'}
+.f257-account-leaf>div:first-child:before{content:'·';color:#789}
+.f257-account-code{min-width:80px;font-variant-numeric:tabular-nums}
+.f257-account-node small{margin-inline-start:auto;color:#536a7b}
+.f257-account-actions{display:flex;gap:6px;margin:6px 0 2px 28px}
+.f257-account-children{display:grid;gap:6px;margin:7px 17px 2px 0;padding-right:12px;border-right:2px solid #c6d8e7}
+.f257-appearance-group{border:1px solid #d3dce5;border-radius:10px;padding:8px 10px;margin:6px 0}
+.f257-appearance-group>summary{cursor:pointer;font-weight:700;padding:5px}
+.ap-personal-form .cfg-grid{gap:8px}
+@media(max-width:700px){#erpDialog .cfg-grid,#sfDialog .cfg-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}.f257-quick-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.sd-top-brand small{display:none!important}}
+@media(max-width:420px){#erpDialog .cfg-grid,#sfDialog .cfg-grid{grid-template-columns:1fr 1fr!important}.sd-header-buttons{gap:2px!important}.sd-header-buttons button{width:37px!important;min-width:37px!important}}
+@media print{.v1393t-report-card,.v1393t-report-table{border:1px solid #333!important}.v1393t-report-table :is(th,td){border:1px solid #555!important}}
+
+body.school-themed :is(.sw-page,.se-page,.v12-page,.school250-panel,.v1393t-reports-v28,.sw-dialog){font-size:calc(14px * var(--app-scale,1))!important}
+body.school-themed :is(input,select,textarea,button){font-size:calc(14px * var(--app-scale,1))!important}
+
+/* Use the existing navigation controls and their existing handlers. */
+html body.sd-theme #srDesktopBack{height:42px!important;min-height:42px!important;border-radius:12px!important;border:1px solid #d8e5ee!important;box-shadow:0 3px 10px #082d6320!important;transition:transform .15s ease,background-color .15s ease!important}
+html body.sd-theme #srDesktopBack{background:#ffffffeb!important;color:#123b62!important;font-size:12px!important;padding:0 12px!important;min-width:108px!important}
+html body.sd-theme #srTopQuickAdd{width:auto!important;display:inline-flex!important;font-size:12px!important;padding:0 12px!important;min-width:104px!important}
+html body.sd-theme #srDesktopBack:hover:not(:disabled),html body.sd-theme #srTopQuickAdd:hover{transform:translateY(-1px)}
+html body.sd-theme #srDesktopBack:focus-visible,html body.sd-theme #srTopQuickAdd:focus-visible{outline:3px solid #fff!important;outline-offset:2px!important}
+@media(max-width:700px){html body.sd-theme #srDesktopBack{display:inline-flex!important;width:39px!important;min-width:39px!important;padding:0!important}html body.sd-theme #srDesktopBack>b{display:none!important}html body.sd-theme #srTopQuickAdd{width:39px!important;min-width:39px!important;padding:0!important;margin-inline:0!important}html body.sd-theme .sd-header-buttons{gap:3px!important}}

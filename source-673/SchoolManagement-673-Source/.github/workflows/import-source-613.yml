@@ -1,0 +1,141 @@
+name: Import and validate school source
+on:
+  push:
+    branches: ['fix/613-commercial-validation']
+    paths: ['.github/workflows/import-source-613.yml']
+permissions:
+  contents: write
+jobs:
+  import:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Extract verified source and apply tested changes
+        run: |
+          set -euo pipefail
+          archive=SchoolManagement-612-Full-Source.tar.xz.tar
+          test "$(git hash-object "$archive")" = ec4930bb77a7ef69fe0a2b34d2408464304b8697
+          staging=$(mktemp -d)
+          tar -xJf "$archive" -C "$staging"
+          mkdir -p github-workflows-source
+          cp -a "$staging"/.github/workflows/. github-workflows-source/
+          rm -rf "$staging"/.github/workflows
+          cp -a "$staging"/. .
+          git apply <<'PATCH_613'
+          diff --git a/COMMERCIAL_READINESS_613.md b/COMMERCIAL_READINESS_613.md
+          new file mode 100644
+          index 0000000..c9f0002
+          --- /dev/null
+          +++ b/COMMERCIAL_READINESS_613.md
+          @@ -0,0 +1,37 @@
+          +# فحص الإصدار 612 — متابعة الاعتماد
+          +
+          +هذه نتائج دفعة فحص مبنية على الالتزام `128edf6262d7088a42f3a34c1e5701436ac029c4`. الاختبارات المحلية استعملت بيانات تجريبية. حالة الاعتماد التجاري معلقة إلى حين اختبار الحزم والاتصال على بيئات فعلية.
+          +
+          +| النطاق | الحالة | التحقق المتاح |
+          +|---|---|---|
+          +| 1. المزامنة والتصحيح والإلغاء | ناجح ضمن نطاق الاختبار المحلي | نجحت الاختبارات الـ64 الخاصة بالتصحيح، ضمن حزمة الـ385، منها فقدان الإقرار، النسخ المتزامنة للسجل، حفظ قرار الإلغاء، منع إلغاء أصل معتمد، منع فقد تعديل أحدث، واستمرار العمليات المستقلة في نموذج الاختبار. |
+          +| 2. الخلفية والاستئناف وأجهزة متعددة | لم يُختبر | يلزم تشغيل Android وWindows مع قطع الاتصال، إغلاق الواجهة، وإعادة التشغيل أثناء التنزيل والإرسال. |
+          +| 3. الاعتماد الجماعي لوثائق الطلاب | لم يُختبر | يلزم فحص الاعتماد والرفض والنطاق والإشعارات والدفعات الكبيرة. |
+          +| 4. المحاسبة | ناجح ضمن الاختبارات الآلية | شملت حزمة الـ233 اختبارًا للفواتير والقيود والتسويات وترحيل العمليات. تبقى المطابقة الميدانية الشاملة. |
+          +| 5. الزي والخياطون | ناجح ضمن الاختبارات الآلية | اجتازت اختبارات دفعات المورد والكشوف، ويبقى الاختبار الميداني. |
+          +| 6. النقل والسائقون | ناجح ضمن الاختبارات الآلية | اجتازت اختبارات النقل الخارجي وصلاحيات السائق. |
+          +| 7. الطلاب والتسجيل | لم يُختبر | يلزم اختبار الاستيراد والمرفقات والملف الصحي عبر التطبيق والخادم. |
+          +| 8. السنوات والاختبارات | لم يُختبر | يلزم اختبار الإقفال المتزامن والترحيل والمعدلات. |
+          +| 9. الموظفون والرواتب | لم يُختبر | يلزم مطابقة الرواتب والخصومات وتاريخ الموظف. |
+          +| 10. الفروع والمباني والقاعات | لم يُختبر على هذا الفرع | يلزم فحص القيود والتزامن وعزل الفروع. |
+          +| 11. الكتب والمخزون | لم يُختبر | يلزم مطابقة المخزون الفعلي والدفتر والمرتجعات والتحويلات. |
+          +| 12. المستخدمون والصلاحيات | لم يُختبر بالكامل | يلزم اختبار الهوية والصلاحيات لكل دور على عميل وخادم. |
+          +| 13. التقارير | لم يُختبر | يلزم مطابقة الأرقام والطباعة والتصدير. |
+          +| 14. البطاقات والشهادات | لم يُختبر | يلزم اختبار القوالب وتاريخ الشهادات وطباعة Windows وAndroid. |
+          +| 15. مثبت الكمبيوتر والاتصال البعيد | يحتاج معالجة | بناء GitHub للمثبت لم يبدأ على جهاز تنفيذ. يلزم تثبيت وترقية واختبار LAN وVPN وHTTPS من جهاز خارجي. |
+          +| 16. النسخ الاحتياطي والأمان | لم يُختبر | يلزم استعادة نسخة مشفرة في بيئة معزولة. |
+          +| 17. الأداء وسهولة الاستخدام | لم يُختبر | يلزم قياس دخول أول واستيراد كبير ومزامنة وأداء الشاشة. |
+          +| 18. الاختبار النهائي | يحتاج معالجة | نجحت مجموعة التحقق الأساسية (385 اختبارًا) ومجموعة المحاسبة والمزامنة الإضافية (233 اختبارًا). الاعتماد الشامل ينتظر اختبارات الأجهزة والخادم. |
+          +| 19. GitHub وحزم التوزيع | يحتاج معالجة | [مهام Windows وAndroid والخادم](https://github.com/Abdulrahman2024a/School-management/actions/runs/46091540021) انتهت قبل تنفيذ خطوات البناء. يلزم التحقق من حالة الحساب وسجل GitHub قبل إعادة البناء. |
+          +
+          +## التعديل
+          +
+          +عند إلغاء عملية مرفوضة، يقارن التطبيق حالة الحقول المحلية الآن بآخر قيمة أصلية محفوظة في العملية أو مجموعتها. إذا وجد تعديلًا أحدث، يبقي السجل والعملية كما هما ويعرض رسالة تدعو لمراجعة التصحيح. يشمل ذلك تعديل حقل داخل سجل أنشأته العملية المرفوضة. مرجع الإلغاء هو إقرار الخادم وفحص الأصول، مع استمرار قواعد التدقيق الحالية.
+          +
+          +## حالة التسليم
+          +
+          +تم تجهيز السورس مع الاختبارات في فرع محلي مستقل. أعاد المستودع الجديد استجابة 404 للحسابات المرتبطة، وتعذّر رفع الفرع إليه. اجتاز حارس التحقق المحلي أمر إعادة التوليد وأمر فحص المطابقة. إصدار APK وAAB ومثبت Windows وحزمة VPS وسكربتات التثبيت والتحديث لهذه الدفعة تنتظر البناء والاختبار. لا توجد نتائج اتصال خارجي أو ترقية موثقة لهذه الدفعة. دليل التثبيت النهائي مرتبط بالحزم بعد اعتمادها.
+          +
+          +## أوامر التحقق
+          +
+          +من مجلد `archive-source/src/SchoolManagement` شغّل `node Tools/LocalValidation512/generate.cjs --check`. قائمة مجموعة الاختبارات الأساسية موجودة في `.github/workflows/qa612-sync-repair.yml`. المجموعة الإضافية تستخدم اختبارات Finance524 وFinanceReview504 (accounting وflows) وUpdate547 وSync445 (financial-management وfinancial-wire-clock وfinancial-transfer) وSyncResponsiveness484 (voucher-replay وstaged-financial) وSyncRecovery482 وRegistrationSync510 (registration).
+          diff --git a/archive-source/src/SchoolManagement/Resources/Raw/sync-ack317.js b/archive-source/src/SchoolManagement/Resources/Raw/sync-ack317.js
+          index f8db2df..ce23871 100644
+          --- a/archive-source/src/SchoolManagement/Resources/Raw/sync-ack317.js
+          +++ b/archive-source/src/SchoolManagement/Resources/Raw/sync-ack317.js
+          @@ -622,7 +622,20 @@ async function reviewRejected461(operationId,mode,reason,send,recoveredRequest=n
+            if(!systemAdministrator461(remoteUser))throw repairError461('SYSTEM_ADMIN_REQUIRED','صلاحية الإدارة الحالية على الخادم لا تسمح بتصحيح هذه العمليات.');
+            const dependencies=repairDependencies461(j,groups,known.database,local);
+            if(dependencies.groups.length||dependencies.local)throw repairError461('REPAIR_DEPENDENCIES','توجد تعديلات مرتبطة تعتمد على المجموعة. صحح أو راجع المجموعة المرتبطة كاملة قبل الإلغاء؛ العمليات المستقلة تستمر.',{operationIds:dependencies.groups.flatMap(g=>g.operationIds),localChanges:dependencies.local});
+          - const changes=groups.flatMap(g=>g.changes),projection=repairProjection461(known.database,local,remote.database,changes,mode),token=repairUuid461();
+          + const changes=groups.flatMap(g=>g.changes);
+          + if(mode==='cancel'){
+          +  // A covered path can still contain a newer local edit, particularly when
+          +  // the queued original creates the whole record. Never roll that edit back
+          +  // merely because the path is already represented in the outbox.
+          +  const expected=new Map();
+          +  for(const change of changes)if(!change.ensureCollection)expected.set(repairText461(change.path),change);
+          +  const changedLocally=[...expected.values()].some(change=>{
+          +   const field=repairValue461(local,change.path);
+          +   return field.exists!==change.afterExists||field.exists&&!D().operationEqual(field.value,change.after,change.path);
+          +  });
+          +  if(changedLocally)throw repairError461('REPAIR_DEPENDENCIES','يتضمن السجل تعديلًا أحدث من العملية المحفوظة. راجع التصحيح من السجل قبل الإلغاء؛ بقيت التعديلات المحلية محفوظة.',{operationIds:ids,localChanges:true});
+          + }
+          + const projection=repairProjection461(known.database,local,remote.database,changes,mode),token=repairUuid461();
+            const plan={...context,token,mode,reason:String(reason).trim(),changes,projection,remote,states,recoveredRequest,createdAt:Date.now()};
+            repairPlans461.set(token,plan);for(const [key,value]of repairPlans461)if(value.createdAt<Date.now()-30*60*1000)repairPlans461.delete(key);
+            return {token,mode:plan.mode,reason:plan.reason,operationIds:ids.slice(),groupCount:groups.length,serverRevision:remote.revision,conflicts:clone(projection.review.conflicts),records:w.SchoolSyncIssue415?.records?.(ops[0],local,changes)||[],changes:changes.filter(c=>!c.ensureCollection).map(c=>({path:clone(c.path),before:clone(repairValue461(local,c.path)),after:clone(repairValue461(remote.database,c.path))})),recovering:!!recoveredRequest,linkedReview612:mode==='cancel'&&groups.length>1};
+          diff --git a/archive-source/src/SchoolManagement/Tests/Sync461/rejected-workflow.test.cjs b/archive-source/src/SchoolManagement/Tests/Sync461/rejected-workflow.test.cjs
+          index 1f48723..b380385 100644
+          --- a/archive-source/src/SchoolManagement/Tests/Sync461/rejected-workflow.test.cjs
+          +++ b/archive-source/src/SchoolManagement/Tests/Sync461/rejected-workflow.test.cjs
+          @@ -212,3 +212,25 @@ test('612 explicit scheduler dependencies cannot be bypassed by single cancellat
+            assert.equal(plan.groupCount,2);assert.equal(f.decisions.size,0);
+            const out=await f.A.applyRepair461(plan.token,{},f.send);assert.equal(out.retired,2);assert.equal(f.local.settings.language,'ar');assert.equal(f.local.settings.schoolName,'Original');
+           });
+          +
+          +test('cancellation keeps a newer edit inside a rejected whole-record creation',async()=>{
+          + const f=await fixture({change:d=>d.students.push({id:'NEW-STUDENT',name:'Local student'})});
+          + f.local.students[0].name='More recent local edit';
+          + for(const linked of [false,true]){
+          +  await assert.rejects(()=>f.A.reviewRejected461(f.original.operationId,'cancel','Keep more recent edits',f.send,null,linked),e=>e.code==='REPAIR_DEPENDENCIES'&&e.details.localChanges===true);
+          +  assert.equal(f.local.students[0].name,'More recent local edit');
+          +  assert.equal(f.original.status,'Rejected');
+          +  assert.equal(f.decisions.size,0);
+          + }
+          +});
+          +
+          +test('cancellation keeps a newer edit to the exact field of a rejected operation',async()=>{
+          + const f=await fixture();
+          + f.local.settings.schoolName='More recent local edit';
+          + await assert.rejects(()=>f.review(),e=>e.code==='REPAIR_DEPENDENCIES'&&e.details.localChanges===true);
+          + assert.equal(f.local.settings.schoolName,'More recent local edit');
+          + assert.equal(f.decisions.size,0);
+          + const correction=await f.review('correct');
+          + assert.equal((await f.A.applyRepair461(correction.token,{},f.send)).replacements,1);
+          + assert.equal(f.local.settings.schoolName,'More recent local edit');
+          +});
+          PATCH_613
+          cd archive-source/src/SchoolManagement
+          node Tools/LocalValidation512/generate.cjs
+          node Tools/LocalValidation512/generate.cjs --check
+          node --test --test-reporter=tap Tests/Sync461/{rejected-workflow,repair-commit}.test.cjs
+      - name: Publish the verified source on the independent branch
+        run: |
+          set -euo pipefail
+          git rm SchoolManagement-612-Full-Source.tar.xz.tar
+          git add -f .
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'Unpack 612 source and apply the verified sync cancellation fix'
+          git push origin HEAD:refs/heads/fix/613-commercial-validation

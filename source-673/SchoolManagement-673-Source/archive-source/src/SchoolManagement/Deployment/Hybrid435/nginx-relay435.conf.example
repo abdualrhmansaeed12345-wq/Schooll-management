@@ -1,0 +1,17 @@
+# ADD this location inside your EXISTING verified HTTPS server; do not replace it.
+# Replace SCH-EXAMPLE with the exact generated school ID. Existing /api/sync is untouched.
+# This is a relay to a running PC, NOT a second school database.
+location ^~ /hybrid435/SCH-EXAMPLE/ {
+    proxy_pass http://127.0.0.1:5154;
+    proxy_http_version 1.1;
+    proxy_set_header Host $host;
+    proxy_set_header Connection "";
+    proxy_buffering off;
+    proxy_request_buffering on;
+    proxy_read_timeout 85s;
+    proxy_send_timeout 85s;
+    client_max_body_size 24m; # peer response includes Base64; Go enforces lower public limits
+}
+# Keep Authorization forwarded to /peer/*, NEVER log request bodies or headers.
+# No proxy_cache, retry/non-idempotent replay or interception of JSON errors.
+# Before reload: nginx -t. No port forwarding to the school PC is required.

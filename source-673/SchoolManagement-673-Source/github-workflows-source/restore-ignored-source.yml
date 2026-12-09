@@ -1,0 +1,41 @@
+name: Restore source resources ignored by git
+on:
+  push:
+    branches: [fix/563-installer-sync-release-audit]
+    paths: [.github/workflows/restore-ignored-source.yml]
+  workflow_dispatch:
+permissions: {contents: write}
+jobs:
+  restore:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: true}
+      - name: Restore exactly the missing non-secret source files from original archive
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import zipfile,re
+          base=Path("archive-source")
+          added=[]
+          private=re.compile(r"(?i)(private_recovery_password|password.dpapi|\.p12$|\.pfx$|\.pem$|\.private$|\.key$)")
+          with zipfile.ZipFile("Schoolmanagement563.zip") as z:
+              for i in z.infolist():
+                  if i.is_dir() or (base/i.filename).exists():continue
+                  if private.search(i.filename):raise RuntimeError("A private file is unexpectedly missing from stage, refusing import")
+                  dest=base/i.filename
+                  dest.parent.mkdir(parents=True,exist_ok=True)
+                  dest.write_bytes(z.read(i))
+                  added.append(dest.as_posix())
+          print("RESTORED_COUNT",len(added))
+          assert len(added)==16, f"Unexpected number of missing files: {len(added)}"
+          Path("/tmp/source-files-to-force-add.txt").write_text("\n".join(added)+"\n")
+          PY
+      - name: Force stage ignored source files and commit independently
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -f --pathspec-from-file=/tmp/source-files-to-force-add.txt
+          git diff --cached --stat
+          git commit -m "Restore 16 required ignored UI/Excel source resources"
+          git push origin HEAD:fix/563-installer-sync-release-audit

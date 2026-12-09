@@ -1,0 +1,89 @@
+/* Screen-only polish. No financial values, routes, permissions or click handlers change. */
+@media screen {
+html.entry-design body #v60ScrollRail{display:none!important}
+html.entry-design,html.entry-design body,html.entry-design body :is(#content,#shellView,#schoolPortal,.sp-main,.school-native-pan,.table-wrap,.sw-dialog,.v56-modal,.tdp-modal,.sw-table,.sp-table-wrap){scrollbar-width:none!important;scrollbar-gutter:auto!important}
+html.entry-design::-webkit-scrollbar,html.entry-design body::-webkit-scrollbar,html.entry-design body *::-webkit-scrollbar{width:0!important;height:0!important}
+html.entry-design body :is(#content,#shellView,#schoolPortal,.sp-main,.school-native-pan,.table-wrap) {touch-action:pan-x pan-y pinch-zoom!important}
+html.entry-design body .school-native-pan{overflow:auto!important;overscroll-behavior-y:auto!important;-webkit-overflow-scrolling:touch}
+html.entry-design body :is(#content,#schoolPortal .sp-main){padding-bottom:var(--school-bottom-reserve,88px)!important}
+html.entry-design body #content{padding-top:10px!important}
+html.entry-design body :is(.sr-live-summary,.sr-department-grid,.fc-metrics,.pt-tabs-grid,.ssu-action-grid,.cfg-grid,.sw-grid,.v60-grid){gap:8px!important}
+html.entry-design body :is(.sw-toolbar,.v12-actions,.page-actions,.fc-top-actions,.v56-section-head,.sp-profile-actions){gap:6px!important;flex-wrap:wrap!important;margin-block:6px!important}
+html.entry-design body :is(.fc-tabs,.sd-tabs,.se-nav,.wf-tabs,.cfg-tabs,.sw-tabs){display:flex!important;flex-wrap:wrap!important;gap:2px!important;overflow:visible!important;white-space:normal!important}
+html.entry-design body :is(.fc-tabs,.sd-tabs,.se-nav,.wf-tabs,.cfg-tabs,.sw-tabs)>button{flex:0 1 auto!important;width:auto!important;min-width:0!important;min-height:42px!important;padding:6px 10px!important;font-size:13px!important;line-height:1.5!important;white-space:normal!important}
+@media(max-width:760px),(pointer:coarse){html.entry-design body :is(.fc-tabs,.sd-tabs,.se-nav,.wf-tabs,.cfg-tabs,.sw-tabs)>button{min-height:44px!important}}
+html.entry-design body :is(.sr-dashboard-hero,.pt-parent-hero){padding:15px!important;min-height:0!important;margin-bottom:10px!important;gap:10px!important}
+html.entry-design body .sr-live-summary{margin-block:9px!important}
+html.entry-design body .sr-live-summary article{min-height:62px!important;padding:10px!important}
+html.entry-design body .sr-department-card{min-height:76px!important;padding:10px!important;gap:8px!important}
+html.entry-design body .sr-department-copy b{font-size:13px!important;line-height:1.5!important}
+html.entry-design body .sr-department-copy small{font-size:11px!important;line-height:1.45!important}
+html.entry-design body .pt-tabs-shell{padding:9px!important;margin-block:8px!important}
+html.entry-design body .pt-tab{min-height:66px!important;padding:9px!important;gap:6px!important}
+html.entry-design body .school-native-pan:focus-visible{outline:2px solid #128d9b!important;outline-offset:2px}
+html.entry-design body :is(.school-money-mask,[data-money],.money,.money-value,.amount){font-variant-numeric:tabular-nums}
+}
+@media screen {
+html.entry-design body #loginView{background:radial-gradient(ellipse at 8% 0,#cceef2 0,transparent 52%),linear-gradient(135deg,#e9f2fb,#f7fbfe)!important;padding:16px!important}
+html.entry-design body #loginView #spLoginPanel{border:2px solid #347798!important;border-radius:23px!important;background:#fff!important;box-shadow:0 12px 34px #16476726!important;overflow:visible!important}
+html.entry-design body #loginView #spLoginPanel .sp-login-form-panel{background:#fbfdff!important;border:1px solid #d9e9f0!important;border-radius:20px!important}
+html.entry-design body #loginView #spLoginPanel .sp-form>label{background:#eaf3fb!important;border:1px solid #accbdc!important;box-shadow:inset 0 1px 2px #fff;border-radius:12px!important}
+html.entry-design body #loginView #spLoginPanel .sp-form>label:focus-within{border-color:#078a9e!important;box-shadow:0 0 0 3px #078a9e1f}
+html.entry-design body #loginView #spLoginPanel .sp-login-actions{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important;align-items:stretch!important;margin:5px 0!important}
+html.entry-design body #loginView #spLoginPanel .sp-login-actions :is(#spLoginSubmit,#spBiometricLogin){width:100%!important;min-width:0!important;max-width:100%!important;min-height:44px!important;height:auto!important;padding:8px 7px!important;gap:5px!important;font-size:14px!important;line-height:1.45!important;border-radius:12px!important;white-space:normal!important}
+html.entry-design body #loginView #spLoginPanel .sp-login-actions button :is(span,.sr-action-label){font-size:inherit!important;line-height:inherit!important;white-space:normal!important}
+html.entry-design body #loginView #spLoginPanel .sp-login-actions button svg{width:20px!important;height:20px!important;flex:0 0 20px!important}
+html.entry-design body #loginView #spLoginPanel #spLoginSubmit{background:linear-gradient(120deg,#127aac,#174c90)!important;box-shadow:0 3px 9px #125a922b!important}
+html.entry-design body #loginView #spLoginPanel #spBiometricLogin{background:#dff4f3!important;border:1px solid #078d98!important;color:#075771!important;box-shadow:none!important}
+html.entry-design body #loginView #spLoginPanel button:focus-visible{outline:3px solid #158d9b!important;outline-offset:2px}
+}
+@media screen and (max-width:760px){
+html.entry-design body #loginView{padding:8px max(8px,env(safe-area-inset-right)) 10px max(8px,env(safe-area-inset-left))!important}
+html.entry-design body #loginView #spLoginPanel{max-width:540px!important;width:100%!important}
+html.entry-design body #loginView #spLoginPanel .sp-login-brand-panel{border-radius:20px 20px 0 0!important;background:linear-gradient(120deg,#d8edf9,#e3f5f2)!important;min-height:86px!important;height:clamp(86px,14svh,118px)!important;padding:9px!important}
+html.entry-design body #loginView #spLoginPanel .sp-login-form-panel{padding:10px!important}
+html.entry-design body :is(#content,#schoolPortal .sp-main){padding-inline:9px!important}
+html.entry-design body :is(.sr-department-grid,.pt-tabs-grid){gap:7px!important}
+html.entry-design body .sr-department-card{min-height:80px!important}
+}
+@media screen and (max-width:350px){html.entry-design body #loginView #spLoginPanel .sp-login-actions :is(#spLoginSubmit,#spBiometricLogin){font-size:12px!important;padding:8px 4px!important;gap:3px!important}}
+
+@media screen {html.entry-design body .school-native-pan>table.school-wide-touch-table{min-width:var(--touch-table-min)!important;max-width:none!important}html.entry-design body .sr-department-copy b{white-space:normal!important;overflow:visible!important;text-overflow:clip!important}}
+
+/* Keep the searchable option list visibly scrollable on compact screens. */
+@media screen and (max-width:760px){
+ html.entry-design body .v11-picker-results{scrollbar-width:auto!important;scrollbar-gutter:stable!important}
+ html.entry-design body .v11-picker-results::-webkit-scrollbar{width:8px!important}
+ html.entry-design body .v11-picker-results::-webkit-scrollbar-track{background:#e8eff4!important}
+ html.entry-design body .v11-picker-results::-webkit-scrollbar-thumb{background:#52758d!important;border:2px solid #e8eff4!important;border-radius:8px!important}
+}
+
+/* Compact only the existing book-distribution page; actions remain unchanged. */
+@media screen{
+ html.entry-design body .erp-distribution455>.sd-hero,html.entry-design body .erp-distribution455>.sw-hero{min-height:0!important;padding:6px 10px!important;margin:0 0 4px!important;gap:8px!important}
+ html.entry-design body .erp-distribution455>.sd-hero .sd-school-art{width:72px!important;height:48px!important;object-fit:contain;margin:0!important}
+ html.entry-design body .erp-distribution455>.sd-hero .sd-bubble{width:36px!important;height:36px!important;min-width:36px!important}
+ html.entry-design body .erp-distribution455>.sd-hero h1{font-size:20px!important;line-height:1.4!important;margin:0!important}
+ html.entry-design body .erp-distribution455>.erp-tools{margin-block:4px!important;gap:6px!important}
+ html.entry-design body .erp-distribution455>.cfg-grid{margin-block:8px!important;gap:8px!important}
+ html.entry-design body .erp-distribution455>.sw-card{padding:10px!important;margin-block:6px!important}
+ html.entry-design body .erp-distribution455 #erpDistributionBooks>.cfg-grid{margin-block:6px!important;gap:6px!important}
+ html.entry-design body .erp-distribution455 #erpDistributionBooks label,html.entry-design body .erp-distribution455>.sw-card>label:first-child{display:flex!important;align-items:center;gap:6px!important;min-height:44px;margin:0!important}
+ html.entry-design body .erp-distribution455 #erpDistributionBooks input[type=checkbox],html.entry-design body .erp-distribution455 #erpGift392{width:18px!important;height:18px!important;min-height:18px!important;margin:0!important;flex:0 0 auto}
+ html.entry-design body .erp-distribution455>.sw-card>p{margin-block:6px!important;line-height:1.5!important}
+ html.entry-design body .erp-distribution455 #erpDistributionError:empty{display:none!important}
+}
+@media screen and (min-width:1100px){
+ html.entry-design body .erp-distribution455>.cfg-grid{grid-template-columns:repeat(4,minmax(0,1fr))!important}
+ html.entry-design body .erp-distribution455 #erpDistributionBooks>.cfg-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+}
+@media screen and (max-width:760px){
+ html.entry-design body .erp-distribution455>.sd-hero .sd-school-art{width:56px!important;height:36px!important}
+ html.entry-design body .erp-distribution455>.sd-hero h1{font-size:18px!important}
+ html.entry-design body .erp-distribution455 button{min-height:44px!important}
+}
+
+/* Let compact page content pass vertical drags to the document scroller. */
+@media screen and (max-width:1049px){
+ html.entry-design body #content{overscroll-behavior-y:auto!important}
+}

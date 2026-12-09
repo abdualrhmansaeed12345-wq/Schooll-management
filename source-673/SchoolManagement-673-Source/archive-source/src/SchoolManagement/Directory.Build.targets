@@ -1,0 +1,10 @@
+<Project>
+  <!--
+    FastDeploy formats Android file timestamps with the host calendar.  On an
+    ar-YE host it uses Um Al-Qura, which rejects timestamps that Android can
+    legitimately return.  Select the normal APK install target instead.
+  -->
+  <PropertyGroup Condition="'$(SchoolDesktop)' != 'true'">
+    <_AndroidFastDeploymentSupported>false</_AndroidFastDeploymentSupported>
+  </PropertyGroup>
+</Project>

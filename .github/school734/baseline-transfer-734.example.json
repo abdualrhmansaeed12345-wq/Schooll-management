@@ -1,0 +1,16 @@
+{
+  "format": 1,
+  "route": "verified-saved-apk-transfer-v1",
+  "repository": "abdualrhmansaeed12345-wq/Schooll-management",
+  "repositoryId": 1489506690,
+  "run": null,
+  "attempt": null,
+  "sourceCommit": null,
+  "branch": "transfer/734-baseline-20261209",
+  "workflow": ".github/workflows/baseline734-transfer-receiver.yml",
+  "artifactId": null,
+  "artifactName": null,
+  "archiveBytes": null,
+  "archiveSha256": null,
+  "receiptSha256": null
+}

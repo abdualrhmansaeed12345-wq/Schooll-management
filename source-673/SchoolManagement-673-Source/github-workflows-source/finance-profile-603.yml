@@ -1,0 +1,19 @@
+name: School finance and annual student average 603
+on:
+  push:
+    branches: ['fix/603-login-progress-background-wake']
+    paths: ['.github/workflows/finance-profile-603.yml', 'archive-source/src/SchoolManagement/Resources/Raw/student-management292.js', 'archive-source/src/SchoolManagement/Tests/Update603/profile-average.test.cjs']
+permissions:
+  contents: read
+jobs:
+  scenarios:
+    runs-on: ubuntu-24.04
+    defaults:
+      run:
+        working-directory: archive-source/src/SchoolManagement
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --test --test-timeout=120000 Tests/Update603/profile-average.test.cjs Tests/FinanceReview504/{accounting,flows}.test.cjs Tests/Update534/{recurring,staff-money}.test.cjs Tests/Finance524/accounting.test.cjs Tests/Update587/{statements,supplier-payment}.test.cjs Tests/Update584/direct-tailor.test.cjs Tests/RegistrationSync510/{registration,financial}.test.cjs Tests/Transport509/transport.test.cjs

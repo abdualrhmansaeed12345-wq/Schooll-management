@@ -1,0 +1,70 @@
+name: 572 exact tested Linux hosted package
+on:
+  push:
+    branches: [fix/572-identity-restore-license]
+    paths: ['.github/workflows/package572-hosted.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  hosted:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: a6ec6c22432fdd7fc45d40a06ec728168038e969
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      - name: Publish exact previously HTTP-tested server
+        working-directory: archive-source/src/SchoolManagement
+        run: dotnet publish ServerV2/SchoolManagement.SyncApi/SchoolManagement.SyncApi.csproj -c Release -r linux-x64 --self-contained true -p:IncludeHostedProvisioning489=true -o "$RUNNER_TEMP/sync572"
+      - name: Package runtime
+        run: |
+          set -euo pipefail
+          mkdir -p runtime
+          tar -czf runtime/SyncApi-572-linux-x64-QA.tar.gz -C "$RUNNER_TEMP/sync572" .
+          git rev-parse HEAD > runtime/SOURCE_COMMIT.txt
+          (cd runtime && sha256sum *.tar.gz > SHA256SUMS.txt)
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.23.x'
+          cache: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: SyncApi571-Complete-Hosted-QA
+          run-id: 45538061451
+          github-token: ${{ github.token }}
+          path: previous
+      - name: Build bridge
+        working-directory: archive-source/src/SchoolManagement/Tools/Hybrid435/bridge
+        run: |
+          set -euo pipefail
+          go test ./...
+          CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -trimpath -ldflags '-s -w' -o "$RUNNER_TEMP/school-bridge" .
+      - name: Assemble guarded hosted package and verify previous 571
+        run: |
+          set -euo pipefail
+          (cd previous && sha256sum -c SHA256SUMS.txt)
+          python3 - <<'PY'
+          from pathlib import Path
+          s=Path('tools/qa571/package_hosted571.py').read_text()
+          s=s.replace('571','572').replace('13.10.379','13.10.380')
+          s=s.replace('"569", "572")','"569", "571", "572")')
+          s=s.replace('"SchoolManagement.SyncApi-569-linux-x64", PACKAGE_NAME','"SchoolManagement.SyncApi-569-linux-x64", "SchoolManagement.SyncApi-571-linux-x64", PACKAGE_NAME')
+          s=s.replace("parts[0]=='SchoolManagement.SyncApi-569-linux-x64'","parts[0]=='SchoolManagement.SyncApi-571-linux-x64'")
+          s=s.replace("oldroot/'SchoolManagement.SyncApi-569-linux-x64'","oldroot/'SchoolManagement.SyncApi-571-linux-x64'")
+          s=s.replace("['package']=='SchoolManagement.SyncApi-569-linux-x64'","['package']=='SchoolManagement.SyncApi-571-linux-x64'")
+          s=s.replace('actual569PreviousPackageVerified','actual571PreviousPackageVerified').replace('previously distributed 569','previously distributed 571')
+          s=s.replace('و569 و572','و569 و571 و572')
+          Path('tools/qa571/package_hosted572.py').write_text(s)
+          PY
+          python3 tools/qa571/package_hosted572.py --runtime runtime/SyncApi-572-linux-x64-QA.tar.gz --previous previous/SchoolManagement.SyncApi-571-linux-x64-QA.zip --bridge "$RUNNER_TEMP/school-bridge" --output dist-hosted
+          (cd dist-hosted && sha256sum -c SHA256SUMS.txt)
+      - uses: actions/upload-artifact@v4
+        with:
+          name: SyncApi572-Complete-Hosted-QA
+          path: dist-hosted/
+          if-no-files-found: error

@@ -1,0 +1,28 @@
+name: Apply and verify isolated 590 account navigation fix
+on:
+  push:
+    branches: [fix/590-uniform-policy-registration-parity]
+    paths: ['.github/workflows/repair590.yml','tools/update590/repair_navigation.py','archive-source/src/SchoolManagement/Tests/Update590/uniform-role.test.cjs','archive-source/src/SchoolManagement/Tests/Update568/branch-uniform.test.cjs']
+permissions:
+  contents: write
+jobs:
+  fix:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: python3 tools/update590/repair_navigation.py
+      - working-directory: archive-source/src/SchoolManagement
+        run: |
+          node Tools/LocalValidation512/generate.cjs
+          node Tools/LocalValidation512/generate.cjs --check
+          node --test Tests/Update590/*.test.cjs Tests/Update589/*.test.cjs Tests/Update587/*.test.cjs Tests/Update586/*.test.cjs Tests/Update585/*.test.cjs Tests/Update584/*.test.cjs Tests/Update583/*.test.cjs Tests/RegistrationSync510/*.test.cjs Tests/Update571/uniform-finance.test.cjs Tests/Update568/branch-uniform.test.cjs Tests/Update562/*.test.cjs Tests/LocalValidation512/*.test.cjs
+      - name: Commit verified source and regenerated bundle to isolated branch
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add archive-source/src/SchoolManagement/Resources/Raw/index.html archive-source/src/SchoolManagement/Resources/Raw/local-business-rules512.js archive-source/src/SchoolManagement/Tools/LocalValidation512/sources512.json
+          git commit -m 'Prevent legacy navigation changing account roles; regenerate exact native rules'
+          git push origin HEAD:fix/590-uniform-policy-registration-parity

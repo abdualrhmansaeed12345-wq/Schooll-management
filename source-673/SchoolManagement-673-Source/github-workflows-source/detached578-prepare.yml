@@ -1,0 +1,40 @@
+name: Prepare 578 exact original-key detached signature requests
+on:
+  push:
+    branches: [fix/578-recovery-diagnostics]
+    paths: ['.github/workflows/detached578-prepare.yml']
+permissions:
+  contents: write
+jobs:
+  prepare:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - name: Prepare verified unsigned payloads and public digest requests
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          test "$(gh repo view --json visibility --jq .visibility)" = PRIVATE
+          mkdir work578
+          cd work578
+          gh api -H 'Accept: application/octet-stream' "repos/$GITHUB_REPOSITORY/releases/assets/796853784" > unsigned.apk
+          gh api -H 'Accept: application/octet-stream' "repos/$GITHUB_REPOSITORY/releases/assets/796853777" > unsigned.aab
+          echo 'e37a7591e60d1ffd1b3021bbf0f486b155edf44a0e07cf41d9cd9b949db9f772  unsigned.apk' | sha256sum -c
+          echo 'a4484c52e8a1c624f3f9bc2bd6811160930a64cee36cc370c050aeeb827f2515  unsigned.aab' | sha256sum -c
+          BT="$ANDROID_HOME/build-tools/36.0.0"
+          if [ ! -x "$BT/apksigner" ]; then
+            SDKMANAGER=$(find "$ANDROID_HOME/cmdline-tools" -type f -path '*/bin/sdkmanager' | sort -V | tail -n 1)
+            "$SDKMANAGER" --install "build-tools;36.0.0"
+          fi
+          python3 -c 'import cryptography'
+          keytool -genkeypair -alias dummy -keyalg RSA -keysize 4096 -validity 365 -dname CN=temporary-placeholder -keystore dummy.p12 -storetype PKCS12 -storepass temporary123 -keypass temporary123 >/dev/null 2>&1
+          "$BT/zipalign" -P 16 -f 4 unsigned.apk aligned.apk
+          "$BT/apksigner" sign --ks dummy.p12 --ks-pass pass:temporary123 --ks-key-alias dummy --v1-signing-enabled false --v2-signing-enabled true --v3-signing-enabled true --v4-signing-enabled false --out placeholder-578.apk.tmp aligned.apk
+          jarsigner -keystore dummy.p12 -storepass temporary123 -sigalg SHA256withRSA -digestalg SHA-256 -sigfile SCHOOL -signedjar placeholder-578.aab.tmp unsigned.aab dummy >/dev/null
+          python3 ../tools/release578/detached.py request
+          sha256sum placeholder-578.*.tmp request578.json > intermediate578.sha256
+          cat intermediate578.sha256
+          rm -f dummy.p12
+          gh release upload qa-578-45861526651 --repo "$GITHUB_REPOSITORY" placeholder-578.apk.tmp placeholder-578.aab.tmp request578.json intermediate578.sha256

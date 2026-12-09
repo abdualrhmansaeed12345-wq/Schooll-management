@@ -1,0 +1,4 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup><TargetFramework>net10.0-windows</TargetFramework><OutputType>Exe</OutputType><ImplicitUsings>enable</ImplicitUsings><Nullable>enable</Nullable><EnableDefaultCompileItems>false</EnableDefaultCompileItems><DefineConstants>$(DefineConstants);WINDOWS</DefineConstants></PropertyGroup>
+  <ItemGroup><Compile Include="Program.cs"/><Compile Include="../Workspace489/NativeStubs.cs" Link="NativeBoundaries.cs"/><Compile Include="../../WorkspacePolicy.cs" Link="WorkspacePolicy.cs"/><Compile Include="../../NativeLoginProof.cs" Link="NativeLoginProof.cs"/><Compile Include="../../WorkspaceHost.MultiSchool489.cs" Link="WorkspaceHost.MultiSchool489.cs"/></ItemGroup>
+</Project>

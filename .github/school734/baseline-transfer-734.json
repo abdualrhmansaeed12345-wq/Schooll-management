@@ -1,0 +1,16 @@
+{
+  "format": 1,
+  "route": "verified-saved-apk-transfer-v1",
+  "repository": "abdualrhmansaeed12345-wq/Schooll-management",
+  "repositoryId": 1489506690,
+  "run": 48266380557,
+  "attempt": 1,
+  "sourceCommit": "70d141caffa057757fc7303ddddd397e1c2270b0",
+  "branch": "transfer/734-baseline-20261209",
+  "workflow": ".github/workflows/baseline734-transfer-receiver.yml",
+  "artifactId": 16265396963,
+  "artifactName": "School-732-Android-Baseline-Verified-48266380557-1",
+  "archiveBytes": 50303085,
+  "archiveSha256": "d08ef83d3c5e1612c9c9d9236aca0f284d5011496f8e6327c50091eaf3f405ad",
+  "receiptSha256": "3af1f4f16162a3cc6ed154e56ebf643f8f496835d62090364e367d36259bde80"
+}

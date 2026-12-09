@@ -1,0 +1,76 @@
+name: Uniform supply and Windows preview 671
+on:
+  push:
+    branches: [fix/671-uniform-supply-and-print]
+permissions:
+  contents: read
+jobs:
+  uniform:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      statuses: write
+    steps:
+      - name: Record CI link
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api "repos/$GITHUB_REPOSITORY/statuses/$GITHUB_SHA" -f state=pending -f context=school-uniform/671 -f target_url="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" -f description='Uniform production estimate regression checks'
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Check shared rule parity and uniform regressions
+        working-directory: archive-source/src/SchoolManagement
+        run: |
+          node Tools/LocalValidation512/generate.cjs --check
+          node --check Resources/Raw/inventory-management292.js
+          node --test Tests/Update671/*.cjs Tests/Update670/*.cjs Tests/Update585/*.test.cjs Tests/Update669/*.cjs Tests/Update571/*.test.cjs Tests/Update584/*.test.cjs Tests/Update589/*.test.cjs Tests/Update591/*.test.cjs Tests/Inventory495/*.test.cjs
+  windows-print:
+    runs-on: windows-2025
+    timeout-minutes: 35
+    defaults:
+      run:
+        shell: pwsh
+        working-directory: archive-source/src/SchoolManagement
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Compile WinUI and WebView2 print service
+        run: |
+          dotnet workload install maui-windows --skip-manifest-update --disable-parallel
+          if ($LASTEXITCODE) { throw 'MAUI workload install failed' }
+          dotnet publish SchoolManagement.Mobile.csproj -c Release -p:SchoolDesktop=true -p:SchoolDesktopQA=true -p:SchoolGenericBuild=true -p:UseSharedCompilation=false -p:PublishReadyToRun=false -o "$env:RUNNER_TEMP/print671" -m:1 -nr:false
+          if ($LASTEXITCODE) { throw 'Windows build failed' }
+      - name: Run actual isolated WebView2 PDF rendering
+        run: |
+          $root=Join-Path $env:RUNNER_TEMP ("SchoolDesktopQA-Print635-"+[guid]::NewGuid().ToString("N"))
+          node Tests/Printing635/fixtures.cjs $root
+          if ($LASTEXITCODE) { throw 'Could not prepare synthetic fixtures' }
+          $env:SCHOOL_DESKTOP_QA_DIR=$root
+          $env:SCHOOL_PRINT_QA635='1'
+          $report=Join-Path $root 'print635-result.json'
+          $p=Start-Process (Join-Path $env:RUNNER_TEMP 'print671/SchoolManagement.DesktopQA326.exe') -PassThru
+          try {
+            for($i=0;$i -lt 180 -and !(Test-Path $report);$i++){
+              if($p.HasExited){throw 'Windows QA app exited early'}
+              Start-Sleep -Seconds 1
+            }
+            if(!(Test-Path $report)){
+              $p.Refresh()
+              Write-Host ("WINDOW_TITLE="+$p.MainWindowTitle)
+              Get-ChildItem -LiteralPath $root -File | Select-Object Name,Length | Out-Host
+              Get-ChildItem -LiteralPath $root -Recurse -File -Include 'webview-error253.txt','native-startup-phases327.jsonl','print*.log' | ForEach-Object { Get-Content -LiteralPath $_.FullName -Tail 12 }
+              throw 'WebView2 print proof timed out'
+            }
+            $result=Get-Content $report -Raw | ConvertFrom-Json
+            if(!$result.ok -or !$result.actualWebView2 -or !$result.rejectedExpiredSession -or @($result.files).Count -ne 4){Get-Content $report;throw 'PDF verification failed'}
+            Write-Host 'PDF671_WINDOWS_RENDER_VERIFIED'
+          } finally {
+            if(!$p.HasExited){[void]$p.CloseMainWindow();if(!$p.WaitForExit(10000)){Stop-Process -Id $p.Id -Force}}
+          }

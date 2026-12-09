@@ -1,0 +1,21 @@
+{
+  "format": 1,
+  "repository": "abdualr/Schoolmanagement",
+  "branch": "transfer/732-prerequisites",
+  "workflowPath": ".github/workflows/prerequisites732-transfer.yml",
+  "sourceRepository": "abdu2053lrahman-a11y/School-managment",
+  "sourceRun": 47746024564,
+  "sourceCommit": "262f19b3c80d78bd3fa930d4d83e0146a0ed5491",
+  "applicationTree": "fc5d43ad112e69c07e1c8f45319d09f31f23e3c4",
+  "artifactName": "SchoolSetup-731-x64",
+  "filename": "SchoolSetup-731-x64.exe",
+  "sha256": "8d253826b5084a855e5bc93158fdb85e1697ad294fa2ea09e1dfaa2bd401ae65",
+  "completed": true,
+  "bytesChanged": false,
+  "transferRun": 47816665954,
+  "transferAttempt": 1,
+  "transferCommit": "1033deaa2e42bd2058df0531434fd47c4022b48d",
+  "encryptedRequestGitBlob": "daa59e0204e00cee03b2e222bf20e788600027fa",
+  "artifactId": 16059070897,
+  "artifactSha256": "ef1cd38abdf4fb6f2101e1d48e141ac5f641224cd048bc83462fb28015265437"
+}

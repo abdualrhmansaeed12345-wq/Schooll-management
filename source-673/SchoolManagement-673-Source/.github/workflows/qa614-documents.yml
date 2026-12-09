@@ -1,0 +1,21 @@
+name: Verify bulk document review
+on:
+  push:
+    branches: [fix/614-bulk-document-review]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    defaults:
+      run:
+        working-directory: archive-source/src/SchoolManagement
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: |
+          node --check Resources/Raw/student-attachments292.js
+          node Tools/LocalValidation512/generate.cjs --check
+          node --test --test-reporter=tap Tests/AttachmentSave453/*.test.cjs Tests/SyncMedia454/attachments454.test.cjs Tests/Update597/*.test.cjs Tests/Update598/*.test.cjs

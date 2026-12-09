@@ -1,0 +1,113 @@
+name: Assemble and verify original-key signed Android 593 delivery
+on:
+  push:
+    branches: [fix/593-debit-credit-tailor-sync]
+    paths: ['tools/release593/signatures.json']
+permissions:
+  contents: write
+jobs:
+  finalize:
+    env:
+      SCHOOL_ANDROID_VERSION_CODE: '593'
+      SCHOOL_ANDROID_DISPLAY_VERSION: '13.10.401'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - name: Assemble exact signed APK and AAB; independently verify original certificate and unchanged payload
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          test "$(gh repo view --json visibility --jq .visibility)" = PRIVATE
+          release_id=$(gh api "repos/$GITHUB_REPOSITORY/releases?per_page=100" --jq '.[] | select(.tag_name=="qa-593-45938556683") | .id')
+          test -n "$release_id"
+          mkdir work593
+          cd work593
+          for f in placeholder-593.apk.tmp placeholder-593.aab.tmp request593.json intermediate593.sha256; do
+            id=$(gh api "repos/$GITHUB_REPOSITORY/releases/$release_id" --jq ".assets[] | select(.name==\"$f\") | .id")
+            test -n "$id"
+            gh api -H 'Accept: application/octet-stream' "repos/$GITHUB_REPOSITORY/releases/assets/$id" > "$f"
+          done
+          sha256sum -c intermediate593.sha256
+          for f in SchoolManagement-593-UNSIGNED.apk SchoolManagement-593-UNSIGNED.aab unsigned593.sha256; do
+            id=$(gh api "repos/$GITHUB_REPOSITORY/releases/$release_id" --jq ".assets[] | select(.name==\"$f\") | .id")
+            test -n "$id"
+            gh api -H 'Accept: application/octet-stream' "repos/$GITHUB_REPOSITORY/releases/assets/$id" > "$f"
+          done
+          mv SchoolManagement-593-UNSIGNED.apk unsigned.apk
+          mv SchoolManagement-593-UNSIGNED.aab unsigned.aab
+          sha256sum -c unsigned593.sha256
+          python3 ../tools/release580/detached.py finish ../tools/release593/signatures.json
+          BT="$ANDROID_HOME/build-tools/36.0.0"
+          if [ ! -x "$BT/apksigner" ]; then
+            SDKMANAGER=$(find "$ANDROID_HOME/cmdline-tools" -type f -path '*/bin/sdkmanager' | sort -V | tail -n 1)
+            "$SDKMANAGER" --install "build-tools;36.0.0"
+          fi
+          apk=SchoolManagement-13.10.401-593-SIGNED.apk
+          aab=SchoolManagement-13.10.401-593-PLAY-SIGNED.aab
+          "$BT/apksigner" verify --verbose --print-certs "$apk" | tee verify593.txt
+          grep -F 'Verified using v2 scheme (APK Signature Scheme v2): true' verify593.txt
+          grep -F 'Verified using v3 scheme (APK Signature Scheme v3): true' verify593.txt
+          grep -F 'Signer #1 certificate SHA-256 digest: 99e0116fbd587dff38008c65fa9a52c388319980169e3e107fecb2b8f47264dc' verify593.txt
+          "$BT/zipalign" -c -P 16 4 "$apk"
+          "$BT/aapt" dump badging "$apk" | grep -F "package: name='com.alhumairi.schoolmanagement' versionCode='593' versionName='13.10.401'"
+          jarsigner -verify "$aab" | tee aab-verify593.txt
+          grep -F 'jar verified.' aab-verify593.txt
+          keytool -printcert -jarfile "$aab" | tee aab-certificate593.txt
+          grep -F '99:E0:11:6F:BD:58:7D:FF:38:00:8C:65:FA:9A:52:C3:88:31:99:80:16:9E:3E:10:7F:EC:B2:B8:F4:72:64:DC' aab-certificate593.txt
+          python3 - <<'PY'
+          import zipfile, hashlib, re
+          def entries(path):
+              with zipfile.ZipFile(path) as z:
+                  assert len(z.namelist())==len(set(z.namelist()))
+                  assert z.testzip() is None
+                  return {i.filename:hashlib.sha256(z.read(i)).hexdigest() for i in z.infolist() if not re.fullmatch(r'META-INF/(MANIFEST\.MF|[^/]+\.(SF|RSA|DSA|EC))',i.filename,re.I)}
+          for ext,final in [('apk','SchoolManagement-13.10.401-593-SIGNED.apk'),('aab','SchoolManagement-13.10.401-593-PLAY-SIGNED.aab')]:
+              assert entries('unsigned.'+ext)==entries(final), ext+' non-signature content changed'
+              print('EXACT_UNSIGNED_PAYLOAD_VERIFIED',ext)
+          PY
+          sha256sum "$apk" "$aab" > Android593-SHA256SUMS.txt
+          cat Android593-SHA256SUMS.txt
+          # Obtain the exact previously distributed candidate for upgrade testing.
+          prev=798771253
+          gh api -H 'Accept: application/octet-stream' "repos/$GITHUB_REPOSITORY/releases/assets/$prev" > previous590.apk
+          "$BT/apksigner" verify --print-certs previous590.apk | grep -F '99e0116fbd587dff38008c65fa9a52c388319980169e3e107fecb2b8f47264dc'
+      - name: Enable KVM for isolated Android device
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Install, upgrade without clearing data, and start on Android
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          arch: x86_64
+          target: google_apis
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim
+          disable-animations: true
+          script: |
+            set -e
+            adb install work593/previous590.apk
+            adb shell monkey -p com.alhumairi.schoolmanagement -c android.intent.category.LAUNCHER 1
+            adb install -r work593/SchoolManagement-13.10.401-593-SIGNED.apk
+            adb shell dumpsys package com.alhumairi.schoolmanagement | grep 'versionCode=593'
+            adb shell am force-stop com.alhumairi.schoolmanagement
+            adb logcat -c
+            adb shell monkey -p com.alhumairi.schoolmanagement -c android.intent.category.LAUNCHER 1
+            sleep 20
+            adb shell pidof com.alhumairi.schoolmanagement
+            adb logcat -d -s AndroidRuntime:E > work593/device593.log
+            if grep -q 'FATAL EXCEPTION' work593/device593.log; then cat work593/device593.log; exit 1; fi
+            echo 'Android 35 x86_64: signed 590 installation, in-place upgrade to 593 and launch passed' | tee work593/device593.txt
+      - name: Upload verified private release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        working-directory: work593
+        run: |
+          gh release upload qa-593-45938556683 --repo "$GITHUB_REPOSITORY" SchoolManagement-13.10.401-593-SIGNED.apk SchoolManagement-13.10.401-593-PLAY-SIGNED.aab Android593-SHA256SUMS.txt verify593.txt aab-verify593.txt device593.txt 
+          # The customer-facing prerelease includes only signed deliverables,
+          # never placeholder or unsigned packages. Repository remains private.
+          target=$(gh release view qa-593-45938556683 --json targetCommitish --jq .targetCommitish)
+          test "$target" = 33c341226733f160b949a1451831806314c66797
+          gh release create v13.10.401-593-android-qa --repo "$GITHUB_REPOSITORY" --target "$target" --prerelease --title "Android 593 signed QA" --notes "Original upload key verified; Android API 35 x86_64 installation and upgrade from signed 590 tested. Physical-device and all remaining uniform workflows are not certified." SchoolManagement-13.10.401-593-SIGNED.apk SchoolManagement-13.10.401-593-PLAY-SIGNED.aab Android593-SHA256SUMS.txt device593.txt

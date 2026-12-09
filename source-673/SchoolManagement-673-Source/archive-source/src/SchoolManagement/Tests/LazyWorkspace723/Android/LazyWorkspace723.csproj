@@ -1,0 +1,25 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0-android36.0</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <SupportedOSPlatformVersion>24.0</SupportedOSPlatformVersion>
+    <ApplicationId>com.schoolqa.lazyworkspace723</ApplicationId>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <PublishTrimmed>false</PublishTrimmed>
+    <RunAOTCompilation>false</RunAOTCompilation>
+    <EmbedAssembliesIntoApk>true</EmbedAssembliesIntoApk>
+    <RuntimeIdentifier>android-x64</RuntimeIdentifier>
+    <NuGetAudit>false</NuGetAudit>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../LazyWorkspaceFixture723.cs" />
+    <Compile Include="../../../SchoolSqliteWorkspaceStore*.cs;../../../SchoolSqliteSyncOutbox.cs;../../../UiLazyBlobSession723.cs;../../../SchoolNativeSaveCodec335.cs;../../../BackupCodec.cs;../../../BackupCodec.Streaming723.cs;../../../WorkspacePolicy.cs" />
+    <AndroidAsset Include="../../../Resources/Raw/lazy-media723.js;../../../Resources/Raw/operation-delta250.js;../../../Resources/Raw/geography-catalog534.js;../../../Resources/Raw/operation-batch305.js;../../../Resources/Raw/local-year-sync316.js;../../../Resources/Raw/sync-merge.js;../../../Resources/Raw/sync-ack317.js;../../../Resources/Raw/local-save-parts403.js;../../../Resources/Raw/local-baseline428.js;../../../Resources/Raw/sync-endpoint.js;../../../Resources/Raw/background-sync349.js;../../../Resources/Raw/admin-auto-sync.js">
+      <LogicalName>%(Filename)%(Extension)</LogicalName>
+    </AndroidAsset>
+    <AndroidAsset Include="fixture.js" LogicalName="fixture.js" />
+    <PackageReference Include="Microsoft.Data.Sqlite.Core" Version="10.0.12" />
+    <PackageReference Include="SQLitePCLRaw.bundle_e_sqlite3" Version="3.0.5" />
+  </ItemGroup>
+</Project>

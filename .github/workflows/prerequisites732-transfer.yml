@@ -1,0 +1,89 @@
+name: Transfer exact x64 prerequisites and original-owner726 baseline
+on:
+  push:
+    branches: ['transfer/732-prerequisites']
+    paths:
+      - '.github/transfer732/receive.py'
+      - '.github/transfer732/pins.json'
+      - '.github/workflows/prerequisites732-transfer.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: prerequisites732-transfer-${{ github.ref }}
+  cancel-in-progress: false
+env:
+  PYTHONDONTWRITEBYTECODE: '1'
+jobs:
+  transfer:
+    if: github.repository == 'abdualr/Schoolmanagement' && github.ref == 'refs/heads/transfer/732-prerequisites'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - run: python3 -m pip install --disable-pip-version-check cryptography
+      - name: Verify transport identity and unchanged archive pins
+        run: python3 -B .github/transfer732/test_receive.py
+      - uses: actions/setup-java@v4
+        with: {distribution: temurin, java-version: '21'}
+      - name: Install fixed original APK verification tools
+        shell: bash
+        run: |
+          set -euo pipefail
+          sdk=$(find "$ANDROID_HOME/cmdline-tools" -type f -path '*/bin/sdkmanager' | sort -V | tail -1)
+          test -n "$sdk"
+          "$sdk" --install 'build-tools;36.0.0'
+      - name: Create the temporary public transport receiver
+        run: python3 -B .github/transfer732/receive.py init
+      - name: Publish only the run-bound public transport key
+        uses: actions/upload-artifact@v4
+        with:
+          name: Prerequisites732-receiver-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/prerequisites732-transfer/public/receiver.json
+          if-no-files-found: error
+          retention-days: 1
+      - name: Receive encrypted grants and verify unchanged prerequisite files
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 -B .github/transfer732/receive.py receive
+      - name: Retain the original722 x64 prerequisite installer
+        uses: actions/upload-artifact@v4
+        with:
+          name: SchoolSetup-722-base-x64
+          path: ${{ runner.temp }}/prerequisites732-transfer/windows722/SchoolSetup.exe
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 14
+      - name: Retain the original731 x64 upgrade baseline and transfer receipt
+        uses: actions/upload-artifact@v4
+        with:
+          name: SchoolSetup-731-x64
+          path: |
+            ${{ runner.temp }}/prerequisites732-transfer/windows731/SchoolSetup-731-x64.exe
+            ${{ runner.temp }}/prerequisites732-transfer/windows731/WINDOWS_TRANSFER732.json
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 14
+      - name: Retain the original-owner726 APK and public transfer receipt
+        uses: actions/upload-artifact@v4
+        with:
+          name: School-732-original-owner-726-baseline
+          path: |
+            ${{ runner.temp }}/prerequisites732-transfer/android726/SchoolManagement-13.10.534-726-SIGNED.apk
+            ${{ runner.temp }}/prerequisites732-transfer/android726/BASELINE_TRANSFER730.json
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 14
+      - name: Retain the public prerequisite verification receipt
+        uses: actions/upload-artifact@v4
+        with:
+          name: Prerequisites732-verification
+          path: ${{ runner.temp }}/prerequisites732-transfer/TRANSFER_VERIFIED732.json
+          if-no-files-found: error
+          retention-days: 14
+      - name: Remove temporary transport secrets and source archives
+        if: always()
+        run: python3 -B .github/transfer732/receive.py cleanup

@@ -1,0 +1,114 @@
+name: Assemble and verify original-key signed Android 611 delivery
+on:
+  push:
+    branches: [fix/611-background-sync-continuity]
+    paths: ['tools/release611/signatures.json']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  finalize:
+    env:
+      SCHOOL_ANDROID_VERSION_CODE: '611'
+      SCHOOL_ANDROID_DISPLAY_VERSION: '13.10.419'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - name: Assemble exact signed APK and AAB; independently verify original certificate and unchanged payload
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          test "$(gh repo view --json visibility --jq .visibility)" = PRIVATE
+          release_id=$(gh api "repos/$GITHUB_REPOSITORY/releases?per_page=100" --jq '.[] | select(.tag_name=="qa-611-46081829469") | .id')
+          test -n "$release_id"
+          mkdir work611
+          cd work611
+          for f in placeholder-611.apk.tmp placeholder-611.aab.tmp request611.json intermediate611.sha256; do
+            id=$(gh api "repos/$GITHUB_REPOSITORY/releases/$release_id" --jq ".assets[] | select(.name==\"$f\") | .id")
+            test -n "$id"
+            gh api -H 'Accept: application/octet-stream' "repos/$GITHUB_REPOSITORY/releases/assets/$id" > "$f"
+          done
+          sha256sum -c intermediate611.sha256
+          for f in SchoolManagement-611-UNSIGNED.apk SchoolManagement-611-UNSIGNED.aab unsigned611.sha256; do
+            id=$(gh api "repos/$GITHUB_REPOSITORY/releases/$release_id" --jq ".assets[] | select(.name==\"$f\") | .id")
+            test -n "$id"
+            gh api -H 'Accept: application/octet-stream' "repos/$GITHUB_REPOSITORY/releases/assets/$id" > "$f"
+          done
+          mv SchoolManagement-611-UNSIGNED.apk unsigned.apk
+          mv SchoolManagement-611-UNSIGNED.aab unsigned.aab
+          sha256sum -c unsigned611.sha256
+          python3 ../tools/release580/detached.py finish ../tools/release611/signatures.json
+          BT="$ANDROID_HOME/build-tools/36.0.0"
+          if [ ! -x "$BT/apksigner" ]; then
+            SDKMANAGER=$(find "$ANDROID_HOME/cmdline-tools" -type f -path '*/bin/sdkmanager' | sort -V | tail -n 1)
+            "$SDKMANAGER" --install "build-tools;36.0.0"
+          fi
+          apk=SchoolManagement-13.10.419-611-SIGNED.apk
+          aab=SchoolManagement-13.10.419-611-PLAY-SIGNED.aab
+          "$BT/apksigner" verify --verbose --print-certs "$apk" | tee verify611.txt
+          grep -F 'Verified using v2 scheme (APK Signature Scheme v2): true' verify611.txt
+          grep -F 'Verified using v3 scheme (APK Signature Scheme v3): true' verify611.txt
+          grep -F 'Signer #1 certificate SHA-256 digest: 99e0116fbd587dff38008c65fa9a52c388319980169e3e107fecb2b8f47264dc' verify611.txt
+          "$BT/zipalign" -c -P 16 4 "$apk"
+          "$BT/aapt" dump badging "$apk" | grep -F "package: name='com.alhumairi.schoolmanagement' versionCode='611' versionName='13.10.419'"
+          jarsigner -verify "$aab" | tee aab-verify611.txt
+          grep -F 'jar verified.' aab-verify611.txt
+          keytool -printcert -jarfile "$aab" | tee aab-certificate611.txt
+          grep -F '99:E0:11:6F:BD:58:7D:FF:38:00:8C:65:FA:9A:52:C3:88:31:99:80:16:9E:3E:10:7F:EC:B2:B8:F4:72:64:DC' aab-certificate611.txt
+          python3 - <<'PY'
+          import zipfile, hashlib, re
+          def entries(path):
+              with zipfile.ZipFile(path) as z:
+                  assert len(z.namelist())==len(set(z.namelist()))
+                  assert z.testzip() is None
+                  return {i.filename:hashlib.sha256(z.read(i)).hexdigest() for i in z.infolist() if not re.fullmatch(r'META-INF/(MANIFEST\.MF|[^/]+\.(SF|RSA|DSA|EC))',i.filename,re.I)}
+          for ext,final in [('apk','SchoolManagement-13.10.419-611-SIGNED.apk'),('aab','SchoolManagement-13.10.419-611-PLAY-SIGNED.aab')]:
+              assert entries('unsigned.'+ext)==entries(final), ext+' non-signature content changed'
+              print('EXACT_UNSIGNED_PAYLOAD_VERIFIED',ext)
+          PY
+          sha256sum "$apk" "$aab" > Android611-SHA256SUMS.txt
+          cat Android611-SHA256SUMS.txt
+          # Obtain the exact previously distributed candidate for upgrade testing.
+          prev=802113874
+          gh api -H 'Accept: application/octet-stream' "repos/$GITHUB_REPOSITORY/releases/assets/$prev" > previous605.apk
+          "$BT/apksigner" verify --print-certs previous605.apk | grep -F '99e0116fbd587dff38008c65fa9a52c388319980169e3e107fecb2b8f47264dc'
+      - name: Enable KVM for isolated Android device
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Install, upgrade without clearing data, and start on Android
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          arch: x86_64
+          target: google_apis
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim
+          disable-animations: true
+          script: |
+            set -e
+            adb install work611/previous605.apk
+            adb shell monkey -p com.alhumairi.schoolmanagement -c android.intent.category.LAUNCHER 1
+            adb install -r work611/SchoolManagement-13.10.419-611-SIGNED.apk
+            adb shell dumpsys package com.alhumairi.schoolmanagement | grep 'versionCode=611'
+            adb shell am force-stop com.alhumairi.schoolmanagement
+            adb logcat -c
+            adb shell monkey -p com.alhumairi.schoolmanagement -c android.intent.category.LAUNCHER 1
+            sleep 20
+            adb shell pidof com.alhumairi.schoolmanagement
+            adb logcat -d -s AndroidRuntime:E > work611/device611.log
+            if grep -q 'FATAL EXCEPTION' work611/device611.log; then cat work611/device611.log; exit 1; fi
+            echo 'Android 35 x86_64: signed 605 installation, in-place upgrade to 611 and launch passed' | tee work611/device611.txt
+      - name: Upload verified private release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        working-directory: work611
+        run: |
+          gh release upload qa-611-46081829469 --repo "$GITHUB_REPOSITORY" SchoolManagement-13.10.419-611-SIGNED.apk SchoolManagement-13.10.419-611-PLAY-SIGNED.aab Android611-SHA256SUMS.txt verify611.txt aab-verify611.txt device611.txt 
+          # The customer-facing prerelease includes only signed deliverables,
+          # never placeholder or unsigned packages. Repository remains private.
+          target=$(gh release view qa-611-46081829469 --json targetCommitish --jq .targetCommitish)
+          test "$target" = a4ba462cd0689b593dfe09dda69055979b8ddb42
+          gh release create v13.10.419-611-android-qa --repo "$GITHUB_REPOSITORY" --target "$target" --prerelease --title "Android 611 signed QA" --notes "Original upload key verified; Android API 35 x86_64 installation and upgrade from signed 605 tested. Physical-device and all remaining uniform workflows are not certified." SchoolManagement-13.10.419-611-SIGNED.apk SchoolManagement-13.10.419-611-PLAY-SIGNED.aab Android611-SHA256SUMS.txt device611.txt

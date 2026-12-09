@@ -1,0 +1,105 @@
+/* Scoped installment and academic-record controls. */
+.finance250-installment-fields{border:0;padding:0;margin:0;min-width:0}
+#finance250 .school250-panel>h2{margin:0 0 6px}
+.ah292-toolbar .ah292-print-options{display:flex;align-items:center;gap:5px;min-width:0}
+.ah292-toolbar .ah292-print-options input{width:18px;height:18px;flex:none}
+/* Offline UI font: use a locally installed Tajawal, then system Arabic fallbacks. */
+@font-face{font-family:SchoolTajawal;src:local("Tajawal Regular"),local("Tajawal");font-style:normal;font-weight:400 600;font-display:swap}
+@font-face{font-family:SchoolTajawal;src:local("Tajawal Bold"),local("Tajawal");font-style:normal;font-weight:700 900;font-display:swap}
+:root{--app-font-family:"Segoe UI",Tahoma,"Noto Sans Arabic",SchoolTajawal,Arial,sans-serif;--app-font-weight:400}
+body.school-themed,body.school-themed #content,body.school-themed #schoolPortal,body.school-themed #drawer,
+body.school-themed :is(button,input,select,textarea,h1,h2,h3,h4,label){font-family:var(--app-font-family)!important}
+body.school-themed{color:#172b3a;font-size:15px;line-height:1.65;text-rendering:optimizeLegibility}
+body.school-themed :is(.sm292-tabs,.ah-tabs,.fc-tabs,.sh-groups,.sd-tabs,.r292-center-tabs,.pt-tabs-grid,.v11-profile-tabs,.v1393r-role-tabs,.tt-portal-tabs,[role="tablist"]){gap:2px!important;column-gap:2px!important;row-gap:2px!important;margin-block:4px!important}
+body.school-themed :is(.sm292-tabs,.ah-tabs,.fc-tabs,.sh-groups,.sd-tabs,.r292-center-tabs,.v11-profile-tabs,.v1393r-role-tabs,.tt-portal-tabs,[role="tablist"])>button{padding-inline:10px!important;margin:0!important}
+body.school-themed :is(.sw-card,.sh-section,.r292-unified-builder,.sm292-panel,.pt-detail-card) :is(h2,h3,h4,label){color:#111}
+/* Keep selected tabs, alerts and dark banners' semantic colours/contrast. */
+/* The report has its own compact heading; do not repeat the shell's hero. */
+body.r292-report-active #content>.sd-hero{display:none!important}
+body.r292-report-active .v55-reports .v1393t-report-filters{display:grid!important;grid-template-columns:repeat(auto-fit,minmax(145px,1fr))!important;gap:6px!important}
+body.r292-report-active .v55-reports .v1393t-report-filters>label{width:100%!important;min-width:0!important;max-width:none!important;justify-self:stretch!important}
+body.r292-report-active .v55-reports .v1393t-report-filters>label[hidden]{display:none!important}
+body.r292-report-active .v55-reports .v1393t-report-filters :is(select,input,.searchable-select292){width:100%!important;min-width:0!important;max-width:100%!important}
+body.r292-report-active .v55-reports .v1393t-report-filters>label{grid-template-columns:minmax(0,1fr)!important;align-items:stretch!important;justify-items:stretch!important}
+body.r292-report-active .v55-reports .v1393t-report-filters>label>*{width:100%!important;min-width:0!important;max-width:none!important}
+@media(max-width:760px){body.r292-report-active .v55-reports .v1393t-report-filters{grid-template-columns:repeat(2,minmax(0,1fr))!important}body.r292-report-active .v55-reports .v1393t-report-filters>label:has([data-v55-field="from"],[data-v55-field="to"]){grid-column:auto!important}body.r292-report-active .v55-reports .v1393t-report-filters>label:has([data-v55-field="studentId"],[data-v55-field="classId"]){grid-column:1/-1}}
+@media(max-width:760px),(pointer:coarse){body.school-themed :is(.sm292-tabs,.ah-tabs,.fc-tabs,.sd-tabs,.r292-center-tabs,.v11-profile-tabs,.sh-groups,.pt-tabs-grid,.v1393r-role-tabs,.tt-portal-tabs,.wf-tabs,.yr292-tabs,.or275-tabs,.v1393t-tabs,.sp-nav,.erp-compact-tabs,.im292-tabs,.sw-tabs,.se-nav,.cfg-tabs,.sp-tabs,.at-tabs,[role="tablist"])>button{min-height:44px!important}}
+/* Shared compact spacing, including legacy and portal tab strips. */
+body.school-themed :is(.sm292-tabs,.ah-tabs,.fc-tabs,.sh-groups,.sd-tabs,.r292-center-tabs,.pt-tabs-grid,.v11-profile-tabs,.v1393r-role-tabs,.tt-portal-tabs,.wf-tabs,.yr292-tabs,.or275-tabs,.v1393t-tabs,.sp-nav,.erp-compact-tabs,.im292-tabs,.sw-tabs,.se-nav,.cfg-tabs,.sp-tabs,.at-tabs,[role="tablist"]){gap:1px!important;column-gap:1px!important;row-gap:1px!important;justify-content:flex-start!important}
+body.school-themed :is(.sm292-tabs,.ah-tabs,.fc-tabs,.sh-groups,.sd-tabs,.r292-center-tabs,.pt-tabs-grid,.v11-profile-tabs,.v1393r-role-tabs,.tt-portal-tabs,.wf-tabs,.yr292-tabs,.or275-tabs,.v1393t-tabs,.sp-nav,.erp-compact-tabs,.se-nav,.cfg-tabs,.sp-tabs,.at-tabs,[role="tablist"]){margin-block:2px!important}
+body.school-themed :is(.wf-tabs,.yr292-tabs,.or275-tabs,.v1393t-tabs,.sp-nav)>button{margin:0!important}
+.or312-policy-section{border:1px solid #d5e2ee;border-radius:10px;margin-block:5px;background:#fff;min-width:0}
+.or312-policy-section>summary{display:list-item;cursor:pointer;padding:10px 12px;font-weight:700;min-height:44px;color:#111}
+.or312-policy-section[open]>summary{border-bottom:1px solid #e0e8ef;background:#f5f9fc}
+.or312-policy-body{padding:8px 12px;min-width:0}.or312-policy-body>p{margin:4px 0 8px}
+.or275-admin #or275Policy{gap:5px}.or275-admin #or275Policy>button[type=submit]{position:sticky;bottom:0;z-index:4;min-height:44px}
+@media(max-width:760px){body.school-themed #content #sm292Search{font-size:16px!important}}
+.sm292-summary{min-width:0;border:1px solid #dce7ee;border-radius:10px;background:#fff}.sm292-summary>summary{cursor:pointer;padding:9px 12px;min-height:44px;color:#111;font-weight:700}.sm292-summary>.sm292-kpis{padding:6px}
+.sp-address-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}.sp-address-grid label{min-width:0}.sp-address-grid input{width:100%;min-width:0}
+.fc-filters [data-fc-range]{border:1px solid #c8dce8;border-radius:9px;background:#fff;padding:8px;color:#111;min-height:40px;cursor:pointer}
+.pt-invoice-details313{margin-top:6px;min-width:240px;max-width:520px}.pt-invoice-details313>summary{padding:7px;font-weight:700;cursor:pointer;background:#edf6fa;border-radius:7px}.pt-invoice-details313 .sp-table{min-width:0;font-size:12px}.pt-invoice-details313 .sp-table th,.pt-invoice-details313 .sp-table td{padding:7px 5px}.pt-invoice-details313 .sp-table td:first-child{min-width:110px}.sp-gallery313{display:flex;flex-wrap:wrap;gap:3px}.sp-gallery313 small{flex-basis:100%;overflow-wrap:anywhere}
+body.school-themed #content:has(.fc-page)>.sd-hero{display:none!important}.fc-page{padding:5px!important;max-width:none!important}.fc-hero{padding:8px 10px!important;border-radius:14px!important}.fc-hero h1{font-size:23px!important;margin:2px 0}.fc-tabs{padding:4px 0!important}.fc-body{min-height:0!important}.fc-actions,.fc-metrics,.fc-account-grid{gap:5px!important;margin-block:6px!important}.fc-action{padding:11px!important;border-radius:12px!important;min-width:0}.fc-action:nth-child(4n+2)>span{background:#e5f6ee;color:#078449}.fc-action:nth-child(4n+3)>span{background:#fff2e0;color:#b65d00}.fc-action:nth-child(4n+4)>span{background:#f1eaff;color:#713ed8}.fc-card{padding:10px!important;margin-top:6px!important}.fc-filters{gap:5px!important;margin-block:4px!important}.tm313-driver{border:1px solid #dce7ee;border-radius:10px;padding:8px;margin:5px 0}.tm313-driver>summary{cursor:pointer;min-height:44px;font-weight:700}
+@media(max-width:560px){.fc-actions,.fc-main-actions,.fc-account-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}.fc-action{display:flex;flex-direction:column;align-items:flex-start;font-size:12px}.fc-action b{font-size:13px}.fc-action small{font-size:11px}.fc-hero h1{font-size:20px!important}.fc-hero p{font-size:12px}.fc-quick306{display:flex;flex-wrap:wrap;gap:3px}}
+.school250-policy-classes>summary{padding:8px;min-height:44px;cursor:pointer;font-weight:700}.school250-policy-classes .school250-actions{gap:3px;margin:3px}.school250-policy-class-list{gap:3px!important}
+body.school-themed #content:has(#acPage #acSubjects)>.sd-hero{display:none!important}
+body.school-themed #acPage:has(#acSubjects){gap:5px;padding-block:0!important}body.school-themed #acPage:has(#acSubjects)>.sw-hero{padding:7px 12px;margin:0!important;min-height:0}body.school-themed #acPage:has(#acSubjects)>.sw-hero h2{font-size:21px;margin:0}
+#acPage:has(#acSubjects)>.sw-card{padding:8px;margin:0!important}#acPage:has(#acSubjects) .ac-subjects{gap:4px!important;grid-template-columns:repeat(auto-fit,minmax(230px,1fr))}#acPage:has(#acSubjects) .ac-subject{margin:0;padding:7px;min-width:0;gap:5px}#schoolCurriculumAutoNote{padding:8px;margin:4px 0}#schoolCurriculumAutoNote p{margin:3px 0}
+@media(max-width:760px){body.school-themed #content .sm292-hero{padding:10px;gap:4px}body.school-themed #content .sm292-hero h1{font-size:20px!important}body.school-themed #content .sm292-hero p{font-size:12px;margin:2px 0}body.school-themed #content .sm292-hero .sm292-actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2px}body.school-themed #content .sm292-hero .sm292-actions button{width:100%;min-width:0;min-height:40px;padding:5px 6px!important;font-size:11px!important}.sm292-search-row{grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}.sm292-search-row>button{grid-column:1/-1}.sm292-search-row>select{font-size:12px!important;min-width:0}.sm292-filters{scroll-margin-top:120px}}
+
+/* StockWifi4352: readable Arabic on installed system fonts; no network/font files. */
+@media screen{
+ body :is(#erpDialog,#sfDialog,.hy435-panel,#spLoginForm){font-family:var(--app-font-family)!important;line-height:1.65}
+ body.school-themed :is(#content label,#content input,#content select,#content textarea,#erpDialog label,#erpDialog input,#erpDialog select,#erpDialog textarea,.hy435-panel input){font-size:14px;line-height:1.6}
+ body.school-themed :is(h1,h2,h3,h4){font-weight:700;line-height:1.5}
+ body.school-themed :is(.erp-compact-tabs,.im292-tabs,.sw-tabs,.hy435-wifi-actions) button{font-size:14px!important;font-weight:600;min-height:42px;white-space:normal}
+ .bi-line>span{min-width:0;flex:1}.bi-line small{display:block;font-size:13px;line-height:1.65;margin-block:3px}
+ [data-book-stock435],[data-batch-book-stock435]{display:block;font-size:13px;font-weight:600;white-space:normal;line-height:1.7}
+ [data-book-price435]{font-weight:600}
+ .hy435-wifi-actions{display:flex;gap:8px;flex-wrap:wrap;margin-block:12px}
+ #hybridWifiStatus435{padding:10px 12px;border:1px solid #b9cbd6;border-radius:8px;background:#f5f8fa}
+ #hybridWifiStatus435[data-running="true"]{border-color:#268469;background:#edf8f3;color:#14533e}
+ @media(max-width:760px){body.school-themed :is(#erpDialog input,#erpDialog select,#erpDialog textarea,.hy435-panel input,#spLoginForm input){font-size:16px!important;min-height:44px}.bi-line small{font-size:14px}}
+}
+
+@media screen {
+ body.sd-theme #content{padding-top:5px!important}
+ body.sd-theme #content>.sd-hero{min-height:0!important;gap:8px;padding:5px 4px 7px!important;margin:0!important}
+ body.sd-theme #content>.sd-hero .sd-school-art{max-height:65px;width:auto;max-width:110px}
+ body.sd-theme #content>.sd-hero :is(h1,h2){font-size:clamp(19px,2.3vw,25px)!important;line-height:1.4!important}
+ body.sd-theme #content>.sd-hero p{font-size:12px!important;margin-top:2px!important;line-height:1.6!important}
+ body.sd-theme #content>.sd-hero .sd-hero-title{gap:7px}
+ body.sd-theme #content>.sd-hero .sd-bubble{width:36px;height:36px}
+ body.sd-theme #content>.sd-hero .sd-bubble .sd-icon{width:22px;height:22px}
+ body.school-themed :is(#content,#erpDialog,#sfDialog) :is([role="tablist"],[class$="-tabs"],.fc-tabs,.yr292-tabs) {
+  gap:2px!important;margin-block:2px!important;padding-block:2px!important;
+ }
+ body.school-themed :is(#content,#erpDialog,#sfDialog) :is([class$="-page"],[class$="-filters"],[class$="-kpis"],[class$="-actions"],.r292-center,.fc-metrics,.yr292-list,.sw-grid,.fc-account-grid) {
+  gap:4px!important;
+ }
+ body.school-themed #content :is(.fc-card,.sw-card,.sm292-hero,.yr292-hero,.fc-hero,.yr292-row) {
+  margin-block:3px!important;padding-block:7px!important;
+ }
+ body.school-themed #content :is(.fc-card,.sw-card,.sm292-hero,.yr292-hero,.fc-hero) :is(h2,h3,h4,p) {
+  margin-block:2px;
+ }
+ body.sd-theme #content :is(.school250-panel,.im292-card,.fm292-card,.sm292-panel){border-color:var(--sd-line);box-shadow:0 2px 8px #275ba308}
+ body.sd-theme #content :is(.school250-panel,.im292-card,.fm292-card,.sm292-panel)>:is(header,h3){color:var(--sd-blue)}
+ body.sd-theme #content :is(.sw-table,.im292-table,.fm292-table) thead th{background:#e9f1f8;color:#274c6e}
+ @media(min-width:761px) and (pointer:fine){
+  body.school-themed #content :is(.im292-tabs,.sw-tabs,.fc-tabs,.sm292-tabs,.of-accountant-tabs,.uw708-tabs,[role="tablist"])>button{min-height:34px!important;padding:5px 10px!important;font-size:12px!important}
+  body.school-themed #content :is(.im292-filters,.fc-filters,.sm292-filters,.yr292-filters){gap:5px!important;padding-block:6px!important;margin-block:4px!important}
+ }
+}
+#spRecoveryDialog678{width:min(92vw,26rem);max-height:88vh;overflow:auto;border:1px solid #9bb8ca;border-radius:12px;color:inherit}
+#spRecoveryDialog678 form,#spRecoveryDialog678 label:not([hidden]){display:grid;gap:4px}
+#spRecoveryDialog678 [hidden]{display:none!important}
+#spRecoveryDialog678 output{overflow-wrap:anywhere}
+
+/* 729: horizontal content tabs only; never the drawer or bottom navigation. */
+body.school-themed #content :is(.sm292-tabs,.tm292-tabs,.v30-user-tabs,.v1393r-role-tabs,.ah-tabs,.as292-tabs,.im292-tabs,.uw708-tabs,.erp-books-tabs,.erp-compact-tabs,.cfg-tabs,.fc-tabs,.sd-tabs,.r292-center-tabs,.yr292-tabs,.sw-tabs,.se-nav,.wf-tabs,.or275-tabs,.v1393t-tabs,.at-tabs,[role="tablist"]:not([aria-orientation="vertical"])){display:flex!important;flex-wrap:nowrap!important;overflow-x:auto!important;overflow-y:hidden;max-width:100%;min-width:0;align-items:center;justify-content:flex-start!important;gap:4px!important;padding:4px!important;border-radius:12px;background:#0d344e!important;scrollbar-width:thin;scroll-padding-inline:8px;overscroll-behavior-x:contain}
+body.school-themed #content :is(.sm292-tabs,.tm292-tabs,.v30-user-tabs,.v1393r-role-tabs,.ah-tabs,.as292-tabs,.im292-tabs,.uw708-tabs,.erp-books-tabs,.erp-compact-tabs,.cfg-tabs,.fc-tabs,.sd-tabs,.r292-center-tabs,.yr292-tabs,.sw-tabs,.se-nav,.wf-tabs,.or275-tabs,.v1393t-tabs,.at-tabs,[role="tablist"]:not([aria-orientation="vertical"]))>button{flex:0 0 auto!important;white-space:nowrap!important;border:1px solid #afcbdc!important;border-radius:999px!important;padding:7px 12px!important;background:transparent!important;color:#f3f9ff!important;font-weight:600;box-shadow:none!important;min-height:36px!important}
+body.school-themed #content :is(.sm292-tabs,.tm292-tabs,.v30-user-tabs,.v1393r-role-tabs,.ah-tabs,.as292-tabs,.im292-tabs,.uw708-tabs,.erp-books-tabs,.erp-compact-tabs,.cfg-tabs,.fc-tabs,.sd-tabs,.r292-center-tabs,.yr292-tabs,.sw-tabs,.se-nav,.wf-tabs,.or275-tabs,.v1393t-tabs,.at-tabs,[role="tablist"]:not([aria-orientation="vertical"]))>button:is(.active,.is-active,[aria-selected="true"],[aria-pressed="true"]){background:#11658f!important;color:#fff!important;border-color:#c8e8f1!important;box-shadow:none!important}
+body.school-themed #content :is(.sm292-tabs,.tm292-tabs,.v30-user-tabs,.v1393r-role-tabs,.ah-tabs,.as292-tabs,.im292-tabs,.uw708-tabs,.erp-books-tabs,.erp-compact-tabs,.cfg-tabs,.fc-tabs,.sd-tabs,.r292-center-tabs,.yr292-tabs,.sw-tabs,.se-nav,.wf-tabs,.or275-tabs,.v1393t-tabs,.at-tabs,[role="tablist"]:not([aria-orientation="vertical"]))>button:focus-visible{outline:2px solid #f0ce85;outline-offset:-3px}
+body.school-themed #content .ah-hero h1{color:#fff!important}
+@media(max-width:760px),(pointer:coarse){body.school-themed #content :is(.sm292-tabs,.tm292-tabs,.v30-user-tabs,.v1393r-role-tabs,.ah-tabs,.as292-tabs,.im292-tabs,.uw708-tabs,.erp-books-tabs,.erp-compact-tabs,.cfg-tabs,.fc-tabs,.sd-tabs,.r292-center-tabs,.yr292-tabs,.sw-tabs,.se-nav,.wf-tabs,.or275-tabs,.v1393t-tabs,.at-tabs,[role="tablist"]:not([aria-orientation="vertical"]))>button{min-height:44px!important}}
+@media print{body.school-themed #content :is(.sm292-tabs,.tm292-tabs,.v30-user-tabs,.v1393r-role-tabs,.ah-tabs,.as292-tabs,.im292-tabs,.uw708-tabs,.erp-books-tabs,.erp-compact-tabs,.cfg-tabs,.fc-tabs,.sd-tabs,.r292-center-tabs,.yr292-tabs,.sw-tabs,.se-nav,.wf-tabs,.or275-tabs,.v1393t-tabs,.at-tabs,[role="tablist"]:not([aria-orientation="vertical"])){display:none!important}}

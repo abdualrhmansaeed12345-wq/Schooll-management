@@ -1,0 +1,47 @@
+html,body{font-family:Tahoma,"Noto Sans Arabic","Segoe UI",Arial,sans-serif!important;text-rendering:optimizeLegibility}
+body :is(button,input,select,textarea,table){font-family:Tahoma,"Noto Sans Arabic","Segoe UI",Arial,sans-serif!important}
+body :is(p,label,summary,button,input,select,textarea){line-height:1.65}
+body :is(h1,h2,h3){line-height:1.38;letter-spacing:0}
+#v12TopTabs,#seContextNav,.se-nav,.wf-tabs,.v60-settings-nav{display:none!important}
+.school-modal-shell255{position:relative!important}
+.school-modal-close255,.sd-password-dialog-close{position:absolute!important;left:12px!important;right:auto!important;top:10px!important;width:38px!important;height:38px!important;min-width:38px!important;min-height:38px!important;padding:0!important;border:1px solid #fecaca!important;border-radius:10px!important;background:#fff1f2!important;color:#b91c1c!important;font:700 28px/1 Tahoma,Arial,sans-serif!important;display:grid!important;place-items:center!important;z-index:15!important;cursor:pointer}
+.school-modal-close255:hover,.sd-password-dialog-close:hover{background:#fee2e2!important}
+.school-modal-shell255>header,.school-modal-shell255>section>header{padding-left:58px!important}
+.sd-password-dialog{position:fixed!important;inset:0!important;z-index:11000!important;display:flex!important;align-items:center!important;justify-content:center!important;padding:12px!important;background:#081b3680!important}
+.sd-password-dialog>section{position:relative!important;width:min(480px,100%)!important;max-height:calc(100dvh - 24px)!important;overflow:auto!important;background:#fff!important;border-radius:18px!important;padding:16px!important;box-shadow:0 22px 70px #10264048!important}
+.sd-password-dialog-head{position:relative;min-height:42px;padding:3px 2px 9px 55px;border-bottom:1px solid #e2e8f0;margin-bottom:8px}
+.sd-password-dialog-head h2{font-size:19px!important;margin:0}
+.sd-password-dialog .sd-password-card{max-width:none!important;margin:0!important;padding:10px 4px!important;border:0!important;box-shadow:none!important}
+.sd-password-dialog .sd-password-form{gap:10px!important}
+.sd-password-dialog .sd-password-field{padding-top:7px!important;padding-bottom:6px!important}
+.sd-password-dialog .sd-strength,.sd-password-dialog .sd-note{padding:10px!important}
+.school-sort255{cursor:pointer;user-select:none}
+.school-sort255:focus-visible{outline:2px solid #1368a8;outline-offset:2px}
+.school-sort255 .school-sort-arrow255{color:#1166a5;margin-inline-start:5px;font-weight:800}
+.school-books-quick{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 14px}
+.school-books-quick button{min-height:42px}
+.n255-page{max-width:1180px;margin:0 auto;padding:8px 12px 28px}
+.n255-head{display:flex;justify-content:space-between;gap:15px;align-items:center;flex-wrap:wrap}
+.n255-head h2{margin:0;color:#173c62}
+.n255-head p{margin:5px 0;color:#52657a}
+.n255-metrics{display:flex;flex-wrap:wrap;gap:9px;margin:12px 0}
+.n255-metrics b{background:#eef6fd;color:#174f76;border:1px solid #d4e5f2;border-radius:11px;padding:8px 12px}
+.n255-filters,.n255-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
+.n255-filters label,.n255-grid label,.n255-dialog form>label{display:grid;gap:5px;color:#29445d;font-weight:650}
+.n255-filters input,.n255-filters select,.n255-dialog input,.n255-dialog select,.n255-dialog textarea{width:100%;min-height:43px;border:1px solid #c6d5e1;border-radius:10px;background:#fff;padding:8px 10px;color:#15354f}
+.n255-dialog textarea{min-height:90px;resize:vertical}
+.n255-list{display:grid;gap:10px;margin-top:16px}
+.n255-card{display:flex;justify-content:space-between;gap:14px;align-items:flex-start;background:#fff;border:1px solid #dbe6ed;border-radius:13px;padding:14px}
+.n255-card h3{margin:4px 0;color:#153a5b}
+.n255-card p{margin:5px 0;white-space:pre-wrap}
+.n255-card small{color:#526b80}
+.n255-actions{display:flex;flex-wrap:wrap;gap:6px}
+.n255-actions button,.n255-pagination button{border:1px solid #c5d8e5;border-radius:9px;background:#f5fafe;color:#175078;padding:8px 10px;cursor:pointer}
+.n255-pagination{display:flex;align-items:center;justify-content:center;gap:12px;margin-top:14px}
+.n255-dialog{position:fixed!important;inset:0!important;z-index:11000!important;display:flex!important;align-items:center!important;justify-content:center!important;padding:12px!important;background:#081b3680!important}
+.n255-dialog>section{position:relative;width:min(680px,100%);max-height:calc(100dvh - 24px);overflow:auto;border-radius:18px;background:#fff;padding:18px}
+.n255-dialog header{position:relative;min-height:42px;padding-left:50px}
+.n255-dialog header h2{margin:0}
+.n255-dialog form{display:grid;gap:12px}
+#n255Error{color:#b91c1c;min-height:1.4em}
+@media(max-width:650px){.n255-filters,.n255-grid{grid-template-columns:1fr}.n255-card{display:block}.n255-actions{margin-top:10px}.sd-password-dialog>section{width:min(440px,100%)}}

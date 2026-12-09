@@ -1,0 +1,24 @@
+{
+  "proposalOnly": true,
+  "activated": false,
+  "applicationTree": "d9da2691122fcefb5a8e9dafde837ab5e7097308",
+  "sourceCommit": "fdaf6e01b7d7bd7e4ce510f18c2fa95863582d78",
+  "buildRun": 47484651908,
+  "originalHarnessFiles": {
+    "LazyWorkspaceActivity.cs": "cf1a5363d50f23fd4f379cf877e34c11890745eb1288e6cbfa6cd4e6ad652afb",
+    "fixture.js": "60bf5018e24194e1a45770b402b4382511652ffd3935420462e89b4cef264924"
+  },
+  "proposedHarnessFiles": {
+    "LazyWorkspaceActivity.cs": "255c94df50a89d28b1a80a8332c68df61978413719e7a3d848c4895049c2dbad",
+    "fixture.js": "e5aa5eb4aed109586862dd7d2a28d008ef182cea5a8720230432bb1e73ba273d"
+  },
+  "patchSha256": "6c98824f4b2ce4b7774e13732591e171326c562f29e5287b8d02c615d593bdad",
+  "nativeVerificationBodyUnchanged": true,
+  "nativeCompleteMediaScans": 2,
+  "evalTimeoutSeconds": 180,
+  "overallDeadlineMinutes": 25,
+  "productionAppFilesChanged": false,
+  "applicationApkBuiltOrChanged": false,
+  "csharpCompiled": false,
+  "androidDevicePassed": false
+}

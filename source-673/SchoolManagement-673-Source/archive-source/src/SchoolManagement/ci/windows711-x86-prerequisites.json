@@ -1,0 +1,30 @@
+[
+  {
+    "Name": "postgresql-18.6.tar.bz2",
+    "Url": "https://ftp.postgresql.org/pub/source/v18.6/postgresql-18.6.tar.bz2",
+    "Hash": "555610c24d53e4316da5b7d3fc25c279d96856d5e0e23ee308c328c5fa881d9f"
+  },
+  {
+    "Name": "node-v22.23.5-win-x86.zip",
+    "Url": "https://nodejs.org/dist/v22.23.5/node-v22.23.5-win-x86.zip",
+    "Hash": "9c01245683c87e3f81eedfbad82c1665611749627cd1b0b5a42921db9361b4a6"
+  },
+  {
+    "Name": "WebView2.exe",
+    "Url": "https://msedge.sf.dl.delivery.mp.microsoft.com/filestreamingservice/files/253641de-db40-46be-a703-395e0f9b7271/MicrosoftEdgeWebView2RuntimeInstallerX86.exe",
+    "Hash": "316965c12d39ebac80976c460c3573a8eea734b3d91fed861b69991a5c15c9e7",
+    "Signer": "O=Microsoft Corporation"
+  },
+  {
+    "Name": "vc_redist.x86.exe",
+    "Url": "https://download.visualstudio.microsoft.com/download/pr/78d061c5-9ef3-42ab-98ed-3309d1095dc4/7B0117E6E20E9E349029C000A8A2715A52CF37C15B6BB697B2908E8BC7066CDF/VC_redist.x86.exe",
+    "Hash": "7b0117e6e20e9e349029c000a8a2715a52cf37c15b6bb697b2908e8bc7066cdf",
+    "Signer": "O=Microsoft Corporation"
+  },
+  {
+    "Name": "tailscale-setup-1.104.2-x86.msi",
+    "Url": "https://pkgs.tailscale.com/stable/tailscale-setup-1.104.2-x86.msi",
+    "Hash": "a48dc6bdf6cddbd1df23371bd549eede510cf601f278287681fd1d0475b1cde4",
+    "Signer": "(^|, )O=Tailscale Inc\\.(,|$)"
+  }
+]

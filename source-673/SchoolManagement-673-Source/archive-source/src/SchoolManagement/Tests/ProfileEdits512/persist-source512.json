@@ -1,0 +1,83 @@
+{
+  "syntheticHarness": true,
+  "origin": "Resources/Raw/index.html",
+  "indexSha256": "6fae7eecd1d7db3a5b5ecaad22b991cee2b0c611bc27da93fa929bc2c46bfda6",
+  "selection": "Exact last function definition; only profile-edit persistence, audit and display helpers; no embedded data or credentials.",
+  "functions": [
+    {
+      "name": "schoolV8Now",
+      "sha256": "e4963f528165fe4fb3996dc21afec878462bad360913df50d5f3d1931b741574",
+      "source": "function schoolV8Now(){return new Date().toISOString();}"
+    },
+    {
+      "name": "schoolV8Array",
+      "sha256": "87c267b90f1d01bfbe221bce1d851969cb3eaee3742ce9fc48c8d7d7c805bdf5",
+      "source": "function schoolV8Array(name){if(!Array.isArray(db[name]))db[name]=[];return db[name];}"
+    },
+    {
+      "name": "schoolV8NextId",
+      "sha256": "e0b463d95caabfc203a2af2df114f0aa836d680a15dca1d54e2e70611d3004fc",
+      "source": "function schoolV8NextId(rows){return window.SchoolRecordIds302.next(rows||[])}"
+    },
+    {
+      "name": "schoolV8UserName",
+      "sha256": "3b47c0cd91089c451d78795bf0cb9a2737a62917d3851c77c5ee6aee9192cf68",
+      "source": "function schoolV8UserName(user){return String(user&&user.name||user&&user.fullName||user&&user.username||'مستخدم');}"
+    },
+    {
+      "name": "schoolV8Role",
+      "sha256": "a9533d075f46dd7e004b8e0dd23e69d485a6a25c777a1f7984aba2be1e494def",
+      "source": "function schoolV8Role(role){\n  var key=schoolV8Norm(role).replace(/ /g,'');\n  var map={\n    'مدير':'admin','مديرالنظام':'admin','اداره':'manager','ادارهالمدرسه':'manager','manager':'manager','admin':'admin',\n    'معلم':'teacher','مدرس':'teacher','teacher':'teacher','رئيسفصل':'classHead','ريسفصل':'classHead','رييسفصل':'classHead','classhead':'classHead',\n    'وليامر':'parent','وليالأمر':'parent','parent':'parent','guardian':'parent','طالب':'student','student':'student',\n    'محاسب':'accountant','accountant':'accountant','موظف':'employee','employee':'employee','principal':'manager'\n  };\n  return map[key]||String(role||'employee');\n}"
+    },
+    {
+      "name": "schoolV8RoleLabel",
+      "sha256": "1880e78c7ddea0a44b36ebc52444d0b5e94da3cfe5be143eef477d817b379a26",
+      "source": "function schoolV8RoleLabel(role){\n  var r=schoolV8Role(role);return({admin:'مدير النظام',manager:'مدير المدرسة',teacher:'معلم',classHead:'رئيس فصل',parent:'ولي أمر',student:'طالب',accountant:'محاسب',employee:'موظف'})[r]||r;\n}"
+    },
+    {
+      "name": "schoolV8Toast",
+      "sha256": "5b753b639ae7b65500ac73781deca0b346ea252e96a7fd66c09ecb093be5f890",
+      "source": "function schoolV8Toast(message){if(typeof schoolV6Toast==='function')return schoolV6Toast(message);if(typeof toast==='function')return toast(message);}"
+    },
+    {
+      "name": "schoolV8SetText",
+      "sha256": "95ccc7a9a3713e83e0d273372047fe6554de4f439b64964f0efaf6d476a25b23",
+      "source": "function schoolV8SetText(node,value){var text=String(value==null?'':value);if(node&&node.textContent!==text)node.textContent=text;}"
+    },
+    {
+      "name": "schoolV8ApplyBrand",
+      "sha256": "c0766ce4d13e9c4df20ef8e4a47b63d66bcaebf884194715b01e420482da4e59",
+      "source": "function schoolV8ApplyBrand(){\n  if(!db||!db.settings)return;var profile=db.settings.schoolProfile||{},school=profile.name||db.settings.schoolName||'نظام إدارة المدارس',year=typeof activeYear==='function'?activeYear():null,title=SCHOOL_V8_PRODUCT_NAME+' v'+SCHOOL_V8_VERSION;\n  if(document.title!==title)document.title=title;\n  schoolV8SetText(document.getElementById('schoolNameLogin'),SCHOOL_V8_PRODUCT_NAME);\n  schoolV8SetText(document.querySelector('#loginView .login-card>p'),profile.configured?school+' — '+(profile.addressDetails||profile.village||''):'سجّل الدخول ثم أكمل تهيئة المدرسة من حساب المدير.');\n  schoolV8SetText(document.getElementById('drawerSchool'),SCHOOL_V8_PRODUCT_NAME);\n  schoolV8SetText(document.getElementById('headerContext'),[school,year&&year.name,currentUser&&schoolV8UserName(currentUser)].filter(Boolean).join(' • '));\n  var drawerHead=document.querySelector('.drawer-head');if(drawerHead&&!drawerHead.querySelector('.sv8-school-context'))drawerHead.insertAdjacentHTML('beforeend','<div class=\"sv8-school-context\" style=\"margin-top:7px;font-size:9px;line-height:1.5;opacity:.82\"></div>');\n  schoolV8SetText(drawerHead&&drawerHead.querySelector('.sv8-school-context'),school);\n}"
+    },
+    {
+      "name": "schoolV8Audit",
+      "sha256": "9d9a9da5b0be565cf6c7ce256a3c425504a045ac59b22c496f8f2e08a81a77e8",
+      "source": "function schoolV8Audit(action,details,entityType,entityId){\n  var user=currentUser||null,row={id:schoolV8NextId(schoolV8Array('v6AuditLog')),action:String(action||''),details:String(details||''),entityType:entityType||'',entityId:entityId||'',userId:user&&user.id||null,username:user&&user.username||'system',userName:user?schoolV8UserName(user):'النظام',userRole:user?schoolV8RoleLabel(user.role):'النظام',createdAt:schoolV8Now()};\n  schoolV8Array('v6AuditLog').unshift(row);if(db.v6AuditLog.length>5000)db.v6AuditLog.length=5000;\n  if(Array.isArray(db.audit)){db.audit.unshift({id:row.id,time:row.createdAt,user:row.userName+' ('+row.username+')',action:row.action+(row.details?' — '+row.details:'')});if(db.audit.length>3000)db.audit.length=3000;}\n  return row;\n}"
+    },
+    {
+      "name": "schoolV8Persist",
+      "sha256": "5ddfc7ff2221cb9d00d864ca3f6a7799b23e92987414a579cf41f21b27f472c7",
+      "source": "function schoolV8Persist(reason,options){\n  options=options||{};\n  try{\n    window.SchoolStudentConsistency?.reconcile(db);\n    if(reason&&!options.auditAlready)schoolV8Audit(reason,options.details||'',options.entityType||'',options.entityId||'');\n    if(reason&&/(ترقي|نقل|تغيير الصف)/.test(reason)&&typeof schoolV6CaptureClassChanges==='function')try{schoolV6CaptureClassChanges();}catch(_){}\n    window.SchoolLocalValidation512?.beforeWrite(db);\n    if(window.__schoolNativeHost===true&&typeof window.v139NativeSaveDatabase403==='function'){if(window.v139NativeSaveDatabase403(db)===false)throw Error('تعذر تجهيز الحفظ المحلي.');}else localStorage.setItem(DB_KEY,JSON.stringify(db));\n    try{if(typeof refreshHeader==='function')refreshHeader();}catch(_){}\n    schoolV8ApplyBrand();\n    if(!window.SchoolAutoSync&&!options.skipSync&&currentUser&&db.settings&&db.settings.syncV6&&db.settings.syncV6.enabled&&db.settings.syncV6.autoAfterSave&&db.settings.syncV6.endpoint&&schoolV8Can('sync')){\n      clearTimeout(schoolV8SearchTimers.autoSync);schoolV8SearchTimers.autoSync=setTimeout(function(){schoolV8SyncNow('push',true);},1700);\n    }\n    window.SchoolSaveFeedback?.saved(reason);return true;\n  }catch(error){schoolV8Toast('فشل حفظ البيانات: '+(error&&error.message||error));return false;}\n}"
+    },
+    {
+      "name": "schoolV9ScopedDb",
+      "sha256": "8ac6c7839ea0b9eb7fb8ae7973314e2e5ebb79d6e17b88dbc0073deb4852b5ce",
+      "source": "function schoolV9ScopedDb(){try{return window.db||db||null;}catch(_){return null;}}"
+    },
+    {
+      "name": "schoolV9RestoreDb",
+      "sha256": "d2f53d41f0a9eddeaefe48c9dcbd176891481686b1c67024ec7a00fb5527738c",
+      "source": "function schoolV9RestoreDb(raw){\n var oldUsageDatabase413=schoolV9ScopedDb();\n var checkpoints=window.SchoolLocalCheckpoint403;\n if(checkpoints?.isCheckpoint(raw)){\n  checkpoints.restore(schoolV9ScopedDb(),raw);\n  if(!checkpoints.isPersistence(raw)){schoolV9License=schoolV9ReadLicense();return;}\n  // Failure is rare: recreate the root only here, as the original rollback did.\n  // This also invalidates any staged native packet that still owns the old root.\n  raw=JSON.stringify(schoolV9ScopedDb());\n }\n try{var parsed=JSON.parse(raw||'null'),restored=typeof normalize==='function'?normalize(parsed):parsed;window.db=restored;try{db=restored;}catch(_){}window.SchoolOperationUsage413?.carry(oldUsageDatabase413,restored);schoolV9License=schoolV9ReadLicense();}catch(_){}\n}"
+    },
+    {
+      "name": "schoolV9Persist",
+      "sha256": "754e069c0fba610bfc8e79aab63098c4a7b0e7b02a88611777605160e440f3b8",
+      "source": "function schoolV9Persist(reason,options){\n options=options||{};var context403=this,args403=arguments,database=schoolV9ScopedDb(),checkpoints=window.SchoolLocalCheckpoint403;\n var usage413=window.SchoolOperationUsage413,proposal413=usage413?.plan(database,reason,options),info=proposal413?(proposal413.count?{action:proposal413.action,signature:'manual-added-413'}:null):schoolV9OperationInfo(reason,options);\n var shared=checkpoints?.current(database),scoped=!shared&&window.__schoolNativeHost===true&&schoolV9BasePersist?.scopedCheckpoint403===true&&typeof window.SchoolStudentConsistency?.checkpoint403==='function'&&typeof checkpoints?.capturePersistence==='function'&&!/(ترقي|نقل|تغيير الصف)/.test(String(reason||''));\n var before=shared||(scoped?checkpoints.capturePersistence(database,window.SchoolStudentConsistency.checkpoint403()):JSON.stringify(database||{}));\n function persist403(){\n  var now=Date.now(),duplicate=!proposal413&&!!(info&&info.signature===schoolV9LastOperationSignature&&now-schoolV9LastOperationAt<1400);\n  if(info){var status=schoolV9LicenseStatus(),needed=proposal413?proposal413.count:1;\n   if(proposal413?!usage413.canAdd(status,needed):!status.canCreate){usage413?.refuse(database,proposal413);schoolV9RestoreDb(before);schoolV9ShowExpiredSoon();schoolV9Toast('لم تُحفظ الإضافات الجديدة: تحتاج '+needed+' عملية، والمتبقي '+Math.max(0,status.remaining)+'. الاستيراد والعرض والنسخ لا تستهلك عمليات.');return false;}\n   if(!duplicate){if(proposal413)for(var record413 of proposal413.records)schoolV9IncrementSharedUsage({action:info.action,signature:record413.path+'|'+record413.id},status);else schoolV9IncrementSharedUsage(info,status);}\n  }\n  var result=true;try{result=schoolV9BasePersist?schoolV9BasePersist.apply(context403,args403):true;}catch(error){schoolV9RestoreDb(before);throw error;}\n  if(result===false){schoolV9RestoreDb(before);return result;}\n  if(proposal413)usage413.accept(database,proposal413);\n  if(info&&!duplicate){schoolV9LastOperationSignature=info.signature;schoolV9LastOperationAt=now;schoolV9WriteLicense();if(!schoolV9LicenseStatus().canCreate)schoolV9ShowExpiredSoon();}return result;\n }\n return scoped?checkpoints.run(database,before,persist403):persist403();\n}"
+    },
+    {
+      "name": "schoolV8Norm",
+      "sha256": "679f0a0d191108b303961495cc89b8b276dbfff3f3f6ffd793f2e7db5d7984af",
+      "source": "function schoolV8Norm(value){\n  return String(value==null?'':value).trim().toLowerCase().normalize('NFKD')\n    .replace(/[\\u064B-\\u065F\\u0670]/g,'').replace(/[إأآٱ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه')\n    .replace(/[^\\p{L}\\p{N}]+/gu,' ').replace(/\\s+/g,' ').trim();\n}"
+    }
+  ]
+}

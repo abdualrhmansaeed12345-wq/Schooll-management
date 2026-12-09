@@ -1,0 +1,106 @@
+/* Requested parent/teacher, touch, billing and verification refinements. */
+html,body{overscroll-behavior-y:contain;-webkit-overflow-scrolling:touch;scroll-behavior:smooth}
+body,#app,#content,#schoolPortal,#schoolPortal .sp-main,.sw-page,.erp-page{touch-action:pan-x pan-y pinch-zoom;-webkit-overflow-scrolling:touch}
+button,a,label,summary,input,select,textarea{touch-action:manipulation}
+.sp-children,.sp-table-wrap,.sg-scroll,.sd-tabs,.erp-books-tabs{touch-action:pan-x pan-y;-webkit-overflow-scrolling:touch;scrollbar-width:thin}
+.sp-main{overflow:visible!important}
+.sp-child-balance{display:block!important;margin-top:5px!important;color:#a95713!important;font-weight:700!important;white-space:nowrap}
+.sp-child.is-active .sp-child-balance{color:#ffd483!important}
+
+/* Home cards are folded on first render and expand with one tap. */
+.sp-card.sp-collapsible{padding:0;overflow:hidden;transition:box-shadow .18s ease,border-color .18s ease}
+.sp-card.sp-collapsible>.sp-card-head{margin:0;padding:17px 18px;min-height:68px;cursor:pointer;user-select:none}
+.sp-card.sp-collapsible>.sp-card-head h2{margin:0}
+.sp-card-toggle{width:42px!important;min-width:42px!important;height:42px!important;min-height:42px!important;border:0!important;border-radius:50%!important;background:#f4f8fe!important;color:#557493!important;display:grid!important;place-items:center!important;margin:0!important;padding:0!important}
+.sp-card-toggle .sp-icon{width:21px;height:21px;transition:transform .18s ease}
+.sp-card.sp-collapsible:not(.is-collapsed) .sp-card-toggle .sp-icon{transform:rotate(180deg)}
+.sp-card-content{padding:0 18px 18px}
+.sp-card.sp-collapsible.is-collapsed .sp-card-content{display:none}
+.sp-card.sp-collapsible:not(.is-collapsed){border-color:#afd9dc;box-shadow:0 7px 24px #0b617116}
+
+/* Month-by-month grade presentation. */
+.sp-months{display:grid;gap:14px}
+.sp-month-group{border:1px solid #d8e5f5;border-radius:18px;background:#fff;overflow:hidden}
+.sp-month-group>summary{list-style:none;display:flex;align-items:center;gap:12px;padding:15px 16px;cursor:pointer;background:linear-gradient(100deg,#fbfdff,#f5f1ff);min-height:68px}
+.sp-month-group>summary::-webkit-details-marker{display:none}
+.sp-month-group>summary strong{flex:1;font-size:16px}
+.sp-month-total{direction:ltr;font-weight:800;color:#6f38c5;background:#f3eaff;padding:6px 10px;border-radius:999px;white-space:nowrap}
+.sp-month-summary{margin:14px 14px 10px;padding:15px 17px;border-radius:15px;background:#eaf7fa;color:#0b6c78;display:grid;grid-template-columns:1fr auto;align-items:center;gap:2px 12px}
+.sp-month-summary small,.sp-month-summary span{font-size:12px}.sp-month-summary b{font-size:25px;direction:ltr}.sp-month-summary span{grid-column:1/-1;color:#64818b}
+.sp-month-group>.sp-table-wrap{margin:0 14px 14px}
+
+/* Parent invoice cards and print action. */
+.sp-invoices{display:grid;gap:15px}
+.sp-invoice-card{border:1px solid #dce7f4;border-radius:17px;background:#fff;overflow:hidden;box-shadow:0 2px 10px #153e790b}
+.sp-invoice-card>header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:15px 16px;background:#f8fbff;border-bottom:1px solid #e7eef7}
+.sp-invoice-card>header small{display:block;color:var(--sp-muted)}.sp-invoice-card>header h3{font-size:18px;margin:2px 0 0}
+.sp-invoice-meta{display:flex;gap:9px 18px;flex-wrap:wrap;padding:12px 16px;color:#637596;font-size:12px}
+.sp-finance-lines{list-style:none;margin:0;padding:0 16px 12px;display:grid;gap:7px}
+.sp-finance-lines li{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 11px;border:1px solid #edf1f7;border-radius:11px;background:#fff}
+.sp-finance-lines li small{display:block;color:var(--sp-muted)}
+.sp-invoice-card>footer{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) auto;align-items:center;gap:9px;padding:13px 16px;background:#fbfcfe;border-top:1px solid #e7eef7;font-size:12px}
+.sp-invoice-card>footer span b{display:block;font-size:15px}.sp-invoice-remaining b{color:#c44b36}.sp-invoice-card>footer .sp-secondary{margin:0;white-space:nowrap;width:auto}
+
+/* Books/stores tabbed report. */
+.erp-books-tabs{display:flex;gap:8px;overflow-x:auto;margin:12px 0 16px;padding:5px;background:#edf4f8;border-radius:14px}
+.erp-books-tabs button{border:0;border-radius:11px;background:transparent;padding:10px 15px;white-space:nowrap;min-height:43px}
+.erp-books-tabs button.is-active{background:#fff;color:#096f82;box-shadow:0 2px 8px #123c5a17;font-weight:700}
+.erp-books-actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.erp-books-actions button{min-height:58px;border-radius:13px;border:1px solid #d5e3ec;background:#fff;color:#153e5d}
+.erp-focus-row{outline:3px solid #31a4b5;outline-offset:-3px}
+
+/* Optional operator-assisted phone verification. */
+.sv-phone-verify{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin:7px 0 3px;padding:8px;border:1px dashed #b7cedd;border-radius:10px;background:#f7fbfd}
+.sv-phone-verify button{min-height:36px!important;padding:6px 10px!important;border:1px solid #b8d6df!important;border-radius:9px!important;background:#fff!important;color:#0c7080!important}
+.sv-phone-verify input{width:120px!important;min-height:38px!important;height:38px!important;margin:0!important;direction:ltr;text-align:center;letter-spacing:3px}
+.sv-phone-status{font-size:11px;color:#60798a;flex:1 1 100%}.sv-phone-status.ok{color:#087c55;font-weight:700}
+
+@media(max-width:700px){
+  html,body{scroll-behavior:auto}
+  .sp-main{padding:16px 10px 128px}
+  .sp-card.sp-collapsible>.sp-card-head{padding:14px;min-height:64px}
+  .sp-card-content{padding:0 13px 14px}
+  .sp-card-toggle{width:38px!important;min-width:38px!important;height:38px!important;min-height:38px!important}
+  .sp-child{min-width:215px;padding:13px}.sp-child .sp-avatar{width:54px;height:54px}
+  .sp-invoice-card>footer{grid-template-columns:repeat(3,minmax(0,1fr))}.sp-invoice-card>footer .sp-secondary{grid-column:1/-1;width:100%}
+  .erp-books-actions{grid-template-columns:1fr 1fr}
+  .sp-table{min-width:560px}
+}
+@media(max-width:390px){.sp-child{min-width:205px}.sp-month-group>summary{padding:12px 10px;gap:8px}.sp-month-total{font-size:12px}.erp-books-actions{grid-template-columns:1fr}}
+@media print{.sp-card-toggle,.sv-phone-verify,.erp-books-tabs{display:none!important}.sp-card-content{display:block!important;padding:0!important}.sp-card.sp-collapsible{padding:15px!important}.sp-invoice-card{break-inside:avoid}}
+
+/* Keep the parent data-change request label visible in the fixed mobile bar. */
+#schoolPortal[data-role="parent"] .sp-nav [data-sp="request"] small{display:block!important;white-space:normal!important;overflow:visible!important;text-overflow:clip!important;line-height:1.12!important}
+@media(max-width:700px){
+  #schoolPortal[data-role="parent"] .sp-nav{align-items:stretch}
+  #schoolPortal[data-role="parent"] .sp-nav button{min-height:72px!important;padding:6px 1px!important;overflow:visible!important}
+  #schoolPortal[data-role="parent"] .sp-nav small{min-height:23px;display:flex!important;align-items:flex-start;justify-content:center;text-align:center;line-height:1.15!important;font-size:9px!important}
+  #schoolPortal[data-role="parent"] .sp-nav [data-sp="request"] small{min-height:31px;font-size:8px!important}
+}
+
+/* Global touch scrolling: start a vertical drag from any visible element. */
+html body,
+html body #shellView,
+html body #content,
+html body #schoolPortal,
+html body #shellView *:not(.sp-table-wrap):not(.sg-scroll):not(.table-wrap):not(.erp-books-tabs):not(.sp-children) {
+  touch-action: pan-x pan-y pinch-zoom !important;
+}
+html body :is(.sp-table-wrap,.sg-scroll,.table-wrap,.erp-books-tabs,.sp-children),
+html body :is(.sp-table-wrap,.sg-scroll,.table-wrap,.erp-books-tabs,.sp-children) * {
+  touch-action: pan-x pan-y pinch-zoom !important;
+  -webkit-overflow-scrolling: touch;
+}
+html body #v12TopTabs,
+html body #v12TopTabs button,
+html body .sp-nav,
+html body .sp-nav button {
+  touch-action: pan-x pan-y pinch-zoom !important;
+}
+
+/* Books and stores start with a deliberate, empty query state. */
+.erp-books-query{border:1px solid #cde7e8!important;background:linear-gradient(135deg,#f8fffe,#eff8fb)!important}.erp-books-query>header{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:13px}.erp-books-query>header small{display:block;color:#087f87;font-size:11px;font-weight:800}.erp-books-query>header h3{margin:2px 0 4px;color:#173f5f}.erp-books-query>header p{margin:0;color:#607c8d;font-size:12px;line-height:1.65}.erp-books-query>header>span{display:grid;place-items:center;flex:none;width:42px;height:42px;border-radius:14px;background:#dff4f2;color:#087f87;font-size:26px}.erp-books-query-actions{margin:13px 0 0}.erp-books-query-actions button:first-child{background:#087f87!important;color:#fff!important;border-color:#087f87!important}.erp-books-empty{text-align:center;padding:42px 18px!important;border:1px dashed #b9d9dc!important;background:#fbffff!important}.erp-books-empty>span{display:grid;place-items:center;width:58px;height:58px;margin:0 auto 10px;border-radius:19px;background:#e6f6f5;color:#07838a;font-size:30px}.erp-books-empty h3{margin:0;color:#183f5a}.erp-books-empty p{max-width:430px;margin:7px auto 0;color:#688293;line-height:1.7}.erp-books-selected{margin:0 0 12px;padding:9px 12px;border-radius:11px;background:#edf8f8;color:#167479;font-size:12px;font-weight:700}
+.erp-page-error{position:sticky;top:8px;z-index:30;border:1px solid #ef9ca8!important;box-shadow:0 8px 22px #7d142426;font-weight:800;line-height:1.7}.erp-policy-settings{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;background:#f7fbfd!important}.erp-policy-settings>section{padding:15px;border:1px solid #d8e7ed;border-radius:15px;background:#fff}.erp-policy-settings h3{color:#123f61}.erp-policy-settings .cfg-check{display:flex!important;grid-template-columns:22px 1fr;align-items:start;gap:9px;padding:9px 0;border-bottom:1px solid #edf2f5;color:#31536b}.erp-policy-settings>button{grid-column:1/-1}.erp-policy-settings .cfg-grid{grid-template-columns:1fr!important}
+@media(max-width:900px){.erp-policy-settings{grid-template-columns:1fr 1fr}.erp-policy-settings>section:last-of-type{grid-column:1/-1}}
+@media(max-width:600px){.erp-policy-settings{grid-template-columns:1fr}.erp-policy-settings>section:last-of-type{grid-column:auto}}
+@media(max-width:600px){.erp-books-query{padding:14px!important}.erp-books-query>header>span{width:37px;height:37px;font-size:23px}.erp-books-query-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}.erp-books-query-actions button{width:100%;margin:0!important}.erp-books-empty{padding:31px 14px!important}}

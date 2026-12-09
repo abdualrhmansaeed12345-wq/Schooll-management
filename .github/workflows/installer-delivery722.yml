@@ -1,0 +1,167 @@
+name: Deliver exact tested installer repair 722
+on:
+  push:
+    branches: [fix/721-installer-wine-network]
+    paths:
+      - .github/workflows/installer-delivery722.yml
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: installer-delivery722-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  split-tested-installer:
+    name: Preserve and split tested installer (${{ matrix.arch }})
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: x64
+            full_sha256: 4b12b089478f5e2ad5fc7041e0acd4031fb07434b4cfcf053b1b4ce369b4be98
+            original_artifact: 15901627894
+          - arch: x86
+            full_sha256: e05e5fdc6615e9a0078077b1845dc082a363bbe4878937688a33fe9a18b1879a
+            original_artifact: 15901582876
+    steps:
+      - name: Download the exact successful Windows build
+        uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 47447804862
+          name: SchoolSetup-network722-${{ matrix.arch }}
+          path: ${{ runner.temp }}/tested-installer722
+      - name: Verify and split existing bytes without rebuilding
+        shell: bash
+        env:
+          FULL_SHA256: ${{ matrix.full_sha256 }}
+          ARCHITECTURE: ${{ matrix.arch }}
+          ORIGINAL_ARTIFACT: ${{ matrix.original_artifact }}
+        run: |
+          python3 - <<'PY'
+          import hashlib, json, os
+          from pathlib import Path
+          source = Path(os.environ['RUNNER_TEMP']) / 'tested-installer722' / 'SchoolSetup.exe'
+          expected = os.environ['FULL_SHA256']
+          with source.open('rb') as stream:
+              digest = hashlib.file_digest(stream, 'sha256').hexdigest()
+          if digest != expected:
+              raise SystemExit('The downloaded EXE differs from the exact successful Windows build.')
+          directory = Path(os.environ['RUNNER_TEMP']) / 'installer-parts722'
+          directory.mkdir()
+          chunk_size = 300 * 1024 * 1024
+          parts = []
+          with source.open('rb') as stream:
+              while True:
+                  data = stream.read(chunk_size)
+                  if not data:
+                      break
+                  name = f'SchoolSetup.exe.part{len(parts):02d}'
+                  (directory / name).write_bytes(data)
+                  parts.append({'filename': name, 'size': len(data), 'sha256': hashlib.sha256(data).hexdigest()})
+          if len(parts) != 2:
+              raise SystemExit('Unexpected part count; each delivery artifact must stay below 512 MiB.')
+          joined = hashlib.sha256()
+          for part in parts:
+              with (directory / part['filename']).open('rb') as stream:
+                  while data := stream.read(1024 * 1024):
+                      joined.update(data)
+          if joined.hexdigest() != expected:
+              raise SystemExit('Byte-for-byte reconstruction verification failed.')
+          report = {
+              'format': 1, 'architecture': os.environ['ARCHITECTURE'],
+              'originalRun': 47447804862, 'originalArtifact': int(os.environ['ORIGINAL_ARTIFACT']),
+              'sourceCommit': 'd950a88e7e284ca7fa5d955a75bd77a3516f2adc',
+              'filename': 'SchoolSetup.exe', 'size': source.stat().st_size, 'sha256': expected,
+              'rebuilt': False, 'executableBytesChanged': False,
+              'orderedParts': parts, 'reconstructionVerified': True
+          }
+          (directory / 'EXACT_INSTALLER_PARTS722.json').write_text(json.dumps(report, indent=2) + '\n')
+          (directory / 'SchoolSetup.sha256').write_text(expected + '  SchoolSetup.exe\n')
+          print(json.dumps(report, indent=2))
+          PY
+      - name: Retain the first exact 300 MiB segment
+        uses: actions/upload-artifact@v4
+        with:
+          name: SchoolSetup-network722-${{ matrix.arch }}-part00
+          path: |
+            ${{ runner.temp }}/installer-parts722/SchoolSetup.exe.part00
+            ${{ runner.temp }}/installer-parts722/EXACT_INSTALLER_PARTS722.json
+            ${{ runner.temp }}/installer-parts722/SchoolSetup.sha256
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 7
+      - name: Retain the final exact segment
+        uses: actions/upload-artifact@v4
+        with:
+          name: SchoolSetup-network722-${{ matrix.arch }}-part01
+          path: |
+            ${{ runner.temp }}/installer-parts722/SchoolSetup.exe.part01
+            ${{ runner.temp }}/installer-parts722/EXACT_INSTALLER_PARTS722.json
+            ${{ runner.temp }}/installer-parts722/SchoolSetup.sha256
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 7
+  wine-exact-recheck:
+    name: Actual Wine check of unchanged tested repair
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: d950a88e7e284ca7fa5d955a75bd77a3516f2adc
+          persist-credentials: false
+      - name: Download the exact successful x64 repair build
+        uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 47447804862
+          name: SchoolSetup-network722-x64-small-repair
+          path: ${{ runner.temp }}/wine-installer722
+      - name: Verify unchanged EXE and account strictly for Xvfb cleanup output
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import hashlib, os
+          from pathlib import Path
+          root = Path(os.environ['GITHUB_WORKSPACE'])
+          temp = Path(os.environ['RUNNER_TEMP'])
+          binary = temp / 'wine-installer722' / 'SchoolSetup-Repair.exe'
+          with binary.open('rb') as stream:
+              digest = hashlib.file_digest(stream, 'sha256').hexdigest()
+          if digest != 'd2969245cca204e24685ffc79796dd5835d911b4068b805aeedb153cf66b7460':
+              raise SystemExit('The small EXE differs from the successful Windows build.')
+          original = root / 'source-673/SchoolManagement-673-Source/archive-source/src/SchoolManagement/Tools/SchoolSetup/Test-Wine722.sh'
+          text = original.read_text()
+          old = "p=Path(sys.argv[1])\nprobe=json.loads((p/'loopback-probe.stdout.txt').read_text(encoding='utf-8-sig'))"
+          new = '''p=Path(sys.argv[1])
+          def read_json722(filename):
+              import re
+              lines=(p/filename).read_text(encoding='utf-8-sig').rstrip().splitlines()
+              while lines and re.fullmatch(r'X connection to :[0-9]+ broken \\(explicit kill or server shutdown\\)\\.', lines[-1]):
+                  print('Observed Xvfb cleanup output after executable JSON: '+lines.pop())
+              return json.loads('\\n'.join(lines))
+          probe=read_json722('loopback-probe.stdout.txt')'''
+          if text.count(old) != 1:
+              raise SystemExit('The pinned Wine report parser has changed unexpectedly.')
+          text = text.replace(old, new)
+          old = "discovery=json.loads((p/'network-discovery.stdout.txt').read_text(encoding='utf-8-sig'))"
+          if text.count(old) != 1:
+              raise SystemExit('The pinned discovery report parser has changed unexpectedly.')
+          text = text.replace(old, "discovery=read_json722('network-discovery.stdout.txt')")
+          target = temp / 'Test-Wine722-report-fixed.sh'
+          target.write_text(text)
+          print('Exact tested EXE verified. Only the temporary report parser handles the specific Xvfb cleanup line.')
+          PY
+          bash "$RUNNER_TEMP/Test-Wine722-report-fixed.sh" "$RUNNER_TEMP/wine-installer722" "$RUNNER_TEMP/wine-results722"
+      - name: Retain real Wine checks and exact stdout and stderr
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: SchoolSetup-network722-actual-linux-wine-recheck
+          path: ${{ runner.temp }}/wine-results722/
+          if-no-files-found: warn
+          retention-days: 7

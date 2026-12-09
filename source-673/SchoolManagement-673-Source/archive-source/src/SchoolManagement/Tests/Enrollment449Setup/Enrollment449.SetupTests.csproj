@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <OutputType>Exe</OutputType><ImplicitUsings>enable</ImplicitUsings><Nullable>enable</Nullable>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="Program.cs" />
+    <Compile Include="../../Tools/SchoolSetup/Provisioning449.cs" Link="Provisioning449.cs" />
+    <Compile Include="../../Tools/SchoolSetup/SetupInput.cs" Link="SetupInput.cs" />
+    <Compile Include="../../Tools/SchoolSetup/InstallationLocation453.cs" Link="InstallationLocation453.cs" />
+    <Compile Include="../../SchoolRouteAttestation449.cs" Link="SchoolRouteAttestation449.cs" />
+    <Compile Include="$(FixtureRoot)/Authority.g.cs" Link="SchoolDirectoryAuthority449.cs" />
+  </ItemGroup>
+</Project>

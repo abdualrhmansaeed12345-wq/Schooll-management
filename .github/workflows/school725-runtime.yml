@@ -1,0 +1,70 @@
+name: Verify reviewed record runtime in Android WebView and Chromium
+on:
+  push:
+    branches: ['ci/725-runtime-*']
+  workflow_dispatch:
+  workflow_call:
+permissions:
+  contents: read
+concurrency:
+  group: school725-runtime-${{ github.ref }}
+  cancel-in-progress: true
+env:
+  DOTNET_CLI_TELEMETRY_OPTOUT: '1'
+  DOTNET_SKIP_FIRST_TIME_EXPERIENCE: '1'
+  DOTNET_CLI_WORKLOAD_UPDATE_NOTIFY_DISABLE: 'true'
+jobs:
+  android_records:
+    name: Real Android WebView, native SQLite, Worker and process-cold reopen
+    runs-on: ubuntu-24.04
+    timeout-minutes: 85
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with: {persist-credentials: false}
+      - name: Require the reviewed committed source tree and original application identity
+        run: python3 .github/school725/verify_inputs.py --github-env
+      - name: Check evidence polling preserves missing files and real read failures
+        run: python3 .github/school725/test_runtime_reader725.py
+      - name: Reserve emulator and synthetic database space while retaining the SDK
+        run: bash .github/school723/prepare-runner-disk.sh android 24
+      - uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3 # v4
+        with: {distribution: temurin, java-version: '21'}
+      - uses: actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9 # v4
+        with: {dotnet-version: '10.0.400'}
+        env:
+          # Keep this gate's exact SDK isolated from preinstalled newer patches.
+          DOTNET_INSTALL_DIR: ${{ runner.temp }}/school725-runtime-dotnet
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with: {node-version: '22'}
+      - name: Build the isolated QA application from exact production sources and assets
+        run: python3 .github/school725/build-runtime725.py
+      - name: Enable hardware acceleration on the disposable runner
+        run: |
+          test -e /dev/kvm
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-school725-kvm.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Run real native page reads, Worker saves and preserved-data cold restart
+        uses: ReactiveCircus/android-emulator-runner@324029e2f414c084d8b15ba075288885e74aef9c # v2.34.0
+        with:
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          cores: 2
+          ram-size: 3072M
+          disk-size: 8192M
+          disable-animations: true
+          emulator-boot-timeout: 600
+          emulator-options: -no-metrics -no-snapshot -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none -camera-front none
+          # Prior evidence reached final native verification at 1466 s after
+          # seeding 579 MiB and committing/reopening both real Worker packets.
+          script: bash .github/school725/run-runtime-observed732.sh
+      - name: Retain exact QA APK, warm/cold native proofs and failure diagnostics
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: School725-Android-runtime-${{ github.run_id }}
+          path: ${{ runner.temp }}/school725-runtime/android/
+          if-no-files-found: error
+          retention-days: 3
+          compression-level: 1

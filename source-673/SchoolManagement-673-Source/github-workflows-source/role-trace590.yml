@@ -1,0 +1,21 @@
+name: Trace browser role changes during ordinary saves
+on:
+  push:
+    branches: [fix/590-uniform-policy-registration-parity]
+    paths: ['.github/workflows/role-trace590.yml']
+jobs:
+  trace:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          python3 - <<'PY'
+          import re,pathlib
+          lines=pathlib.Path('archive-source/src/SchoolManagement/Resources/Raw/index.html').read_text().splitlines()
+          for a,b in [(850,900),(2960,3000),(4945,4985),(5100,5135),(6250,6305),(6350,6395),(7080,7120),(9030,9115)]:
+              print('RANGE',a,b)
+              for i in range(a-1,b):print(i+1,lines[i][:1400])
+          for i,s in enumerate(lines,1):
+              if re.search(r'normalizeUserLinks\(|schoolV8Normalize|setAllPermissions\(|normalizeAdmins\(|v112AdminNormalized|saveDb\s*=|function\s+schoolV8Role\(',s):
+                  print('CALL',i,s[:1200])
+          PY

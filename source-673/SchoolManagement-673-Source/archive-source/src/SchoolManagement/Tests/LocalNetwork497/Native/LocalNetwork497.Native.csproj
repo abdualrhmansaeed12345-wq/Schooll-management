@@ -1,0 +1,8 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType><TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings><Nullable>enable</Nullable>
+    <DefineConstants>$(DefineConstants);HOTSPOT497_TEST</DefineConstants>
+  </PropertyGroup>
+  <ItemGroup><Compile Include="../../../Platforms/Android/SchoolLocalHotspot497.cs" Link="ActualHotspotLifecycle497.cs" /></ItemGroup>
+</Project>

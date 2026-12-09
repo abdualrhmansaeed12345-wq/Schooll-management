@@ -1,0 +1,37 @@
+/* Screen-only containment; printed documents retain their physical page dimensions. */
+@media screen{
+html body,html body #content,html body #shellView,html body #schoolPortal,html body #schoolPortal .sp-main,html body #shellView *:not(canvas):not(input[type=range]):not([data-custom-gesture]){touch-action:pan-x pan-y pinch-zoom!important}
+html body .school-native-pan,html body .school-native-pan *:not(canvas):not(input[type=range]){touch-action:pan-x pan-y pinch-zoom!important}
+html body .school-native-pan{display:block!important;min-width:0!important;max-width:100%!important;overflow-x:auto!important;overflow-y:auto!important;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;overscroll-behavior-y:auto!important;scrollbar-gutter:auto!important;scrollbar-width:thin;scroll-padding:6px;box-sizing:border-box}
+html body .school-native-pan>table{margin-top:0;max-width:none!important}
+html body .school-table-scroll{width:100%;margin:8px 0}
+html body .school-native-pan:focus-visible{outline:2px solid #188795;outline-offset:2px}
+}
+@media screen and (max-width:1049px){
+html,html body{width:100%!important;min-width:0!important;max-width:100%!important;overflow-x:clip!important;overscroll-behavior-y:auto!important}
+html body #shellView,html body #app,html body #schoolPortal{width:100%!important;max-width:100%!important;min-width:0!important;margin-inline:0!important;box-sizing:border-box}
+html body #content,html body .sp-main{width:100%!important;max-width:100%!important;min-width:0!important;overflow-x:clip!important;overflow-y:visible!important;box-sizing:border-box;scrollbar-gutter:auto!important}
+html body #content :is(section,article,form,fieldset,nav,.cfg-grid,.v60-grid,.form-grid,.sw-grid,.v12-form,.fc-body):not(.sl-page):not(.ct-paper):not(.school-wallet-card){min-width:0;max-width:100%;box-sizing:border-box}
+html body :is(.sw-dialog,.v56-modal,.tw-modal,.tdp-modal,.repair-modal,.modal-mask,.sv6-modal-mask,.v11-picker-mask,.v12-picker-mask,.v132-search-mask){max-width:100dvw!important;min-width:0!important;box-sizing:border-box;padding:6px!important;max-height:var(--school-view-height,100dvh)!important;overscroll-behavior-y:contain}
+html body :is(.sw-dialog,.v56-modal,.tw-modal,.tdp-modal,.repair-modal,.modal-mask,.sv6-modal-mask)>:is(section,.modal,.sv6-modal){min-width:0!important;width:min(100%,900px)!important;max-width:calc(100dvw - 12px)!important;max-height:calc(var(--school-view-height,100dvh) - 12px)!important;overflow:auto!important;overscroll-behavior-y:contain!important;box-sizing:border-box;margin-inline:auto!important;scrollbar-gutter:auto!important}
+html body :is(.cfg-grid,.v60-grid,.form-grid,.v12-form)>*,html body label{min-width:0;box-sizing:border-box}
+html body :is(.sw-toolbar,.v12-actions,.sf-voucher-actions,.page-actions,.fc-top-actions,.v56-section-head){flex-wrap:wrap!important;gap:7px}
+html body :is(.fc-tabs,.sd-tabs,.se-nav,.wf-tabs){display:flex!important;flex-wrap:wrap!important;overflow:visible!important;white-space:normal!important;max-width:100%;gap:6px}
+html body :is(.fc-tabs,.sd-tabs,.se-nav,.wf-tabs)>button{min-width:0!important;max-width:100%!important;white-space:normal!important;flex:0 1 auto}
+html body input:not([type=checkbox]):not([type=radio]):not([type=range]),html body select,html body textarea{max-width:100%;box-sizing:border-box}
+html body.school-keyboard-open :is(#v12TopTabs,.sp-nav){display:none!important}
+html body:has(.v56-modal:not([hidden]),.tw-modal:not([hidden]),.tdp-modal:not([hidden]),.repair-modal:not([hidden])) :is(#v12TopTabs,.sp-nav){display:none!important}
+}
+@media screen and (max-width:600px){
+html body .school-native-pan{border-radius:10px}
+html body .school-native-pan>table{min-width:540px}
+html body :is(.v56-form-grid,.sv8-form-grid,.v12-form,.erp-policy-settings){grid-template-columns:minmax(0,1fr)!important}
+html body :is(.v56-form-grid,.sv8-form-grid,.v12-form)>.wide{grid-column:1/-1!important}
+}
+@media print{.school-native-pan,.school-table-scroll{overflow:visible!important;max-width:none!important;max-height:none!important;scrollbar-gutter:auto!important}.school-native-pan>table{min-width:0!important}}
+/* Reserve scrolling space for the fixed bottom navigation on phones. */
+@media screen and (max-width:1049px){
+html,body{scroll-padding-bottom:132px!important;scroll-padding-top:90px!important}
+body #content,body #schoolPortal .sp-main{padding-bottom:calc(132px + env(safe-area-inset-bottom,0px))!important}
+body button,body input,body select,body textarea,body summary{scroll-margin-top:90px;scroll-margin-bottom:132px}
+}

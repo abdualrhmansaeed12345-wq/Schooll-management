@@ -1,0 +1,74 @@
+name: Installer hardening syntax and fail-closed tests
+on:
+  push:
+    branches: [fix/563-installer-sync-release-audit]
+    paths:
+      - archive-source/src/SchoolManagement/Tools/SchoolSetup/Build-Setup.ps1
+      - archive-source/src/SchoolManagement/Tools/SchoolSetup/Build-SetupRepair.ps1
+      - .github/workflows/setup-hardening-tests.yml
+  workflow_dispatch:
+permissions: {contents: read}
+jobs:
+  verify:
+    runs-on: windows-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - name: Parse BOTH updated PowerShell build scripts
+        shell: pwsh
+        run: |
+          foreach($file in @('Build-Setup.ps1','Build-SetupRepair.ps1')){
+            $path=Join-Path 'archive-source/src/SchoolManagement/Tools/SchoolSetup' $file
+            $tokens=$null;$errors=$null
+            $ast=[System.Management.Automation.Language.Parser]::ParseFile((Resolve-Path $path),[ref]$tokens,[ref]$errors)
+            if($errors.Count -gt 0){$errors|Out-String|Write-Host;throw ('PowerShell syntax failure: '+$file)}
+            Write-Host ('POWERSHELL_PARSE_OK '+$file)
+          }
+      - name: Validate fail-closed delivery ordering
+        shell: pwsh
+        run: |
+          foreach($name in @('Build-Setup.ps1','Build-SetupRepair.ps1')){
+            $code=Get-Content -LiteralPath (Join-Path 'archive-source/src/SchoolManagement/Tools/SchoolSetup' $name) -Raw
+            foreach($needle in @('--verify-self-payload','--extract-test','--verify-package','Move-Item -LiteralPath $candidate')){
+              if(!$code.Contains($needle)){throw ('Missing validated delivery gate in '+$name+': '+$needle)}
+            }
+            $a=$code.IndexOf('--verify-self-payload');$b=$code.IndexOf('--extract-test')
+            $c=$code.LastIndexOf('Move-Item -LiteralPath $candidate')
+            if($a -ge $b -or $b -ge $c){throw ('Unsafe delivery order: '+$name)}
+            Write-Host ('DELIVERY_GATES_PRESENT '+$name)
+          }
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      - name: Compile original wizard from editable source
+        shell: pwsh
+        run: |
+          dotnet publish archive-source/src/SchoolManagement/Tools/SchoolSetup/SchoolSetup.csproj -c Release -r win-x64 --self-contained true -p:SetupPayload= -o setup-test
+          if($LASTEXITCODE -ne 0){throw 'Installer wizard compile failed'}
+      - name: Reject unpackaged executable, do not install school
+        shell: pwsh
+        run: |
+          & "$PWD/setup-test/SchoolSetup.exe" --verify-self-payload
+          if($LASTEXITCODE -eq 0){throw 'Critical: incomplete setup falsely accepted as full package'}
+          Write-Host 'UNPACKAGED_INSTALLER_REJECTED_OK'
+      - name: Test artificial damaged ZIP local header detection
+        shell: pwsh
+        run: |
+          @'
+          import zipfile,hashlib,io
+          from pathlib import Path
+          p=Path('synthetic.zip')
+          with zipfile.ZipFile(p,'w',compression=zipfile.ZIP_DEFLATED) as z:
+              z.writestr('hello.txt',b'hello from synthetic fixture')
+          good=p.read_bytes()
+          with zipfile.ZipFile(io.BytesIO(good)) as z:
+              assert z.read('hello.txt')==b'hello from synthetic fixture'
+          bad=bytearray(good)
+          assert bad[:4]==b'PK\x03\x04'
+          bad[0:4]=b'BAD!'
+          try:
+              with zipfile.ZipFile(io.BytesIO(bad)) as z:z.read('hello.txt')
+          except (zipfile.BadZipFile,RuntimeError) as exc:
+              print('DAMAGED_LOCAL_HEADER_REJECTED',type(exc).__name__)
+          else:raise AssertionError('Local header corruption went undetected')
+          '@ | python -

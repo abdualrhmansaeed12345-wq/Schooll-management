@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk">
+<PropertyGroup><OutputType>Exe</OutputType><TargetFramework>net10.0-windows</TargetFramework><UseWindowsForms>true</UseWindowsForms><ImplicitUsings>enable</ImplicitUsings><Nullable>enable</Nullable><EnableDefaultCompileItems>false</EnableDefaultCompileItems><AssemblyName>SchoolSetup.InstallerQA490</AssemblyName><RootNamespace>SchoolSetup</RootNamespace><StartupObject>InstallerQa490.RollbackProgram</StartupObject><SelfContained>false</SelfContained><RuntimeIdentifier>win-x64</RuntimeIdentifier></PropertyGroup>
+<ItemGroup><Compile Include="RollbackProgram.cs"/><Compile Include="../../../Tools/SchoolSetup/*.cs" Link="ActualSetup/%(Filename)%(Extension)"/><Compile Include="../../../SchoolDirectoryAuthority449.cs" Link="ActualSetup/SchoolDirectoryAuthority449.cs"/><Compile Include="../../../SchoolInstallationProof476.cs" Link="ActualSetup/SchoolInstallationProof476.cs"/><Compile Include="../../../SchoolHostAuthorization476.cs" Link="ActualSetup/SchoolHostAuthorization476.cs"/><Compile Include="../../../SchoolDeviceGrant476.cs" Link="ActualSetup/SchoolDeviceGrant476.cs"/><Compile Include="../../../SchoolAppApproval481.cs" Link="ActualSetup/SchoolAppApproval481.cs"/><Compile Include="../../../SchoolRouteAttestation449.cs" Link="ActualSetup/SchoolRouteAttestation449.cs"/></ItemGroup>
+<ItemGroup><PackageReference Include="System.ServiceProcess.ServiceController" Version="10.0.0"/></ItemGroup>
+  <ItemGroup>
+    <Compile Include="../../../SchoolHostRoute492.cs" Link="SchoolHostRoute492.cs" />
+    <Compile Include="../../../SchoolHostRouteAuthorization492.cs" Link="SchoolHostRouteAuthorization492.cs" />
+  </ItemGroup>
+</Project>

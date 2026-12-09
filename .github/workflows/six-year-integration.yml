@@ -1,0 +1,54 @@
+name: Verify six-year school integration tools
+on:
+  push:
+    branches: [feature/six-year-school-verification]
+    paths: ['.github/workflows/six-year-integration.yml']
+permissions:
+  contents: read
+env:
+  APP: source-673/SchoolManagement-673-Source/archive-source/src/SchoolManagement
+jobs:
+  browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - name: Prepare Chromium headless shell for local WebView-content acceptance
+        run: |
+          export PLAYWRIGHT_BROWSERS_PATH="$RUNNER_TEMP/browser"
+          npx --yes playwright@1.55.1 install chromium-headless-shell
+          root="$(find "$PLAYWRIGHT_BROWSERS_PATH" -type f -name headless_shell -printf '%h\n' | head -1)"
+          test -n "$root"
+          "$root/headless_shell" --version
+          tar -C "$root" -czf "$RUNNER_TEMP/chromium-headless.tar.gz" .
+      - uses: actions/upload-artifact@v4
+        with:
+          name: six-year-ui-test-runtime
+          path: ${{ runner.temp }}/chromium-headless.tar.gz
+          retention-days: 2
+  sync:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_DB: schoolqa
+          POSTGRES_USER: qa
+          POSTGRES_PASSWORD: ci_ephemeral_only
+        ports: ['5432:5432']
+        options: --health-cmd pg_isready --health-interval 5s --health-timeout 3s --health-retries 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      - name: Compile actual Linux sync server
+        run: |
+          dotnet publish "$APP/ServerV2/SchoolManagement.SyncApi/SchoolManagement.SyncApi.csproj" -r linux-x64 -c Release --self-contained true -o "$RUNNER_TEMP/publish"
+          cd "$RUNNER_TEMP/publish"
+          zip -qr "$RUNNER_TEMP/SchoolManagement.SyncApi-718-linux-x64-QA.zip" .
+      - uses: actions/upload-artifact@v4
+        with:
+          name: six-year-sync-linux
+          path: ${{ runner.temp }}/SchoolManagement.SyncApi-718-linux-x64-QA.zip
+          retention-days: 5

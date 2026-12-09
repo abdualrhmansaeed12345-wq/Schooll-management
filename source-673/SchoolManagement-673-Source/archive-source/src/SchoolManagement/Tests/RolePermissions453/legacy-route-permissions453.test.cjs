@@ -1,0 +1,23 @@
+'use strict';
+const fs=require('node:fs'),p=require('node:path'),vm=require('node:vm'),test=require('node:test'),assert=require('node:assert/strict');
+const root=process.env.SCHOOL_SOURCE453||'D:/SchoolManagement_435_Full_Source',html=fs.readFileSync(process.env.SCHOOL_LEGACY_INDEX453||p.join(root,'Resources/Raw/index.html'),'utf8');
+const marker="function can(module,action='view',u=currentUser)",at=html.indexOf(marker);assert(at>=0);assert.equal(html.indexOf(marker,at+1),-1);
+const oneLine=token=>{const pos=html.lastIndexOf(token,at);assert(pos>=0,token);return html.slice(pos,html.indexOf('\n',pos)).trim();};
+const helpers=['function norm(','function roleOf(','function isAdmin('].map(oneLine).join('\n'),body=html.slice(at,html.indexOf('\n',at)).trim();
+const core=require(p.join(root,'Resources/Raw/erp-core.js')),scope=require(p.join(root,'Resources/Raw/role-permissions292-core.js'));
+function setup(role='controller',userPatch={},dbPatch={}){const db={settings:{academicYearId:'QA-YEAR'},v12:{roleTemplates250:[]},...dbPatch},actor={id:'QA-ACTOR',role,active:true,...userPatch};const context={db,currentUser:actor,SchoolErpCore:core,SchoolRolePermissions292Core:scope};context.window=context;vm.createContext(context);vm.runInContext(helpers+'\n'+body+'\nthis.check453=can;',context);return {db,actor,can:(m,a='view')=>context.check453(m,a,actor)};}
+for(const role of ['controller','viceprincipal','employee'])for(const action of ['view','add'])test(role+' can open own attendance through the canonical projected permissions: '+action,()=>{const h=setup(role),before=JSON.stringify(h.db);assert.equal(h.can('staffAttendance',action),true);assert.equal(JSON.stringify(h.db),before);});
+for(const action of ['view','add','edit'])test('vice principal transport '+action+' uses canonical authority without global templates',()=>assert.equal(setup('viceprincipal').can('transport',action),true));
+for(const role of ['controller','accountant','cashier'])test(role+' does not inherit an unrelated transport grant',()=>assert.equal(setup(role,{v12Permissions:{transport:{view:true}}}).can('transport'),false));
+test('default transport deletion stays denied',()=>assert.equal(setup('viceprincipal').can('transport','delete'),false));
+test('canonical explicit view denial blocks attendance actions despite legacy allowance',()=>assert.equal(setup('employee',{officePermissions:{attendance:{view:false,add:true}},v12Permissions:{staffAttendance:{add:true}}}).can('staffAttendance','add'),false));
+test('canonical explicit add denial survives a projected role',()=>assert.equal(setup('controller',{officePermissions:{attendance:{view:true,add:false}}}).can('staffAttendance','add'),false));
+test('stored custom role can open attendance without acquiring transport',()=>{const h=setup('qa-custom');h.db.v12.roleTemplates250.push({id:'qa-custom',active:true,permissions:{attendance:{view:true,add:true}}});assert.equal(h.can('staffAttendance','add'),true);assert.equal(h.can('transport'),false);});
+test('inactive stored role cannot fall back to old permission copies',()=>{const h=setup('controller',{v12Permissions:{staffAttendance:{add:true}}});h.db.v12.roleTemplates250.push({id:'controller',active:false,permissions:{attendance:{view:true,add:true}}});assert.equal(h.can('staffAttendance','add'),false);});
+test('missing legacy template map denies without throwing',()=>assert.equal(setup('teacher').can('grades'),false));
+test('missing v12 projection denies without throwing',()=>assert.equal(setup('teacher',{}, {v12:undefined}).can('grades'),false));
+test('legacy user-specific non-office permissions remain honored',()=>assert.equal(setup('teacher',{v12Permissions:{grades:{view:true}}}).can('grades'),true));
+test('legacy role-based non-office permissions remain honored',()=>assert.equal(setup('teacher',{}, {v12:{roleTemplates:{teacher:{grades:{view:true}}}}}).can('grades'),true));
+for(const patch of [{active:false},{disabled:true},{deletedAt:'2026-01-01'},{accountStatus:'disabled'},{accountStatus:'deleted'},{roleTemplateActive:false},{blockedUntil:'2099-01-01T00:00:00Z'}])test('inactive legacy administrator does not bypass denial: '+JSON.stringify(patch),()=>assert.equal(setup('admin',patch).can('settings','edit'),false));
+test('active administrator keeps legacy settings authority',()=>assert.equal(setup('admin').can('settings','edit'),true));
+test('expired block does not permanently disable attendance',()=>assert.equal(setup('employee',{blockedUntil:'2000-01-01T00:00:00Z'}).can('staffAttendance','add'),true));

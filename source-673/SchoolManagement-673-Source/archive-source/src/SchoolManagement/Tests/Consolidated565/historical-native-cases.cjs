@@ -1,0 +1,10 @@
+'use strict';
+const fs=require('node:fs'),assert=require('node:assert/strict'),F=require('../Regression452/HistoricalBackend/fixtures.cjs');
+const B=require('../../Resources/Raw/local-business-rules512.js');
+const before=F.base();before.students[0].studentNo='HIST-LEGACY565';
+const request=F.request(before,{commandId:'HIST452-ACADEMIC565-NATIVE'});
+request.sheets[0].students[0].number='ACAD:000125';request.sheets[0].students[1].number='ACAD:000126';
+const valid=F.H.prepare(before,before.users[0],request).after,good=F.input(before,valid);
+const forged=structuredClone(valid);forged.students[1].studentNo='000125';forged.v12.operationLedger.at(-1).request.sheets[0].students[1].number='ACAD:000125';const bad=F.input(before,forged);
+assert.equal(B.check(good).ok,true);assert.throws(()=>B.check(bad),/رقم السجل الأكاديمي مرتبط باسم طالب مختلف/);
+fs.writeFileSync(process.argv[2],JSON.stringify({syntheticOnly:true,cases:[{name:'distinct-academic-records',accepted:true,input:good},{name:'reject-duplicate-academic-record',accepted:false,input:bad}]}));

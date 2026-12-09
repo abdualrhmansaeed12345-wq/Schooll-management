@@ -1,0 +1,48 @@
+name: QA 582 archived-class family registration
+on:
+  push:
+    branches: [fix/582-parent-historical-registration]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: parent-registration582
+  cancel-in-progress: true
+jobs:
+  registration:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Generate exact local rule bundle and test family submission and approval
+        working-directory: archive-source/src/SchoolManagement
+        run: |
+          set -euo pipefail
+          node Tools/LocalValidation512/generate.cjs
+          node Tools/LocalValidation512/generate.cjs --check
+          node --check Resources/Raw/online-registration-core.js
+          node --test Tests/Update582/parent-history.test.cjs Tests/RegistrationSync510/registration.test.cjs Tests/RegistrationSync510/retry.test.cjs Tests/RegistrationSync510/rollback.test.cjs Tests/RegistrationDiscount511/discount.test.cjs Tests/RegistrationApproval521/approval.test.cjs Tests/EnrollmentSync477/queue-contract.test.cjs
+      - name: Prepare previously verified real historical import approval cases
+        working-directory: archive-source/src/SchoolManagement
+        run: |
+          node Tests/Update568/registration-after-import.cjs "$RUNNER_TEMP/registration582.json"
+          node Tools/Release535/wire_cases535.cjs "$PWD" "$RUNNER_TEMP/registration582.json"
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      - name: Build and run isolated PostgreSQL HTTP regressions
+        working-directory: archive-source/src/SchoolManagement
+        run: |
+          set -euo pipefail
+          dotnet publish ServerV2/SchoolManagement.SyncApi/SchoolManagement.SyncApi.csproj -c Release -r linux-x64 --self-contained true -p:IncludeHostedProvisioning489=true -o "$RUNNER_TEMP/sync582"
+          mkdir -p "$RUNNER_TEMP/http582"
+          python3 Tools/Historical566/http566.py --pg-bin "$(pg_config --bindir)" --pg-lib "$(pg_config --libdir)" --server "$RUNNER_TEMP/sync582/SchoolManagement.SyncApi" --source "$PWD/ServerV2/SchoolManagement.SyncApi" --cases "$RUNNER_TEMP/registration582.json" --output "$RUNNER_TEMP/http582"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: registration582-http-evidence
+          path: ${{ runner.temp }}/http582/*.json
+          if-no-files-found: ignore

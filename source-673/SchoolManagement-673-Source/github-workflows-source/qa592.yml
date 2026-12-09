@@ -1,0 +1,33 @@
+name: 592 detailed student and school financial report verification
+on:
+  push:
+    branches: [fix/592-detailed-student-profit-reports]
+    paths: ['.github/workflows/qa592.yml','archive-source/src/SchoolManagement/Tests/Update592/**','archive-source/src/SchoolManagement/Resources/Raw/accounting-v56-core.js','archive-source/src/SchoolManagement/Resources/Raw/reports-center-v56.js','archive-source/src/SchoolManagement/Resources/Raw/reports-center292.js']
+permissions:
+  contents: write
+jobs:
+  report-tests:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Check syntax and regenerate shared rules
+        working-directory: archive-source/src/SchoolManagement
+        run: |
+          node --check Resources/Raw/accounting-v56-core.js
+          node --check Resources/Raw/reports-center-v56.js
+          node --check Resources/Raw/reports-center292.js
+          node Tools/LocalValidation512/generate.cjs
+          node Tools/LocalValidation512/generate.cjs --check
+      - name: Financial and previous regression tests
+        working-directory: archive-source/src/SchoolManagement
+        run: |
+          node --test Tests/Update592/*.test.cjs Tests/Finance524/accounting.test.cjs Tests/Finance524/withdrawal.test.cjs Tests/FinanceReview504/accounting.test.cjs Tests/FinanceReview504/ledger.test.cjs Tests/Update547/book-profit-proof547.test.cjs Tests/Update571/uniform-finance.test.cjs Tests/Update584/*.test.cjs Tests/Update587/*.test.cjs Tests/Update589/*.test.cjs Tests/Update590/*.test.cjs Tests/Update591/*.test.cjs Tests/LocalValidation512/*.test.cjs
+      - name: Store generated shared rules after passing
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add archive-source/src/SchoolManagement/Resources/Raw/local-business-rules512.js archive-source/src/SchoolManagement/Tools/LocalValidation512/sources512.json
+          git diff --cached --quiet || (git commit -m 'Regenerate 592 shared validation rules' && git push origin HEAD:fix/592-detailed-student-profit-reports)

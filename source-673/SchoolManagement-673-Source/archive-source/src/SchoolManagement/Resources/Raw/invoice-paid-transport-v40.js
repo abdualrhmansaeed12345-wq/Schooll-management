@@ -1,0 +1,76 @@
+(function(w,d){
+ 'use strict';
+ if(w.SchoolInvoicePaidTransportV40)return;
+ const E=()=>w.SchoolErp,C=()=>w.SchoolErpCore,F=()=>w.SchoolFinanceCore,D=()=>w.db,U=()=>w.currentUser,$=id=>d.getElementById(id),rows=k=>C()?.rows?.(D(),k)||[],same=(a,b)=>C()?.same?.(a,b)??String(a)===String(b),esc=x=>E().esc(x),num=x=>{const n=Number(x);return Number.isFinite(n)&&n>0?Math.round(n*100)/100:0;};
+ const today=()=>w.SchoolPortalCore?.today?.(D())||new Date().toISOString().slice(0,10);
+ const active=x=>!!x&&x.active!==false&&!x.cancelled&&x.status!=='cancelled'&&!x.deletedAt;
+ const accountOptions=type=>'<option value="">اختر '+(type==='cash'?'الصندوق النقدي':'الحساب البنكي')+'</option>'+rows('financialAccounts').filter(a=>active(a)&&a.type===type).map(a=>'<option value="'+esc(a.id)+'">'+esc(a.name||a.title||a.id)+'</option>').join('');
+ function total(form){const draft=E()?.invoiceDraftSummary?.(form||$('erpForm'));if(draft)return draft.net;let total=0;const cls=$('erpClass')?.value||'';d.querySelectorAll('[data-invoice-item]:checked').forEach(x=>{const [type,key]=String(x.value).split('|');if(type==='book'){const b=C().find(D(),'schoolBooks',key);total+=num(C().bookPrice(D(),b));}else if(type==='transport'){total+=num($('erpTransportFee')?.value);}else{const f=C().feeDefinition(D(),key,cls),entered=d.querySelector('[data-invoice-fee-amount][data-fee-key="'+String(key).replace(/"/g,'\\"')+'"]')?.value;total+=num(entered??f?.amount??0);}});const t=d.querySelector('[data-v40-transport]:checked');if(t&&!d.querySelector('[data-invoice-item][value="transport|transport"]:checked'))total+=num($('v40TransportFee')?.value);return Math.max(0,Math.round((total-num($('erpDiscount')?.value))*100)/100);}
+ function addTransport(form){
+  d.querySelector('#v39InvoiceSettlement')?.remove();d.querySelectorAll('#v39TransportButton,[data-v39-transport-select]').forEach(x=>x.remove());
+  if($('erpTransportEnabled')){
+   if(!$('v40TransportButton')&&!$('erpTransportEnabled').closest('[data-transport-compact502]')){const b=d.createElement('button');b.type='button';b.id='v40TransportButton';b.className='sw-primary';b.textContent='\u062a\u062d\u062f\u064a\u062f \u0631\u0633\u0648\u0645 \u0627\u0644\u0646\u0642\u0644';$('erpTransportEnabled').closest('section,.sw-card')?.prepend(b);b.onclick=()=>{$('erpTransportEnabled').checked=true;$('erpTransportEnabled').dispatchEvent(new Event('change',{bubbles:true}));$('erpTransportRoute')?.focus();};}
+   ['erpTransportFee','erpTransportRoute','erpTransportBus','erpTransportEnabled'].forEach(id=>$(id)?.addEventListener('input',updateSummary));
+   ['erpTransportFee','erpTransportRoute','erpTransportBus','erpTransportEnabled'].forEach(id=>$(id)?.addEventListener('change',()=>{d.querySelectorAll('#v39TransportButton,[data-v39-transport-select]').forEach(x=>x.remove());updateSummary();}));
+   return;
+  }
+  if($('v40TransportPanel'))return;
+  const host=$('erpInvoiceItems');if(!host)return;
+  const panel=d.createElement('section');panel.id='v40TransportPanel';panel.className='v40-invoice-card';
+  const routes=rows('routes').filter(active),buses=rows('buses').filter(active);
+  panel.innerHTML='<div class="v40-card-head"><div><h3>رسوم النقل</h3><p>حدد الرسوم ثم اختر المسار والحافلة لإضافتهما إلى إجمالي الفاتورة.</p></div><button type="button" id="v40TransportButton" class="sw-primary">تحديد رسوم النقل</button></div><label class="v40-check"><input type="checkbox" data-v40-transport value="transport"> إدراج بند رسوم النقل في الفاتورة</label><div class="v40-grid"><label>المسار<select id="v40TransportRoute"><option value="">اختر المسار</option>'+routes.map(r=>'<option value="'+esc(r.id)+'" data-fee="'+esc(r.fee??r.amount??r.monthlyFee??r.price??r.cost??0)+'">'+esc(r.name||r.title||r.id)+'</option>').join('')+'</select></label><label>الحافلة<select id="v40TransportBus"><option value="">اختر الحافلة</option>'+buses.map(b=>'<option value="'+esc(b.id)+'">'+esc(b.name||b.plate||b.number||b.id)+'</option>').join('')+'</select></label><label>رسوم المسار<input id="v40TransportFee" type="number" min="0" step="0.01" value="0" readonly></label></div>';
+  host.parentElement.insertBefore(panel,host);
+  const route=$('v40TransportRoute'),check=panel.querySelector('[data-v40-transport]'),fee=$('v40TransportFee');
+  const update=()=>{const opt=route?.selectedOptions?.[0];fee.value=opt?.dataset.fee||0;updateSummary();};
+  route.onchange=update;check.onchange=update;$('v40TransportButton').onclick=()=>{check.checked=true;update();route.focus();};
+ }
+ function addPayment(form){
+  if($('v40InvoicePayment'))return;
+  const card=d.createElement('section');card.id='v40InvoicePayment';card.className='v40-invoice-card';card.innerHTML='<div class="v40-card-head"><div><h3>المدفوع عند إنشاء الفاتورة</h3><p>اتركه صفرًا للفواتير الآجلة، أو وزّعه بين النقدي والبنكي. يمنع النظام تجاوز الإجمالي.</p></div></div><div class="v40-grid"><label>مدفوع نقدًا<input id="v40PaidCash" type="number" min="0" step="0.01" value="0"></label><label>الصندوق النقدي<select id="v40CashAccount">'+accountOptions('cash')+'</select></label><label>مدفوع بنكي<input id="v40PaidBank" type="number" min="0" step="0.01" value="0"></label><label>الحساب البنكي<select id="v40BankAccount">'+accountOptions('bank')+'</select></label></div><div class="v40-summary"><span>الإجمالي <b id="v40Total">0</b></span><span>المدفوع <b id="v40Paid">0</b></span><span>المتبقي <b id="v40Remaining">0</b></span></div><p id="v40PaymentError" class="v40-error"></p>';
+  const anchor=$('erpInvoiceItems');anchor?.parentElement.insertBefore(card,anchor);
+  ['v40PaidCash','v40PaidBank','erpDiscount'].forEach(id=>$(id)?.addEventListener('input',updateSummary));
+ }
+ function updateSummary(){const t=total(),cash=num($('v40PaidCash')?.value),bank=num($('v40PaidBank')?.value),paid=Math.round((cash+bank)*100)/100,rem=Math.max(0,Math.round((t-paid)*100)/100);if($('v40Total'))$('v40Total').textContent=t.toLocaleString('ar');if($('v40Paid'))$('v40Paid').textContent=paid.toLocaleString('ar');if($('v40Remaining'))$('v40Remaining').textContent=rem.toLocaleString('ar');if($('v40PaymentError'))$('v40PaymentError').textContent=paid>t+.001?'المبلغ المدفوع أكبر من إجمالي الفاتورة.':'';}
+ function buildRequest(old){
+  if(E()?.invoiceRequestFromForm&&$('erpTransportEnabled'))return E().invoiceRequestFromForm(old?.id||$('erpNumber').value);
+  const allowedBooks404=new Set((E().invoiceBookCatalog404?.(D(),$('erpClass').value,D().settings.academicYearId)?.books||[]).map(book=>String(book.id)));
+  const cls=$('erpClass').value,items=[],transportName='\u0631\u0633\u0648\u0645 \u0627\u0644\u0646\u0642\u0644',firstTerm='\u0627\u0644\u0641\u0635\u0644 \u0627\u0644\u0623\u0648\u0644';d.querySelectorAll('[data-invoice-item]:checked').forEach(x=>{const [type,key]=String(x.value).split('|');if(type==='book'){if(!allowedBooks404.has(String(key)))throw Error('تغيرت مواد الفصل أو كتبها؛ أعد اختيار بنود الفاتورة.');const b=C().find(D(),'schoolBooks',key);items.push({type:'book',bookId:key,warehouseId:$('erpWarehouse')?.value||'',quantity:1,unitPrice:C().bookPrice(D(),b)});}else if(type==='transport'){const route=$('erpTransportRoute')?.value,bus=$('erpTransportBus')?.value,fee=num($('erpTransportFee')?.value);if(!route||!bus||fee<=0)throw Error('\u062d\u062f\u062f \u0627\u0644\u0645\u0633\u0627\u0631 \u0648\u0627\u0644\u062d\u0627\u0641\u0644\u0629 \u0648\u0627\u0643\u062a\u0628 \u0631\u0633\u0648\u0645 \u0627\u0644\u0646\u0642\u0644 \u0642\u0628\u0644 \u0627\u0644\u062d\u0641\u0638.');const rr=C().find(D(),'routes',route);items.push({type:'fee',name:transportName,definitionName:rr?.name||transportName,isTransport:true,routeId:route,busId:bus,term:$('erpTerm')?.value||firstTerm,quantity:1,unitPrice:fee});}else{const f=C().feeDefinition(D(),key,cls),amount=num(d.querySelector('[data-invoice-fee-amount][data-fee-key="'+String(key).replace(/"/g,'\"')+'"]')?.value||f?.amount);items.push({type:'fee',feePlanId:key,name:f?.name||'',definitionName:f?.name||'',term:f?.term||$('erpTerm')?.value||firstTerm,quantity:1,unitPrice:amount});}});const transport=d.querySelector('[data-v40-transport]:checked');if(transport&&!d.querySelector('[data-invoice-item][value="transport|transport"]:checked')){const route=$('v40TransportRoute')?.value,bus=$('v40TransportBus')?.value,fee=num($('v40TransportFee')?.value);if(!route||!bus||fee<=0)throw Error('\u062d\u062f\u062f \u0627\u0644\u0645\u0633\u0627\u0631 \u0648\u0627\u0644\u062d\u0627\u0641\u0644\u0629 \u0648\u0631\u0633\u0648\u0645 \u0627\u0644\u0645\u0633\u0627\u0631 \u0642\u0628\u0644 \u0625\u062f\u0631\u0627\u062c \u0627\u0644\u0646\u0642\u0644.');const rr=C().find(D(),'routes',route);items.push({type:'fee',name:transportName,definitionName:rr?.name||transportName,isTransport:true,routeId:route,busId:bus,term:$('erpTerm')?.value||firstTerm,quantity:1,unitPrice:fee});}
+  if(!items.length)throw Error('\u062d\u062f\u062f \u0628\u0646\u062f \u0631\u0633\u0648\u0645 \u0648\u0627\u062d\u062f\u0627\u064b \u0639\u0644\u0649 \u0627\u0644\u0623\u0642\u0644.');return {id:old?.id||$('erpNumber').value,number:$('erpNumber').value,date:$('erpDate').value,dueDate:$('erpDue')?.value||$('erpDate').value,classId:cls,studentId:$('erpStudent').value,term:$('erpTerm')?.value||firstTerm,items,discount:$('erpDiscount')?.value||0};
+ } function postPayments(invoice,request){const cash=num($('v40PaidCash')?.value),bank=num($('v40PaidBank')?.value),paid=Math.round((cash+bank)*100)/100;if(paid>Number(invoice.total||0)+.001)throw Error('المبلغ المدفوع أكبر من إجمالي الفاتورة.');const parts=[['cash',cash,$('v40CashAccount')?.value,'ن'],['bank',bank,$('v40BankAccount')?.value,'ب']].filter(x=>x[1]>0);for(const [method,amount,accountId,suffix] of parts){const account=C().find(D(),'financialAccounts',accountId);if(!account||account.type!==method||account.active===false)throw Error('حدد حسابًا صالحًا لكل مبلغ مدفوع.');F().post(D(),U(),{id:'V40-'+Date.now().toString(36)+'-'+suffix,number:'ق-'+invoice.number+'-'+suffix,type:'receipt',method,accountId,invoiceId:invoice.id,studentId:invoice.studentId,reference:$(method==='bank'?'v40BankReference':'v40CashReference')?.value.trim()||'',amount,currency:invoice.currency||D().settings.baseCurrency||'YER',exchangeRate:1,date:request.date,category:'تحصيل فاتورة طالب',description:'دفعة عند إنشاء الفاتورة'});}invoice.paid=paid;invoice.paidCash=cash;invoice.paidBank=bank;invoice.remaining=Math.max(0,Math.round((Number(invoice.total||0)-paid)*100)/100);invoice.paymentStatus=invoice.remaining<=.001?'paid':paid>0?'partial':'credit';}
+ function bindSave403(form,id){
+  const database=D(),userId=String(U()?.id||'');let saving=false,pending=null;
+  form.addEventListener('submit',async ev=>{
+   ev.preventDefault();ev.stopImmediatePropagation();if(saving)return;saving=true;
+   const submit=ev.submitter||form.querySelector('[type="submit"]');if(submit)submit.disabled=true;
+   try{
+    if(D()!==database||String(U()?.id||'')!==userId)throw Error('تغيرت جلسة المستخدم؛ أعد فتح الفاتورة.');
+    if(w.__schoolNativeHost&&typeof w.SchoolOfflineData?.committed!=='function')throw Error('خدمة تأكيد الحفظ المحلي غير متاحة.');
+    const persist=()=>{if(typeof w.saveDb!=='function'||w.saveDb(id?'تعديل فاتورة طالب':'إصدار فاتورة طالب')===false)throw Error('تعذر حفظ الفاتورة على الجهاز.');};
+    if(!pending){
+     const old=id?C().find(database,'invoices',id):null,request=buildRequest(old),cash=num($('v40PaidCash')?.value),bank=num($('v40PaidBank')?.value);
+     if(cash>0&&!$('v40CashAccount')?.value)throw Error('اختر الصندوق النقدي.');if(bank>0&&!$('v40BankAccount')?.value)throw Error('اختر الحساب البنكي.');
+     const checkpoints=w.SchoolLocalCheckpoint403,snapshot=checkpoints?checkpoints.capture(database):JSON.stringify(database);
+     const commit=()=>{
+      const row=old?C().updateInvoice(database,U(),old.id,request):C().invoice(database,U(),request),line=row.items.find(x=>x.name==='رسوم النقل');
+      if(line){line.isTransport=true;line.routeId=request.items.find(x=>x.isTransport)?.routeId||line.routeId;line.busId=request.items.find(x=>x.isTransport)?.busId||line.busId;}
+      postPayments(row,request);persist();return row;
+     };
+     if(checkpoints)pending=checkpoints.run(database,snapshot,commit);
+     else try{pending=commit();}catch(error){Object.keys(database).forEach(k=>delete database[k]);Object.assign(database,JSON.parse(snapshot));throw error;}
+    }else persist();
+    // A timed-out ACK is not proof of a failed write. Keep the same invoice and
+    // vouchers in memory; a retry only persists them and never posts them again.
+    if(w.__schoolNativeHost){form.querySelectorAll('input,select,textarea').forEach(node=>node.disabled=true);await w.SchoolOfflineData.committed();}
+    if(D()!==database||String(U()?.id||'')!==userId)throw Error('تغيرت جلسة المستخدم بعد الحفظ؛ أعد فتح قائمة الفواتير.');
+    if(form.isConnected&&$('erpForm')===form){form.closest('#erpDialog')?.remove();w.SchoolErp.show('invoices');}if(submit?.dataset.savePrint==='1'){const idToPrint=pending.id;w.setTimeout(()=>{try{w.SchoolFinancePrint250?.invoice?.(idToPrint);}catch(error){w.toast?.(error.message);}},0);}w.toast?.('تم حفظ الفاتورة والإجمالي والمدفوع والمتبقي.');
+   }catch(error){
+    const message=(pending?'لم يتأكد الحفظ المحلي بعد؛ أعد الحفظ لتأكيد الفاتورة نفسها دون إنشاء دفعة أخرى. ':'')+error.message,err=form.isConnected?form.querySelector('#erpError'):null;
+    if(err){err.textContent=message;err.hidden=false;err.focus?.();}else w.toast?.(message);
+   }finally{saving=false;if(submit)submit.disabled=false;}
+  },true);
+ }
+ function installEditor(){const api=E();if(!api||typeof api.invoiceForm!=='function'||api.invoiceForm.__v40)return;const base=api.invoiceForm;api.invoiceForm=function(id=''){const result=base.apply(this,arguments);w.setTimeout(()=>{const form=$('erpForm');if(!form||form.dataset.v40Bound)return;form.dataset.v40Bound='1';addTransport(form);addPayment(form);updateSummary();bindSave403(form,id);},0);return result;};api.invoiceForm.__v40=true;}
+ installEditor();new MutationObserver(installEditor).observe(d.body,{childList:true});w.SchoolInvoicePaidTransportV40={total,updateSummary};
+ function transportCapacity330(){const routeId=$('erpTransportRoute')?.value||$('v40TransportRoute')?.value,busId=$('erpTransportBus')?.value||$('v40TransportBus')?.value,studentId=$('erpStudent')?.value,form=$('erpForm');if(!form||!routeId||!busId)return;const cap=w.SchoolTransportManagement292Core?.capacity?.(D(),{routeId,busId,yearId:D().settings?.academicYearId,excludeStudentId:studentId});if(!cap)return;let box=$('invoiceTransportCapacity330');if(!box){box=d.createElement('p');box.id='invoiceTransportCapacity330';box.setAttribute('role','alert');const host=$('erpTransportBus')?.closest('section')||$('v40TransportBus')?.closest('section')||form;host.appendChild(box);}box.className=cap.full?'school250-error':'sw-muted';box.textContent=cap.full?'الحافلة أو المسار مكتمل السعة ('+cap.used+'/'+cap.limit+'). اختر حافلة أو مسارًا آخر.':'المقاعد المتاحة: '+cap.available;}
+ d.addEventListener('change',e=>{if(['erpTransportRoute','erpTransportBus','erpTransportEnabled','erpStudent','v40TransportRoute','v40TransportBus'].includes(e.target.id))setTimeout(transportCapacity330,0);});
+ })(window,document);

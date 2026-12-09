@@ -1,0 +1,347 @@
+{
+  "release": 534,
+  "deletedFiles": [],
+  "originalFiles": 2575,
+  "files": [
+    {
+      "path": "CHANGELOG_AI.md",
+      "change": "modified"
+    },
+    {
+      "path": "DIAGNOSIS534_AR.md",
+      "change": "added"
+    },
+    {
+      "path": "Deployment/Hosted534/BRIDGE_RELOCATION_AR.md",
+      "change": "added"
+    },
+    {
+      "path": "Deployment/Hosted534/Hosted-Windows508.ps1",
+      "change": "added"
+    },
+    {
+      "path": "Deployment/Hosted534/MIGRATION_AR.md",
+      "change": "added"
+    },
+    {
+      "path": "Deployment/Hosted534/README_AR.md",
+      "change": "added"
+    },
+    {
+      "path": "Deployment/Hosted534/SchoolSync-Install.sh",
+      "change": "added"
+    },
+    {
+      "path": "Deployment/Hosted534/backup-ubuntu.sh",
+      "change": "added"
+    },
+    {
+      "path": "Deployment/Hosted534/bootstrap_secret508.py",
+      "change": "added"
+    },
+    {
+      "path": "Deployment/Hosted534/bridge_relocation508.py",
+      "change": "added"
+    },
+    {
+      "path": "Deployment/Hosted534/check-https.py",
+      "change": "added"
+    },
+    {
+      "path": "Deployment/Hosted534/configure-login-ubuntu.py",
+      "change": "added"
+    },
+    {
+      "path": "Deployment/Hosted534/container.py",
+      "change": "added"
+    },
+    {
+      "path": "Deployment/Hosted534/hosted-operator508.py",
+      "change": "added"
+    },
+    {
+      "path": "Deployment/Hosted534/hosted-windows508.py",
+      "change": "added"
+    },
+    {
+      "path": "Deployment/Hosted534/hosted_contract494.py",
+      "change": "added"
+    },
+    {
+      "path": "Deployment/Hosted534/install-ubuntu.sh",
+      "change": "added"
+    },
+    {
+      "path": "Deployment/Hosted534/issue-invite-ubuntu.sh",
+      "change": "added"
+    },
+    {
+      "path": "Deployment/Hosted534/legacy492-manifest.json",
+      "change": "added"
+    },
+    {
+      "path": "Deployment/Hosted534/migration508.py",
+      "change": "added"
+    },
+    {
+      "path": "Deployment/Hosted534/requirements508.txt",
+      "change": "added"
+    },
+    {
+      "path": "Deployment/Hosted534/update-ubuntu.py",
+      "change": "added"
+    },
+    {
+      "path": "Deployment/Hosted534/verify-package.py",
+      "change": "added"
+    },
+    {
+      "path": "REVIEW534_AR.md",
+      "change": "added"
+    },
+    {
+      "path": "Resources/Raw/academic-core.js",
+      "change": "modified"
+    },
+    {
+      "path": "Resources/Raw/accounting-v56-core.js",
+      "change": "modified"
+    },
+    {
+      "path": "Resources/Raw/branches250-core.js",
+      "change": "modified"
+    },
+    {
+      "path": "Resources/Raw/branches250-guard415.js",
+      "change": "modified"
+    },
+    {
+      "path": "Resources/Raw/branches250.js",
+      "change": "modified"
+    },
+    {
+      "path": "Resources/Raw/erp-core.js",
+      "change": "modified"
+    },
+    {
+      "path": "Resources/Raw/financial-management292.js",
+      "change": "modified"
+    },
+    {
+      "path": "Resources/Raw/geography-catalog534.js",
+      "change": "added"
+    },
+    {
+      "path": "Resources/Raw/geography534-core.js",
+      "change": "added"
+    },
+    {
+      "path": "Resources/Raw/geography534.js",
+      "change": "added"
+    },
+    {
+      "path": "Resources/Raw/index.html",
+      "change": "modified"
+    },
+    {
+      "path": "Resources/Raw/local-business-rules512.js",
+      "change": "modified"
+    },
+    {
+      "path": "Resources/Raw/operation-batch305.js",
+      "change": "modified"
+    },
+    {
+      "path": "Resources/Raw/recurring-expenses534-core.js",
+      "change": "added"
+    },
+    {
+      "path": "Resources/Raw/recurring-expenses534.css",
+      "change": "added"
+    },
+    {
+      "path": "Resources/Raw/recurring-expenses534.js",
+      "change": "added"
+    },
+    {
+      "path": "Resources/Raw/role-permissions292-core.js",
+      "change": "modified"
+    },
+    {
+      "path": "Resources/Raw/school-design-core.js",
+      "change": "modified"
+    },
+    {
+      "path": "Resources/Raw/school-settings.js",
+      "change": "modified"
+    },
+    {
+      "path": "Resources/Raw/student-import-core.js",
+      "change": "modified"
+    },
+    {
+      "path": "Resources/Raw/student-import.js",
+      "change": "modified"
+    },
+    {
+      "path": "Resources/Raw/transport-management292-core.js",
+      "change": "modified"
+    },
+    {
+      "path": "Resources/Raw/transport-management292.js",
+      "change": "modified"
+    },
+    {
+      "path": "Resources/Raw/v60-core.js",
+      "change": "modified"
+    },
+    {
+      "path": "Resources/Raw/v60-system.js",
+      "change": "modified"
+    },
+    {
+      "path": "SchoolManagement.Mobile.csproj",
+      "change": "modified"
+    },
+    {
+      "path": "ServerV2/SchoolManagement.SyncApi/BusinessRules/native-api337-financial.js",
+      "change": "modified"
+    },
+    {
+      "path": "ServerV2/SchoolManagement.SyncApi/BusinessRules/native-api337-infrastructure.js",
+      "change": "modified"
+    },
+    {
+      "path": "ServerV2/SchoolManagement.SyncApi/BusinessRules/native-api337-office.js",
+      "change": "modified"
+    },
+    {
+      "path": "ServerV2/SchoolManagement.SyncApi/BusinessRules/native-api337-rules.js",
+      "change": "modified"
+    },
+    {
+      "path": "ServerV2/SchoolManagement.SyncApi/BusinessRules/native-api362-portal.js",
+      "change": "modified"
+    },
+    {
+      "path": "ServerV2/SchoolManagement.SyncApi/BusinessRules/native-api534-recurring.js",
+      "change": "added"
+    },
+    {
+      "path": "ServerV2/SchoolManagement.SyncApi/Infrastructure/NativeRules.cs",
+      "change": "modified"
+    },
+    {
+      "path": "ServerV2/SchoolManagement.SyncApi/SchoolManagement.SyncApi.csproj",
+      "change": "modified"
+    },
+    {
+      "path": "ServerV2/SchoolManagement.SyncApi/Services/NativeSyncService.Validation.cs",
+      "change": "modified"
+    },
+    {
+      "path": "TEST_RESULTS534.json",
+      "change": "added"
+    },
+    {
+      "path": "Tests/Update534/NativeCases534.cs",
+      "change": "added"
+    },
+    {
+      "path": "Tests/Update534/NativeCases534.csproj",
+      "change": "added"
+    },
+    {
+      "path": "Tests/Update534/bank.test.cjs",
+      "change": "added"
+    },
+    {
+      "path": "Tests/Update534/browser.cjs",
+      "change": "added"
+    },
+    {
+      "path": "Tests/Update534/cases.cjs",
+      "change": "added"
+    },
+    {
+      "path": "Tests/Update534/fixture.cjs",
+      "change": "added"
+    },
+    {
+      "path": "Tests/Update534/geography.test.cjs",
+      "change": "added"
+    },
+    {
+      "path": "Tests/Update534/recurring.test.cjs",
+      "change": "added"
+    },
+    {
+      "path": "Tests/Update534/staff-money.test.cjs",
+      "change": "added"
+    },
+    {
+      "path": "Tools/Geography534/README_AR.md",
+      "change": "added"
+    },
+    {
+      "path": "Tools/Geography534/build_catalog.py",
+      "change": "added"
+    },
+    {
+      "path": "Tools/Geography534/snapshots/hdx-metadata.json",
+      "change": "added"
+    },
+    {
+      "path": "Tools/Geography534/snapshots/saudi-centers.json",
+      "change": "added"
+    },
+    {
+      "path": "Tools/Geography534/snapshots/saudi-governorates.json",
+      "change": "added"
+    },
+    {
+      "path": "Tools/LocalValidation512/sources512.json",
+      "change": "modified"
+    },
+    {
+      "path": "Tools/Release534/InProcessLinker.targets",
+      "change": "added"
+    },
+    {
+      "path": "Tools/Release534/JarVerifier534.java",
+      "change": "added"
+    },
+    {
+      "path": "Tools/Release534/http534.py",
+      "change": "added"
+    },
+    {
+      "path": "Tools/Release534/package_release.py",
+      "change": "added"
+    },
+    {
+      "path": "Tools/Release534/publish_android.py",
+      "change": "added"
+    },
+    {
+      "path": "Tools/Release534/run_checks.py",
+      "change": "added"
+    },
+    {
+      "path": "Tools/Release534/sign_android.py",
+      "change": "added"
+    },
+    {
+      "path": "Tools/Release534/wire_cases534.cjs",
+      "change": "added"
+    },
+    {
+      "path": "UPDATE_GUIDE534_AR.md",
+      "change": "added"
+    },
+    {
+      "path": "MODIFIED_FILES534.json",
+      "change": "added"
+    }
+  ]
+}

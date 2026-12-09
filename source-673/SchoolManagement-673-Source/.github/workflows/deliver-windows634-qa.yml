@@ -1,0 +1,42 @@
+name: Deliver verified 634 Windows QA installer as single file
+on:
+  push:
+    branches: [fix/634-missing-recovery-startup]
+    paths: ['.github/workflows/deliver-windows634-qa.yml']
+  workflow_dispatch:
+permissions:
+  actions: read
+  contents: write
+jobs:
+  deliver:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      GH_TOKEN: ${{ github.token }}
+      RUN_ID: '46301828413'
+      EXPECTED_SHA: c029849f3b104ab27247479b784cfc5d8286b95d
+    steps:
+      - name: Require successful exact Windows QA build
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(gh repo view "$GITHUB_REPOSITORY" --json visibility --jq .visibility)" = PRIVATE
+          test "$(gh run view "$RUN_ID" --repo "$GITHUB_REPOSITORY" --json headSha --jq .headSha)" = "$EXPECTED_SHA"
+          gh run watch "$RUN_ID" --repo "$GITHUB_REPOSITORY" --exit-status --interval 15
+          test "$(gh run view "$RUN_ID" --repo "$GITHUB_REPOSITORY" --json conclusion --jq .conclusion)" = success
+      - name: Download candidate and verify single installer
+        shell: bash
+        run: |
+          set -euo pipefail
+          gh run download "$RUN_ID" --repo "$GITHUB_REPOSITORY" --name Windows-634-UNAPPROVED-QA --dir qa
+          test "$(tr -d '\r\n' < qa/SOURCE_COMMIT.txt)" = "$EXPECTED_SHA"
+          test "$(stat -c %s qa/SchoolSetup.exe)" -gt 350000000
+          expected="$(head -c 64 qa/SchoolSetup.sha256)"
+          [[ "$expected" =~ ^[A-Fa-f0-9]{64}$ ]]
+          printf '%s  SchoolSetup.exe\n' "${expected,,}" > qa/SchoolSetup.sha256
+          (cd qa && sha256sum -c SchoolSetup.sha256)
+      - name: Publish single installer in private repository as QA prerelease
+        shell: bash
+        run: |
+          set -euo pipefail
+          gh release create windows-634-qa --repo "$GITHUB_REPOSITORY" --target "$EXPECTED_SHA" --prerelease --latest=false --title 'Windows 634 - QA candidate' --notes 'Successful Windows automated build, approval regression, package extraction and installed GUI request verification. Not Authenticode-signed. Real school VPS, external LAN/VPN/Funnel and production upgrade remain unverified. Back up school data before field testing.' qa/SchoolSetup.exe qa/SchoolSetup.sha256 qa/README-TEST-STATUS.txt

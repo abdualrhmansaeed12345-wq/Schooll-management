@@ -1,0 +1,39 @@
+name: Verify private health and document design 610
+on:
+  push:
+    branches: [fix/610-health-document-design]
+  pull_request:
+    branches: [fix/609-progressive-first-login]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  regression:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: archive-source/src/SchoolManagement
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: |
+          for f in school-card-theme554 school-card-designer554 student-wallet-card certificate-lifecycle292-core certificate-templates certificates student-management292-core admin-school-link school-server reliable-sync native-services workflow; do node --check Resources/Raw/$f.js; done
+          node Tools/LocalValidation512/generate.cjs
+          node Tools/LocalValidation512/generate.cjs --check
+          node --test --test-timeout=120000 Tests/Update610/*.test.cjs Tests/Design554/*.test.cjs Tests/Update609/*.test.cjs Tests/Update608/*.test.cjs Tests/Problem499/*.test.cjs Tests/Update603/*.test.cjs Tests/SyncRecovery465/background-recovery.test.cjs Tests/SyncRecovery467/credentials-and-transport.test.cjs Tests/Update607/*.test.cjs Tests/TransportRepair512/transport512.test.cjs Tests/Transport509/{transport,durable-ui}.test.cjs Tests/Driver519/{driver-scope,account-audit,batch-isolation}.test.cjs Tests/RolePermissions453/roles-permissions453.test.cjs Tests/Update587/{supplier-payment,statements}.test.cjs Tests/Update591/*.test.cjs Tests/Update606/*.test.cjs
+
+  server:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: archive-source/src/SchoolManagement
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      - run: dotnet run --project Tests/Update610/HealthGuard610.csproj -c Release

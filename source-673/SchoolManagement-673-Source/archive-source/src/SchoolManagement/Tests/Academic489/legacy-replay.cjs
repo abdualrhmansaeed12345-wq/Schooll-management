@@ -1,0 +1,7 @@
+'use strict';
+const fs=require('fs'),path=require('path'),Module=require('module'),assert=require('node:assert/strict'),X=require('./fixture.cjs');
+const sourceFile=path.resolve(__dirname,'../Sync445/year-creation-ui-fixture.cjs'),baseline=path.resolve(__dirname,'../../artifacts/Update489/BeforeAll');
+const text=fs.readFileSync(sourceFile,'utf8').replace("const root=path.resolve(__dirname,'../..'),clone=Q.clone;","const root="+JSON.stringify(baseline)+",clone=Q.clone;"),oldModule=new Module(sourceFile,module);oldModule.filename=sourceFile;oldModule.paths=Module._nodeModulePaths(path.dirname(sourceFile));oldModule._compile(text,sourceFile);
+async function legacySecondaryReplay(){const original=X.Q.fixture({withTarget:false});original.classes[0].name='الأول الثانوي';original.classes[1].name='الثاني الثانوي';for(const c of original.classes){delete c.gradeOrder;delete c.order;delete c.gradeLevelId;c.section='أ';}const before=(await oldModule.exports.prepare(original)).after,after=(await oldModule.exports.create(before,{transitionAction:'auto'})).after;return X.input(before,after);}
+module.exports={legacySecondaryReplay};
+if(require.main===module)legacySecondaryReplay().then(x=>{const ctx=require('../Regression451/notification-fixtures451.cjs').native();ctx.SchoolNativeApi337.validate(x);console.log(JSON.stringify({ok:true,baselineRuntime:true,changes:x.changes.length,beforeOrders:x.before.classes.map(c=>c.gradeOrder)}));}).catch(error=>{console.error(error.stack);process.exitCode=1;});

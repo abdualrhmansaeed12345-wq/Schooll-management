@@ -1,0 +1,15 @@
+'use strict';
+const fs=require('node:fs'),assert=require('node:assert/strict');
+const H=require('../Inventory495/harness.cjs'),Q=require('../Sync445/year-fixture.cjs'),U=require('../../Resources/Raw/school-uniform555-core.js'),E=require('../../Resources/Raw/erp-core.js'),F=require('../../Resources/Raw/finance-core.js'),A=require('../../Resources/Raw/account-management292.js');
+const h=H.fixture(),d=Q.fixture({withTarget:false}),u=d.users[0];d.settings.schoolCode=d.v12.tenant.schoolId='SCH-REGISTRATION510-CURRENT-000';u.username='registrationadmin510';
+d.suppliers.push({id:'TAILOR591',name:'Synthetic tailor',phone:'000123',address:'Synthetic location',active:true});
+h.I.init(d);
+const tailor=A.save(d,u,null,{name:'Synthetic tailor',username:'tailorqa591',role:'tailor',tailorSupplierId:'TAILOR591',active:true}).user;
+const s=d.students.find(x=>x.id==='S1');s.guardianId='G591';d.guardians=[{id:'G591',name:'Synthetic guardian',active:true}];
+d.users.push({id:'P591',name:'Synthetic parent',username:'parentqa591',role:'parent',guardianId:'G591',active:true},{id:'ST591',name:'Synthetic pupil',username:'studentqa591',role:'student',studentId:'S1',active:true});
+U.save(d,u,{gradeId:'LEVEL1',price:30000,tailorCost571:20000,tailorSupplierId:'TAILOR591',components:['قميص','بنطال'],directTailor584:true});
+const fee=U.feeLink(d,u,{gradeId:'LEVEL1',classId:'C1',dueDate:'2026-11-01'});
+const before=structuredClone(d);
+const invoice=E.invoice(d,u,{id:'QA591-INVOICE',studentId:'S1',classId:'C1',date:'2026-10-25',term:'السنة كاملة',items:[{type:'fee',feePlanId:fee.id,quantity:1,unitPrice:30000}],discount:0});F.postInvoiceJournal(d,u,invoice);
+const input=h.packet(before,d);h.validate(input);
+fs.writeFileSync(process.argv[2],JSON.stringify({format:'synthetic-registration-native510',syntheticOnly:true,cases:[{name:'tailor591.invoice_and_fulfillment',accepted:true,input,tailorProgress591:true,tailorUserId:tailor.id,feePlanId:fee.id,invoiceId:invoice.id,verifyTables:[['invoices'],['bookPurchases'],['v12','journalEntries'],['v12','journalLines']]}]}));

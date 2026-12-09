@@ -1,0 +1,53 @@
+name: Stage original source as editable files
+on:
+  push:
+    branches: [fix/563-installer-sync-release-audit]
+    paths: [.github/workflows/stage-source.yml]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  stage:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: true}
+      - name: Extract verified source into editable branch files
+        run: |
+          python3 tools/audit_source_zip.py Schoolmanagement563.zip
+          python3 - <<'PY'
+          from pathlib import Path,PurePosixPath
+          import os,re,zipfile
+          root=Path.cwd().resolve()
+          archive=zipfile.ZipFile("Schoolmanagement563.zip")
+          skip=re.compile(r'(?i)(^|[/\\])(?:PRIVATE_RECOVERY_PASSWORD|password\.dpapi|.*\.p12|.*\.pfx|.*\.pem|.*\.private|.*\.key)(?:$|[/\\])')
+          count=0
+          for info in archive.infolist():
+              if info.is_dir():continue
+              member=PurePosixPath(info.filename)
+              if member.is_absolute() or '..' in member.parts or not member.parts or member.parts[0] in ('.git', '.github'):
+                  raise RuntimeError("Archive path rejected: "+info.filename)
+              if skip.search(info.filename):
+                  print("Excluded private filename:",member.name)
+                  continue
+              dest=root.joinpath('archive-source',*member.parts)
+              if not dest.resolve().is_relative_to(root/'archive-source'):raise RuntimeError("Outside repository")
+              if dest.exists():raise RuntimeError("Refuse overwrite: "+str(member))
+              dest.parent.mkdir(parents=True,exist_ok=True)
+              with archive.open(info) as stream, dest.open('xb') as out:
+                  while True:
+                      b=stream.read(1024*1024)
+                      if not b:break
+                      out.write(b)
+              count+=1
+          Path("SOURCE_STAGED_563.txt").write_text(f"Extracted {count} archived files without altering the original ZIP. Version was 561 / 13.10.369.\n",encoding="utf-8")
+          print("STAGED_SOURCE_FILES",count)
+          PY
+      - name: Commit editable source to independent branch only
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then echo 'No changes'; exit 0; fi
+          git commit -m 'Stage source563 as editable files for installer repair'
+          git push origin HEAD:fix/563-installer-sync-release-audit

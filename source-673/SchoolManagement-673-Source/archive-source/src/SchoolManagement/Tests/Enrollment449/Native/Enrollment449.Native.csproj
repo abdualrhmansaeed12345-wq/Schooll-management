@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+<PropertyGroup><OutputType>Exe</OutputType><TargetFramework>net10.0</TargetFramework><ImplicitUsings>enable</ImplicitUsings><Nullable>enable</Nullable></PropertyGroup>
+<ItemGroup>
+<Compile Include="../../../HybridProfile435.cs" Link="HybridProfile435.cs" />
+<Compile Include="../../../HybridHttpTransport435.cs" Link="HybridHttpTransport435.cs" />
+<Compile Include="../../../SchoolRouteRefresh450.cs" Link="SchoolRouteRefresh450.cs" />
+<Compile Include="../../../HybridInternetPolicy461.cs" Link="HybridInternetPolicy461.cs" />
+<Compile Include="../../../VerifiedDocumentWrite461.cs" Link="VerifiedDocumentWrite461.cs" />
+<Compile Include="../../../HybridConnectionProblem436.cs" Link="HybridConnectionProblem436.cs" />
+<Compile Include="../../../SchoolLoginCard462.cs" Link="SchoolLoginCard462.cs" />
+<Compile Include="../../../MainPage.Hybrid435.cs" Link="MainPage.Hybrid435.cs" />
+<Compile Include="../../../SchoolDirectory449.cs" Link="SchoolDirectory449.cs" />
+<Compile Include="../../../SchoolRouteAttestation449.cs" Link="SchoolRouteAttestation449.cs" />
+<Compile Include="../../../SchoolDirectoryAuthority449.cs" Link="SchoolDirectoryAuthority449.cs" />
+<Compile Include="../../../SchoolFirstConnection459.cs" Link="SchoolFirstConnection459.cs" />
+</ItemGroup>
+  <ItemGroup>
+    <Compile Include="../../../SchoolHostRoute492.cs" Link="SchoolHostRoute492.cs" />
+    <Compile Include="../../../SchoolDeviceGrant476.cs" Link="SchoolDeviceGrant476.cs" />
+  </ItemGroup>
+</Project>

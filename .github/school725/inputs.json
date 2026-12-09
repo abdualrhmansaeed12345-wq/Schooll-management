@@ -1,0 +1,35 @@
+{
+  "format": 1,
+  "repository": "abdualrhmansaeed12345-wq/Schooll-management",
+  "applicationPath": "source-673/SchoolManagement-673-Source/archive-source/src/SchoolManagement",
+  "applicationTree": "cc326fafc0280081396fd222a6343f42c8aaeed7",
+  "applicationId": "com.alhumairi.schoolmanagement",
+  "versionCode": 735,
+  "versionName": "13.10.543",
+  "ownerCertificateSha256": "99e0116fbd587dff38008c65fa9a52c388319980169e3e107fecb2b8f47264dc",
+  "status": "735-mounted-login-accessibility-candidate-awaiting-exact-source-ci",
+  "windowsBase": {
+    "sourceRepository": "abdu7341311-byte/School-management",
+    "sourceRun": 47447804862,
+    "x64": {
+      "artifactName": "SchoolSetup-722-base-x64",
+      "sha256": "4b12b089478f5e2ad5fc7041e0acd4031fb07434b4cfcf053b1b4ce369b4be98"
+    },
+    "x86": {
+      "artifactName": "SchoolSetup-722-base-x86",
+      "sha256": "e05e5fdc6615e9a0078077b1845dc082a363bbe4878937688a33fe9a18b1879a"
+    },
+    "transferRun": 47816665954
+  },
+  "windowsPreviousRelease": {
+    "release": 732,
+    "run": 47830093753,
+    "sourceCommit": "8d669cfa2554edae75155d7ad850d62ee122c51f",
+    "applicationTree": "ee3fd945284b4fb97bc783f775ded5e52e119754",
+    "x64": {
+      "artifactName": "SchoolSetup-732-x64",
+      "filename": "SchoolSetup-732-x64.exe",
+      "sha256": "2fafaae75564da13ea486ed0aec0c2792996412aa6490a379bfe3884a08340d6"
+    }
+  }
+}

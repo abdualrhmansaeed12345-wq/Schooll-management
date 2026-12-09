@@ -1,0 +1,56 @@
+name: Consolidated 565 phase 1 - reproduce patch verify and commit
+on:
+  push:
+    branches: [audit/564-consolidated-20261124]
+    paths: [.github/workflows/audit565-phase1.yml]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: audit/564-consolidated-20261124
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Require reproduced failure on baseline
+        working-directory: archive-source/src/SchoolManagement
+        run: |
+          set +e
+          node --test Tests/Consolidated565/fund-opening-preflight.test.cjs > "$RUNNER_TEMP/fund-before.tap" 2>&1
+          rc=$?
+          set -e
+          cat "$RUNNER_TEMP/fund-before.tap"
+          test "$rc" -eq 1
+          grep -Fx '# pass 3' "$RUNNER_TEMP/fund-before.tap"
+          grep -Fx '# fail 5' "$RUNNER_TEMP/fund-before.tap"
+      - name: Patch exact verified baseline
+        run: python3 tools/audit565/apply_fund_preflight.py
+      - name: Regression tests
+        working-directory: archive-source/src/SchoolManagement
+        run: |
+          set -euo pipefail
+          node Tools/LocalValidation512/generate.cjs --check
+          node --test --test-concurrency=4 Tests/Consolidated565/*.test.cjs Tests/Update527/funds.test.cjs Tests/Update534/bank.test.cjs Tests/Update55{5,6,7,8,9}/*.test.cjs Tests/Update56{0,1,2}/*.test.cjs Tests/YearSafety550/*.test.cjs Tests/LocalValidation512/*.test.cjs Tests/YearCycle518/*.test.cjs Tests/Sync546/*.test.cjs | tee "$RUNNER_TEMP/after.tap"
+      - name: Commit verified source only
+        run: |
+          test "$(git diff --name-only)" = 'archive-source/src/SchoolManagement/Resources/Raw/index.html'
+          git diff --check
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add archive-source/src/SchoolManagement/Resources/Raw/index.html
+          git commit -m "Protect opening balance during account definition before persistence"
+          git push origin HEAD:audit/564-consolidated-20261124
+          git rev-parse HEAD > "$RUNNER_TEMP/tested-commit.txt"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: Audit565-phase1-test-evidence
+          path: |
+            ${{ runner.temp }}/fund-before.tap
+            ${{ runner.temp }}/after.tap
+            ${{ runner.temp }}/tested-commit.txt

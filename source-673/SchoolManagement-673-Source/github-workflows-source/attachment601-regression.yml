@@ -1,0 +1,24 @@
+name: Attachment save and worker regression 601
+on:
+  push:
+    branches: ['fix/601-attachment-save-recovery']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  regression:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Check save and attachment scripts and run regressions
+        working-directory: archive-source/src/SchoolManagement
+        run: |
+          node --check Resources/Raw/student-attachments292.js
+          node --check Resources/Raw/background-sync349.js
+          node --check Resources/Raw/offline-data.js
+          node Tools/LocalValidation512/generate.cjs
+          node --test Tests/AttachmentSave453/*.test.cjs Tests/SyncMedia454/*.test.cjs Tests/Update597/*.test.cjs Tests/Update598/*.test.cjs Tests/Update599/*.test.cjs Tests/Update600/*.test.cjs Tests/Sync447/*.test.cjs Tests/SaveCheckpoint515/coordinator.test.cjs

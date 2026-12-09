@@ -1,0 +1,12 @@
+'use strict';
+const {test}=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),cp=require('node:child_process');
+const root=path.resolve(__dirname,'../..'),area=path.join(root,'artifacts/SchoolLink440');fs.mkdirSync(area,{recursive:true});
+const fixture=fs.mkdtempSync(path.join(area,'build-profile-')),home=path.join(fixture,'artifacts/LocalHost435'),id='SCH-QABUILD',school=path.join(home,id,'bridge');fs.mkdirSync(school,{recursive:true});
+const profile={version:1,schoolId:id,authorityId:'LAN435-'+'a'.repeat(32),localEndpoint:'https://192.168.50.1:7443/api/sync',cloudEndpoint:'',certificateSha256:'b'.repeat(64),mode:'local-relay'};
+const quote=s=>"'"+s.replaceAll("'","''")+"'";
+function run(value,schoolId=''){fs.writeFileSync(path.join(home,'selected-school.json'),JSON.stringify({schoolId:id}));fs.writeFileSync(path.join(school,'school-connection.public.json'),JSON.stringify(value));const code="$ErrorActionPreference='Stop'; . "+quote(path.join(root,'Tools/SourceDelivery435/ProjectPaths435.ps1'))+'; . '+quote(path.join(root,'Tools/SourceDelivery435/BuildProfile440.ps1'))+'; Get-SchoolBuildProfile440 -ProjectRoot '+quote(fixture)+' -SchoolId '+quote(schoolId)+' | ConvertTo-Json -Compress';return cp.spawnSync('powershell.exe',['-NoProfile','-NonInteractive','-ExecutionPolicy','Bypass','-Command',code],{encoding:'utf8',windowsHide:true,timeout:15000});}
+test('build uses selected school public routing rather than stale root default',()=>{const r=run(profile);assert.equal(r.status,0,r.stderr);const p=JSON.parse(r.stdout);assert.equal(p.SchoolId,id);assert.equal(p.Path,path.join(school,'school-connection.public.json'));assert.match(p.Sha256,/^[a-f0-9]{64}$/);});
+test('mismatched school identity refuses the build',()=>{assert.notEqual(run({...profile,schoolId:'SCH-ANOTHER'}).status,0);});
+test('private fields cannot enter the packaged public profile',()=>{assert.notEqual(run({...profile,token:'synthetic-not-allowed'}).status,0);});
+test('a requested school is never silently replaced with another configured school',()=>{assert.notEqual(run(profile,'SCH-NOTFOUND').status,0);});
+for(const route of ['https://school.example:7443/api/sync','https://8.8.8.8:7443/api/sync','https://192.168.50.1/api/sync','https://192.168.50.1:7443/other'])test('native-incompatible local build route is refused '+route,()=>{const r=run({...profile,localEndpoint:route});assert.notEqual(r.status,0);assert.match(r.stderr,/private IPv4/);});

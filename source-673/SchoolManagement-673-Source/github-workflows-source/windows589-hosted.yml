@@ -1,0 +1,168 @@
+name: Windows 589 verified hosted admission candidate
+on:
+  push:
+    branches: [fix/589-electronic-uniform-approval]
+    paths: ['.github/workflows/windows589-hosted.yml', 'archive-source/src/SchoolManagement/**']
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: windows589
+  cancel-in-progress: true
+jobs:
+  regressions:
+    runs-on: ubuntu-24.04
+    defaults:
+      run:
+        working-directory: archive-source/src/SchoolManagement
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - run: dotnet run --project Tests/HostedAdmission588/HostedAdmission588.csproj -c Release
+      - run: node Tools/LocalValidation512/generate.cjs --check
+      - run: node --test Tests/Update589/*.test.cjs Tests/Update587/*.test.cjs Tests/Update586/*.test.cjs Tests/Update585/*.test.cjs Tests/Update584/*.test.cjs Tests/Update583/*.test.cjs Tests/Update571/uniform-finance.test.cjs Tests/Update568/tailor-scope.test.cjs Tests/Office495/office495.test.cjs Tests/SettingsSave/*.test.cjs Tests/YearSync477/year-ui-session477.test.cjs
+      - run: node --test Tests/Problem499/first-device-key.test.cjs Tests/Network497/*.test.cjs Tests/Connection508/first-login.test.cjs
+      - run: node Tests/Update587/browser.cjs
+  source:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Check generated source matches committed rule bundle
+        working-directory: archive-source/src/SchoolManagement
+        run: node Tools/LocalValidation512/generate.cjs --check
+      - name: Archive full tracked project including build workflows and deployment scripts
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          test "$(gh repo view --json visibility --jq .visibility)" = PRIVATE
+          file=SchoolManagement-13.10.397-589-FullSource.zip
+          git archive --format=zip --prefix=SchoolManagement_Source589/ HEAD archive-source .github tools README.md common533.py > "$file"
+          unzip -tq "$file"
+          python3 - <<'PY'
+          import zipfile,re,subprocess
+          p='SchoolManagement_Source589/'
+          with zipfile.ZipFile('SchoolManagement-13.10.397-589-FullSource.zip') as z:
+              files={n[len(p):] for n in z.namelist() if not n.endswith('/')}
+              expected=set(subprocess.check_output(['git','ls-files','archive-source','.github','tools','README.md','common533.py'],text=True).splitlines())
+              assert files==expected, (expected-files,files-expected)
+              forbidden=re.compile(r'(?i)(private_recovery_password|password\.dpapi|\.(p12|pfx|jks|keystore|pem|key)$)')
+              assert not any(forbidden.search(n) for n in files)
+              root='archive-source/src/SchoolManagement/'
+              for n in ['SchoolManagement.Mobile.csproj','ServerV2/SchoolManagement.SyncApi/SchoolManagement.SyncApi.csproj','Tools/SchoolSetup/Build-Setup.ps1','Resources/Raw/school-uniform555-core.js','Tests/Update589/electronic-uniform.test.cjs']:
+                  assert root+n in files,n
+              print('SOURCE_FILES_VERIFIED',len(files))
+          PY
+          sha256sum "$file" > Source589-SHA256SUMS.txt
+          git rev-parse HEAD > SOURCE_COMMIT.txt
+          gh release create v13.10.397-589-source --target "$GITHUB_SHA" --prerelease --title "Full source 589" --notes "Complete tracked project source, CI and deployment scripts. Historical 563 ZIP excluded. Private signing materials excluded." "$file" Source589-SHA256SUMS.txt SOURCE_COMMIT.txt
+  full-installer:
+    needs: regressions
+    runs-on: windows-latest
+    timeout-minutes: 180
+    defaults:
+      run:
+        shell: pwsh
+        working-directory: archive-source/src/SchoolManagement
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      - name: Regenerate verified local rules
+        run: node Tools/LocalValidation512/generate.cjs
+      - name: Verify protected device binding and hosted authentication
+        run: |
+          dotnet run --project Tests/HostedAdmission588/HostedAdmission588.csproj -c Release
+          if($LASTEXITCODE -ne 0){throw 'Hosted account proof tests failed'}
+          $trial=Join-Path $env:RUNNER_TEMP ('Binding589-'+[Guid]::NewGuid().ToString('N'))
+          dotnet run --project Tests/Workspace489/Binding489.csproj -c Release -- $trial
+          if($LASTEXITCODE -ne 0){throw 'Protected Windows binding tests failed'}
+          dotnet run --project Tests/Problem499/ManagerTrust499.csproj -c Release
+          if($LASTEXITCODE -ne 0){throw 'Original manager trust tests failed'}
+      - name: Install MAUI Windows build support
+        run: |
+          dotnet --version
+          dotnet workload install maui-windows --skip-manifest-update --disable-parallel
+          if($LASTEXITCODE -ne 0){throw 'maui-windows workload install failed'}
+      - name: Download and verify all five OFFLINE redistributables (exact publisher hashes)
+        run: |
+          & ./ci/windows508-prerequisites.ps1 -ProjectRoot (Get-Location).Path
+          if($LASTEXITCODE -ne 0){throw 'Prerequisite verification failed'}
+      - name: Build full MAUI Windows application and self-contained SyncApi
+        run: |
+          New-Item -ItemType Directory -Force 'artifacts/Build589/Windows','artifacts/Build589/Backend' | Out-Null
+          dotnet publish SchoolManagement.Mobile.csproj -c Release -p:ApplicationVersion=589 -p:ApplicationDisplayVersion=13.10.397 -p:SchoolDesktop=true -p:SchoolGenericBuild=true -p:UseSharedCompilation=false -p:DebugType=None -p:DebugSymbols=false -p:PublishReadyToRun=false -o 'artifacts/Build589/Windows' -m:1 -nr:false
+          if($LASTEXITCODE -ne 0){throw 'Desktop client publish failed'}
+          dotnet publish ServerV2/SchoolManagement.SyncApi/SchoolManagement.SyncApi.csproj -c Release -r win-x64 --self-contained true -p:UseAppHost=true -p:IncludeHostedProvisioning489=false -o 'artifacts/Build589/Backend' -m:1 -nr:false
+          if($LASTEXITCODE -ne 0){throw 'Backend win-x64 publish failed'}
+          foreach($p in @('artifacts/Build589/Windows/SchoolManagement.Mobile.exe','artifacts/Build589/Windows/SchoolManagement.Mobile.dll','artifacts/Build589/Backend/SchoolManagement.SyncApi.exe')){
+            if(!(Test-Path $p)){throw ('Missing built runtime '+$p)}
+          }
+      - name: Build original network bridge from source
+        run: |
+          Push-Location 'Tools/Hybrid435/bridge'
+          try{
+            $env:GOOS='windows';$env:GOARCH='amd64';$env:CGO_ENABLED='0'
+            go build -trimpath -ldflags '-s -w' -o '../../../artifacts/Build589/school-bridge-windows-x64.exe' .
+            if($LASTEXITCODE -ne 0){throw 'Bridge build failed'}
+          }finally{Pop-Location}
+      - name: Assemble and locally verify full offline school installer (scratch path only)
+        run: |
+          $root=(Get-Location).Path
+          $nodeRoot=Join-Path $root 'artifacts/Windows508/Node/node-v24.22.2-win-x64'
+          if(!(Test-Path (Join-Path $nodeRoot 'node.exe'))){throw 'Verified Node runtime not found'}
+          $env:PATH=$nodeRoot+[IO.Path]::PathSeparator+$env:PATH
+          & ./Tools/SchoolSetup/Build-Setup.ps1 -WindowsBuild 'artifacts/Build589/Windows' -BackendBuild 'artifacts/Build589/Backend' -WebViewInstaller 'artifacts/Downloads435/WebView2.exe' -VcRuntimeInstaller 'artifacts/Downloads435/vc_redist.x64.exe' -TailscaleInstaller 'artifacts/Downloads435/tailscale-setup-1.104.2-amd64.msi' -BridgeBinary 'artifacts/Build589/school-bridge-windows-x64.exe' -PackageRoot 'artifacts/Build589/Offline' -ReleaseNumber 589 -ClientDisplayVersion '13.10.397'
+          if($LASTEXITCODE -ne 0){throw 'Offline setup packaging failed'}
+          $exe=Join-Path $root 'artifacts/Build589/Offline/Delivery/SchoolSetup.exe'
+          if(!(Test-Path $exe)){throw 'Offline setup exe missing'}
+          $p=Start-Process -FilePath $exe -ArgumentList '--verify-self-payload' -WindowStyle Hidden -Wait -PassThru
+          if($p.ExitCode -ne 0){throw 'Final executable payload verification failed'}
+          $size=(Get-Item $exe).Length
+          if($size -lt 350MB){throw ('Installer suspiciously small: '+$size)}
+          $sha=(Get-FileHash $exe -Algorithm SHA256).Hash.ToLowerInvariant()
+          $manifest=Get-Content 'artifacts/Build589/Offline/Delivery/SchoolSetup.sha256' -Raw
+          if(!$manifest.StartsWith($sha)){throw 'Final installer checksum mismatch'}
+          Write-Host ("FULL_OFFLINE_INSTALLER_CANDIDATE_VERIFIED BYTES="+$size+" SHA256="+$sha)
+          # Inspect step 1 safely using the full executable in a fresh directory.
+          # This executes the same ValidateInstallFiles action used by the wizard,
+          # but does not install services, register a school, or touch existing data.
+          $trial=Join-Path $env:RUNNER_TEMP ('school589-first-step-'+[Guid]::NewGuid().ToString('N'))
+          try{
+            foreach($mode in @('--extract-test','--verify-package','--validate-install-files')){
+              $p=Start-Process -FilePath $exe -ArgumentList @($mode,('"'+$trial+'"')) -WindowStyle Hidden -Wait -PassThru
+              if($p.ExitCode -ne 0){throw ('Installer validation failed: '+$mode)}
+            }
+            $script=Join-Path $trial 'Tools/SchoolSetup/Runtime.ps1'
+            $ps=Join-Path $env:WINDIR 'System32/WindowsPowerShell/v1.0/powershell.exe'
+            & $ps -NoLogo -NoProfile -NonInteractive -ExecutionPolicy Bypass -File $script -Action InstallFiles
+            if($LASTEXITCODE -ne 0){throw 'Actual first-step InstallFiles failed'}
+            if(!(Test-Path (Join-Path $trial 'Client/SchoolData') -PathType Container)){throw 'Missing installed client data folder'}
+            Write-Host 'SCHOOL589_FIRST_STEP_VALIDATION_PASSED'
+          }finally{
+            if(Test-Path -LiteralPath $trial){Remove-Item -LiteralPath $trial -Recurse -Force -ErrorAction SilentlyContinue}
+          }
+      - name: Prepare Windows candidate artifact + fingerprint
+        run: |
+          New-Item -ItemType Directory -Force '../../../dist-win' | Out-Null
+          Copy-Item 'artifacts/Build589/Offline/Delivery/SchoolSetup.exe' '../../../dist-win/SchoolSetup.exe'
+          Copy-Item 'artifacts/Build589/Offline/Delivery/SchoolSetup.sha256' '../../../dist-win/SchoolSetup.sha256'
+          git rev-parse HEAD | Set-Content '../../../dist-win/SOURCE_COMMIT.txt'
+          'Not Authenticode-signed. Extract/self-test performed on windows-latest; first-run end-to-end school provisioning with real school state not verified.' | Set-Content '../../../dist-win/README-TEST-STATUS.txt' -Encoding UTF8
+      - name: Publish verified Windows candidate directly to private release
+        working-directory: .
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if((gh repo view --json visibility --jq .visibility) -ne 'PRIVATE'){throw 'Release requires private repository'}
+          gh release create v13.10.397-589-windows-qa --target "$env:GITHUB_SHA" --prerelease --title "SchoolSetup 589 Windows QA" --notes "Payload and first installation-file step verified. Not Authenticode-signed; live tunnel and school provisioning not certified." dist-win/SchoolSetup.exe dist-win/SchoolSetup.sha256 dist-win/SOURCE_COMMIT.txt dist-win/README-TEST-STATUS.txt
+          if($LASTEXITCODE -ne 0){throw 'Release upload failed'}

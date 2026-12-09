@@ -1,0 +1,19 @@
+/* Compact administration pages: content begins with its actionable tabs. */
+body:not(.sp-role-active):has(#content > :is(.sw-page,.erp-page,.fc-page,.v56-accounting)) .topbar .top-title{display:none!important}
+body:not(.sp-role-active) #content:has(> :is(.sw-page,.erp-page,.fc-page,.v56-accounting,.v56-staff-att,.v56-comms,.v12-page,.se-page)) > .sd-hero{display:none!important}
+body:not(.sp-role-active) #content{padding-top:8px!important}
+body:not(.sp-role-active) #content > :is(.sw-page,.erp-page,.fc-page,.v56-accounting){margin-top:0!important;padding-top:0!important}
+body:not(.sp-role-active) #content :is(.sw-hero,.fc-hero,.v56-account-hero,.v68-admin-hero){margin-top:0!important;margin-bottom:8px!important}
+body:not(.sp-role-active) #content :is(.sw-hero,.fc-hero,.v68-admin-hero){min-height:0!important;padding-top:12px!important;padding-bottom:12px!important}
+body:not(.sp-role-active) #content :is(.sw-hero,.fc-hero,.v68-admin-hero) p{margin-top:3px!important}
+body:not(.sp-role-active) #content :is(.fc-tabs,.wf-tabs,.v68-settings-tabs,.v56-accounting>nav){margin-top:0!important;padding-top:2px!important;padding-bottom:2px!important;gap:2px!important}
+body:not(.sp-role-active) #content .v56-accounting{border:0!important;box-shadow:none!important}
+body:not(.sp-role-active) #content .v56-account-body{margin-top:2px!important}
+.sp-installment-plan{padding:12px;margin:8px 0;border:1px solid #bfdfec;border-radius:12px;background:#f4fbff}
+.sp-installment-plan h4{margin:0 0 5px;color:#123e65;font-size:14px}
+.sp-installment-plan p{margin:0 0 8px;font-size:13px}
+.sp-installment-rows{display:grid;gap:5px}
+.sp-installment-rows>div{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:7px 9px;border-radius:8px;background:#fff}
+.sp-installment-rows>div span{flex:1;min-width:120px}
+.sp-installment-rows small{color:#54758b}
+@media(max-width:600px){body:not(.sp-role-active) #content{padding-top:5px!important}}

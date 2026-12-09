@@ -1,0 +1,39 @@
+name: 568 targeted branch manager and uniform editor repair
+on:
+  push:
+    branches: [fix/568-targeted-regression-review]
+    paths: ['.github/workflows/qa568-branch-uniform.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  repair:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Apply exact legacy manager guard only
+        run: python3 tools/update568/fix_branch_normalizers.py
+      - name: Exercise actual login predicates and policy submit and existing inventory guards
+        working-directory: archive-source/src/SchoolManagement
+        run: |
+          set -euo pipefail
+          node --test Tests/Update568/branch-uniform.test.cjs Tests/Update567/background-inventory-archive.test.cjs Tests/Update555/uniform-due.test.cjs Tests/Update562/uniform-policy-visibility.test.cjs Tests/AccountWorkspace495/entry-account.test.cjs | tee "$RUNNER_TEMP/branch-uniform568.tap"
+      - name: Commit only the verified legacy guard to isolated branch
+        run: |
+          git diff --check
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add archive-source/src/SchoolManagement/Resources/Raw/index.html
+          if ! git diff --cached --quiet; then
+            git commit -m "Guard legacy normalization against branch-manager elevation"
+            git push origin HEAD:fix/568-targeted-regression-review
+          fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: qa568-branch-uniform-evidence
+          path: ${{ runner.temp }}/branch-uniform568.tap

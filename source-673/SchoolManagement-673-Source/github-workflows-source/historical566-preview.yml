@@ -1,0 +1,75 @@
+name: Historical 566 preview and real synchronization gate
+on:
+  push:
+    branches: [fix/566-historical-replay]
+    paths: [.github/workflows/historical566-preview.yml]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  preview:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Patch only historical import preview and regenerate shared rules
+        run: |
+          python3 tools/historical566/apply_preview.py
+          cd archive-source/src/SchoolManagement
+          node Tools/LocalValidation512/generate.cjs
+          node Tools/LocalValidation512/generate.cjs --check
+      - name: Test historical preview and all original regression suites
+        working-directory: archive-source/src/SchoolManagement
+        run: |
+          set -euo pipefail
+          node --test --test-concurrency=4 Tests/Historical566/*.test.cjs Tests/Regression452/Historical/*.test.cjs Tests/Regression452/HistoricalBackend/historical-backend.test.cjs Tests/Consolidated565/*.test.cjs Tests/Update561/*.test.cjs Tests/LocalValidation512/*.test.cjs Tests/YearCycle518/*.test.cjs Tests/YearSafety550/*.test.cjs | tee "$RUNNER_TEMP/preview566.tap"
+      - name: Commit tested source and matching generated rules
+        run: |
+          git diff --check
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add archive-source/src/SchoolManagement/Resources/Raw/index.html archive-source/src/SchoolManagement/Resources/Raw/local-business-rules512.js archive-source/src/SchoolManagement/Tools/LocalValidation512/sources512.json
+          git commit -m "Integrate tested prior-year comparison into existing historical import screen"
+          git push origin HEAD:fix/566-historical-replay
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: historical566-preview-regression
+          path: ${{ runner.temp }}/preview566.tap
+  real-http:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Generate matching shared rules and original journal packets
+        working-directory: archive-source/src/SchoolManagement
+        run: |
+          set -euo pipefail
+          node Tools/LocalValidation512/generate.cjs
+          node Tools/LocalValidation512/generate.cjs --check
+          node Tests/Historical566/http-fixtures.cjs "$RUNNER_TEMP/historical-http.json"
+          node Tools/Release535/wire_cases535.cjs "$PWD" "$RUNNER_TEMP/historical-http.json"
+      - name: Compile actual SyncApi
+        working-directory: archive-source/src/SchoolManagement
+        run: dotnet publish ServerV2/SchoolManagement.SyncApi/SchoolManagement.SyncApi.csproj -c Release -r linux-x64 --self-contained true -p:IncludeHostedProvisioning489=true -o "$RUNNER_TEMP/sync566"
+      - name: Actual HTTP PostgreSQL transaction receipts retry and second-device pull
+        working-directory: archive-source/src/SchoolManagement
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/http566-evidence"
+          python3 Tools/Historical566/http566.py --pg-bin "$(pg_config --bindir)" --pg-lib "$(pg_config --libdir)" --server "$RUNNER_TEMP/sync566/SchoolManagement.SyncApi" --source "$PWD/ServerV2/SchoolManagement.SyncApi" --cases "$RUNNER_TEMP/historical-http.json" --output "$RUNNER_TEMP/http566-evidence" | tee "$RUNNER_TEMP/http566.log"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: historical566-http-retry-evidence
+          path: |
+            ${{ runner.temp }}/http566-evidence/*.json
+            ${{ runner.temp }}/http566.log

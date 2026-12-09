@@ -1,0 +1,37 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <DefineConstants>$(DefineConstants);WINDOWS;DESKTOP_QA</DefineConstants>
+    <SchoolRoot481 Condition="'$(SchoolRoot481)' == ''">$(MSBuildThisFileDirectory)..\..\</SchoolRoot481>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Data.Sqlite.Core" Version="10.0.12" />
+    <PackageReference Include="SQLitePCLRaw.bundle_e_sqlite3" Version="3.0.5" />
+    <Compile Include="Program.cs" />
+    <Compile Include="Fixture481.cs" />
+    <Compile Include="OwnerFixtureSigner481.cs" />
+    <Compile Include="Stubs.cs" />
+    <Compile Include="$(SchoolRoot481)\SchoolAppApproval481.cs" Link="SchoolAppApproval481.cs" />
+    <Compile Include="$(SchoolRoot481)\SchoolApplicationAuthorization481.cs" Link="SchoolApplicationAuthorization481.cs" />
+    <Compile Include="$(SchoolRoot481)\SchoolApplicationApprovalBridge481.cs" Link="SchoolApplicationApprovalBridge481.cs" />
+    <Compile Include="$(SchoolRoot481)\SchoolDataBinding476.cs" Link="SchoolDataBinding476.cs" />
+    <Compile Include="$(SchoolRoot481)\SchoolDataBinding481.cs" Link="SchoolDataBinding481.cs" />
+    <Compile Include="$(SchoolRoot481)\SchoolInstallationProof476.cs" Link="SchoolInstallationProof476.cs" />
+    <Compile Include="$(SchoolRoot481)\SchoolHostAuthorization476.cs" Link="SchoolHostAuthorization476.cs" />
+    <Compile Include="$(SchoolRoot481)\SchoolRouteAttestation449.cs" Link="SchoolRouteAttestation449.cs" />
+    <Compile Include="$(SchoolRoot481)\SchoolDirectoryAuthority449.cs" Link="SchoolDirectoryAuthority449.cs" />
+    <Compile Include="$(SchoolRoot481)\SchoolDeviceGrant476.cs" Link="SchoolDeviceGrant476.cs" />
+    <Compile Include="$(SchoolRoot481)\SchoolLicenseClock476.cs" Link="SchoolLicenseClock476.cs" />
+    <Compile Include="$(SchoolRoot481)\Tools\SchoolDeviceAuthorizer476\ReadOnlyOwnerKey476.cs" Link="ReadOnlyOwnerKey476.cs" />
+    <Compile Include="$(SchoolRoot481)\Tools\SchoolSetup\Provisioning449.cs" Link="Provisioning449.cs" />
+    <Compile Include="$(SchoolRoot481)\Tools\SchoolSetup\SetupInput.cs" Link="SetupInput.cs" />
+    <Compile Include="$(SchoolRoot481)\Tools\SchoolSetup\InstallationLocation453.cs" Link="InstallationLocation453.cs" />
+    <Compile Include="$(SchoolRoot481)\SchoolHostRoute492.cs" Link="SchoolHostRoute492.cs" />
+    <Compile Include="$(SchoolRoot481)\Tools\SchoolSetup\HostRoutePublication492.cs" Link="HostRoutePublication492.cs" />
+    <Compile Include="$(SchoolRoot481)\SchoolHostRouteAuthorization492.cs" Link="SchoolHostRouteAuthorization492.cs" />
+  </ItemGroup>
+</Project>

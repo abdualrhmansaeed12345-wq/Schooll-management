@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup><TargetFramework>net10.0-windows</TargetFramework><OutputType>Exe</OutputType><ImplicitUsings>enable</ImplicitUsings><Nullable>enable</Nullable><EnableDefaultCompileItems>false</EnableDefaultCompileItems><DefineConstants>$(DefineConstants);WINDOWS</DefineConstants></PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Data.Sqlite.Core" Version="10.0.12" />
+    <PackageReference Include="SQLitePCLRaw.bundle_e_sqlite3" Version="3.0.5" />
+    <Compile Include="Program.cs" />
+    <Compile Include="../../License476/BindingStubs.cs" Link="BindingStubs.cs" />
+    <Compile Include="../../../SchoolDataBinding476.cs" Link="SchoolDataBinding476.cs" />
+    <Compile Include="../../../SchoolInstallationProof476.cs" Link="SchoolInstallationProof476.cs" />
+    <Compile Include="../../../SchoolHostAuthorization476.cs" Link="SchoolHostAuthorization476.cs" />
+    <Compile Include="../../../SchoolRouteAttestation449.cs" Link="SchoolRouteAttestation449.cs" />
+    <Compile Include="../../../SchoolDirectoryAuthority449.cs" Link="SchoolDirectoryAuthority449.cs" />
+    <Compile Include="../../../SchoolDeviceGrant476.cs" Link="SchoolDeviceGrant476.cs" />
+  </ItemGroup>
+</Project>

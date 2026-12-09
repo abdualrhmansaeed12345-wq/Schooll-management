@@ -1,0 +1,334 @@
+name: Verify and deliver school 627
+on:
+  pull_request:
+    branches: [fix/626-device-request]
+    paths: ['.github/workflows/deliver627.yml']
+permissions:
+  contents: read
+jobs:
+  hosted:
+    if: github.event.pull_request.head.repo.full_name == github.repository && github.head_ref == 'perf/627-outbox-receipts'
+    permissions:
+      contents: write
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.23.x'
+          cache: false
+      - name: Actual Jint approval of 6000-document school and audit tamper rejection
+        working-directory: archive-source/src/SchoolManagement
+        run: |
+          node Tests/Update618/fixture.cjs "$RUNNER_TEMP/review618.json"
+          dotnet run --project Tests/Update618/Review618.csproj -- "$RUNNER_TEMP/review618.json"
+      - name: Check focused academic reports and responsive sync projection
+        working-directory: archive-source/src/SchoolManagement
+        run: node --test Tests/Reports489/academic-record.test.cjs Tests/Update582/parent-history.test.cjs Tests/Update619/*.test.cjs
+      - name: Regenerate verified local guard bundle
+        working-directory: archive-source/src/SchoolManagement
+        run: node Tools/LocalValidation512/generate.cjs
+      - name: Run direct tailoring and registration regression tests
+        working-directory: archive-source/src/SchoolManagement
+        run: |
+          node Tools/LocalValidation512/generate.cjs --check
+          node --test Tests/Update617/*.test.cjs Tests/YearCycle518/cycle.test.cjs Tests/Registration489/preview-cache.test.cjs Tests/Update615/*.test.cjs Tests/Sync447/worker-admission.test.cjs
+          node --test Tests/SyncMedia454/attachments454.test.cjs
+          node --test Tests/Sync461/rejected-workflow.test.cjs Tests/Sync461/repair-commit.test.cjs Tests/SyncSelfService472/*.test.cjs Tests/Update611/*.test.cjs Tests/Update610/*.test.cjs Tests/Update609/*.test.cjs Tests/Design554/*.test.cjs Tests/Update608/*.test.cjs Tests/Problem499/*.test.cjs Tests/Update607/*.test.cjs Tests/Update606/*.test.cjs
+      - name: Publish server with previous native recovery and new branch guard
+        working-directory: archive-source/src/SchoolManagement
+        run: dotnet publish ServerV2/SchoolManagement.SyncApi/SchoolManagement.SyncApi.csproj -c Release -r linux-x64 --self-contained true -p:IncludeHostedProvisioning489=true -o "$RUNNER_TEMP/sync627"
+      - name: Real PostgreSQL large backup restoration and fresh download
+        working-directory: archive-source/src/SchoolManagement
+        run: |
+          set -euo pipefail
+          dotnet run --project Tests/LoginBackup461/BackupRestore461.csproj -- "$RUNNER_TEMP/portable580"
+          node Tests/Update579/packed-fixture.cjs "$RUNNER_TEMP/portable580/synthetic-credentials578.json" "$RUNNER_TEMP/packed580.json" "$RUNNER_TEMP/tampered580.json"
+          dotnet run --project Tests/LoginBackup461/BackupRestore461.csproj -- --encode578 "$RUNNER_TEMP/packed580.json" "$RUNNER_TEMP/packed580.smedb"
+          dotnet run --project Tests/LoginBackup461/BackupRestore461.csproj -- --encode578 "$RUNNER_TEMP/tampered580.json" "$RUNNER_TEMP/tampered580.smedb"
+          python3 Tests/Update579/hosted-recovery579.py --pg-bin "$(pg_config --bindir)" --server "$RUNNER_TEMP/sync627/SchoolManagement.SyncApi" --source "$PWD/ServerV2/SchoolManagement.SyncApi" --backup "$RUNNER_TEMP/packed580.smedb" --tampered "$RUNNER_TEMP/tampered580.smedb" --output "$RUNNER_TEMP/disaster580-proof"
+      - name: Extract the updated production year wizard for exact fixture verification
+        working-directory: archive-source/src/SchoolManagement
+        run: node Tests/AcademicSync510/year-ui-extract.cjs
+      - name: Preserve existing real sync regression
+        working-directory: archive-source/src/SchoolManagement
+        run: |
+          set -euo pipefail
+          node Tests/Update570/portable-http-fixture.cjs prepare "$RUNNER_TEMP/local570.json" "$RUNNER_TEMP/base570.json"
+          dotnet run --project Tests/LoginBackup461/BackupRestore461.csproj -- --roundtrip570 "$RUNNER_TEMP/roundtrip570" "$RUNNER_TEMP/local570.json" "$RUNNER_TEMP/restored570.json"
+          node Tests/Update570/portable-http-fixture.cjs cases "$RUNNER_TEMP/restored570.json" "$RUNNER_TEMP/base570.json" "$RUNNER_TEMP/portable570-http.json"
+          python3 Tests/Update570/prepare-http570.py
+          mkdir "$RUNNER_TEMP/portable580-proof"
+          python3 Tools/Historical566/http566.py --pg-bin "$(pg_config --bindir)" --pg-lib "$(pg_config --libdir)" --server "$RUNNER_TEMP/sync627/SchoolManagement.SyncApi" --source "$PWD/ServerV2/SchoolManagement.SyncApi" --cases "$RUNNER_TEMP/portable570-http.json" --output "$RUNNER_TEMP/portable580-proof"
+      - name: Verify exact HTTP deletion and reject reference outside projected scope
+        working-directory: archive-source/src/SchoolManagement
+        run: |
+          set -euo pipefail
+          node Tests/Update580/branch-http-fixture.cjs "$RUNNER_TEMP/branch580-http.json"
+          mkdir "$RUNNER_TEMP/branch580-proof"
+          python3 Tools/Historical566/http566.py --pg-bin "$(pg_config --bindir)" --pg-lib "$(pg_config --libdir)" --server "$RUNNER_TEMP/sync627/SchoolManagement.SyncApi" --source "$PWD/ServerV2/SchoolManagement.SyncApi" --cases "$RUNNER_TEMP/branch580-http.json" --output "$RUNNER_TEMP/branch580-proof"
+      - name: Verify historical registration on isolated HTTP server
+        working-directory: archive-source/src/SchoolManagement
+        run: |
+          set -euo pipefail
+          node Tests/Update568/registration-after-import.cjs "$RUNNER_TEMP/registration598.json"
+          node Tools/Release535/wire_cases535.cjs "$PWD" "$RUNNER_TEMP/registration598.json"
+          mkdir -p "$RUNNER_TEMP/http598"
+          python3 Tools/Historical566/http566.py --pg-bin "$(pg_config --bindir)" --pg-lib "$(pg_config --libdir)" --server "$RUNNER_TEMP/sync627/SchoolManagement.SyncApi" --source "$PWD/ServerV2/SchoolManagement.SyncApi" --cases "$RUNNER_TEMP/registration598.json" --output "$RUNNER_TEMP/http598"
+      - name: Real authenticated tailor measurement, readiness, notifications and durable receipts
+        working-directory: archive-source/src/SchoolManagement
+        run: |
+          set -euo pipefail
+          git restore -- Tests/RegistrationSync510/http510.py
+          node Tests/Update591/http-fixture.cjs "$RUNNER_TEMP/tailor598.json"
+          node Tools/Release535/wire_cases535.cjs "$PWD" "$RUNNER_TEMP/tailor598.json"
+          python3 Tests/Update591/prepare-http591.py
+          mkdir -p "$RUNNER_TEMP/tailor598-proof"
+          python3 Tools/Historical566/http566.py --pg-bin "$(pg_config --bindir)" --pg-lib "$(pg_config --libdir)" --server "$RUNNER_TEMP/sync627/SchoolManagement.SyncApi" --source "$PWD/ServerV2/SchoolManagement.SyncApi" --cases "$RUNNER_TEMP/tailor598.json" --output "$RUNNER_TEMP/tailor598-proof"
+          git restore -- Tests/RegistrationSync510/http510.py
+      - name: Real family login and pull after bulk photo import
+        working-directory: archive-source/src/SchoolManagement
+        run: |
+          set -euo pipefail
+          git restore -- Tests/RegistrationSync510/http510.py
+          node Tests/Update598/photo-http-fixture.cjs "$RUNNER_TEMP/photo598.json"
+          node Tools/Release535/wire_cases535.cjs "$PWD" "$RUNNER_TEMP/photo598.json"
+          python3 Tests/Update598/prepare-http598.py
+          mkdir -p "$RUNNER_TEMP/photo598-proof"
+          python3 Tools/Historical566/http566.py --pg-bin "$(pg_config --bindir)" --pg-lib "$(pg_config --libdir)" --server "$RUNNER_TEMP/sync627/SchoolManagement.SyncApi" --source "$PWD/ServerV2/SchoolManagement.SyncApi" --cases "$RUNNER_TEMP/photo598.json" --output "$RUNNER_TEMP/photo598-proof"
+          git restore -- Tests/RegistrationSync510/http510.py
+      - name: Package tested runtime and verified installer as direct ZIP
+        run: |
+          set -euo pipefail
+          mkdir -p runtime dist
+          tar -czf runtime/SchoolManagement.SyncApi-627-linux-x64-QA.tar.gz -C "$RUNNER_TEMP/sync627" .
+          git rev-parse HEAD > runtime/SOURCE_COMMIT.txt
+          (cd runtime && sha256sum *.tar.gz > SHA256SUMS.txt)
+          (cd archive-source/src/SchoolManagement/Tools/Hybrid435/bridge && go test ./... && CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -trimpath -ldflags '-s -w' -o "$RUNNER_TEMP/school-bridge" .)
+          python3 tools/update627/package_hosted627.py --runtime runtime/SchoolManagement.SyncApi-627-linux-x64-QA.tar.gz --bridge "$RUNNER_TEMP/school-bridge" --output dist
+          (cd dist && sha256sum -c SHA256SUMS.txt)
+          unzip -q dist/SchoolManagement.SyncApi-627-linux-x64-QA.zip -d extracted
+          (cd extracted/SchoolManagement.SyncApi-627-linux-x64 && bash SchoolSync-Install.sh --check)
+      - name: Publish verified server ZIP
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create sync-627-qa --target "$(git rev-parse HEAD)" --prerelease --latest=false --title "Linux Sync API 627" --notes "Verified packaged Linux server" dist/*.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: SyncApi-627-tested-direct-ZIP
+          path: dist/
+          if-no-files-found: error
+  android:
+    if: github.event.pull_request.head.repo.full_name == github.repository && github.head_ref == 'perf/627-outbox-receipts'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      - name: Install Android and MAUI dependencies
+        run: |
+          set -euo pipefail
+          SDKMANAGER=$(find "$ANDROID_HOME/cmdline-tools" -type f -path '*/bin/sdkmanager' | sort -V | tail -n 1)
+          "$SDKMANAGER" --install "platforms;android-36" "build-tools;36.0.0"
+          dotnet workload install maui-android --skip-manifest-update
+      - name: Build Android APK and AAB from exact tested sources
+        run: |
+          set -euo pipefail
+          mkdir work627
+          dotnet publish archive-source/src/SchoolManagement/SchoolManagement.Mobile.csproj -f net10.0-android36.0 -c Release -p:ApplicationVersion=627 -p:ApplicationDisplayVersion=13.10.435 -p:AndroidPackageFormats=apk -p:AndroidKeyStore=false -p:AndroidCreatePackagePerAbi=false -p:SchoolGenericBuild=true -p:UseCurrentRuntimeIdentifier=false -p:UseDefaultPublishRuntimeIdentifier=false
+          APK=$(find archive-source/src/SchoolManagement/bin/Release -type f -name 'com.alhumairi.schoolmanagement.apk' | head -1)
+          test -n "$APK"
+          cp "$APK" work627/unsigned.apk
+          dotnet publish archive-source/src/SchoolManagement/SchoolManagement.Mobile.csproj -f net10.0-android36.0 -c Release -p:ApplicationVersion=627 -p:ApplicationDisplayVersion=13.10.435 -p:AndroidPackageFormats=aab -p:AndroidKeyStore=false -p:SchoolGenericBuild=true -p:UseCurrentRuntimeIdentifier=false -p:UseDefaultPublishRuntimeIdentifier=false
+          AAB=$(find archive-source/src/SchoolManagement/bin/Release -type f -name 'com.alhumairi.schoolmanagement.aab' | head -1)
+          test -n "$AAB"
+          cp "$AAB" work627/unsigned.aab
+          cd work627
+          python3 - <<'PY'
+          import zipfile
+          for ext,prefix in [('apk','lib/'),('aab','base/lib/')]:
+              with zipfile.ZipFile('unsigned.'+ext) as z:
+                  assert z.testzip() is None
+                  abis={n[len(prefix):].split('/')[0] for n in z.namelist() if n.startswith(prefix) and n.endswith('.so')}
+                  assert {'armeabi-v7a','arm64-v8a','x86_64'}<=abis
+                  print('ACTUAL_ABIS',ext,sorted(abis))
+          PY
+          "$ANDROID_HOME/build-tools/36.0.0/aapt" dump badging unsigned.apk | grep -F "package: name='com.alhumairi.schoolmanagement' versionCode='627' versionName='13.10.435'"
+          sha256sum unsigned.apk unsigned.aab > unsigned627.sha256
+          cat unsigned627.sha256
+      - name: Prepare detached signing inputs for the original Android key
+        working-directory: work627
+        run: |
+          set -euo pipefail
+          BT="$ANDROID_HOME/build-tools/36.0.0"
+          keytool -genkeypair -alias temporary -keyalg RSA -keysize 4096 -validity 2 -dname CN=detached-signing-placeholder -keystore temporary.p12 -storetype PKCS12 -storepass temporary123 >/dev/null 2>&1
+          "$BT/zipalign" -P 16 -f 4 unsigned.apk aligned.apk
+          "$BT/apksigner" sign --ks temporary.p12 --ks-pass pass:temporary123 --ks-key-alias temporary --v1-signing-enabled false --v2-signing-enabled true --v3-signing-enabled true --v4-signing-enabled false --out placeholder-627.apk.tmp aligned.apk
+          jarsigner -keystore temporary.p12 -storepass temporary123 -sigalg SHA256withRSA -digestalg SHA-256 -sigfile SCHOOL -signedjar placeholder-627.aab.tmp unsigned.aab temporary >/dev/null
+          python3 ../tools/update627/detached627.py request
+          sha256sum placeholder-627.*.tmp request627.json > SHA256SUMS.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Android-627-detached-signing-inputs
+          path: |
+            work627/placeholder-627.*.tmp
+            work627/request627.json
+            work627/SHA256SUMS.txt
+          if-no-files-found: error
+  windows:
+    permissions:
+      contents: write
+    if: github.event.pull_request.head.repo.full_name == github.repository && github.head_ref == 'perf/627-outbox-receipts'
+    runs-on: windows-latest
+    timeout-minutes: 180
+    defaults:
+      run:
+        shell: pwsh
+        working-directory: archive-source/src/SchoolManagement
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      - name: Test creation of the actual unified approval request with Windows DPAPI
+        run: |
+          $fixture = Join-Path $env:RUNNER_TEMP ('License481-Identity627-' + [Guid]::NewGuid().ToString('N'))
+          dotnet run --project Tests/ApplicationApproval481/ApplicationApproval481.Tests.csproj -- --school-identity624 $fixture
+          if($LASTEXITCODE -ne 0){throw 'Approval identity regression failed'}
+      - name: Install MAUI Windows build support
+        run: |
+          dotnet --version
+          dotnet workload install maui-windows --skip-manifest-update --disable-parallel
+          if($LASTEXITCODE -ne 0){throw 'maui-windows workload install failed'}
+      - name: Download and verify all five OFFLINE redistributables (exact publisher hashes)
+        run: |
+          & ./ci/windows508-prerequisites.ps1 -ProjectRoot (Get-Location).Path
+          if($LASTEXITCODE -ne 0){throw 'Prerequisite verification failed'}
+      - name: Build full MAUI Windows application and self-contained SyncApi
+        run: |
+          New-Item -ItemType Directory -Force 'artifacts/Build627/Windows','artifacts/Build627/Backend' | Out-Null
+          dotnet publish SchoolManagement.Mobile.csproj -c Release -p:ApplicationVersion=627 -p:ApplicationDisplayVersion=13.10.435 -p:SchoolDesktop=true -p:SchoolGenericBuild=true -p:UseSharedCompilation=false -p:DebugType=None -p:DebugSymbols=false -p:PublishReadyToRun=false -o 'artifacts/Build627/Windows' -m:1 -nr:false
+          if($LASTEXITCODE -ne 0){throw 'Desktop client publish failed'}
+          dotnet publish ServerV2/SchoolManagement.SyncApi/SchoolManagement.SyncApi.csproj -c Release -r win-x64 --self-contained true -p:UseAppHost=true -p:IncludeHostedProvisioning489=false -o 'artifacts/Build627/Backend' -m:1 -nr:false
+          if($LASTEXITCODE -ne 0){throw 'Backend win-x64 publish failed'}
+          foreach($p in @('artifacts/Build627/Windows/SchoolManagement.Mobile.exe','artifacts/Build627/Windows/SchoolManagement.Mobile.dll','artifacts/Build627/Backend/SchoolManagement.SyncApi.exe')){
+            if(!(Test-Path $p)){throw ('Missing built runtime '+$p)}
+          }
+      - name: Build original network bridge from source
+        run: |
+          Push-Location 'Tools/Hybrid435/bridge'
+          try{
+            $env:GOOS='windows';$env:GOARCH='amd64';$env:CGO_ENABLED='0'
+            go build -trimpath -ldflags '-s -w' -o '../../../artifacts/Build627/school-bridge-windows-x64.exe' .
+            if($LASTEXITCODE -ne 0){throw 'Bridge build failed'}
+          }finally{Pop-Location}
+      - name: Assemble and locally verify full offline school installer (scratch path only)
+        run: |
+          $root=(Get-Location).Path
+          $nodeRoot=Join-Path $root 'artifacts/Windows508/Node/node-v24.22.2-win-x64'
+          if(!(Test-Path (Join-Path $nodeRoot 'node.exe'))){throw 'Verified Node runtime not found'}
+          $env:PATH=$nodeRoot+[IO.Path]::PathSeparator+$env:PATH
+          & ./Tools/SchoolSetup/Build-Setup.ps1 -WindowsBuild 'artifacts/Build627/Windows' -BackendBuild 'artifacts/Build627/Backend' -WebViewInstaller 'artifacts/Downloads435/WebView2.exe' -VcRuntimeInstaller 'artifacts/Downloads435/vc_redist.x64.exe' -TailscaleInstaller 'artifacts/Downloads435/tailscale-setup-1.104.2-amd64.msi' -BridgeBinary 'artifacts/Build627/school-bridge-windows-x64.exe' -PackageRoot 'artifacts/Build627/Offline' -ReleaseNumber 627 -ClientDisplayVersion '13.10.435'
+          if($LASTEXITCODE -ne 0){throw 'Offline setup packaging failed'}
+          $exe=Join-Path $root 'artifacts/Build627/Offline/Delivery/SchoolSetup.exe'
+          if(!(Test-Path $exe)){throw 'Offline setup exe missing'}
+          $p=Start-Process -FilePath $exe -ArgumentList '--verify-self-payload' -WindowStyle Hidden -Wait -PassThru
+          if($p.ExitCode -ne 0){throw 'Final executable payload verification failed'}
+          $size=(Get-Item $exe).Length
+          if($size -lt 350MB){throw ('Installer suspiciously small: '+$size)}
+          $sha=(Get-FileHash $exe -Algorithm SHA256).Hash.ToLowerInvariant()
+          $manifest=Get-Content 'artifacts/Build627/Offline/Delivery/SchoolSetup.sha256' -Raw
+          if(!$manifest.StartsWith($sha)){throw 'Final installer checksum mismatch'}
+          Write-Host ("FULL_OFFLINE_INSTALLER_CANDIDATE_VERIFIED BYTES="+$size+" SHA256="+$sha)
+          # Inspect step 1 safely using the full executable in a fresh directory.
+          # This executes the same ValidateInstallFiles action used by the wizard,
+          # but does not install services, register a school, or touch existing data.
+          $trial=Join-Path $env:RUNNER_TEMP ('school627-first-step-'+[Guid]::NewGuid().ToString('N'))
+          try{
+            foreach($mode in @('--extract-test','--verify-package','--validate-install-files')){
+              $p=Start-Process -FilePath $exe -ArgumentList @($mode,('"'+$trial+'"')) -WindowStyle Hidden -Wait -PassThru
+              if($p.ExitCode -ne 0){throw ('Installer validation failed: '+$mode)}
+            }
+            $script=Join-Path $trial 'Tools/SchoolSetup/Runtime.ps1'
+            $ps=Join-Path $env:WINDIR 'System32/WindowsPowerShell/v1.0/powershell.exe'
+            & $ps -NoLogo -NoProfile -NonInteractive -ExecutionPolicy Bypass -File $script -Action InstallFiles
+            if($LASTEXITCODE -ne 0){throw 'Actual first-step InstallFiles failed'}
+            if(!(Test-Path (Join-Path $trial 'Client/SchoolData') -PathType Container)){throw 'Missing installed client data folder'}
+            Write-Host 'SCHOOL627_FIRST_STEP_VALIDATION_PASSED'
+          }finally{
+            if(Test-Path -LiteralPath $trial){Remove-Item -LiteralPath $trial -Recurse -Force -ErrorAction SilentlyContinue}
+          }
+      - name: Prepare isolated school for the installed GUI
+        run: |
+          $root=Join-Path $env:RUNNER_TEMP School627
+          $exe=(Resolve-Path 'artifacts/Build627/Offline/Delivery/SchoolSetup.exe').Path
+          $p=Start-Process $exe -ArgumentList "--extract-test `"$root`"" -Wait -PassThru
+          if ($p.ExitCode) { throw 'Extraction failed' }
+          if (!(Test-Path "$root\SchoolSetup.exe")) { Copy-Item $exe $root }
+          $runtime = "$root\Tools\SchoolSetup\Runtime.ps1"
+          & powershell -NoProfile -ExecutionPolicy Bypass -File $runtime -Action InstallFiles
+          if ($LASTEXITCODE) { throw 'InstallFiles failed' }
+          $ip = (Get-NetIPConfiguration | Where-Object IPv4DefaultGateway | Select-Object -First 1).IPv4Address.IPAddress
+          & powershell -NoProfile -ExecutionPolicy Bypass -File $runtime -Action PreparePending481 -SchoolId SCH-QATESTAB -LanIPv4 $ip
+          if ($LASTEXITCODE) { throw 'Preparation failed' }
+      - name: Open installed client and copy request from Windows controls
+        shell: powershell
+        run: |
+          Add-Type -AssemblyName UIAutomationClient,UIAutomationTypes,System.Windows.Forms
+          $exe = Join-Path $env:RUNNER_TEMP 'School627\SchoolSetup.exe'
+          Start-Process $exe -ArgumentList '--launch-client'
+          function ClickButton($name) {
+            $condition = New-Object Windows.Automation.PropertyCondition([Windows.Automation.AutomationElement]::NameProperty,$name)
+            for ($i=0; $i -lt 90; $i++) {
+              $button = [Windows.Automation.AutomationElement]::RootElement.FindFirst([Windows.Automation.TreeScope]::Descendants,$condition)
+              if ($button -and $button.Current.IsEnabled) { $button.GetCurrentPattern([Windows.Automation.InvokePattern]::Pattern).Invoke(); return }
+              Start-Sleep -Seconds 1
+            }
+            Get-Process | Where-Object MainWindowTitle | Select-Object ProcessName,MainWindowTitle | Out-Host
+            Get-WinEvent -FilterHashtable @{LogName='Application';StartTime=(Get-Date).AddMinutes(-5)} -ErrorAction SilentlyContinue | Where-Object { $_.ProviderName -in @('.NET Runtime','Application Error') } | Select-Object -First 4 -ExpandProperty Message | Out-Host
+            throw "Button unavailable: $name"
+          }
+          ClickButton (-join ([char[]]@(1573,1606,1588,1575,1569,32,1591,1604,1576,32,1575,1593,1578,1605,1575,1583,32,1575,1604,1580,1607,1575,1586)))
+          ClickButton (-join ([char[]]@(1606,1587,1582,32,1575,1604,1591,1604,1576,32,1604,1604,1573,1583,1575,1585,1577)))
+          for ($i=0; $i -lt 30; $i++) {
+            if ((Get-Clipboard -Raw) -match '^SAPP481\.') { Write-Host 'Installed client produced and copied an approval request'; exit 0 }
+            Start-Sleep -Seconds 1
+          }
+          throw 'No unified request in clipboard'
+      - name: Prepare Windows candidate artifact + fingerprint
+        run: |
+          New-Item -ItemType Directory -Force '../../../dist-win' | Out-Null
+          Copy-Item 'artifacts/Build627/Offline/Delivery/SchoolSetup.exe' '../../../dist-win/SchoolSetup.exe'
+          Copy-Item 'artifacts/Build627/Offline/Delivery/SchoolSetup.sha256' '../../../dist-win/SchoolSetup.sha256'
+          git rev-parse HEAD | Set-Content '../../../dist-win/SOURCE_COMMIT.txt'
+          'Not Authenticode-signed. Extract/self-test performed on windows-latest; first-run end-to-end school provisioning with real school state not verified.' | Set-Content '../../../dist-win/README-TEST-STATUS.txt' -Encoding UTF8
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Windows-627-SchoolSetup
+          path: dist-win/
+          if-no-files-found: error
+      - name: Publish a one-file download to the private repository
+        env:
+          GH_TOKEN: ${{ github.token }}
+        working-directory: .
+        run: |
+          $repo=$env:GITHUB_REPOSITORY
+          $visibility=gh repo view $repo --json visibility --jq .visibility
+          if($LASTEXITCODE -ne 0 -or $visibility -ne 'PRIVATE'){throw 'Private repository required'}
+          gh release create 'windows-627-approval' --repo $repo --target (git rev-parse HEAD) --prerelease --latest=false --title 'SchoolSetup 627 | Device request' --notes 'Windows package extraction and InstallFiles verified. Device authorization signatures are still required.' 'dist-win/SchoolSetup.exe'
+          if($LASTEXITCODE -ne 0){throw 'Release upload failed'}

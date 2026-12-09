@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup><OutputType>Exe</OutputType><TargetFramework>net10.0</TargetFramework><ImplicitUsings>enable</ImplicitUsings><Nullable>enable</Nullable><EnableDefaultCompileItems>false</EnableDefaultCompileItems><DefineConstants>WINDOWS</DefineConstants></PropertyGroup>
+  <ItemGroup>
+    <Compile Include="Program.cs" /><Compile Include="../../LoginBackup461/Stubs.cs" Link="Stubs.cs" />
+    <Compile Include="../../../SchoolSqliteWorkspaceStore*.cs" Link="%(Filename)%(Extension)" />
+    <Compile Include="../../../SchoolSqliteSyncOutbox.cs" Link="SchoolSqliteSyncOutbox.cs" />
+    <Compile Include="../../../WorkspacePolicy.cs" Link="WorkspacePolicy.cs" />
+    <Compile Include="../../../BackupCodec.cs" Link="BackupCodec.cs" />
+    <Compile Include="../../../BackupCodec.Streaming723.cs" Link="BackupCodec.Streaming723.cs" />
+    <Compile Include="../../../RecoveryArchive387.cs" Link="RecoveryArchive387.cs" />
+    <Compile Include="../../../LegacyRecovery387.cs" Link="LegacyRecovery387.cs" />
+    <Compile Include="../../../RecoveryCredentials576.cs" Link="RecoveryCredentials576.cs" />
+    <Compile Include="../../../PortableRestoreIdentity461.cs" Link="PortableRestoreIdentity461.cs" />
+    <Compile Include="../../../VerifiedDocumentWrite461.cs" Link="VerifiedDocumentWrite461.cs" />
+    <Compile Include="../../../AutomaticBackupService.cs" Link="AutomaticBackupService.cs" />
+    <Compile Include="../../../HybridProfile435.cs" Link="HybridProfile435.cs" />
+    <Compile Include="../../../HybridInternetPolicy461.cs" Link="HybridInternetPolicy461.cs" />
+    <Compile Include="../../../HybridConnectionProblem436.cs" Link="HybridConnectionProblem436.cs" />
+    <Compile Include="../../../HybridRestoreTrust461.cs" Link="HybridRestoreTrust461.cs" />
+    <PackageReference Include="Microsoft.Data.Sqlite.Core" Version="10.0.12" />
+    <PackageReference Include="SQLitePCLRaw.bundle_e_sqlite3" Version="3.0.5" />
+  </ItemGroup>
+</Project>

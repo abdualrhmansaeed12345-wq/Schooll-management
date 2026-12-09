@@ -1,0 +1,43 @@
+name: Historical 566 real HTTP and second-device acceptance
+on:
+  push:
+    branches: [fix/566-historical-replay]
+    paths: [.github/workflows/historical566-http.yml]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  isolated-http:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Generate production journal packets and verify local rule parity
+        working-directory: archive-source/src/SchoolManagement
+        run: |
+          set -euo pipefail
+          node Tools/LocalValidation512/generate.cjs --check
+          node Tests/Historical566/http-fixtures.cjs "$RUNNER_TEMP/historical-http.json"
+          node Tools/Release535/wire_cases535.cjs "$PWD" "$RUNNER_TEMP/historical-http.json"
+      - name: Build exact tested SyncApi source
+        working-directory: archive-source/src/SchoolManagement
+        run: dotnet publish ServerV2/SchoolManagement.SyncApi/SchoolManagement.SyncApi.csproj -c Release -r linux-x64 --self-contained true -p:IncludeHostedProvisioning489=true -o "$RUNNER_TEMP/sync566"
+      - name: Run real PostgreSQL HTTP ACKs retry and second device pulls
+        working-directory: archive-source/src/SchoolManagement
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/http566-evidence"
+          python3 Tools/Release535/http535.py --pg-bin "$(pg_config --bindir)" --pg-lib "$(pg_config --libdir)" --server "$RUNNER_TEMP/sync566/SchoolManagement.SyncApi" --source "$PWD/ServerV2/SchoolManagement.SyncApi" --cases "$RUNNER_TEMP/historical-http.json" --output "$RUNNER_TEMP/http566-evidence" | tee "$RUNNER_TEMP/http566.log"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: historical566-real-http-evidence
+          path: |
+            ${{ runner.temp }}/http566-evidence/*.json
+            ${{ runner.temp }}/http566.log

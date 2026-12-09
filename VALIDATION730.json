@@ -1,0 +1,1222 @@
+{
+  "sourceCandidate": 730,
+  "nativeVersion": {
+    "code": 730,
+    "name": "13.10.538",
+    "applicationId": "com.alhumairi.schoolmanagement"
+  },
+  "verifiedAt": "2026-12-07T00:55:11+03:00",
+  "baseRemoteCommit": "080db4db48027c488b5765f0e45a2d0ed5c0b535",
+  "supplied730Commit": "afa8218",
+  "syntheticDataOnly": true,
+  "productionDeployment": false,
+  "newNativeBuild": false,
+  "targeted": {
+    "ok": true,
+    "exitCode": 0,
+    "files": [
+      "Tests/AcademicPrint708/print.test.cjs",
+      "Tests/AccountWorkspace495/entry-account.test.cjs",
+      "Tests/ActivitiesSync475/navigation.test.cjs",
+      "Tests/Admin720/accounts.test.cjs",
+      "Tests/ApprovedSnapshot489/snapshot.test.cjs",
+      "Tests/FeatureAccess511/navigation.test.cjs",
+      "Tests/LazyMedia723/lazy-media723.test.cjs",
+      "Tests/LazyMedia723/text-proof724.test.cjs",
+      "Tests/LazyRecords725/baseline-native.test.cjs",
+      "Tests/LazyRecords725/canonical-native.test.cjs",
+      "Tests/LazyRecords725/integration.test.cjs",
+      "Tests/LazyRecords725/memory.test.cjs",
+      "Tests/LazyRecords725/records.test.cjs",
+      "Tests/LazyRecords725/staff-day.test.cjs",
+      "Tests/LazyRecords725/transactions.test.cjs",
+      "Tests/LoginNavigation714/login.test.cjs",
+      "Tests/Navigation729/navigation.test.cjs",
+      "Tests/Navigation730/read-and-validation.test.cjs",
+      "Tests/Performance730/performance.test.cjs",
+      "Tests/Regression451/backend.test.cjs",
+      "Tests/ReportPermissions497/finance-reports497.test.cjs",
+      "Tests/Reports709/reports.test.cjs",
+      "Tests/Reports730/reports.test.cjs",
+      "Tests/RestorePerformance730/restore-performance.test.cjs",
+      "Tests/RolePermissions453/navigation-academic453.test.cjs",
+      "Tests/ServerRestore512/journal-fixture.test.cjs",
+      "Tests/ServerRestore512/restore.test.cjs",
+      "Tests/ServerRestore512/session.test.cjs",
+      "Tests/SessionStability453/session-continuity453.test.cjs",
+      "Tests/Transport509/durable-ui.test.cjs",
+      "Tests/Transport509/transport.test.cjs",
+      "Tests/UI495/reports-performance.test.cjs",
+      "Tests/Update572/identity-restore.test.cjs",
+      "Tests/Update574/recovery-login.test.cjs"
+    ],
+    "fileCount": 34,
+    "counts": {
+      "tests": 436,
+      "pass": 436,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0
+    },
+    "elapsedSeconds": 48.83,
+    "reportSha256": "f60bdd98de5f722d6c4339b98d5d769e4a6372a8430605a11da79a576365a5ab",
+    "testSourceSha256": {
+      "Tests/AcademicPrint708/print.test.cjs": "a7cbc248d15924b249a01367043688c4a02697c10dcd1d7b172b5be45711a69a",
+      "Tests/AccountWorkspace495/entry-account.test.cjs": "175b2ae2ecebbdc2984918b9116300736b9be4aa5b9a578afa0fbe4c2a5e7f6f",
+      "Tests/ActivitiesSync475/navigation.test.cjs": "2176711daa99351e5eec880448b0282cf958dc18ed0c3fb65ed16563b5fb066d",
+      "Tests/Admin720/accounts.test.cjs": "692e8122e6a1a1eb5fd38edf3ec00a3c30d67b04da9ca8d96b4bf6b1440b4bae",
+      "Tests/ApprovedSnapshot489/snapshot.test.cjs": "fbfebdeb2f8948295e7b18c24074e68a69dff690b44a07cf057526fbe542515a",
+      "Tests/FeatureAccess511/navigation.test.cjs": "8d6a15ab4839df7ab857733b3f846f71651e0285c4a71c45d4280750b9891abe",
+      "Tests/LazyMedia723/lazy-media723.test.cjs": "75ac7a0a73206f18c19ca07b66cb724e1f80514570ccc933ff86211145e41069",
+      "Tests/LazyMedia723/text-proof724.test.cjs": "45fdc39bcc4e75a813e02ab3b67eea4bdf282c07360d911c797cb8a535262a05",
+      "Tests/LazyRecords725/baseline-native.test.cjs": "530902c55206bba0643c578620ee4f6d621d6047998432ea8aa555f18afe986b",
+      "Tests/LazyRecords725/canonical-native.test.cjs": "38c94edfc8369404112b262f13b458b278ba0b596cb27fdeb9ddacfb5933d0d0",
+      "Tests/LazyRecords725/integration.test.cjs": "63baf493a396344a4db7d6b6efedb2055bb42e5c4691f0509ea15bc40f6c137e",
+      "Tests/LazyRecords725/memory.test.cjs": "9488ec95be778bf3993d23e4c079265a09d1bc9525b363712963af666b462f1c",
+      "Tests/LazyRecords725/records.test.cjs": "057baf4b9f64c40b6ac452190197925d1a6651c5a230322f7a00ed4c398d0d5c",
+      "Tests/LazyRecords725/staff-day.test.cjs": "bb5a99a2512633696c50c561d7f0945a7aee8d293f80adbe460cbc4d46519c67",
+      "Tests/LazyRecords725/transactions.test.cjs": "bf9c88e9a99dc87a5bf23d8ee6b260a5a581d1a0e190cc245fc1f585a9fe8b51",
+      "Tests/LoginNavigation714/login.test.cjs": "c4a3e22b7b3457cbc32684db5b754ac7f893af79cd156aba0e9daacc42d94f4a",
+      "Tests/Navigation729/navigation.test.cjs": "8f09db591acad861588c8b79ae3406367c049ddf1563127d3c6bb68aca3d86c7",
+      "Tests/Navigation730/read-and-validation.test.cjs": "5fe0aabde253b8104058a760b158a12a7edd31c425de89047026d3032e528cf9",
+      "Tests/Performance730/performance.test.cjs": "87587e9b2d1777ad85ac4adbf7f654f2340cd03df1aa11d3eaffa6621edb0cc9",
+      "Tests/Regression451/backend.test.cjs": "d6d1488e693cc07d73b55707ee930d2607a5d1b34e6ade3c8ff876e848160f0d",
+      "Tests/ReportPermissions497/finance-reports497.test.cjs": "9ad338b8dec6e01d01fa32af166680e8b373c2873b3b79c13a6f65e3a79dccc3",
+      "Tests/Reports709/reports.test.cjs": "a2245822ce08a0bb9efcfd7facf26dbc90d272ba71b96fe86e6de816f21ff260",
+      "Tests/Reports730/reports.test.cjs": "ac018b29a4051f573e9bb669c5ee6635d96626844e7438ba2b4d93f8b895e1c6",
+      "Tests/RestorePerformance730/restore-performance.test.cjs": "9ecb651d271070796468ff481eab7b673bd509080670b1a6a96e9ebbd7cc8c6a",
+      "Tests/RolePermissions453/navigation-academic453.test.cjs": "069f061acba85976922c43d9e549067910b47ac29584ac8a04b01e28b6bff068",
+      "Tests/ServerRestore512/journal-fixture.test.cjs": "978acafafc96b94ca9d266e80f7c5c5d60504db11369c02804697553abbbb865",
+      "Tests/ServerRestore512/restore.test.cjs": "8d2f14abb71abd4c7b1c92183f13f50a27e77c6e90a43450968c9b41f35ab747",
+      "Tests/ServerRestore512/session.test.cjs": "e859fb7f2e9a31649f4877a90a338fdfe376b9df8ed11e683cabfa8deee54224",
+      "Tests/SessionStability453/session-continuity453.test.cjs": "74d3757cae64a308e439f9570f8438b3ed41809d625a198f6d6482da59cf8ca7",
+      "Tests/Transport509/durable-ui.test.cjs": "53f7bc7dbd4d3600dfdfcde8617d0be8f43e179ff1d452301bad90ed2a8365de",
+      "Tests/Transport509/transport.test.cjs": "27620312d14805165d9b97ee54772a7c2e5c2fdd4aec9b337d29455303cdf0a9",
+      "Tests/UI495/reports-performance.test.cjs": "12dedabc6494716d001bb177367c32bea2381ec2d9e33306c6d51acc4bd79eef",
+      "Tests/Update572/identity-restore.test.cjs": "465c4b80f8548ed0447d32ff1553272f8534b270b44a220d3c87f3f24c42bb8e",
+      "Tests/Update574/recovery-login.test.cjs": "b9aa1752263643d759741a4efd263bd4d4a982cbfed870adba89a02bb460daa1"
+    },
+    "reportFormat": "node-spec",
+    "stage": "Before the final transport page integration change; affected suites rechecked below."
+  },
+  "sharedRules": {
+    "ok": true,
+    "check": true,
+    "sources": 73,
+    "sourceDigest": "67b3b639d80bcea4c9388ba144c289101016c019f9c12a461c5975492deb8f80",
+    "bundleBytes": 2688330
+  },
+  "historicalRelease535": {
+    "baseline": {
+      "tests": 1018,
+      "pass": 972,
+      "fail": 46,
+      "skipped": 0,
+      "cancelled": 0
+    },
+    "current": {
+      "tests": 1018,
+      "pass": 973,
+      "fail": 45,
+      "skipped": 0,
+      "cancelled": 0
+    },
+    "newFailures": [],
+    "resolvedFailures": [
+      "exact safe account editor fixture remains tied to the production snippets"
+    ],
+    "remainingFailures": [
+      "3-row print output needs no connection QR and preserves the exact login fields",
+      "4-row print output needs no connection QR and preserves the exact login fields",
+      "Tests/Update531/ui.test.cjs",
+      "Tests/Update535/password.test.cjs",
+      "WhatsApp accountant gets the real short code without first-join QR",
+      "WhatsApp admin gets the real short code without first-join QR",
+      "WhatsApp controller gets the real short code without first-join QR",
+      "WhatsApp driver gets the real short code without first-join QR",
+      "WhatsApp parent gets the real short code without first-join QR",
+      "WhatsApp sends three login values only",
+      "WhatsApp student gets the real short code without first-join QR",
+      "WhatsApp teacher gets the real short code without first-join QR",
+      "a school change with cloned user IDs and hashes cannot reuse the prior school temporary-password cache",
+      "accountant can print an explicitly available temporary password without storing plaintext or encoding a connection QR",
+      "accountant message includes short code, username and temporary password only",
+      "admin can print an explicitly available temporary password without storing plaintext or encoding a connection QR",
+      "admin message includes short code, username and temporary password only",
+      "all-active printing includes driver and teacher accounts and preserves the original credentials",
+      "archivist can print an explicitly available temporary password without storing plaintext or encoding a connection QR",
+      "archivist message includes short code, username and temporary password only",
+      "cashier can print an explicitly available temporary password without storing plaintext or encoding a connection QR",
+      "cashier message includes short code, username and temporary password only",
+      "classHead can print an explicitly available temporary password without storing plaintext or encoding a connection QR",
+      "classHead message includes short code, username and temporary password only",
+      "controller can print an explicitly available temporary password without storing plaintext or encoding a connection QR",
+      "controller message includes short code, username and temporary password only",
+      "curriculum screen persists all unconfigured classes once without pressing Save, preserving explicit empty curricula",
+      "driver can print an explicitly available temporary password without storing plaintext or encoding a connection QR",
+      "driver message includes short code, username and temporary password only",
+      "employee can print an explicitly available temporary password without storing plaintext or encoding a connection QR",
+      "employee message includes short code, username and temporary password only",
+      "individual parent and student printing uses the preloaded renderer without changing account credentials",
+      "manager can print an explicitly available temporary password without storing plaintext or encoding a connection QR",
+      "manager message includes short code, username and temporary password only",
+      "ordinary school credential card displays the school code without SCH1 or an encoded connection field",
+      "parent can print an explicitly available temporary password without storing plaintext or encoding a connection QR",
+      "parent message includes short code, username and temporary password only",
+      "selected and role-based batches exclude inactive accounts and retain six/eight-card paper layout",
+      "shared credentials contain the three login values and the explicitly requested first-join connection token",
+      "socialworker can print an explicitly available temporary password without storing plaintext or encoding a connection QR",
+      "socialworker message includes short code, username and temporary password only",
+      "student can print an explicitly available temporary password without storing plaintext or encoding a connection QR",
+      "student message includes short code, username and temporary password only",
+      "teacher can print an explicitly available temporary password without storing plaintext or encoding a connection QR",
+      "teacher message includes short code, username and temporary password only"
+    ]
+  },
+  "nativeCSharp": {
+    "status": "standalone-passed-final-exact-source-workflow-pending",
+    "nativeRun": 47635062177,
+    "serverRun": 47636116753
+  },
+  "browserAndPdf": {
+    "status": "standalone-passed-final-exact-source-workflow-pending",
+    "run": 47637925923
+  },
+  "approvedRollbackLimit": {
+    "logicalBytes": 536870912,
+    "nativeRequestTimeoutMs": 300000,
+    "stillReadsWholePortableSnapshot": true,
+    "oneToFiveGiBApprovedRestoreProven": false
+  },
+  "missingHistoricalGates": [
+    "release533/source533.py",
+    "release538/exams538.test.cjs",
+    "release539/year539.test.cjs"
+  ],
+  "fixtureUpdates": {
+    "assertionsWeakened": false,
+    "updatedFromProductionIndex": [
+      "Tests/ServerRestore512/session-source512.json",
+      "Tests/TransportRepair512/index-script-order512.json",
+      "Tests/Transport509/account-ui.fixture.json"
+    ],
+    "cacheContract": {
+      "maximumPages": 256,
+      "maximumBytes": 8388608,
+      "verifiedEviction": true,
+      "verifiedOversizePageNotRetained": true
+    }
+  },
+  "applicationTree": "7dd176d0c755508faf5a749ccaa4c965501111b7",
+  "androidRequest730": {
+    "sourceRunnerProbe": {
+      "runId": 47628558705,
+      "commit": "5ba14121b746423308272c96e00e4abd95a5f747",
+      "stepsStarted": 0,
+      "conclusion": "failure",
+      "reasonConfirmedByUser": "Recent account payments have failed or spending limit needs to be increased. GitHub Billing & plans."
+    },
+    "ownerCertificateAvailableAndMatched": true,
+    "billingSettingsChanged": false,
+    "productionNavigationPrepared": {
+      "warmRoutes": 12,
+      "eachColdReopenRoutes": 5,
+      "androidEmulatorExecuted": false
+    },
+    "browserNavigationPrepared": {
+      "widths": [
+        390,
+        1366
+      ],
+      "students": 1200,
+      "historicalEvents": 8193,
+      "actualBrowserExecuted": false
+    },
+    "finalAffectedSuites": {
+      "tests": 40,
+      "pass": 40,
+      "fail": 0,
+      "skipped": 0,
+      "reportSha256": "0e43c22501582ac29fd20eab670cb848fe65ecb1a1b3cb3d4405654d8bb64e81"
+    },
+    "hostGateTests": {
+      "firstDownloadStorageAndOriginalGuards": 13,
+      "reviewed730VersionAdapters": 3,
+      "ownerArtifactAndAllSourceGateChecks": 8,
+      "allPassed": true
+    },
+    "newSignedApkExists": false,
+    "ownerDeliveryRequiresAllSourceWorkflowGates": true
+  },
+  "newRepositoryBuild730": {
+    "repository": "abdu2053lrahman-a11y/School-managment",
+    "importRun": 47632883639,
+    "importCommit": "69b0267e9b311d5c960a08cc0dc888eb7bb6e41d",
+    "importConclusion": "success",
+    "suppliedArchiveSha256": "8275fff92882e0b92f3ad4e6d7bd0b363db1b3874bc668e7827a30744c8f878c",
+    "suppliedApplicationTree": "6c3e8124d5ed5273a7e5acaf3c43cc3e0178077f",
+    "reviewedApplicationTree": "7dd176d0c755508faf5a749ccaa4c965501111b7",
+    "preparedAt": "2026-12-07T00:55:11+03:00",
+    "state": "ready-for-exact-source-gates-after-complete-targeted-fixture-verification",
+    "focusedBrowserFixtureTests": {
+      "tests": 44,
+      "pass": 44,
+      "fail": 0,
+      "skipped": 0
+    },
+    "nativeAndHttpGateHostTests": {
+      "tests": 13,
+      "pass": 13
+    },
+    "ownerGateHostTests": {
+      "tests": 12,
+      "pass": 12
+    },
+    "actualCiEvidenceRequired": true,
+    "businessHttpCasesPrepared": 40,
+    "productionDataChanged": false,
+    "newSignedApkExists": false,
+    "oldBillingBlockAppliesTo": "abdu2052lrahman-stack/School-managament",
+    "followupEvidence": {
+      "repository": "abdu2053lrahman-a11y/School-managment",
+      "applicationTree": "c5754e74392bb240510f03c4d0d5747a63c1a76b",
+      "preparedAt": "2026-12-06T13:24:42+03:00",
+      "finalFullBuild": "ready-for-exact-source-final-run",
+      "finalOwnerSignedDelivery": "pending",
+      "productionDataTouched": false,
+      "nativeFollowup": {
+        "run": 47635062177,
+        "sourceCommit": "cfe11be9d03077e6b01e4f15700e2f508cf051ba",
+        "conclusion": "success",
+        "ubuntuStages": 26,
+        "windowsStages": 26,
+        "largeRecordAssertions": 66,
+        "largeRecordRows": 131072,
+        "businessBytes": 417864286,
+        "withBaselineBytes": 835728572,
+        "readOnlyDatabasesUnchanged": true,
+        "onlyEmptyWalCreationObserved": true
+      },
+      "httpFollowup": {
+        "run": 47636116753,
+        "sourceCommit": "0c58b253920cbb605b69f970968afa8bd3bf3818",
+        "conclusion": "success",
+        "realPostgreSQL": true,
+        "realHttp": true,
+        "checksPassed": 696,
+        "checksFailed": 0,
+        "businessCases": 40,
+        "acceptedCases": 14,
+        "rejectedCases": 26,
+        "durableOperationRetryProofs": 14,
+        "exactRuntimePreservedInPackage": true
+      },
+      "browserFollowup": {
+        "run": 47637925923,
+        "sourceCommit": "c2ea0a73740123d673461e1a83cca447e8ceed4a",
+        "applicationTree": "30ded41e0a77ed8ca67fe9ebf27c0d39f36b4631",
+        "conclusion": "success",
+        "widths": [
+          390,
+          1366
+        ],
+        "targetedTestsPassed": 105,
+        "restoreBrowserTestsPassed": 4,
+        "reportsAndRealA4Passed": true,
+        "fullProductionDocumentPassed": true,
+        "heldSaveAndSyncNavigationPassed": true
+      },
+      "newProductionFixes": [
+        "Bind browser authenticated validation context through the owned baseline before guarded approval; refuse false save; restore signed-out context on failure.",
+        "Close the inventory drawer on public route entry without extra tab recomputation or writes.",
+        "Read registration delta after.source only for JsonObject, preserving validation scope and original operation ACK rules.",
+        "Close the year archive drawer on entry without changing years, financial history or saves."
+      ],
+      "focusedFollowups": {
+        "loginGuardRestoreTests": 232,
+        "inventoryNavigationReportsTests": 95,
+        "skipped": 0,
+        "sharedRuleSources": 73
+      },
+      "unchangedHistoricalFailures": {
+        "schoolLogin523WhatsAppText": 7,
+        "reproducedFromIdenticalCommittedInputs": true
+      },
+      "allSourceGatesRequiredForOwnerDelivery": true,
+      "runtimeQaCorrection": {
+        "failedRun": 47634311717,
+        "failedJob": 146033788099,
+        "innerEvalTimeoutSeconds": 180,
+        "outerPhaseTimeoutSeconds": 1800,
+        "deadlinesChanged": false,
+        "productionCodeChangedForThisQaCorrection": false,
+        "canonicalReadActions": [
+          "read",
+          "read-window726"
+        ],
+        "exactAcceptedBaselineScore": 99,
+        "coldLiveScore": 100,
+        "acceptedRevision": 18,
+        "allOtherPageHashesAndCountsPreserved": true,
+        "independentPatchReviewPassed": true,
+        "actualAndroidRerun": "pending"
+      },
+      "firstDownloadStartupRepair": {
+        "sourceRun": 47638397947,
+        "sourceCommit": "dc3f9127642117b314207b426d5f69edad14869b",
+        "applicationTree": "c5754e74392bb240510f03c4d0d5747a63c1a76b",
+        "conclusion": "failure",
+        "successfulJobs": 6,
+        "failedJob": 146049447331,
+        "failure": "The authenticated downloaded school reached home, but its automatic post-reload save failed before native transfer. Old-workspace ACK is not accepted.",
+        "runtimeQa": {
+          "passed": true,
+          "artifact": 15984392672,
+          "records": 366898,
+          "syntheticYears": 6,
+          "businessBytes": 607179388,
+          "warmSeconds": 1606.151,
+          "coldSeconds": 580.698,
+          "productionPackageTested": false
+        },
+        "fix": {
+          "cause": "Legacy schoolUpgradeV4 dirtied every linked monthly historical row, expanding the lazy descriptor beyond its unchanged32MiB guard.",
+          "change": "Apply original grade/monthly legacy row migration only to unlinked local/demo schools using the existing linkedWorkspace327 decision.",
+          "newApplicationTree": "031b384d245b4616a9748fbc901c4cf1e7a2df20",
+          "newRegression": {
+            "before": {
+              "pass": 3,
+              "fail": 6
+            },
+            "after": {
+              "pass": 9,
+              "fail": 0
+            }
+          },
+          "allStabilityTestsPassed": 27,
+          "recordsAndBaselineTestsPassed": 29,
+          "sessionAndTransportTestsPassed": 40,
+          "actualWorkerReproduction": {
+            "historicalRows": 10240,
+            "mediaRows": 257,
+            "beforeDirtyPages": 80,
+            "afterDirtyPages": 0,
+            "beforeCompactCharacters": 34683418,
+            "afterCompactCharacters": 21757,
+            "beforeErrorCode": "LOCAL_RECORD_PAGE_UNAVAILABLE725",
+            "afterPartsPayloadCharacters": 2795,
+            "afterFullFallbackPayloadCharacters": 23307,
+            "mediaBodyReads": 0,
+            "originalHistoryPreservedAfterFix": true,
+            "newAckInvented": false
+          },
+          "deadlineOrLimitChanged": false,
+          "fullExactSourceAndroidRetest": "Actual post-download durable save passed; later student navigation exposed a separate cache-thrashing metadata scan."
+        }
+      }
+    },
+    "studentDirectoryRepair730": {
+      "sourceCommit": "cfc69e6e3a626a7c4d142a50bc86d2a100f8a848",
+      "applicationTree": "031b384d245b4616a9748fbc901c4cf1e7a2df20",
+      "failedProductionRuns": [
+        47644151665,
+        47646876049
+      ],
+      "failedStage": "navigation730-warm-accounts",
+      "observedUi": "Student directory remained loading and the enabled drawer button did not respond.",
+      "postDownloadDurableSaveVerified": true,
+      "oldWorkspaceAckAccepted": false,
+      "runtimeRetry": {
+        "run": 47646876049,
+        "job": 146073820942,
+        "passed": true,
+        "artifact": 15988870330,
+        "artifactSha256": "5ae3cb36afe8c0dbf41cdd9f17dae2e3aba3904a18155f0a60e63d6c9f03c43e",
+        "rows": 366898,
+        "businessBytes": 607179388,
+        "years": 6,
+        "warmSeconds": 1709.726,
+        "coldSeconds": 623.756,
+        "productionApkTestedHere": false,
+        "failedFirstAttemptRetained": true,
+        "deadlinesChanged": false
+      },
+      "cause": "Student page metadata kept evictable lazy attachment row proxies; photo/file-completeness loops repeatedly reread native pages beyond the existing8MiB cache.",
+      "reproduction": {
+        "attachmentRows": 16640,
+        "students": 64,
+        "displayedStudents": 50,
+        "beforePageReads": 19760,
+        "afterPageReads": 130,
+        "beforeMs": 33444.787224,
+        "afterMs": 869,
+        "mediaBodyReads": 0,
+        "schoolWrites": 0,
+        "exactRenderedHtmlCharacters": 35388,
+        "originalDatabaseUnchanged": true,
+        "scope": "Actual production JavaScript modules in Node with the native page test host; these are not Android timings."
+      },
+      "fix": "Scan current attachment rows once, cloning only the displayed students metadata while preserving the original lazy media references and generation guards.",
+      "sourceFile": "Resources/Raw/student-management292.js",
+      "newRegression": "Tests/Stability730/student-lazy-directory.test.cjs",
+      "candidateStatus": "Focused tests and independent review passed; actual Android source gates pending.",
+      "nativeCodeChanged": false,
+      "ackOrOutboxRulesChanged": false,
+      "navigationSelectorsChanged": false,
+      "deadlineOrSizeLimitChanged": false,
+      "separatePerformanceLimit": "Cold baseline verification and some fallback/login paths still expose synchronous canonical signatures; this directory fix does not prove that all previous startup waiting is eliminated.",
+      "newApplicationTree": "77622e68eeb5827ee4987b7cadd7a6b5f598c046",
+      "regressionBefore": {
+        "pass": 2,
+        "fail": 2
+      },
+      "regressionAfter": {
+        "pass": 5,
+        "fail": 0
+      },
+      "combinedTargeted": {
+        "pass": 122,
+        "fail": 0,
+        "skipped": 0
+      },
+      "generatedRulesCheckPassed": true,
+      "independentReviewPassed": true
+    },
+    "postSaveSyncRepair730": {
+      "sourceCommitBefore": "4901edf045c4800fbb23a7cf00301e870efa26a3",
+      "applicationTreeBefore": "77622e68eeb5827ee4987b7cadd7a6b5f598c046",
+      "newApplicationTree": "5dca3c617dc753cde92d6d2f5287d08d8994633f",
+      "productionSourceSha256": "18cd1cce49edc5844d672f34c72eb09cf78f69916cee8e8a3b927f668490b69c",
+      "preparedAt": "2026-12-06T19:52:52+03:00",
+      "sourceRunBefore": 47669481153,
+      "sourceRunConclusion": "failure",
+      "successfulJobs": 6,
+      "totalJobs": 7,
+      "failedProductionJob": 146147830934,
+      "failedStage": "navigation730-warm-students",
+      "failedMessage": "An expected production drawer control was unavailable: إدارة الطلاب",
+      "failedElapsedSeconds": 984.1660626139999,
+      "postDownloadDurableSaveVerified": true,
+      "nativeSaveSequence": 1,
+      "nativeGeneration": 7,
+      "studentsPageOpenedBeforeFailure": false,
+      "failureScreenshotAvailable": false,
+      "nativeEvidence": "The downloaded workspace had a real SQLite commit and ACK. The dashboard was rendered with the drawer closed; seven WebView evaluation timeouts followed the sync wake. Native main continuations remained alive. Those logs alone do not identify the JavaScript call.",
+      "javascriptReproduction": "Actual AutoSync.run and Worker code separately reproduced a full main-thread canonical scan after ignored tenant status changes and after added business defaults. Both relevant paths now use exact business comparison and current Worker preparation.",
+      "isolatedAndroidRuntimeBefore": {
+        "sourceCommit": "4901edf045c4800fbb23a7cf00301e870efa26a3",
+        "applicationTree": "77622e68eeb5827ee4987b7cadd7a6b5f598c046",
+        "runId": 47669481153,
+        "jobId": 146145002813,
+        "artifactId": 15997673317,
+        "artifactBytes": 24745993,
+        "artifactSha256": "06b4cef140cfee976099bdd2755de3d96ecb7d8a7b98eed9cd9e8c417aeddd10",
+        "qaApkSha256": "f8a20f22fab36e750876bdb613e8ed24d482787dbbd2d96bbe2dd5b97836e7aa",
+        "verified": true,
+        "scope": {
+          "androidApi": 35,
+          "syntheticYears": 6,
+          "monthlyRows": 102528,
+          "submissionRows": 125312,
+          "ledgerRows": 139058,
+          "totalRows": 366898,
+          "businessBytes": 607179388,
+          "productionPackageTested": false,
+          "physicalPhoneTested": false,
+          "liveServerDownloadTested": false
+        }
+      },
+      "repair": [
+        "Use the canonical omission policy on both sides of raw lazy candidate comparison, retaining exact business fields, dirty rows, native generations and media scope.",
+        "Derive omission decisions from current code instead of accepting candidate path flags.",
+        "Prepare an exact current Worker candidate after repairs; retry concurrent business edits and reject changed session, epoch, credentials or device.",
+        "A failed capable Worker does not trigger the synchronous whole-school fallback in this path; the existing no-Worker fallback remains available."
+      ],
+      "regressionFile": "Tests/Stability730/post-save-signature.test.cjs",
+      "newRegressionBefore": {
+        "pass": 15,
+        "fail": 14,
+        "tests": 29
+      },
+      "newRegressionAfter": {
+        "pass": 29,
+        "fail": 0,
+        "skipped": 0,
+        "tests": 29
+      },
+      "localWorkflowTargeted": {
+        "format": 1,
+        "scope": "Exact workflow-targeted Node suite run locally; browser/emulator/native gates remain separate",
+        "fail": 0,
+        "skipped": 0,
+        "cancelled": 0,
+        "durationMs": 2851.995161,
+        "report": "validation730-newrepo/stability-preflight/post-save-ci-final148.tap",
+        "reportSha256": "49a23606e5dc443117677492df201c6f25b77c9d4b478919fe140de51cfceb51",
+        "generatedRules": {
+          "ok": true,
+          "sources": 73,
+          "sourceDigest": "67b3b639d80bcea4c9388ba144c289101016c019f9c12a461c5975492deb8f80",
+          "bundleBytes": 2688330
+        },
+        "productionSourceSha256": "18cd1cce49edc5844d672f34c72eb09cf78f69916cee8e8a3b927f668490b69c",
+        "passCount": 148
+      },
+      "adjacentSuites": {
+        "pass": 218,
+        "fail": 0,
+        "skipped": 0,
+        "overlapsOtherTestSets": true
+      },
+      "independentReview": {
+        "passed": true,
+        "initialFocusedPassed": 80,
+        "laterAuthorityCasesPassed": 2
+      },
+      "independentCanonicalOracle": {
+        "candidateSourceSha256": "18cd1cce49edc5844d672f34c72eb09cf78f69916cee8e8a3b927f668490b69c",
+        "oracleApplicationTree": "77622e68eeb5827ee4987b7cadd7a6b5f598c046",
+        "oracleSourceSha256": "5793d06c7821806621a98df14ffdc14a4d1bb8f8750935cdd6d7a92b501731d7",
+        "oracleHasFreshPrivateCachePerCalculation": true,
+        "seed": "0x730cafe",
+        "cases": 293,
+        "falsePositives": 0,
+        "wrongHashes": 0,
+        "staleFailures": 0,
+        "changedCases": 172,
+        "actualWorkerTransferCases": 4
+      },
+      "reproduction": {
+        "sourceCommitBefore": "4901edf045c4800fbb23a7cf00301e870efa26a3",
+        "productionSource": "Resources/Raw/admin-auto-sync.js",
+        "fixture": {
+          "ordinaryHistoryRows": 4096,
+          "attachmentRows": 257,
+          "historicalDetailsCharacters": 3200,
+          "attachmentBodyCharacters": 300
+        },
+        "realProductionWorkerCode": true,
+        "nativeBoundary": "existing independent test oracle; no Android execution",
+        "syntheticReadOnlyHeadOnly": true,
+        "operationAckSupplied": false,
+        "nativeWriteAcknowledged": false,
+        "comparison": [
+          {
+            "scenario": "migrated",
+            "before": {
+              "mode": "startup-year-migrated",
+              "result": false,
+              "runElapsedMs": 314.4924689999998,
+              "boundary": {
+                "serverCalls": [
+                  "sync"
+                ],
+                "nativeWriteCalls": 0,
+                "commitWaitCalls": 0
+              },
+              "historyUnchanged": true,
+              "attachmentUnchanged": true,
+              "metadataProbe": null,
+              "runCounts": {
+                "pages": 0,
+                "bodies": 0,
+                "mainCanonical": 39,
+                "workerCanonical": 39
+              },
+              "artifact": "reproduce-after-save-autosync730-migrated-4096.json"
+            },
+            "after": {
+              "mode": "migrated",
+              "result": false,
+              "runElapsedMs": 331.4392560000001,
+              "boundary": {
+                "serverCalls": [
+                  "sync"
+                ],
+                "nativeWriteCalls": 0,
+                "commitWaitCalls": 0
+              },
+              "historyUnchanged": true,
+              "attachmentUnchanged": true,
+              "metadataProbe": null,
+              "runCounts": {
+                "pages": 0,
+                "bodies": 0,
+                "mainCanonical": 0,
+                "workerCanonical": 78
+              },
+              "artifact": "reproduce-after-save-autosync730-migrated-after-4096.json"
+            }
+          },
+          {
+            "scenario": "metadata",
+            "before": {
+              "mode": "metadata-only",
+              "result": false,
+              "runElapsedMs": 5.254863999999998,
+              "boundary": {
+                "serverCalls": [
+                  "ping"
+                ],
+                "nativeWriteCalls": 0,
+                "commitWaitCalls": 0
+              },
+              "historyUnchanged": true,
+              "attachmentUnchanged": true,
+              "metadataProbe": {
+                "hash": "13678503:1062848883:4034263957",
+                "originalHash": "13678503:1062848883:4034263957",
+                "signatureUnchanged": true,
+                "counts": {
+                  "pages": 0,
+                  "bodies": 0,
+                  "mainCanonical": 39,
+                  "workerCanonical": 0
+                }
+              },
+              "runCounts": {
+                "pages": 0,
+                "bodies": 0,
+                "mainCanonical": 0,
+                "workerCanonical": 0
+              },
+              "artifact": "reproduce-after-save-autosync730-metadata-4096.json"
+            },
+            "after": {
+              "mode": "metadata-only",
+              "result": false,
+              "runElapsedMs": 7.746818000000076,
+              "boundary": {
+                "serverCalls": [
+                  "ping"
+                ],
+                "nativeWriteCalls": 0,
+                "commitWaitCalls": 0
+              },
+              "historyUnchanged": true,
+              "attachmentUnchanged": true,
+              "metadataProbe": {
+                "hash": "13678503:1062848883:4034263957",
+                "originalHash": "13678503:1062848883:4034263957",
+                "signatureUnchanged": true,
+                "counts": {
+                  "pages": 0,
+                  "bodies": 0,
+                  "mainCanonical": 0,
+                  "workerCanonical": 0
+                }
+              },
+              "runCounts": {
+                "pages": 0,
+                "bodies": 0,
+                "mainCanonical": 0,
+                "workerCanonical": 0
+              },
+              "artifact": "reproduce-after-save-autosync730-metadata-after-4096.json"
+            }
+          },
+          {
+            "scenario": "head",
+            "before": {
+              "mode": "head-equal",
+              "result": true,
+              "runElapsedMs": 156.04838800000016,
+              "boundary": {
+                "serverCalls": [
+                  "ping"
+                ],
+                "nativeWriteCalls": 0,
+                "commitWaitCalls": 0,
+                "syntheticReadOnlyHead": true
+              },
+              "historyUnchanged": true,
+              "attachmentUnchanged": true,
+              "metadataProbe": null,
+              "runCounts": {
+                "pages": 0,
+                "bodies": 0,
+                "mainCanonical": 39,
+                "workerCanonical": 0
+              },
+              "artifact": "reproduce-after-save-autosync730-head-4096.json"
+            },
+            "after": {
+              "mode": "head-equal",
+              "result": true,
+              "runElapsedMs": 7.071569999999838,
+              "boundary": {
+                "serverCalls": [
+                  "ping"
+                ],
+                "nativeWriteCalls": 0,
+                "commitWaitCalls": 0,
+                "syntheticReadOnlyHead": true
+              },
+              "historyUnchanged": true,
+              "attachmentUnchanged": true,
+              "metadataProbe": null,
+              "runCounts": {
+                "pages": 0,
+                "bodies": 0,
+                "mainCanonical": 0,
+                "workerCanonical": 0
+              },
+              "artifact": "reproduce-after-save-autosync730-head-after-4096.json"
+            }
+          }
+        ]
+      },
+      "nativeCodeChanged": false,
+      "ackOrOutboxRulesChanged": false,
+      "globalDeltaEqualOrIgnoreChanged": false,
+      "navigationSelectorsChanged": false,
+      "deadlineOrSizeLimitChanged": false,
+      "actualAndroidRetest": "Required on the new exact source before owner release; previous signed candidates are blocked.",
+      "remainingScope": "Cold synchronous baseline and some legacy login/fallback paths remain separate performance limits; physical phones and real school data were not tested."
+    },
+    "asyncNativeHashRepair730": {
+      "preparedAt": "2026-12-06T21:08:48+03:00",
+      "sourceCommitBefore": "f4a98c95b30bb78b0dc268fc28a993f6a6c3c483",
+      "applicationTreeBefore": "5dca3c617dc753cde92d6d2f5287d08d8994633f",
+      "sourceRunBefore": 47676111548,
+      "sourceRunConclusion": "failure",
+      "successfulJobs": 6,
+      "totalJobs": 7,
+      "failedProductionJob": 146169579409,
+      "failedStage": "navigation730-warm-students",
+      "failedMessage": "An expected production drawer control was unavailable: إدارة الطلاب",
+      "realNativeSaveAcknowledgedBeforeFailure": true,
+      "saveSequence": 1,
+      "saveGeneration": 7,
+      "previousCandidateDeliveryBlocked": true,
+      "finding": "A synchronous SchoolAppHost.hashJson723 call could perform native streaming blob hashing from a main-thread Worker message handler. Promise.then did not move it off that bridge call. Missing cache entries reproduced real blocking work.",
+      "causalityLimit": "The full synthetic followup after a Worker-only receipt used 260 exact compact SHA cache hits and zero new digests. It did not execute a native save ACK. The current Android drawer failure is not conclusively attributed to native hashing; actual post-ACK call-site diagnostics and production retest are required.",
+      "repair": [
+        "Add hashJsonAsync730 admission and a Task.Run native queue, with eight outstanding requests and one executing digest. Keep the existing native Hash implementation and exact digest/cache semantics.",
+        "Bind native work and replies to request identity, document generation, exact session state, source and WebView. Revoke replies on navigation, renderer loss, disconnect and Worker replacement.",
+        "Match the exact four-field callback; reject malformed, timed-out and stale replies. Preserve the existing120-second deadline and32MiB UTF8 limit. Use legacy sync hashing only when the host does not advertise the async API.",
+        "Retain a pending native slot until its actual UI callback starts, releasing by entry identity before reentrant JavaScript so an old finally cannot delete a successor.",
+        "Record bounded static packaged call sites for page/canonical/hash/blob reads after a real matching durable ACK: eight per ACK,32 per document, with no school IDs, records, blobs, URLs or private payload."
+      ],
+      "localWorkflowTargeted": {
+        "pass": 181,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "durationMs": 3000.386335,
+        "reportSha256": "2af194200c2ba98428534e4c1f1f4ebd34f93e794f143bc82c39b775ca0a0eaa"
+      },
+      "adjacentSuites": {
+        "pass": 167,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "durationMs": 12214.007316,
+        "reportSha256": "33910d1323a26902323f7a92e35a00fc971ca1243df84c7b180c2f422ee19dbf",
+        "overlapsOtherTestSets": true
+      },
+      "newJavascriptTests": {
+        "nativeHash": 19,
+        "adversarial": 4,
+        "readSiteDiagnostics": 10,
+        "total": 33,
+        "overlapsOtherTestSets": true
+      },
+      "beforeControls": {
+        "readSiteDiagnostics": {
+          "pass": 0,
+          "fail": 10
+        },
+        "oldWorkerRace": "The original coordinator accepted a stale result: true !== false."
+      },
+      "generatedRules": {
+        "sources": 73,
+        "sourceDigest": "67b3b639d80bcea4c9388ba144c289101016c019f9c12a461c5975492deb8f80",
+        "bundleBytes": 2688330,
+        "ok": true
+      },
+      "fullSyntheticReproduction": {
+        "summarySha256": "bd64e1ca80c471ce33d0a555b2678a035e934a448ea111d64a966b2fa2871c33",
+        "historicalRows": 131072,
+        "attachmentRefs": 16640,
+        "syntheticBodyBytes": 1091018240,
+        "nativeAckExecuted": false,
+        "physicalDeviceExecuted": false
+      },
+      "nativeVerification": "New queue tests are included in the existing WorkspaceTransport725 Linux/Windows project; Android QA must use asyncHashRequests730>0 and legacyHashRequests730=0. Source review passed; local C# execution was unavailable because the SDK is absent. Exact-source CI required.",
+      "ackOrOutboxRulesChanged": false,
+      "applicationIdentityChanged": false,
+      "deadlineOrSizeLimitChanged": false,
+      "productionDeployment": false,
+      "liveSchoolDataChanged": false,
+      "actualAndroidRetest": "Required on this new exact source before owner-signed release. The previous six passing jobs do not validate this changed tree.",
+      "newApplicationTree": "270ac59b1402969e30d4642080f3369ec61d6cab"
+    },
+    "nativeLoginContextRepair730": {
+      "preparedAt": "2026-12-06T22:56:12+03:00",
+      "sourceCommitBefore": "8e861549ca8b34886b419efa2f0452ea9a2d7bed",
+      "applicationTreeBefore": "270ac59b1402969e30d4642080f3369ec61d6cab",
+      "sourceRunBefore": 47683683610,
+      "runAttemptBefore": 2,
+      "sourceRunConclusion": "failure",
+      "successfulJobs": 6,
+      "totalJobs": 7,
+      "failedProductionJob": 146203361769,
+      "failedMessage": "The production APK did not reach authenticated school UI and its durable save ACK.",
+      "finding": "After school remount, logs reported a stale pending database followed by LOCAL_VALIDATION_CONTEXT_REQUIRED, without a matching new-document native save. Native finishLogin skipped owned validator baseline adoption after setU(account).",
+      "reproduction": "Actual PBKDF2/finishLogin/completeOfficial/validator reproduces stale actor ownership. Given login before the scheduled accounting repair, actual accounting/V8/V9 rejects its write and replaces db, invalidating the queued native save.",
+      "causalityLimit": "This deterministic component reproduction is consistent with CI errors but does not prove whole-page callback ordering. The prior generic background-stop text does not identify its cancellation cause.",
+      "repair": [
+        "Adopt the existing owned server baseline after authenticated setU and before approval/deferred writes on native and browser hosts. On approval failure restore signed-out ownership only if the exact login session remains current.",
+        "Log at most8 background-stop records with an allowlisted enum and pending count, without payload, credentials or exception text."
+      ],
+      "localWorkflowTargeted": {
+        "tests": 200,
+        "pass": 200,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "durationMs": 2964.373275,
+        "reportSha256": "e876ce4889e2a494e92f484c1b085e42e097f1639e68c2578ddfc71065686d72"
+      },
+      "newRegressionCases": 19,
+      "newRegressionBefore": {
+        "pass": 16,
+        "fail": 3
+      },
+      "newRegressionAfter": {
+        "pass": 19,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0
+      },
+      "newTests": [
+        {
+          "path": "Tests/Stability730/native-login-context.test.cjs",
+          "sha256": "a3b952363b92617a1da590cf6d851062f502d4ae63bc80b428691fd87d011dc7"
+        },
+        {
+          "path": "Tests/Stability730/startup-accounting-context.test.cjs",
+          "sha256": "1f2fe48e345c0651b8a8faaac9b3a610acd24fc4cbf62b171dcafa0d89c30dde"
+        }
+      ],
+      "accountingReproductionSha256": "f9fc98dd5a8088e190a5a1db478984beb9b8b1492d5f8e129e085d723f28eb38",
+      "nativeLoginReproductionSha256": "8c496b29c0cc645e89a98d9ade7f3ac44f9e12b1cf9901d705bdc3117fa9b21a",
+      "testBoundary": "Actual source components; synthetic DOM, timer scheduling and native admission. No Android ACK fabricated or asserted.",
+      "generatedRules": {
+        "ok": true,
+        "sources": 73,
+        "sourceDigest": "67b3b639d80bcea4c9388ba144c289101016c019f9c12a461c5975492deb8f80",
+        "bundleBytes": 2688330
+      },
+      "preserved": [
+        "outbox bytes and operation IDs",
+        "owned baseline bytes and identity",
+        "device approval",
+        "wrong-password and stale-session rejection",
+        "business validation and root rollback for unapproved actors",
+        "deadlines and size limits",
+        "application identity and signing certificate"
+      ],
+      "actualAndroidRetest": "Required on new exact source; previous signed candidates remain blocked.",
+      "productionDeployment": false,
+      "liveSchoolDataChanged": false,
+      "newApplicationTree": "8b93904e2d1296bd80d9bc9f59c156c6c9d36ec3"
+    },
+    "nativeLoginLazyMergeRepair730": {
+      "preparedAt": "2026-12-06T23:49:16+03:00",
+      "sourceCommitBefore": "8e8d2951dd4f3e832b43219e442b7ed625ba701a",
+      "applicationTreeBefore": "8b93904e2d1296bd80d9bc9f59c156c6c9d36ec3",
+      "sourceRunBefore": 47697569049,
+      "sourceRunBeforeAcceptance": "held for reproduced synchronous unchanged-data IO; Android jobs were still in progress when repair was prepared",
+      "repairCommit": "4ef51dde4a705d9bccf9e7cfd3ed6456e62d6406",
+      "finding": "Actual acceptServer at native login preserves lazy snapshots but its exact merge comparator reread all unchanged record pages and repeated identical media getters on the UI path.",
+      "repair": "Use registered current-document page equality with the original JSON comparator for changed indices; identify identical registered media references before omitted-key filtering and validate both generations without reading the bodies.",
+      "newRegressionBefore": {
+        "tests": 17,
+        "pass": 13,
+        "fail": 4,
+        "skipped": 0
+      },
+      "newRegressionAfter": {
+        "tests": 17,
+        "pass": 17,
+        "fail": 0,
+        "skipped": 0
+      },
+      "adjacentExistingTests": {
+        "pass": 258,
+        "failAfterFixturePathCorrection": 0,
+        "initialSuiteLoadFailure": "SaveCheckpoint515 default qa515-source absent; its3 unchanged tests passed with SCHOOL_SOURCE515 pointing to current application"
+      },
+      "focusedAndAdjacentDistinctTests": 275,
+      "independentDifferentialReview": {
+        "ordinaryValuePairs": 20006,
+        "realLazyMutationPairs": 16,
+        "mismatches": 0
+      },
+      "fullAcceptServerProbe": {
+        "rows": 4096,
+        "documents": 8,
+        "mediaBodyBytes": 65536,
+        "before": {
+          "elapsedMs": 1131.323543,
+          "nativePageReads": 32,
+          "nativePageBytes": 13372362,
+          "nativeBlobReads": 40,
+          "nativeBlobBytes": 2621440
+        },
+        "after": {
+          "elapsedMs": 4.632608000000005,
+          "nativePageReads": 0,
+          "nativePageBytes": 0,
+          "nativeBlobReads": 0,
+          "nativeBlobBytes": 0
+        },
+        "boundary": "Actual production modules with synthetic native IO/owned-baseline receipt; Node timings are not Android phone timings"
+      },
+      "strictUnchangedHistoryRowsWithZeroPageReads": 131072,
+      "generatedRules": {
+        "ok": true,
+        "sources": 73
+      },
+      "preserved": [
+        "canonical JSON semantics",
+        "dirty-row and changed-media comparison",
+        "document-generation ownership",
+        "merge conflicts",
+        "append-only audit and ledger unions",
+        "original operation IDs and ACK",
+        "school/app identity and owner certificate",
+        "existing limits and timeouts"
+      ],
+      "newExactSourceAndroidRequired": true,
+      "ownerUpgradeRequired": true,
+      "productionDeployment": false,
+      "liveSchoolDataChanged": false,
+      "evidenceSha256": {
+        "native-login-lazy-merge-before-final.tap": "12782d520fd14a0037a56e1b6f43ef1aea512552007a52cd1b920d26bb6a40ca",
+        "native-login-lazy-merge-after.tap": "88eadb0c0e055e7765bab9d9a6ffdcf9c6f753bee4650101df963b25cda01566",
+        "merge-lazy-adjacent.tap": "6788cf0c557ad816f4108d250d56acd21e35a32cdb9b05e93899bd3804439d9c",
+        "merge-lazy-checkpoint515.tap": "5899453e86448c4e89198daf760b4722fe184fe7bcdb05d8a6607b4d47b776fb",
+        "adopt-server-lazy-probe.json": "55842eadcd9549095f6f6abc3a209f064012c70e36ea3fc1c90bf680e4d71027",
+        "adopt-server-lazy-probe-after.json": "f4981e1fffc4ab7c533f159b89889a5e59b6c2b2bbb4912b2ce3671d1275752e"
+      },
+      "newApplicationTree": "ef66e532f0127b6f7eda04503ffcfb4cab515ba6"
+    },
+    "nativeColdBaselineAndAccounts730": {
+      "preparedAt": "2026-12-07T00:49:29+03:00",
+      "sourceCommitBefore": "942cf51338b510c01335cd3db669f19302b6b5cb",
+      "applicationTreeBefore": "ef66e532f0127b6f7eda04503ffcfb4cab515ba6",
+      "sourceRunBefore": 47700130962,
+      "sourceRunBeforeAcceptance": "Rejected: five gates passed, Android runtime and production first-download gates failed; signed APK is not deliverable.",
+      "integratedCodeCommit": "4548402d6b8df4451f70f4c228ab77034d78ce40",
+      "coldBaselineRepair": {
+        "finding": "Cold owned-baseline verification cloned and synchronously signed the full native history before Worker preparation; runtime status evaluation timed out at 180 seconds.",
+        "implementation": "Verify modern and legacy cold-baseline signatures in the real signature Worker; bind cached ownership to exact school, endpoint, root, journal, revision, signature, epoch and document generation. Capture before-image before awaiting and recheck authenticated account scope.",
+        "focusedRegressions": {
+          "tests": 37,
+          "pass": 37,
+          "fail": 0,
+          "skipped": 0
+        },
+        "noSynchronousFullHistoryFallback": true,
+        "existingWorkerHashAlgorithmsPreserved": true,
+        "actualAndroidExecutionRequired": true
+      },
+      "missingAccountingChartRepair": {
+        "finding": "The legacy 11-account initializer produced 23 field differences after current cores ran, causing the unchanged account guard to reject the startup activation-metadata save.",
+        "implementation": "Initialize only an absent/null chart through the already-loaded current accounting and ledger cores; retain every existing truthy chart and existing account objects.",
+        "before": {
+          "tests": 8,
+          "pass": 3,
+          "fail": 5
+        },
+        "after": {
+          "tests": 8,
+          "pass": 8,
+          "fail": 0
+        },
+        "guardAndLicenseCodeUnchanged": true,
+        "realSharedPersistAndNativeAdmissionExercised": true
+      },
+      "localIntegratedStabilityAndSession": {
+        "tests": 193,
+        "pass": 193,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0
+      },
+      "localSignatureHostsAndLazyRecordsMedia": {
+        "tests": 186,
+        "pass": 186,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0
+      },
+      "testCountsOverlap": true,
+      "historicalRelease535": {
+        "baselineCounts": {
+          "tests": 1018,
+          "pass": 973,
+          "fail": 45,
+          "cancelled": 0,
+          "skipped": 0
+        },
+        "currentCounts": {
+          "tests": 1018,
+          "pass": 973,
+          "fail": 45,
+          "cancelled": 0,
+          "skipped": 0
+        },
+        "sameOrderedFailureNames": true,
+        "sameNormalizedFailureDiagnostics": true,
+        "sameInputFiles": true,
+        "newFailures": [],
+        "diagnosticDifferences": [],
+        "baselineTapSha256": "d320a4944d55086151fc654e6e2f0049d0b484ed6ef391ba4515bf7cf294620c",
+        "currentTapSha256": "f252db0225c16d6fbecdc0bb956acd07c71c415b2396c704988e51d131bc7064",
+        "normalization": [
+          "source root prefix",
+          "duration_ms only"
+        ],
+        "historicalSuitePassed": false
+      },
+      "currentCredentialContract": {
+        "tests": 22,
+        "pass": 22,
+        "fail": 0
+      },
+      "generatedRules": {
+        "ok": true,
+        "sources": 73,
+        "sourceDigest": "67b3b639d80bcea4c9388ba144c289101016c019f9c12a461c5975492deb8f80",
+        "bundleBytes": 2688330
+      },
+      "androidGateScope": {
+        "rows": 366898,
+        "businessBytes": 607179388,
+        "fullSignaturePassesWarm": 3,
+        "fullSignaturePassesCold": 2,
+        "mainCanonicalParityRows": 128,
+        "statusTimeoutSeconds": 180,
+        "phaseBudgetSeconds": 1800,
+        "limitsAndTimeoutsUnchanged": true,
+        "fullHistoryWorkerAndHeartbeatAssertions": true
+      },
+      "testHostChanges": "Mechanical extraction of unchanged production signature and verifier dependencies; post-save fixture awaits the actual new baseline preparation before its independent save assertions.",
+      "newExactSourceAndroidRequired": true,
+      "allSevenSourceGatesRequired": true,
+      "originalOwnerUpgradeRequired": true,
+      "productionDeployment": false,
+      "liveSchoolDataChanged": false,
+      "evidenceSha256": {
+        "historical730-review/integrated-stability-final.tap": "9b88907494abca884b160d28a08402b716644fd046d43adf2b7bbbe7317a8f1c",
+        "historical730-review/final-comparison535.json": "bc34b75e44f5737e37a98b4c17175dafb8aad7af67883a8e38f0d8a466133c13",
+        "historical730-review/account-init-evidence.json": "e96222ccf0ecd5696a773dee75c266d587d37f52f3aca63dd4ab951199322fb3",
+        "historical730-review/cold-baseline-regression-evidence.json": "6508f3fefc12d014dd4493d8f047ea5ceae3cc3de93477ccd4024eed17a538a0",
+        "native730-monitor/signature-fixtures-focused.tap": "9832de56eb9d65473fe3a0bb5b383a7c4dc90c0235427bef9b889ba6c4c641b8",
+        "native730-monitor/baseline-final-focused.tap": "fedeaacd702a2b00507a0128de85a66d7ec7d24aa4e222ac144fb0cedbaa0cf4"
+      },
+      "newApplicationTree": "cba9aca9a143f4056ec829aab65ae943ead8d52b"
+    },
+    "restoreFixtureFollowup730": {
+      "preparedAt": "2026-12-07T00:55:11+03:00",
+      "sourceRunBefore": 47706375752,
+      "sourceCommitBefore": "d2f316558d1f972e6ca251333c122eaeb13de978",
+      "testFollowupCommit": "d118447389b2109bf1e2c9fd0ae4530d959bd6e5",
+      "applicationTree": "7dd176d0c755508faf5a749ccaa4c965501111b7",
+      "priorBrowserGate": {
+        "tests": 262,
+        "pass": 261,
+        "fail": 1,
+        "failure": "RestorePerformance730 native restore fixture did not supply the newly required strict Worker baseline preparation."
+      },
+      "productionCodeChanged": false,
+      "exactTargetedRegressionResult": {
+        "tests": 262,
+        "pass": 262,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "exit_code": 0,
+        "tap_path": "/workspace/scratch/94114decb0af/historical730-review/targeted-followup730.tap",
+        "tap_sha256": "371d17f4dc05f5de0bf0301b3c24d729fc3e458ba5a564d8d04376f5610449e6",
+        "test_list": [
+          "Tests/Stability730/*.test.cjs",
+          "Tests/Navigation729/*.test.cjs",
+          "Tests/Navigation730/*.test.cjs",
+          "Tests/Performance730/*.test.cjs",
+          "Tests/RestorePerformance730/*.test.cjs",
+          "Tests/Reports730/*.test.cjs",
+          "Tests/Reports709/*.test.cjs",
+          "Tests/ServerRestore512/restore.test.cjs",
+          "Tests/ServerRestore512/session.test.cjs",
+          "Tests/ServerRestore512/journal-fixture.test.cjs"
+        ],
+        "expanded_test_list": [
+          "Tests/Stability730/baseline-fixture.test.cjs",
+          "Tests/Stability730/cold-baseline.test.cjs",
+          "Tests/Stability730/cold-validator.test.cjs",
+          "Tests/Stability730/harness.test.cjs",
+          "Tests/Stability730/inventory-navigation.test.cjs",
+          "Tests/Stability730/legacy-accounting-init.test.cjs",
+          "Tests/Stability730/native-hash-adversarial.test.cjs",
+          "Tests/Stability730/native-hash.test.cjs",
+          "Tests/Stability730/native-login-context.test.cjs",
+          "Tests/Stability730/native-login-lazy-merge.test.cjs",
+          "Tests/Stability730/network-boundary.test.cjs",
+          "Tests/Stability730/post-save-signature.test.cjs",
+          "Tests/Stability730/read-site-diagnostics.test.cjs",
+          "Tests/Stability730/startup-accounting-context.test.cjs",
+          "Tests/Stability730/startup-history.test.cjs",
+          "Tests/Stability730/student-lazy-directory.test.cjs",
+          "Tests/Stability730/transport-navigation.test.cjs",
+          "Tests/Stability730/years-navigation.test.cjs",
+          "Tests/Navigation729/navigation.test.cjs",
+          "Tests/Navigation730/read-and-validation.test.cjs",
+          "Tests/Performance730/performance.test.cjs",
+          "Tests/RestorePerformance730/restore-performance.test.cjs",
+          "Tests/Reports730/reports.test.cjs",
+          "Tests/Reports709/reports.test.cjs",
+          "Tests/ServerRestore512/restore.test.cjs",
+          "Tests/ServerRestore512/session.test.cjs",
+          "Tests/ServerRestore512/journal-fixture.test.cjs"
+        ],
+        "command": "env -u SCHOOL_SOURCE489 node --test --test-reporter=tap Tests/Stability730/*.test.cjs Tests/Navigation729/*.test.cjs Tests/Navigation730/*.test.cjs Tests/Performance730/*.test.cjs Tests/RestorePerformance730/*.test.cjs Tests/Reports730/*.test.cjs Tests/Reports709/*.test.cjs Tests/ServerRestore512/restore.test.cjs Tests/ServerRestore512/session.test.cjs Tests/ServerRestore512/journal-fixture.test.cjs",
+        "cwd": "/workspace/scratch/94114decb0af/school730-restore-worker-fixture/source-673/SchoolManagement-673-Source/archive-source/src/SchoolManagement",
+        "node": "v24.22.3",
+        "commit": "3027522cbf0d6774eba6e2289fe9609d4251080a",
+        "app_tree": "7dd176d0c755508faf5a749ccaa4c965501111b7",
+        "failed_ci_source": "d2f316558d1f972e6ca251333c122eaeb13de978",
+        "failed_ci_app_tree": "cba9aca9a143f4056ec829aab65ae943ead8d52b",
+        "failed_ci_run": 47706375752,
+        "failed_ci_browser_job": 146261749784,
+        "changed_files": [
+          "Tests/RestorePerformance730/restore-performance.test.cjs"
+        ],
+        "production_files_changed": false,
+        "diagnosis": "The synthetic restore media fixture enabled native lazy media after initial baseline caching without supplying the production Worker or native text-proof endpoint. Strict baseline context validation correctly required re-verification and rejected unavailable Worker capability. The fixture now loads the exact MainPage Worker assets via the existing production-host helper and an independent synthetic native text-proof endpoint. All existing body-read, original journal, and live backup request assertions remain; new assertions require the real verification task and owned baseline.",
+        "before": {
+          "path": "/workspace/scratch/94114decb0af/historical730-review/restore-worker-before.tap",
+          "tests": 7,
+          "pass": 6,
+          "fail": 1,
+          "error_code": "BACKGROUND_SAVE_FAILED",
+          "sha256": "dd1bb75fdfa2313f0debd73d087cc424ef8ba3ed599ade9eb6d7304004b8bb4c"
+        },
+        "rules": {
+          "command": "node Tools/LocalValidation512/generate.cjs --check",
+          "ok": true,
+          "sources": 73,
+          "sourceDigest": "67b3b639d80bcea4c9388ba144c289101016c019f9c12a461c5975492deb8f80",
+          "bundleBytes": 2688330
+        },
+        "ci_not_yet_rerun": true
+      },
+      "allSevenExactSourceGatesRequired": true,
+      "originalOwnerUpgradeRequired": true
+    }
+  }
+}

@@ -1,0 +1,3 @@
+'use strict';
+const {test}=require('node:test'),assert=require('node:assert/strict'),F=require('./fixtures.cjs');
+for(const kind of ['radio','assembly'])test('native delete preserves navigation after leaving '+kind,async()=>{const e=await F.scenario(kind),before=F.clone(e.d),record=(kind==='radio'?e.d.radioPrograms:e.d.v12.morningAssembly)[0],titles=[];let release;e.c.setContent=title=>titles.push(title);e.c.SchoolOfflineData.committed=()=>new Promise(resolve=>release=resolve);const pending=e.c.SchoolErp.__delete475(record.id);assert(release);e.c.SchoolErp.__route475('library');release(true);await pending;assert.equal(titles.length,0);assert(record.deletedAt);assert.doesNotThrow(()=>F.validate(e,e.packet(before)));});

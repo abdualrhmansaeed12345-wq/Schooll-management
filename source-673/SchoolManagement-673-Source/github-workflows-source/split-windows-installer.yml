@@ -1,0 +1,85 @@
+name: Split previously verified Windows exe for mobile downloads
+on:
+  push:
+    branches: [fix/563-installer-sync-release-audit]
+    paths: [.github/workflows/split-windows-installer.yml]
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  split:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: SchoolSetup-561-OFFLINE-CANDIDATE-UNSIGNED-WINDOWS
+          run-id: 45252863043
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: verified/
+      - name: Confirm SAME SHA256 as previously verified installer and split
+        shell: pwsh
+        run: |
+          $original=(Resolve-Path 'verified/SchoolSetup.exe').Path
+          $size=(Get-Item $original).Length
+          $digest=(Get-FileHash $original -Algorithm SHA256).Hash.ToLowerInvariant()
+          if($size -ne 601180572 -or $digest -ne '159be9edb730c3f9845b995ac9952cc3e45d75fc80ff8cba892ffe112ba9df2b'){throw 'Original verified binary mismatch'}
+          New-Item -ItemType Directory -Force chunks | Out-Null
+          $partSize=134217728
+          $input=[IO.File]::OpenRead($original)
+          try {
+            for($part=1; $part -le 5; $part++){
+              $name=('SchoolSetup.exe.part'+$part.ToString('00'))
+              $path=Join-Path 'chunks' $name
+              $output=[IO.File]::Create($path)
+              try {
+                $remaining=[Math]::Min($partSize,$input.Length-$input.Position)
+                $buffer=New-Object byte[] (1024*1024)
+                while($remaining -gt 0){
+                  $length=[int][Math]::Min($remaining,$buffer.Length)
+                  $read=$input.Read($buffer,0,$length)
+                  if($read -le 0){throw 'Premature end of installer'}
+                  $output.Write($buffer,0,$read)
+                  $remaining-=$read
+                }
+              }finally{$output.Dispose()}
+              Write-Host ("PART "+$name+" BYTES="+(Get-Item $path).Length+" SHA256="+(Get-FileHash $path -Algorithm SHA256).Hash)
+            }
+          }finally{$input.Dispose()}
+          $joined=[IO.File]::Create('joined-test.exe')
+          try {
+            1..5 | ForEach-Object {
+              $path=Join-Path 'chunks' ('SchoolSetup.exe.part'+$_.ToString('00'))
+              $data=[IO.File]::OpenRead($path)
+              try{$data.CopyTo($joined)}finally{$data.Dispose()}
+            }
+          }finally{$joined.Dispose()}
+          if((Get-FileHash 'joined-test.exe' -Algorithm SHA256).Hash.ToLowerInvariant() -ne $digest){throw 'Reconstructed installer digest does not match original'}
+          Remove-Item 'joined-test.exe'
+          Write-Host 'REASSEMBLY_SHA256_VERIFIED'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: SchoolSetup-Part01
+          path: chunks/SchoolSetup.exe.part01
+          compression-level: 0
+      - uses: actions/upload-artifact@v4
+        with:
+          name: SchoolSetup-Part02
+          path: chunks/SchoolSetup.exe.part02
+          compression-level: 0
+      - uses: actions/upload-artifact@v4
+        with:
+          name: SchoolSetup-Part03
+          path: chunks/SchoolSetup.exe.part03
+          compression-level: 0
+      - uses: actions/upload-artifact@v4
+        with:
+          name: SchoolSetup-Part04
+          path: chunks/SchoolSetup.exe.part04
+          compression-level: 0
+      - uses: actions/upload-artifact@v4
+        with:
+          name: SchoolSetup-Part05
+          path: chunks/SchoolSetup.exe.part05
+          compression-level: 0

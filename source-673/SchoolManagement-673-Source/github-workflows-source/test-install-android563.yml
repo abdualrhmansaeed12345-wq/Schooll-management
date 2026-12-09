@@ -1,0 +1,41 @@
+name: Android 563 actual APK installation test
+on:
+  push:
+    branches: [release/563-tested-candidate]
+    paths: [.github/workflows/test-install-android563.yml]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  install:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: Download exact published APK and check SHA256
+        run: |
+          gh release download v13.10.371-563-windows-rc2 --repo "${{ github.repository }}" --pattern SchoolManagement-13.10.371-563-SIGNED.apk
+          echo 'f0a76a941447239a1b2d4e0368ffaac6268397058ccc11b78e21ababacc81ae1  SchoolManagement-13.10.371-563-SIGNED.apk' | sha256sum -c
+      - name: Enable KVM for Android emulator
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Install published APK on fresh Android 35 x86_64 emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          arch: x86_64
+          target: google_apis
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot
+          script: |
+            adb shell getprop ro.build.version.sdk
+            adb shell getprop ro.product.cpu.abilist
+            adb install SchoolManagement-13.10.371-563-SIGNED.apk
+            adb shell pm path com.alhumairi.schoolmanagement
+            adb shell dumpsys package com.alhumairi.schoolmanagement | grep -E 'versionCode=|versionName='
+            adb shell monkey -p com.alhumairi.schoolmanagement -c android.intent.category.LAUNCHER 1
+            adb shell pidof com.alhumairi.schoolmanagement
+            echo ANDROID563_INSTALL_AND_LAUNCH_PASSED

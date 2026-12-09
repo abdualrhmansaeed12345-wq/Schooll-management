@@ -1,0 +1,6 @@
+.school-breadcrumb277{position:sticky;top:70px;z-index:39;display:flex;align-items:center;gap:7px;min-height:31px;padding:4px 15px;overflow-x:auto;white-space:nowrap;background:#f3f8fc;border-bottom:1px solid #dbe8f0;color:#123859;font-size:12px;font-weight:700;scrollbar-width:thin}
+.school-breadcrumb277 button{border:0;background:none;padding:0;color:#135b91;font:inherit;cursor:pointer}
+.school-breadcrumb277 [aria-current=page]{color:#082745;font-weight:900}
+.bc277-separator{color:#809cad}
+.portal-breadcrumb277{position:relative;top:auto;z-index:1;font-size:11px;padding-inline:12px}
+@media(max-width:600px){.school-breadcrumb277{top:0;min-height:28px;font-size:11px;padding-inline:9px}.portal-breadcrumb277{top:auto}}

@@ -1,0 +1,35 @@
+/* Shared typography and compact document controls. */
+body.sd-theme :is(#content,.sw-page,.v12-page,.v1393t-card,.school250-panel,.sw-dialog,.ss55-page){color:#101820;font-weight:600;text-shadow:0 .2px .2px rgba(0,0,0,.15)}
+body.sd-theme :is(#content,.sw-page,.v12-page,.v1393t-card,.school250-panel,.sw-dialog,.ss55-page) :is(h1,h2,h3,h4,th,label,summary,strong){color:#0b1520;font-weight:800}
+body.sd-theme :is(#content,.sw-page,.v12-page,.v1393t-card,.school250-panel,.sw-dialog,.ss55-page) :is(input,select,textarea){color:#101820;font-weight:600;text-shadow:none}
+body.sd-theme :is(.sw-muted,.ss55-hint,.erp-page .sw-muted){color:#334155!important}
+body.sd-theme :is(.sw-primary,.btn.primary,.v12-btn.primary,.si-live-actions [type=submit]){color:#fff!important;text-shadow:none}
+.erp-document-search{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:8px 0;font-weight:800;color:#101820}
+.erp-document-search input{min-width:min(100%,320px);flex:1;max-width:520px;min-height:42px;border:1px solid #a9c9e6;border-radius:9px;background:#fff;padding:8px 12px}
+#erpForm>[type=submit]{margin-inline-end:8px;margin-top:12px}
+@media(max-width:700px){.erp-document-search{display:grid}.erp-document-search input{width:100%;min-width:0}#erpForm>[type=submit]{width:calc(50% - 6px);min-width:0;padding-inline:5px}}
+.sr265-actions{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.sr265-emblem{border:1px solid #d4e4f2;border-radius:10px;padding:9px 12px;margin:10px 0;background:#f8fbff}
+.sr265-emblem summary{cursor:pointer}.sr265-emblem input{display:block;margin:10px 0;max-width:100%}
+.sr265-preview-tools{position:sticky;top:52px;z-index:8;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 12px;background:#eaf5ff;border:1px solid #bad5eb;border-radius:10px;margin-top:12px}
+.sr265-preview-tools[hidden],#sr265Preview[hidden]{display:none}
+#sr265Preview{display:block;width:100%;height:min(78vh,1050px);border:1px solid #c7d8e6;border-radius:10px;background:#fff;margin-top:8px}
+/* Invoice editors follow the reference's clear header, grouped fields and compact item grid. */
+#erpDialog:is(.erp-doc-purchase,.erp-doc-student)>section{width:min(1320px,97vw)!important;max-height:94dvh;overflow:auto!important;background:#f7fbff;border:1px solid #b9d8f0;border-radius:16px;padding:14px 17px;scrollbar-gutter:stable}
+#erpDialog:is(.erp-doc-purchase,.erp-doc-student)>section>header{position:sticky;top:-14px;z-index:12;background:#f7fbff;border-bottom:2px solid #a8d2ed;padding:10px 4px;margin:-10px 0 10px}
+#erpDialog:is(.erp-doc-purchase,.erp-doc-student)>section>header h2{font-size:clamp(1.15rem,1.5vw,1.55rem);color:#102f54;font-weight:850}
+#erpDialog:is(.erp-doc-purchase,.erp-doc-student)>section>header [data-erp=close]{margin-inline-start:auto;color:#ba2020!important;border:1px solid #f2bbbb;background:#fff3f3}
+#erpDialog:is(.erp-doc-purchase,.erp-doc-student) .erp-doc-section-title{font-size:1.05rem;font-weight:850;color:#103a64;background:linear-gradient(90deg,#e1f4ff,#eff8fe);border:1px solid #b9d9ef;border-radius:9px;padding:8px 12px;margin:12px 0 8px}
+#erpDialog:is(.erp-doc-purchase,.erp-doc-student) .cfg-grid{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:9px!important;margin:7px 0}
+#erpDialog:is(.erp-doc-purchase,.erp-doc-student) .cfg-grid label{min-width:0;font-size:.85rem;font-weight:800;color:#142e49}
+#erpDialog:is(.erp-doc-purchase,.erp-doc-student) input,#erpDialog:is(.erp-doc-purchase,.erp-doc-student) select{min-height:38px;background:#fff;border:1px solid #b8d3e9;border-radius:8px;color:#111d2c}
+#erpDialog:is(.erp-doc-purchase,.erp-doc-student) input[readonly]{background:#e9f2f9;font-weight:850}
+#erpDialog:is(.erp-doc-purchase,.erp-doc-student) :is(#erpInvoiceItems,#erpLines){overflow-x:auto;background:#fff;border:1px solid #c9dff0;border-radius:10px;padding:5px}
+#erpDialog:is(.erp-doc-purchase,.erp-doc-student) :is(#erpInvoiceItems,#erpLines) table{width:100%;border-collapse:collapse}
+#erpDialog:is(.erp-doc-purchase,.erp-doc-student) :is(#erpInvoiceItems,#erpLines) th{background:#dff0fc;color:#102f54;font-weight:850}
+#erpDialog:is(.erp-doc-purchase,.erp-doc-student) :is(#erpInvoiceItems,#erpLines) td{background:#fff;border-bottom:1px solid #dce9f3}
+#erpDialog:is(.erp-doc-purchase,.erp-doc-student) :is(#erpInvoiceItems,#erpLines) th,#erpDialog:is(.erp-doc-purchase,.erp-doc-student) :is(#erpInvoiceItems,#erpLines) td{padding:7px 9px;border-inline-start:1px solid #dce9f3;vertical-align:middle}
+#erpDialog.erp-doc-student #erpInvoiceTotal{background:#e6f6ed;border:1px solid #b9e4cc;color:#123b29;font-weight:850;padding:11px 14px;border-radius:9px;margin:11px 0}
+#erpDialog:is(.erp-doc-purchase,.erp-doc-student) #erpForm>[type=submit]{min-height:40px;padding:8px 20px;border-radius:8px;font-weight:850}
+@media(max-width:850px){#erpDialog:is(.erp-doc-purchase,.erp-doc-student) .cfg-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}#erpDialog:is(.erp-doc-purchase,.erp-doc-student)>section{padding:10px;max-height:96dvh}}
+@media(max-width:430px){#erpDialog:is(.erp-doc-purchase,.erp-doc-student)>section{width:calc(100dvw - 8px)!important}#erpDialog:is(.erp-doc-purchase,.erp-doc-student) .cfg-grid{gap:6px!important}#erpDialog:is(.erp-doc-purchase,.erp-doc-student) :is(#erpInvoiceItems,#erpLines) table{min-width:560px}}

@@ -1,0 +1,300 @@
+{
+  "format": "school-local-business-rules512",
+  "version": 1,
+  "sources": [
+    {
+      "path": "Resources/Raw/grade-approval-notice416-core.js",
+      "sha256": "7b6e0bdbee897d399d08ddf233b4c7933db0c5e8d33c75cd6bd85ba73e2f75a5"
+    },
+    {
+      "path": "Resources/Raw/branches250-guard415.js",
+      "sha256": "bc2d9f4a43a7f272c699a2f1e3b1d6e8578b3bc1ca0b0a4597d4041c1030474c"
+    },
+    {
+      "path": "Resources/Raw/academic-core.js",
+      "sha256": "71c6ffe9c3ebd874836b513b8952d35a117d4f744ecd55d3f2b12ca58c54f4b0"
+    },
+    {
+      "path": "Resources/Raw/exam-grid-core.js",
+      "sha256": "f68cabeb97f4f0ce9e36f654c26a7d20c311acb141a06330f12a807e6459af49"
+    },
+    {
+      "path": "Resources/Raw/academic-structure292-core.js",
+      "sha256": "ab439622b7f461dafcac71f4658e52f54d2bdb15e48fe61ff68f75a9f8f76fed"
+    },
+    {
+      "path": "Resources/Raw/attendance-core.js",
+      "sha256": "aeb3f6e251e6862df1e67538e837d50eef4607736fd703ec2fc386f7adf9f71e"
+    },
+    {
+      "path": "Resources/Raw/grade-policy-core.js",
+      "sha256": "5604df5d83a2968f2083c3615a14abafff34b7635e7a854857d6d421b359d580"
+    },
+    {
+      "path": "Resources/Raw/role-permissions292-core.js",
+      "sha256": "3606594fa557bef0b4c39a1c87f03df7e8a9b06959d05bf28241cf5b5adadc19"
+    },
+    {
+      "path": "Resources/Raw/erp-core.js",
+      "sha256": "98f5985b1052163988ebced685ccc3e876ab9e25948234607fa9043a90ade1e2"
+    },
+    {
+      "path": "Resources/Raw/financial-year326-core.js",
+      "sha256": "0e0d813eba79c66f7a88f3d6939aee16aa221104b5a1a6f9b683efc6c354b230"
+    },
+    {
+      "path": "Resources/Raw/finance-core.js",
+      "sha256": "868b267d1f384b9030fe5e72dfc3e77c3843a62c8adc512473b3171048df2114"
+    },
+    {
+      "path": "Resources/Raw/transport-management292-core.js",
+      "sha256": "6e03a221747729e052e179d53336eab86ef2dd657f0237be53e394b6856bf6ed"
+    },
+    {
+      "path": "Resources/Raw/v60-core.js",
+      "sha256": "d13837f2337e9e8acfcb853ba7d0ae9e52037d0b326027e85665e44e0c0b192b"
+    },
+    {
+      "path": "Resources/Raw/notification-year312-core.js",
+      "sha256": "10e18783025c17d3436149fe3fd3e8817f654e7bf936acfb467b56c3b3832b38"
+    },
+    {
+      "path": "Resources/Raw/portal-core.js",
+      "sha256": "ee9182f8952152efe044ec06f95668089bcabae22253d81ded5089068e89b37c"
+    },
+    {
+      "path": "Resources/Raw/grade-workflow-core.js",
+      "sha256": "83aef11317a8a5131778c8743be3e3b8b7a74ecf2cbd6de72a8b191bd4675370"
+    },
+    {
+      "path": "Resources/Raw/operation-delta250.js",
+      "sha256": "2a6c8dcaf38cc21896b40b096fad19177e39907fec97f7816e6750bdc0ea76ab"
+    },
+    {
+      "path": "Resources/Raw/student-attachments292-core.js",
+      "sha256": "297a8c01406746a65fa3944c0ccc6362a40c49fdaef71ee20a8b2bc69fe44639"
+    },
+    {
+      "path": "Resources/Raw/accounting-v56-core.js",
+      "sha256": "5e4967ca2960ae8705d69e4ebbad8cd2602b439d2b9fdceb973963582c4f2e66"
+    },
+    {
+      "path": "Resources/Raw/ledger250-core.js",
+      "sha256": "152d9333a5465c8e0c74b8a3c5378cb5418e710025b96253191aeab3a3fbd856"
+    },
+    {
+      "path": "Resources/Raw/financial-management292-core.js",
+      "sha256": "6d124677209862364ba614d62b3f740bde1ca5f92149185a9da976f4ae5cd7bb"
+    },
+    {
+      "path": "ServerV2/SchoolManagement.SyncApi/BusinessRules/native-api445-financial-management.js",
+      "sha256": "bb7685e83bedeff4d754383240590ae3c1470177c0a0e532c85d82c07734ad9d"
+    },
+    {
+      "path": "Resources/Raw/fee-settings292-core.js",
+      "sha256": "14337d5cdb7f6f0dd3a3f3abc8ac17a6363fb4d707fb43da7dfc665765341c1d"
+    },
+    {
+      "path": "Resources/Raw/fee-policy250-core.js",
+      "sha256": "6d8ff914eabd6fa9ba28cca8b84f841300cf97a93caa9157eccc0ca247511c02"
+    },
+    {
+      "path": "Resources/Raw/installments250-core.js",
+      "sha256": "3ca4b999394c03a6a2b073bd3112702e0f6a9327179ec866b2e6c46bdccbcc96"
+    },
+    {
+      "path": "Resources/Raw/payroll-v57-core.js",
+      "sha256": "33ff4cabf69f64a09c14f0aa931f735b7b400358e5966227b35b5d0b46d9e63e"
+    },
+    {
+      "path": "Resources/Raw/staff-attendance-v56-core.js",
+      "sha256": "344486d51edb5aebf6931fb878bba974d7c44041ad1248bc78d28369f7579eff"
+    },
+    {
+      "path": "Resources/Raw/staff-day-actions.js",
+      "sha256": "7c9ba57f056062323c5655c3902c350d61122d0401e7d1dafcf20129a49a7a89"
+    },
+    {
+      "path": "Resources/Raw/operations-safety-core.js",
+      "sha256": "834af46f270a178d17f51987dbf83f687720616bd997e4d917bf2387cd23333d"
+    },
+    {
+      "path": "Resources/Raw/request-decision406-core.js",
+      "sha256": "11a84d26b864ce98e4b0b87904c021dfbab97e82c86ca4234846791f61e9e150"
+    },
+    {
+      "path": "ServerV2/SchoolManagement.SyncApi/BusinessRules/native-api406-staff.js",
+      "sha256": "06d68600e50d673c1d0c93ded39bfb3101133920fd10702e5f51ce3de5092531"
+    },
+    {
+      "path": "Resources/Raw/inventory-management292-core.js",
+      "sha256": "b5d5ba167cd61a1ab5193ea7b3a30bbe51301e9fa5207fb96cbc9775adda33c4"
+    },
+    {
+      "path": "Resources/Raw/school-uniform555-core.js",
+      "sha256": "9755cf05907d08b84cd4948b73a342675d5d669d251100eee074d843cf4800df"
+    },
+    {
+      "path": "Resources/Raw/academic-year-scope326.js",
+      "sha256": "e0d53c8c0f71ed28211169bba49bf6c0d52cac7da46fda2e756ada933bceb7c7"
+    },
+    {
+      "path": "Resources/Raw/close-readiness268.js",
+      "sha256": "7008e7b340226496d8e925242dd1a068be2ea8864784254882ce56631bd44ca6"
+    },
+    {
+      "path": "Resources/Raw/year-closing292-core.js",
+      "sha256": "bfcc6b0d99ae6e0b604383466a79e628f712511c129011c64986b63d6cb2c32d"
+    },
+    {
+      "path": "Resources/Raw/certificate-core.js",
+      "sha256": "d588449d6e15736c181fc4c99e3a2f25033f165b53a78c8cf9d865255933d61f"
+    },
+    {
+      "path": "Resources/Raw/release257-gender.js",
+      "sha256": "0fe097cc4396f44364d4297f7a02acac5737b067e0f65d724ef1cd033d927b94"
+    },
+    {
+      "path": "Resources/Raw/online-registration-core.js",
+      "sha256": "aa3d66098d2b2fddf277624dc0ed45c2aa6bab6c3814506e7d12c0997049ea36"
+    },
+    {
+      "path": "Resources/Raw/year-registration292.js",
+      "sha256": "4dfd0f4056a19bd581f9031ae74b6bd23f32dd6198bd60cf0c9ceac6ddd8ea2f"
+    },
+    {
+      "path": "ServerV2/SchoolManagement.SyncApi/BusinessRules/native-api337-registration.js",
+      "sha256": "811c249f035f5f21650b801ce4a903b509d132b7570a3af1115409b44f4711fb"
+    },
+    {
+      "path": "Resources/Raw/data-requests.js",
+      "sha256": "6d1f45329407d2165b55aed89b0c0ef7c01559bcbc332d730de21c0444ff7e72"
+    },
+    {
+      "path": "Resources/Raw/teacher-publishing-core.js",
+      "sha256": "ea6a089577a42f3662d7c3fcc9341b6b115dcdbbac7b76d089060ac33110a942"
+    },
+    {
+      "path": "Resources/Raw/teacher-homework-scores.js",
+      "sha256": "e41fe831a338ce420275f439edf0eada12db2ef68606cfc2a8b251ff4f3e56e3"
+    },
+    {
+      "path": "Resources/Raw/curriculum-books-core389.js",
+      "sha256": "0d7ce959b8db37c5b0254a534aa9c24bb89909a33cd65fe0402029d5f929457f"
+    },
+    {
+      "path": "Resources/Raw/student-import-geography528-core.js",
+      "sha256": "afc93dc31418b21d653a9252270d058cb3cec00a664da581de768b25e1cb298f"
+    },
+    {
+      "path": "Resources/Raw/geography-catalog534.js",
+      "sha256": "a37c326b737625d757d9e2fd584a73acaab8d76a5a0290e1484d90ad931d3f3c"
+    },
+    {
+      "path": "Resources/Raw/geography534-core.js",
+      "sha256": "050daf1ceb983d7d350cddc8b4f8b695992a5b1ab0edbd632e15ec4a657e20bd"
+    },
+    {
+      "path": "ServerV2/SchoolManagement.SyncApi/BusinessRules/native-api362-portal.js",
+      "sha256": "f005750d553483f76879639ce6391ded360941cb1cf8888fd63af08ce0fa56cf"
+    },
+    {
+      "path": "ServerV2/SchoolManagement.SyncApi/BusinessRules/native-api337-administration451.js",
+      "sha256": "09e575647d9c5c1f4fed6c6089ff6262a4f432c7c489aa85bda328d64c9fabba"
+    },
+    {
+      "path": "ServerV2/SchoolManagement.SyncApi/BusinessRules/native-api361-payments.js",
+      "sha256": "63de9e55fefbc4000fa513fe89d43bd151d1c8060968373430742e14299b6ca4"
+    },
+    {
+      "path": "ServerV2/SchoolManagement.SyncApi/BusinessRules/native-api337-transport.js",
+      "sha256": "d0c2b5c192797265e9b530c0266d07b48b5a22fadbc12a505dfd7940b36d1997"
+    },
+    {
+      "path": "ServerV2/SchoolManagement.SyncApi/BusinessRules/native-api337-inventory463.js",
+      "sha256": "d9a0294f88187ccc6ecf9ffb28022cf31d3e1104c86e2d38d54b28b21fd7972c"
+    },
+    {
+      "path": "Resources/Raw/audit-log527-core.js",
+      "sha256": "3da8680f375834e4352fa7990e27530019d08ab09fbdc3d1d8c708ba85edb097"
+    },
+    {
+      "path": "Resources/Raw/book-pricing527-core.js",
+      "sha256": "4a27616bf5c2454482ecbe3093d3af3962461f0ff206009457410b4dcd6e17b8"
+    },
+    {
+      "path": "Resources/Raw/recurring-expenses534-core.js",
+      "sha256": "35761987ef419e361f5772f15ab34a6e6b085a25e888586812912a3cf8b05b72"
+    },
+    {
+      "path": "ServerV2/SchoolManagement.SyncApi/BusinessRules/native-api534-recurring.js",
+      "sha256": "2f87dc063b663cb32c78174977df24968bb46542dbe4dd802a7006430326ca54"
+    },
+    {
+      "path": "ServerV2/SchoolManagement.SyncApi/BusinessRules/native-api538-exams.js",
+      "sha256": "9dc427658fc34327f06cc28d9e3d10800bc43f615a7d6a1c741b16268da4994c"
+    },
+    {
+      "path": "ServerV2/SchoolManagement.SyncApi/BusinessRules/native-api337-infrastructure.js",
+      "sha256": "9ec636b8f15fb1102adb3f8144434220058e49ebbcddfc6925c7ce3ba3bb2bc8"
+    },
+    {
+      "path": "ServerV2/SchoolManagement.SyncApi/BusinessRules/native-api337-financial.js",
+      "sha256": "c5056ee324b0dcc5915fa82f96363aa0ccc26e49e042209b640a76fd70dc3367"
+    },
+    {
+      "path": "ServerV2/SchoolManagement.SyncApi/BusinessRules/native-api337-books.js",
+      "sha256": "e16fb29b2865117760935db9d07fb6a31d4f246036ab8018eecc9a1c31972f2e"
+    },
+    {
+      "path": "ServerV2/SchoolManagement.SyncApi/BusinessRules/native-api337-metadata.js",
+      "sha256": "b3f1442c1390e5cd415b7cb699a60cec43b12489181beb2611e7286670b1f9a2"
+    },
+    {
+      "path": "Resources/Raw/student-consistency.js",
+      "sha256": "497e7d9721bbeaa1462cc1527a167acba08e47514a1065955519a72ceda4f548"
+    },
+    {
+      "path": "ServerV2/SchoolManagement.SyncApi/BusinessRules/native-api337-years.js",
+      "sha256": "a0d446ae78d50061336240200e9630492ed4c40dc94225b566a0bfc82503696c"
+    },
+    {
+      "path": "ServerV2/SchoolManagement.SyncApi/BusinessRules/native-api337-year-create.js",
+      "sha256": "a18d081fc0a7c0ec14565c8ae27337ac989bcd258a79c57ae0bfc00f38468536"
+    },
+    {
+      "path": "ServerV2/SchoolManagement.SyncApi/BusinessRules/native-api337-gender.js",
+      "sha256": "d4dc45e7d0e5777852e8e9e8e185e77f9816effd4f1995fc650d6df42834e9b0"
+    },
+    {
+      "path": "Resources/Raw/historical-results-v72.js",
+      "sha256": "6173e19ad2af631a4eb290a11d6acc8f3e96b33fd37b9303e29069e3a0570122"
+    },
+    {
+      "path": "Resources/Raw/guardian-provision292.js",
+      "sha256": "23c7a8f4838e50b863f932b3cac0d0e8c4b00cf4ef67d5cc53c963bdc48ebef6"
+    },
+    {
+      "path": "Resources/Raw/historical-import452-core.js",
+      "sha256": "70553549e0619f55ee83f95536e216e1858cc19b5927c8bff6a230b479312619"
+    },
+    {
+      "path": "ServerV2/SchoolManagement.SyncApi/BusinessRules/native-api337-historical452.js",
+      "sha256": "7654637c367ad4d8a4a1023a27f047d1ab9a13c518c7a813094d9420b2306083"
+    },
+    {
+      "path": "ServerV2/SchoolManagement.SyncApi/BusinessRules/native-api337-attachments454.js",
+      "sha256": "14c651d61ad6996f40cd44c9d1a5caf3f36544e93bf41a43d8e1323e2739389f"
+    },
+    {
+      "path": "ServerV2/SchoolManagement.SyncApi/BusinessRules/native-api337-rules.js",
+      "sha256": "5a9f0b684cbe3359d90ceeb0d6ed7559e726069c9032eb7dbdb172df7174d0ba"
+    },
+    {
+      "path": "ServerV2/SchoolManagement.SyncApi/BusinessRules/native-api337-office.js",
+      "sha256": "da6f77d6a2d614e6b047852d6a11c5767789e7c7df22290105a39c030f5ea339"
+    }
+  ],
+  "sourceDigest": "4ce7e76d28e6e5714796e95a452519a5475a9b8c3df75a733b70ef6994c25d83",
+  "bundleSha256": "be18b9e353f7c4dc612b13c611e8487edc9a40cab983dd166a7d4ea3a2d79ecc"
+}

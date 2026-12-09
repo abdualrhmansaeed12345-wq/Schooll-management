@@ -1,0 +1,22 @@
+name: Trace active account normalization and legacy installers
+on:
+  push:
+    branches: [fix/590-uniform-policy-registration-parity]
+    paths: ['.github/workflows/role-path590.yml']
+jobs:
+  trace:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          python3 - <<'PY'
+          import re,pathlib
+          p=pathlib.Path('archive-source/src/SchoolManagement/Resources/Raw/index.html')
+          lines=p.read_text().splitlines()
+          for a,b in [(1408,1438),(4937,4945),(5185,5215),(6310,6342),(7090,7135),(9080,9089),(9116,9132)]:
+              print('RANGE',a,b)
+              for i in range(a-1,b):print(i+1,lines[i][:1400])
+          for i,s in enumerate(lines,1):
+              if re.search(r'\b(?:v11Ensure\w*|v11InstallAdminCompatibility|schoolV8Ensure|schoolV8Persist|ensureDefaultAdmin|patchFinalGo|normalizeAdmins|ensureLinkedAccounts|autoProvisionAccounts|normalizePermissionObject)\s*\(',s,re.I):
+                  print('CALL',i,s[:800])
+          PY

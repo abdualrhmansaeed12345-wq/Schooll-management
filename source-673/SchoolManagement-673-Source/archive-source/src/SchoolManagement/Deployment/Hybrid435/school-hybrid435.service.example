@@ -1,0 +1,20 @@
+[Unit]
+Description=School 435 reverse relay (no independent cloud replica)
+After=network-online.target
+Wants=network-online.target
+[Service]
+Type=simple
+User=school-relay435
+Group=school-relay435
+ExecStart=/opt/school-hybrid435/school-bridge-linux-amd64 relay --config /etc/school-hybrid435/relay-host.json
+WorkingDirectory=/opt/school-hybrid435
+Restart=on-failure
+RestartSec=3
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+UMask=0077
+MemoryMax=768M
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,29 @@
+name: Verify monthly and annual school finance
+on:
+  push:
+    branches: [fix/606-monthly-school-finance]
+permissions:
+  contents: read
+jobs:
+  finance:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    defaults:
+      run:
+        working-directory: archive-source/src/SchoolManagement
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Regenerate financial guards used by sync fixtures
+        run: |
+          node Tools/LocalValidation512/generate.cjs
+          node Tools/LocalValidation512/generate.cjs --check
+      - name: Verify reports, accounting, historical balances and supplier settlement
+        run: |
+          node --check Resources/Raw/accounting-v56-core.js
+          node --check Resources/Raw/reports-center-v56.js
+          node --test --test-reporter=tap Tests/Update606/*.test.cjs Tests/Finance524/*.test.cjs Tests/FinanceReview504/{accounting,flows}.test.cjs Tests/Update547/*.test.cjs Tests/Update587/{statements,supplier-payment,branch-settings}.test.cjs Tests/Update568/tailor-scope.test.cjs Tests/Update592/*.test.cjs Tests/Update593/*.test.cjs Tests/ReportPermissions497/*.test.cjs
+      - name: Verify financial operation synchronization and retry
+        run: node --test --test-reporter=tap Tests/Sync445/{financial-management,financial-wire-clock,financial-transfer}.test.cjs Tests/SyncResponsiveness484/{voucher-replay,staged-financial}.test.cjs Tests/SyncRecovery482/*.test.cjs Tests/RegistrationSync510/registration.test.cjs

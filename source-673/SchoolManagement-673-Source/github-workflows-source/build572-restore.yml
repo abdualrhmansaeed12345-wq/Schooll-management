@@ -1,0 +1,105 @@
+name: 572 portable restore HTTP and Android candidates
+on:
+  push:
+    branches: [fix/572-identity-restore-license]
+    paths: ['.github/workflows/build572-restore.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  portable-http:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: b8cbcf3b399f45f9d370f9bd4741eaf9d9975b63
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      - name: Build exact 572 server
+        working-directory: archive-source/src/SchoolManagement
+        run: dotnet publish ServerV2/SchoolManagement.SyncApi/SchoolManagement.SyncApi.csproj -c Release -r linux-x64 --self-contained true -o "$RUNNER_TEMP/sync572"
+      - name: Actual portable backup, restore, and production journal replan
+        working-directory: archive-source/src/SchoolManagement
+        run: |
+          set -euo pipefail
+          node Tests/Update570/portable-http-fixture.cjs prepare "$RUNNER_TEMP/local570.json" "$RUNNER_TEMP/base570.json"
+          dotnet run --project Tests/LoginBackup461/BackupRestore461.csproj -- --roundtrip570 "$RUNNER_TEMP/roundtrip570" "$RUNNER_TEMP/local570.json" "$RUNNER_TEMP/restored570.json"
+          node Tests/Update570/portable-http-fixture.cjs cases "$RUNNER_TEMP/restored570.json" "$RUNNER_TEMP/base570.json" "$RUNNER_TEMP/portable570-http.json"
+          python3 Tests/Update570/prepare-http570.py
+      - name: Real PostgreSQL rejection then successful sync preserving all business tables
+        working-directory: archive-source/src/SchoolManagement
+        run: |
+          set -euo pipefail
+          mkdir "$RUNNER_TEMP/portable570-proof"
+          python3 Tools/Historical566/http566.py --pg-bin "$(pg_config --bindir)" --pg-lib "$(pg_config --libdir)" --server "$RUNNER_TEMP/sync572/SchoolManagement.SyncApi" --source "$PWD/ServerV2/SchoolManagement.SyncApi" --cases "$RUNNER_TEMP/portable570-http.json" --output "$RUNNER_TEMP/portable570-proof"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: portable570-http-evidence
+          path: ${{ runner.temp }}/portable570-proof/*.json
+
+  android-candidate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: b8cbcf3b399f45f9d370f9bd4741eaf9d9975b63
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      - name: Install Android and MAUI build dependencies
+        run: |
+          SDKMANAGER=$(find "$ANDROID_HOME/cmdline-tools" -type f -path '*/bin/sdkmanager' | sort -V | tail -n 1)
+          "$SDKMANAGER" --install "platforms;android-36" "build-tools;36.0.0"
+          dotnet workload install maui-android --skip-manifest-update
+      - name: Build complete standalone APK
+        run: |
+          dotnet publish archive-source/src/SchoolManagement/SchoolManagement.Mobile.csproj -f net10.0-android36.0 -c Release -p:ApplicationVersion=572 -p:ApplicationDisplayVersion=13.10.380 -p:AndroidPackageFormats=apk -p:AndroidKeyStore=false -p:AndroidCreatePackagePerAbi=false -p:SchoolGenericBuild=true -p:UseCurrentRuntimeIdentifier=false -p:UseDefaultPublishRuntimeIdentifier=false
+          mkdir -p dist
+          APK=$(find archive-source/src/SchoolManagement/bin/Release -type f -name 'com.alhumairi.schoolmanagement.apk' | head -1)
+          test -n "$APK"
+          cp "$APK" dist/SchoolManagement-572-UNSIGNED.apk
+          python3 - <<'PY'
+          import zipfile
+          with zipfile.ZipFile('dist/SchoolManagement-572-UNSIGNED.apk') as z:
+              assert z.testzip() is None
+              abis={n.split('/')[1] for n in z.namelist() if n.startswith('lib/') and n.endswith('.so')}
+              print('ACTUAL_APK_ABIS', sorted(abis))
+              assert {'armeabi-v7a','arm64-v8a','x86_64'} <= abis, 'Requested runtime libraries missing'
+              for abi in abis:
+                  assert any(n.startswith('lib/'+abi+'/') and 'monodroid' in n for n in z.namelist()), abi
+          PY
+          "$ANDROID_HOME/build-tools/36.0.0/aapt" dump badging dist/SchoolManagement-572-UNSIGNED.apk | grep -E 'package:|sdkVersion:|targetSdkVersion:|native-code:'
+      - name: Build Play AAB candidate from identical checked-out source
+        run: |
+          set -euo pipefail
+          dotnet publish archive-source/src/SchoolManagement/SchoolManagement.Mobile.csproj -f net10.0-android36.0 -c Release -p:ApplicationVersion=572 -p:ApplicationDisplayVersion=13.10.380 -p:AndroidPackageFormats=aab -p:AndroidKeyStore=false -p:SchoolGenericBuild=true -p:UseCurrentRuntimeIdentifier=false -p:UseDefaultPublishRuntimeIdentifier=false
+          AAB=$(find archive-source/src/SchoolManagement/bin/Release -type f -name 'com.alhumairi.schoolmanagement.aab' | head -1)
+          test -n "$AAB"
+          cp "$AAB" dist/SchoolManagement-572-UNSIGNED.aab
+          python3 - <<'PY'
+          import zipfile
+          with zipfile.ZipFile('dist/SchoolManagement-572-UNSIGNED.aab') as z:
+              assert z.testzip() is None
+              abis={n.split('/')[2] for n in z.namelist() if n.startswith('base/lib/') and n.endswith('.so')}
+              print('ACTUAL_AAB_ABIS',sorted(abis))
+              assert {'armeabi-v7a','arm64-v8a','x86_64'} <= abis
+          PY
+          git rev-parse HEAD > dist/SOURCE_COMMIT.txt
+          (cd dist && sha256sum *.apk *.aab > SHA256SUMS.txt)
+      - name: Upload unsigned candidates for original-key signing; not a production release
+        uses: actions/upload-artifact@v4
+        with:
+          name: Android-572-unsigned-candidates
+          path: dist/
+          if-no-files-found: error
+

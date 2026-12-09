@@ -1,0 +1,11 @@
+'use strict';
+const {test}=require('node:test'),assert=require('node:assert/strict'),P=require('../../Resources/Raw/payroll-v57-core.js');
+const staff={id:'S',salary:1000},att={id:'A',staffId:'S',yearId:'Y',date:'2026-10-04',status:'غائب',deductionAmount:100},ded={id:'D',staffId:'S',yearId:'Y',attendanceId:'A',date:'2026-10-04',month:'2026-10',type:'خصم غياب',amount:100,active:true};
+const make=()=>({settings:{},staff:[staff],staffAttendance:[{...att}],staffDeductions:[{...ded}]});
+const calc=(d,month='2026-10')=>P.model(d,staff,{month}).total;
+test('valid attendance deduction is counted exactly once',()=>{const d=make(),before=JSON.stringify(d);assert.equal(calc(d).absence,100);assert.equal(calc(d).balance,900);assert.equal(JSON.stringify(d),before);});
+test('inactive, rejected and zero mirrors do not hide the current attendance deduction',()=>{for(const patch of [{active:false},{status:'rejected'},{amount:0}]){const d=make();Object.assign(d.staffDeductions[0],patch);assert.equal(calc(d).absence,100);assert.equal(calc(d).paid,0);}});
+test('another employee or year cannot suppress attendance',()=>{for(const patch of [{staffId:'OTHER'},{yearId:'OLD'}]){const d=make();Object.assign(d.staffDeductions[0],patch);const v=P.model(d,staff,{month:'2026-10',yearId:'Y',closingYear526:true,accrualFrom526:'2026-10-01',accrualTo526:'2026-10-31'}).total;assert.equal(v.absence,100);}});
+test('a carried deduction applies only in its selected salary month',()=>{const d=make();d.staffDeductions[0].month='2026-11';assert.equal(calc(d).absence,0);assert.equal(calc(d,'2026-11').absence,100);assert.equal(P.model(d,staff,{from:'2026-10-01',to:'2026-11-30'}).total.absence,100);});
+test('approved leave excludes both original and mirror',()=>{const d=make();d.staffAttendance[0].leaveDecision='approved';assert.equal(calc(d).absence,0);});
+test('explicit salary deduction remains a deduction, not salary paid',()=>{const d={settings:{},staff:[staff],salaryDeductions:[{id:'D',staffId:'S',expenseKind:'salaryDeduction',amount:120,date:'2026-10-01'}]};const v=calc(d);assert.equal(v.deductions,120);assert.equal(v.paid,0);assert.equal(v.balance,880);});

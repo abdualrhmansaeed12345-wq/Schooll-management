@@ -1,0 +1,16 @@
+/* v38: one session location and a compact, searchable device list. */
+.topbar #v30SessionActions,.topbar #v1393tPortalLogout,.topbar [data-v30-session],.v1393t-portal-header button[onclick*="logout"]{display:none!important}
+.v38-device-tools{display:flex;align-items:end;gap:9px;flex-wrap:wrap;margin:8px 0 10px;padding:9px;border:1px solid #d8e5ee;border-radius:12px;background:#f7fafc}
+.v38-device-tools label{display:flex;flex:1;min-width:220px;flex-direction:column;gap:4px;font-size:10px;font-weight:900;color:#111}
+.v38-device-tools input{min-height:38px;border:1px solid #cbdde8;border-radius:9px;padding:7px 10px;background:#fff;color:#111}
+.v38-device-count{color:#374151;font-size:10px;font-weight:800;padding:0 3px 9px}
+.v38-device-list{display:grid;gap:7px}
+.v38-device-entry{border:1px solid #d8e5ee;border-radius:12px;background:#fff;overflow:hidden}
+.v38-device-entry>summary{display:flex;align-items:center;gap:8px;list-style:none;cursor:pointer;padding:10px 11px;font-size:10px}
+.v38-device-entry>summary::-webkit-details-marker{display:none}
+.v38-device-entry>summary:before{content:'＋';width:17px;height:17px;display:grid;place-items:center;border-radius:50%;background:#edf4f8;color:#0b5688;font-weight:900}
+.v38-device-entry[open]>summary:before{content:'−'}
+.v38-device-name{font-weight:900;color:#111}.v38-device-user{color:#374151;direction:ltr}.v38-device-status{margin-inline-start:auto;border-radius:999px;padding:4px 7px;font-size:9px;font-weight:900}.v38-device-status.is-bound{background:#e8f7ef;color:#087451}.v38-device-status.is-free,.v38-device-status.is-pending{background:#fff5df;color:#694800}
+.v38-device-body{display:flex;align-items:center;gap:8px;flex-wrap:wrap;border-top:1px solid #edf1f4;padding:9px 11px;color:#374151;font-size:10px}
+.v38-device-body button{margin-inline-start:auto}
+@media(max-width:520px){.v38-device-entry>summary{align-items:flex-start;flex-wrap:wrap}.v38-device-status{margin-inline-start:25px}.v38-device-body button{margin-inline-start:0}.v38-device-tools{align-items:stretch}.v38-device-count{padding:0}}

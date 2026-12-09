@@ -1,0 +1,134 @@
+name: 571 actual uniform HTTP acceptance and matching candidate packages
+on:
+  push:
+    branches: [feature/571-uniform-financial-link]
+    paths: ['.github/workflows/qa571-http-build.yml','archive-source/src/SchoolManagement/Tests/QA571/**','tools/qa571/**']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  http-and-linux:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      - name: Exact original journal fixtures
+        working-directory: archive-source/src/SchoolManagement
+        run: |
+          set -euo pipefail
+          node Tools/LocalValidation512/generate.cjs --check
+          node Tests/QA571/uniform-http.cjs "$RUNNER_TEMP/uniform571.json"
+          node Tools/Release535/wire_cases535.cjs "$PWD" "$RUNNER_TEMP/uniform571.json"
+          python3 Tests/QA571/prepare-http571.py
+      - name: Publish exact Linux runtime
+        working-directory: archive-source/src/SchoolManagement
+        run: dotnet publish ServerV2/SchoolManagement.SyncApi/SchoolManagement.SyncApi.csproj -c Release -r linux-x64 --self-contained true -p:IncludeHostedProvisioning489=true -o "$RUNNER_TEMP/sync571"
+      - name: Actual PostgreSQL and HTTP sync, immutable receipts and tailor access
+        working-directory: archive-source/src/SchoolManagement
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/http571-evidence"
+          python3 Tools/Historical566/http566.py --pg-bin "$(pg_config --bindir)" --pg-lib "$(pg_config --libdir)" --server "$RUNNER_TEMP/sync571/SchoolManagement.SyncApi" --source "$PWD/ServerV2/SchoolManagement.SyncApi" --cases "$RUNNER_TEMP/uniform571.json" --output "$RUNNER_TEMP/http571-evidence" | tee "$RUNNER_TEMP/http571.log"
+      - name: Package tested runtime
+        run: |
+          mkdir -p runtime
+          tar -czf runtime/SyncApi-571-linux-x64-QA.tar.gz -C "$RUNNER_TEMP/sync571" .
+          git rev-parse HEAD > runtime/SOURCE_COMMIT.txt
+          (cd runtime && sha256sum *.tar.gz > SHA256SUMS.txt)
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.23.x'
+          cache: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: SyncApi569-Complete-Hosted-QA
+          run-id: 45529597827
+          github-token: ${{ github.token }}
+          path: previous
+      - name: Validate previous package and build bridge
+        working-directory: archive-source/src/SchoolManagement/Tools/Hybrid435/bridge
+        run: |
+          set -euo pipefail
+          go test ./...
+          CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -trimpath -ldflags '-s -w' -o "$RUNNER_TEMP/school-bridge" .
+      - name: Assemble complete guarded hosted package
+        run: |
+          set -euo pipefail
+          (cd previous && sha256sum -c SHA256SUMS.txt)
+          python3 tools/qa571/package_hosted571.py --runtime runtime/SyncApi-571-linux-x64-QA.tar.gz --previous previous/SchoolManagement.SyncApi-569-linux-x64-QA.zip --bridge "$RUNNER_TEMP/school-bridge" --output dist-hosted
+          (cd dist-hosted && sha256sum -c SHA256SUMS.txt)
+      - uses: actions/upload-artifact@v4
+        with:
+          name: SyncApi571-Complete-Hosted-QA
+          path: dist-hosted/
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: uniform571-real-http-evidence
+          path: |
+            ${{ runner.temp }}/http571-evidence/*.json
+            ${{ runner.temp }}/http571.log
+  android-candidate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      - name: Install Android and MAUI build dependencies
+        run: |
+          SDKMANAGER=$(find "$ANDROID_HOME/cmdline-tools" -type f -path '*/bin/sdkmanager' | sort -V | tail -n 1)
+          "$SDKMANAGER" --install "platforms;android-36" "build-tools;36.0.0"
+          dotnet workload install maui-android --skip-manifest-update
+      - name: Build complete standalone APK
+        run: |
+          dotnet publish archive-source/src/SchoolManagement/SchoolManagement.Mobile.csproj -f net10.0-android36.0 -c Release -p:ApplicationVersion=571 -p:ApplicationDisplayVersion=13.10.379 -p:AndroidPackageFormats=apk -p:AndroidKeyStore=false -p:AndroidCreatePackagePerAbi=false -p:SchoolGenericBuild=true -p:UseCurrentRuntimeIdentifier=false -p:UseDefaultPublishRuntimeIdentifier=false
+          mkdir -p dist
+          APK=$(find archive-source/src/SchoolManagement/bin/Release -type f -name 'com.alhumairi.schoolmanagement.apk' | head -1)
+          test -n "$APK"
+          cp "$APK" dist/SchoolManagement-571-UNSIGNED.apk
+          python3 - <<'PY'
+          import zipfile
+          with zipfile.ZipFile('dist/SchoolManagement-571-UNSIGNED.apk') as z:
+              assert z.testzip() is None
+              abis={n.split('/')[1] for n in z.namelist() if n.startswith('lib/') and n.endswith('.so')}
+              print('ACTUAL_APK_ABIS', sorted(abis))
+              assert {'armeabi-v7a','arm64-v8a','x86_64'} <= abis, 'Requested runtime libraries missing'
+              for abi in abis:
+                  assert any(n.startswith('lib/'+abi+'/') and 'monodroid' in n for n in z.namelist()), abi
+          PY
+          "$ANDROID_HOME/build-tools/36.0.0/aapt" dump badging dist/SchoolManagement-571-UNSIGNED.apk | grep -E 'package:|sdkVersion:|targetSdkVersion:|native-code:'
+      - name: Build Play AAB candidate from identical checked-out source
+        run: |
+          set -euo pipefail
+          dotnet publish archive-source/src/SchoolManagement/SchoolManagement.Mobile.csproj -f net10.0-android36.0 -c Release -p:ApplicationVersion=571 -p:ApplicationDisplayVersion=13.10.379 -p:AndroidPackageFormats=aab -p:AndroidKeyStore=false -p:SchoolGenericBuild=true -p:UseCurrentRuntimeIdentifier=false -p:UseDefaultPublishRuntimeIdentifier=false
+          AAB=$(find archive-source/src/SchoolManagement/bin/Release -type f -name 'com.alhumairi.schoolmanagement.aab' | head -1)
+          test -n "$AAB"
+          cp "$AAB" dist/SchoolManagement-571-UNSIGNED.aab
+          python3 - <<'PY'
+          import zipfile
+          with zipfile.ZipFile('dist/SchoolManagement-571-UNSIGNED.aab') as z:
+              assert z.testzip() is None
+              abis={n.split('/')[2] for n in z.namelist() if n.startswith('base/lib/') and n.endswith('.so')}
+              print('ACTUAL_AAB_ABIS',sorted(abis))
+              assert {'armeabi-v7a','arm64-v8a','x86_64'} <= abis
+          PY
+          git rev-parse HEAD > dist/SOURCE_COMMIT.txt
+          (cd dist && sha256sum *.apk *.aab > SHA256SUMS.txt)
+      - name: Upload unsigned candidates for original-key signing; not a production release
+        uses: actions/upload-artifact@v4
+        with:
+          name: Android-571-unsigned-candidates
+          path: dist/
+          if-no-files-found: error
+
+

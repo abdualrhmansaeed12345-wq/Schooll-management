@@ -1,0 +1,27 @@
+name: 596 sync receipt safety and regression
+on:
+  push:
+    branches: [fix/596-sync-receipt-safety]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  regression:
+    runs-on: ubuntu-24.04
+    defaults:
+      run:
+        working-directory: archive-source/src/SchoolManagement
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      - run: node --check Resources/Raw/finance-center-v54.js && node --check Resources/Raw/reports-center-v56.js && node --check Resources/Raw/accounting-v56-core.js && node --check Resources/Raw/finance-core.js
+      - run: node --check Resources/Raw/sync-ack317.js && node --check Resources/Raw/reliable-sync.js && node --check Resources/Raw/sync-issue415-core.js
+      - run: node Tools/LocalValidation512/generate.cjs
+      - run: node --test Tests/SyncRecovery482/*.test.cjs Tests/SyncReliability476/*.test.cjs Tests/SyncSession479/*.test.cjs Tests/Update595/*.test.cjs Tests/Update594/*.test.cjs Tests/Update593/*.test.cjs Tests/Update592/*.test.cjs Tests/Update591/*.test.cjs Tests/Update590/*.test.cjs Tests/Finance524/accounting.test.cjs Tests/Update547/book-profit-proof547.test.cjs Tests/Update589/*.test.cjs Tests/Update568/branch-uniform.test.cjs Tests/Update587/*.test.cjs Tests/Update586/*.test.cjs Tests/Update585/*.test.cjs Tests/Update584/*.test.cjs Tests/Update583/*.test.cjs Tests/Update571/uniform-finance.test.cjs Tests/Update568/tailor-scope.test.cjs Tests/Update582/parent-history.test.cjs Tests/RegistrationSync510/registration.test.cjs Tests/StaffSync509/*.test.cjs
+      - run: dotnet build ServerV2/SchoolManagement.SyncApi/SchoolManagement.SyncApi.csproj -c Release
+      - run: dotnet run --project Tests/Update594/SaveBudget594.csproj -c Release

@@ -1,0 +1,32 @@
+name: Prepare isolated PostgreSQL acceptance environment
+on:
+  push:
+    branches: [feature/six-year-school-verification]
+    paths: ['.github/workflows/six-year-postgres.yml']
+permissions:
+  contents: read
+jobs:
+  postgres:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - name: Pack the distribution PostgreSQL binaries, support files and dependencies
+        run: |
+          set -eu
+          version="$(ls -1 /usr/lib/postgresql | sort -n | tail -1)"
+          pg="/usr/lib/postgresql/$version"
+          dir="$RUNNER_TEMP/school-postgres"
+          mkdir -p "$dir/bin" "$dir/share" "$dir/runtime"
+          cp "$pg/bin/"{initdb,pg_ctl,postgres,psql} "$dir/bin/"
+          cp -a "/usr/share/postgresql/$version/." "$dir/share/"
+          cp -a "$pg/lib" "$dir/lib"
+          for f in "$dir"/bin/* "$dir"/lib/*.so; do ldd "$f" 2>/dev/null || true; done | awk '$2=="=>" && $3~/^\// {print $3}' | sort -u | while read -r f; do
+            case "$(basename "$f")" in libc.so.*|ld-linux*|libm.so.*|libpthread.so.*|libdl.so.*|librt.so.*) continue;; esac
+            cp -L "$f" "$dir/runtime/"
+          done
+          tar -C "$dir" -czf "$RUNNER_TEMP/school-postgres.tar.gz" .
+      - uses: actions/upload-artifact@v4
+        with:
+          name: six-year-postgres-test
+          path: ${{ runner.temp }}/school-postgres.tar.gz
+          retention-days: 2

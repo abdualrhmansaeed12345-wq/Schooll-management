@@ -1,0 +1,57 @@
+name: Package edited source (NOT installer release)
+on:
+  push:
+    branches: [fix/563-installer-sync-release-audit]
+    paths:
+      - .github/workflows/pack-edited-source.yml
+      - archive-source/src/SchoolManagement/Tools/SchoolSetup/Build-Setup.ps1
+      - archive-source/src/SchoolManagement/Tools/SchoolSetup/Build-SetupRepair.ps1
+  workflow_dispatch:
+permissions: {contents: read}
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Zip currently edited branch source and validate archive
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import zipfile,hashlib,re,json
+          source=Path('archive-source')
+          out=Path('dist');out.mkdir(exist_ok=True)
+          name='SchoolManagement-563-InstallerPreflight-FullSource.zip'
+          dest=out/name
+          forbidden=re.compile(r'(?i)(private_recovery_password|password.dpapi|\.p12$|\.pfx$|\.pem$|\.private$|\.key$)')
+          modified=[]
+          with zipfile.ZipFile('Schoolmanagement563.zip') as original:
+              original_files=[info for info in original.infolist() if not info.is_dir()]
+              assert len(original_files)==2791, 'Unexpected original source manifest'
+              with zipfile.ZipFile(dest,'w',compression=zipfile.ZIP_DEFLATED,compresslevel=6,allowZip64=True) as z:
+                  for info in original_files:
+                      member=info.filename
+                      if forbidden.search(member):raise AssertionError('Private key material found in original archive')
+                      edited=source/member
+                      raw=edited.read_bytes() if edited.is_file() else original.read(member)
+                      if edited.is_file() and raw!=original.read(member): modified.append(member)
+                      z.writestr(member,raw)
+          with zipfile.ZipFile(dest) as z:
+              assert z.testzip() is None
+              assert len(z.namelist())==2791
+              assert len(set(z.namelist()))==2791
+              script=z.read('src/SchoolManagement/Tools/SchoolSetup/Build-Setup.ps1').decode('utf-8-sig')
+              repair=z.read('src/SchoolManagement/Tools/SchoolSetup/Build-SetupRepair.ps1').decode('utf-8-sig')
+              assert '--verify-self-payload' in script and '--extract-test' in script
+              assert '--verify-self-payload' in repair and '--extract-test' in repair
+              assert z.read('src/SchoolManagement/Resources/Raw/index.html')
+          print('MODIFIED_SOURCE_FILES',modified)
+          digest=hashlib.sha256(dest.read_bytes()).hexdigest()
+          (out/'SHA256SUMS.txt').write_text(digest+'  '+name+'\n')
+          (out/'README.txt').write_text('SOURCE ONLY, NOT A READY-TO-INSTALL OR SIGNED RELEASE. Original app versionCode 561, display version 13.10.369. Installer packaging has new validation gates. Full installer still requires complete offline payload and clean Windows test.\n')
+          print('SOURCE_PACKAGE_OK',2791,dest.stat().st_size,digest)
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Edited-563-source-NOT-FINAL
+          path: dist/
+          if-no-files-found: error
