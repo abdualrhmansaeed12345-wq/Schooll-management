@@ -1,0 +1,47 @@
+name: School734 logout presentation diagnostic
+on:
+  workflow_dispatch:
+  push:
+    branches: ['qa/734-logout-presentation-*']
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - uses: actions/setup-node@v4
+        with: {node-version: '22'}
+      - name: Require the unchanged application under diagnosis
+        env:
+          EXPECTED_APP_TREE: af68de8f09b35a529acba385245cbac2ebddc7b2
+        run: |
+          test "$(git rev-parse HEAD:source-673/SchoolManagement-673-Source/archive-source/src/SchoolManagement)" = "$EXPECTED_APP_TREE"
+      - name: Prepare the same pinned browser used by source CI
+        run: |
+          npm install --prefix "$RUNNER_TEMP/logout734-browser" playwright@1.62.1
+          node "$RUNNER_TEMP/logout734-browser/node_modules/playwright/cli.js" install --with-deps chromium
+      - name: Observe normal drawer logout without changing application behavior
+        env:
+          SCHOOL_PLAYWRIGHT_PATH: ${{ runner.temp }}/logout734-browser/node_modules/playwright
+          SCHOOL_LOGOUT_OUTPUT: ${{ runner.temp }}/logout734-proof/before
+          SCHOOL_LOGOUT_VARIANT: before
+        run: node .github/diagnostics/logout-presentation734.cjs
+      - name: Prepare the reviewed one-line fix in a separate diagnostic asset
+        run: python3 .github/diagnostics/prepare-logout-index734.py
+      - name: Repeat the same real page action with only the corrected index asset
+        env:
+          SCHOOL_PLAYWRIGHT_PATH: ${{ runner.temp }}/logout734-browser/node_modules/playwright
+          SCHOOL_LOGOUT_OUTPUT: ${{ runner.temp }}/logout734-proof/after
+          SCHOOL_LOGOUT_VARIANT: after
+          SCHOOL_LOGOUT_INDEX_OVERRIDE: ${{ runner.temp }}/logout734-index/index.html
+        run: node .github/diagnostics/logout-presentation734.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: School734-logout-presentation-${{ github.run_id }}
+          path: ${{ runner.temp }}/logout734-proof/
+          if-no-files-found: error
+          retention-days: 3
