@@ -28,7 +28,7 @@ const actualLogin=[
  section('function logoutToLogin(refocus = true','API.exitSession = function')
 ].join('\n');
 const officialData=source('entry-bootstrap.js').match(/function officialData\(v\)\{[^\r\n]+/)[0];
-function node(){const classes=new Set();return{value:'',innerHTML:'',textContent:'',disabled:false,classList:{add:x=>classes.add(x),remove:x=>classes.delete(x),toggle:(x,on)=>{if(on)classes.add(x);else classes.delete(x);},contains:x=>classes.has(x)},setAttribute(){},remove(){},blur(){},focus(){}};}
+function node(){const classes=new Set(),attributes=new Map();return{value:'',innerHTML:'',textContent:'',disabled:false,classList:{add:x=>classes.add(x),remove:x=>classes.delete(x),toggle:(x,on)=>{if(on)classes.add(x);else classes.delete(x);},contains:x=>classes.has(x)},getAttribute:name=>attributes.get(String(name))??null,setAttribute(name,value){attributes.set(String(name),String(value));},removeAttribute(name){attributes.delete(String(name));},remove(){},blur(){},focus(){}};}
 async function environment({native=true,locked=true,review=true,normalYear=false,failOfficial=''}={}){
  const e=await harness({schoolId:'SCH-REVIEWZZ'}),w=e.w,db=e.db,account=db.users[0],calls={writes:0,commits:0,locks:0,remote:0,clears:0,credentialClears:0,location:'',rejected:[],commands:[],lifecycle:[]};
  w.currentUser=null;w.__schoolNativeHost=native;w.__schoolDesktopHost=native;
@@ -89,7 +89,10 @@ for(const native of [true,false])test((native?'native':'browser')+' review authe
  e.w.SchoolSession250.capture();assert.ok(e.w.localStorage.getItem('school.session.view250'));
  e.w.__schoolNativeSession={userId:e.account.id,username:e.account.username,schoolId:e.schoolId,password:e.password};
  e.w.__schoolSessionPersist={...e.w.__schoolNativeSession};e.w.__spBiometricEnrollment={synthetic:true};
+ // The production signed-in observer marks the login ancestor inaccessible.
+ e.elements.get('loginView').setAttribute('aria-hidden','true');assert.equal(e.elements.get('loginView').getAttribute('aria-hidden'),'true');
  assert.equal(await e.w.SchoolWorkspaceEntry.logout(true),true);assert.equal(e.w.currentUser,null);assert.equal(e.w.__schoolNativeSession,null);assert.equal(e.w.__schoolSessionPersist,null);assert.equal(e.w.__spBiometricEnrollment,null);assert.equal(e.w.localStorage.getItem('school.session.view250'),null);assert.equal(e.w.__v113SessionPassword,'');assert.equal(e.elements.get('shellView').classList.contains('hidden'),true);assert.equal(e.elements.get('loginView').classList.contains('hidden'),false);
+ assert.equal(e.elements.get('loginView').getAttribute('aria-hidden'),null,'The actual logout must restore login accessibility in this document');
  assert.throws(()=>e.w.saveDb('تعديل بعد الخروج'),error=>error.code==='QUARANTINE_READ_ONLY512');
  if(native){assert.equal(e.w.SchoolWorkspaceEntry.isLeaving(),false);assert.deepEqual(e.calls.commands,['workspace-logout','session-clear','session-clear']);assert.ok(e.calls.clears>=1);}else assert.equal(e.calls.location,'https://synthetic-review512.invalid/app');
  e.unchanged();assert.equal(e.calls.remote,0);
