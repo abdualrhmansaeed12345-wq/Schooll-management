@@ -1,0 +1,161 @@
+{
+  "format": 1,
+  "release": 734,
+  "displayVersion": "13.10.542",
+  "architecture": "x64",
+  "sourceCommit": "8d1d5a442c09bf93f870dc4f05e3410f449e6fca",
+  "applicationTree": "af68de8f09b35a529acba385245cbac2ebddc7b2",
+  "buildRun": "47976241851",
+  "applicationId": "com.alhumairi.schoolmanagement",
+  "filename": "SchoolSetup-734-x64.exe",
+  "bytes": 601710698,
+  "sha256": "4d73804f7b3928e67ffeced65efbdc0d60c65eea4d6f402e8647797ce5cd4cd7",
+  "allComponentsRebuilt": true,
+  "baseRun": 47447804862,
+  "baseInstallerSha256": "4b12b089478f5e2ad5fc7041e0acd4031fb07434b4cfcf053b1b4ce369b4be98",
+  "compiledComponents": {
+    "format": 1,
+    "sourceCommit": "8d1d5a442c09bf93f870dc4f05e3410f449e6fca",
+    "release": 734,
+    "displayVersion": "13.10.542",
+    "originalApplicationId": "com.alhumairi.schoolmanagement",
+    "client": {
+      "assemblyName": "SchoolManagement.Mobile",
+      "assemblyVersion": "13.10.542.0",
+      "informationalVersion": "13.10.542",
+      "SchoolClientBuild": "734",
+      "SchoolClientVersion": "13.10.542",
+      "sha256": "33276785010710bb75570a637b563d381c474ac96c5450585f2f667f6f9b3dd7"
+    },
+    "server": {
+      "assemblyName": "SchoolManagement.SyncApi",
+      "assemblyVersion": "13.10.542.0",
+      "informationalVersion": "13.10.542+8d1d5a442c09bf93f870dc4f05e3410f449e6fca",
+      "sha256": "51a9f56767501beb0a7e11672106d61d2c6994abe858c764477e0dc980d8e181"
+    },
+    "actualCompiledMetadataVerified": true
+  },
+  "authenticode": {
+    "status": "NotSigned",
+    "certificateThumbprint": null
+  },
+  "prerequisitesAndSqlUnchanged": true,
+  "actualFreshInstall": true,
+  "actualBaselineToCurrentUpgrade": true,
+  "actualDesktopInitialAndColdAdmission": true,
+  "actualApprovedServiceStart": false,
+  "previousReleaseUpgrade": {
+    "release": 732,
+    "run": 47830093753,
+    "sourceCommit": "8d669cfa2554edae75155d7ad850d62ee122c51f",
+    "applicationTree": "ee3fd945284b4fb97bc783f775ded5e52e119754",
+    "installerSha256": "2fafaae75564da13ea486ed0aec0c2792996412aa6490a379bfe3884a08340d6",
+    "architecture": "x64",
+    "passed": true,
+    "allComponentsUpdated": true,
+    "idempotent": true,
+    "serviceRemainsUnapproved": true,
+    "exactUnmanagedFilesPreserved": 1412,
+    "syntheticMarkersOnly": true
+  },
+  "actualAuthenticatedSchoolEdit": false,
+  "largeWindowsSchoolCapacityTest": false,
+  "orderedParts": [
+    {
+      "filename": "SchoolSetup-734-x64.exe.part00",
+      "bytes": 314572800,
+      "sha256": "61e591a4bb6ba0267f43e4f742d5228a25fdaa078e4d38bb47d8bfb7924a9e1f"
+    },
+    {
+      "filename": "SchoolSetup-734-x64.exe.part01",
+      "bytes": 287137898,
+      "sha256": "037222cd2f8b9dbb46d07f5d368e274f550f4c0542af19a92b3c68b6b636a7ce"
+    }
+  ],
+  "reconstructionVerified": true,
+  "executableBytesChangedBySplitting": false,
+  "proofFiles": [
+    {
+      "filename": "WINDOWS725_BUILD.json",
+      "sha256": "7fb1aeffc87c59da15cd2de77890eb65bc6490572ba95742095f7e02b740aecd"
+    },
+    {
+      "filename": "DESKTOP725_UI.json",
+      "sha256": "96dd683bb187ccc717d06f2ba991c5fa06fab9e76ac891e5b67e690301c5331c"
+    },
+    {
+      "filename": "COMPILED_COMPONENTS725.json",
+      "sha256": "511fbf13905c9117e24f084b321fc3b0297b79d98edbf409ba5b234e5281e472"
+    },
+    {
+      "filename": "FULL_PACKAGE_BUILD462.json",
+      "sha256": "376b603882b92f91d4b18d3b9fcbea22570a638bbe3e06b0332636835948ac67"
+    },
+    {
+      "filename": "WINDOWS_PARTS_EXECUTION734.json",
+      "sha256": "557b4e6e37a8e2e64478fdf8fbd3bbbe4c201bb2d2e412c681333933b37c9e23"
+    }
+  ],
+  "limitations": [
+    "Pending synthetic schools only; no approved running school service tested.",
+    "Byte preservation and rollback checks do not prove authenticated editing or large-school capacity on Windows.",
+    "Desktop initial and cold admission checks are recorded separately.",
+    "Windows executable Authenticode status is reported; no new publisher key is invented."
+  ],
+  "deliveredJoiner": {
+    "filename": "SchoolSetup-734-x64-Join.cmd",
+    "bytes": 3972,
+    "sha256": "7ec7b3f29e83cb145f49113b9107b45b341e4ad293cb7d9d0608d90030f2dc98",
+    "actualWindowsExecutionPassed": true,
+    "verificationRun": 47988179764,
+    "verificationCommit": "0bf80dfd733623297623f90e9b02b8ac9af7ffdd",
+    "checks": [
+      {
+        "name": "initial-assembly",
+        "exitCode": 0,
+        "passed": true,
+        "assemblerElapsedSeconds": 3.657,
+        "commandSha256": "7ec7b3f29e83cb145f49113b9107b45b341e4ad293cb7d9d0608d90030f2dc98",
+        "stdin": "NUL",
+        "log": "initial-assembly.log"
+      },
+      {
+        "name": "matching-existing-installer",
+        "exitCode": 0,
+        "passed": true,
+        "assemblerElapsedSeconds": 1.422,
+        "commandSha256": "7ec7b3f29e83cb145f49113b9107b45b341e4ad293cb7d9d0608d90030f2dc98",
+        "stdin": "NUL",
+        "log": "matching-existing-installer.log"
+      },
+      {
+        "name": "refuse-mismatched-existing-installer",
+        "exitCode": 1,
+        "passed": true,
+        "assemblerElapsedSeconds": 1.391,
+        "commandSha256": "7ec7b3f29e83cb145f49113b9107b45b341e4ad293cb7d9d0608d90030f2dc98",
+        "stdin": "NUL",
+        "log": "refuse-mismatched-existing-installer.log"
+      }
+    ],
+    "runnerTokenIsAdministrator": true,
+    "noElevationRequested": true,
+    "inputPartsUnchanged": true,
+    "previousAttemptFailedRun": 47987561696,
+    "correctedFailure": "Get-FileHash dependency removed; FileStream/SHA256 now checks exact size and digest."
+  },
+  "downloadArchives": [
+    {
+      "filename": "SchoolSetup-734-x64-Download-1-of-2.zip",
+      "bytes": 314580926,
+      "sha256": "b3d9782e0f7dca5412181009cbe765deec4ff94fb8fec5fa0db75f40836ec9e4",
+      "allMembersVerified": true
+    },
+    {
+      "filename": "SchoolSetup-734-x64-Download-2-of-2.zip",
+      "bytes": 287146024,
+      "sha256": "637c67fa1b8c916d2e64335c52835e64373bd798626fd0a33052eb1ab5acd7f2",
+      "allMembersVerified": true
+    }
+  ]
+}

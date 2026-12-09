@@ -1,0 +1,101 @@
+name: Diagnostic only - Windows735 shell syntax and Python contracts
+on:
+  push:
+    branches: ['qa/735-windows-syntax-20261209']
+permissions:
+  contents: read
+concurrency:
+  group: windows735-syntax-${{ github.sha }}
+  cancel-in-progress: false
+jobs:
+  preflight:
+    if: github.repository == 'abdualrhmansaeed12345-wq/Schooll-management' && github.repository_id == '1489506690'
+    runs-on: windows-2025
+    timeout-minutes: 15
+    env:
+      PYTHONDONTWRITEBYTECODE: '1'
+      PYTHONWARNDEFAULTENCODING: '1'
+    steps:
+      - name: Preserve committed LF bytes and long paths
+        shell: pwsh
+        run: |
+          git config --global core.autocrlf false
+          git config --global core.longpaths true
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - name: Verify the exact reviewed application and13 diagnostic inputs
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $proof = Join-Path $env:RUNNER_TEMP 'windows735-syntax-proof'
+          New-Item -ItemType Directory -Path $proof | Out-Null
+          $expected = @{
+            '.github/windows735/artifact_download735.py' = '9565b8769afc5bada89816ffc895e2b39353412e2feab325421e9be4788e8049'
+            '.github/windows735/build.ps1' = '6cbbcdc0eb812d484f16aaf346ed1f92182c3c06825bf8e34c589aaf859e7b01'
+            '.github/windows735/carrier734-history.json' = '23ce75643afc7fa1d137f912153ad2badcc2a47561379772f57563b8eca029ed'
+            '.github/windows735/carrier735.py' = '5655b5e4149db6fa73d9031adfbc7818184c828bd515bbe59e1726552c3a1026'
+            '.github/windows735/carrier_receiver.py' = 'a00f1b9e0d7b7563fc2e27a511b26f9f378047170d6ed78c5226a311c6d4d837'
+            '.github/windows735/desktop-smoke.ps1' = 'ca405e6f3447315ff3833b5dde9b83ba3652d15f96911a769c5379ee863f80ea'
+            '.github/windows735/split_delivery.py' = 'b937dadd2b4b4a2c83395a399c21563213aae4e9994e60870e4dae39e6364c94'
+            '.github/windows735/test-request-stdin.ps1' = '1d3ace74da0aa9b53e6d38a4b486007aa531d058d9d8550f62280e302b88dedc'
+            '.github/windows735/test-script-syntax.ps1' = 'fc32ae063bb4d6a0e83f0ee2909bd7bf384fa1f7609140975f35952f46cd488f'
+            '.github/windows735/test_carrier735.py' = '630d4b468b627548daa12766aa19fa9e2d68f1668b6b1d9948950afff049e39b'
+            '.github/windows735/test_delivery735.py' = 'f81966217d3d9dbe648c50645b9f6522fb1696edd56ce0f7e2f2664a98eeb52a'
+            '.github/windows735/test_download735.py' = '48dede9aaa065f66852eb8865d1e81e155208fdad1b01477e35de6de6d8d14c6'
+            '.github/workflows/school735-windows.yml' = 'be081df1d66e04d578a215e346bdfa76a43c86d244c31fd169e31660bc1d8fd1'
+          }
+          foreach ($path in $expected.Keys) {
+            $actual = (Get-FileHash -LiteralPath $path -Algorithm SHA256).Hash.ToLowerInvariant()
+            if ($actual -cne $expected[$path]) { throw ('Reviewed diagnostic input differs: '+$path) }
+          }
+          python -B .github/school725/verify_inputs.py --report "$proof/source-inputs.json"
+          if ($LASTEXITCODE) { throw 'Exact application input verification failed.' }
+      - name: Run the exact PowerShell7 and Windows PowerShell5 syntax and BOM checks
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $proof = Join-Path $env:RUNNER_TEMP 'windows735-syntax-proof'
+          $seven = & ./.github/windows735/test-script-syntax.ps1
+          $seven | Set-Content -LiteralPath "$proof/syntax-pwsh.json" -Encoding utf8
+          $a = $seven | ConvertFrom-Json
+          if (!$a.syntaxPassed -or !$a.desktopUtf8BomPreserved -or ([version]$a.parserVersion).Major -ne 7) { throw 'PowerShell7 syntax/BOM gate failed.' }
+          $five = & "$env:WINDIR/System32/WindowsPowerShell/v1.0/powershell.exe" -NoProfile -NonInteractive -ExecutionPolicy Bypass -File ./.github/windows735/test-script-syntax.ps1
+          if ($LASTEXITCODE) { throw 'Windows PowerShell5 harness syntax check failed.' }
+          $five | Set-Content -LiteralPath "$proof/syntax-powershell5.json" -Encoding utf8
+          $b = $five | ConvertFrom-Json
+          if (!$b.syntaxPassed -or !$b.desktopUtf8BomPreserved -or ([version]$b.parserVersion).Major -ne 5) { throw 'Windows PowerShell5 syntax/BOM gate failed.' }
+          Write-Host $seven
+          Write-Host $five
+      - name: Run all31 existing Python contracts with encoding warnings as errors
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $proof = Join-Path $env:RUNNER_TEMP 'windows735-syntax-proof'
+          python -B -W error::EncodingWarning -m unittest discover -s .github/windows735 -p 'test_*.py' -v > "$proof/python-contracts.txt" 2>&1
+          $status = $LASTEXITCODE
+          Get-Content -LiteralPath "$proof/python-contracts.txt"
+          if ($status) { throw 'Windows Python contracts failed.' }
+          $log = Get-Content -LiteralPath "$proof/python-contracts.txt" -Raw
+          if ($log -notmatch '(?m)^Ran 31 tests in ' -or $log -notmatch '(?m)^OK\s*$') { throw 'Expected all31 existing contracts to pass.' }
+          $identity = Get-Content -LiteralPath "$proof/source-inputs.json" -Raw | ConvertFrom-Json
+          $seven = Get-Content -LiteralPath "$proof/syntax-pwsh.json" -Raw | ConvertFrom-Json
+          $five = Get-Content -LiteralPath "$proof/syntax-powershell5.json" -Raw | ConvertFrom-Json
+          $report = [ordered]@{
+            format=1; diagnosticOnly=$true; repository=$env:GITHUB_REPOSITORY; repositoryId=$env:GITHUB_REPOSITORY_ID
+            runId=$env:GITHUB_RUN_ID; runAttempt=$env:GITHUB_RUN_ATTEMPT; sourceCommit=$env:GITHUB_SHA; branch=$env:GITHUB_REF
+            applicationTree=$identity.applicationTree; versionCode=$identity.versionCode; versionName=$identity.versionName
+            powerShell7=$seven; windowsPowerShell5=$five; pythonContractTests=31; pythonContractExitCode=$status
+            defaultEncodingWarningsTreatedAsErrors=$true; installerExecuted=$false; carrierDownloaded=$false
+            actualWindowsBuildOrUpgradeTested=$false; release735AcceptanceClaimed=$false
+          }
+          [IO.File]::WriteAllText((Join-Path $proof 'PREFLIGHT735.json'),($report | ConvertTo-Json -Depth 12),[Text.UTF8Encoding]::new($false))
+      - name: Retain bounded diagnostic evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: Windows735-Syntax-Preflight-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/windows735-syntax-proof/
+          if-no-files-found: error
+          retention-days: 3
