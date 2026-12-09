@@ -13,8 +13,8 @@ import zipfile
 from production735_contract import PINS, REPOSITORY, REPOSITORY_ID, need
 from artifact_download735 import download_transfer_archive, _TransferDeadline, _transfer_https_request
 
-SAFE_JSON = {"FIRST_DOWNLOAD725_ADAPTER.json", "BUILD_INPUTS724.json", "failure724.json", "failure-capture.json", "network724-capture-error.json", "PRODUCTION_HOST_CAPTURE734.json"}
-TEXT_NAMES = {"progress724.jsonl", "adb-inspection724.jsonl", "failure-startup.jsonl", "failure-save.jsonl", "failure-logcat.txt", "failure-memory.txt", "failure-ui.xml"}
+SAFE_JSON = {"FIRST_DOWNLOAD725_ADAPTER.json", "BUILD_INPUTS724.json", "failure724.json", "failure-capture.json", "network724-capture-error.json", "PRODUCTION_HOST_CAPTURE734.json", "navigation730-reopened-students-capture.json"}
+TEXT_NAMES = {"progress724.jsonl", "adb-inspection724.jsonl", "failure-startup.jsonl", "failure-save.jsonl", "failure-logcat.txt", "failure-memory.txt", "navigation730-reopened-students-memory.txt", "edited-settings-memory.txt", "edited-settings-logcat.txt"}
 ERROR_PATTERNS = {
     "crash_or_oom": r"OutOfMemoryError|lowmemorykiller|lmkd|am_kill|am_proc_died|ANR in|Application Not Responding|FATAL EXCEPTION|Fatal signal|SIGSEGV|Process .* has died",
     "gc_or_latency": r"GC freed|concurrent.*GC|WaitForGc|Clamp target|Skipped \d+ frames|Davey!|JNI critical lock",
@@ -83,6 +83,75 @@ def memory_summary(value):
         samples.append({"elapsedSeconds": int(parts[index]), "memoryLines": selected})
     return samples
 
+def guest_service_summary735(value):
+    """Numeric/event-only projection of one exact archived log; no raw guest text."""
+    patterns = {
+        "guest_adbd": r"\badbd\b",
+        "guest_logd": r"\blogd\b",
+        "service_exit_or_restart": r"(?:service.*(?:adbd|logd).*(?:exit|restart|kill)|(?:adbd|logd).*(?:exit|restart))",
+        "low_memory_kill": r"\blmkd\b|\blowmemorykiller\b|low memory.*kill|kill.*low memory",
+        "out_of_memory": r"OutOfMemoryError|out of memory|oom-kill|\boom_kill\b",
+        "fatal_signal": r"Fatal signal|SIGSEGV|SIGABRT|FATAL EXCEPTION",
+        "transport_failure": r"(?:adbd|logd|adb).*(?:offline|disconnect|connection reset|broken pipe|read failed|write failed)",
+    }
+    tokens = {
+        "connection_reset": r"connection reset",
+        "broken_pipe": r"broken pipe",
+        "end_of_stream": r"\bEOF\b|end of (?:file|stream)",
+        "offline": r"\boffline\b",
+        "disconnect": r"disconnect",
+        "service_exit": r"exited|service.*exit",
+        "restart": r"restart",
+        "failure": r"failed|failure|error",
+        "start": r"\bstart(?:ed|ing)?\b",
+        "read": r"\bread\b",
+        "write": r"\bwrite\b",
+    }
+    counts = {key: 0 for key in patterns}
+    selected = []
+    lines = value.splitlines()
+    parsed_lines = 0
+    for number, line in enumerate(lines, 1):
+        classes = [key for key, pattern in patterns.items()
+                   if re.search(pattern, line, re.IGNORECASE)]
+        if not classes:
+            continue
+        for key in classes:
+            counts[key] += 1
+        match = re.match(r"^\s*(\d{2}-\d{2})\s+(\d{2}:\d{2}:\d{2}\.\d+)\s+"
+                         r"(\d+)\s+(\d+)\s+([VDIWEFA])\s+([^:]+):\s?(.*)$", line)
+        row = {"line": number, "classes": classes,
+               "rawLineSha256": hashlib.sha256(line.encode("utf-8")).hexdigest(),
+               "rawTextExported": False}
+        if match:
+            parsed_lines += 1
+            day, clock_time, pid, tid, level, tag, message = match.groups()
+            # Never emit an arbitrary log tag; these labels are fixed code.
+            known_tag = tag.strip().lower()
+            row.update(date=day, time=clock_time, pid=int(pid), tid=int(tid), level=level,
+                       tag=known_tag if known_tag in
+                       {"adbd", "logd", "init", "lmkd", "lowmemorykiller", "androidruntime", "libc"}
+                       else "[other-tag]")
+            row["eventTokens"] = [key for key, pattern in tokens.items()
+                                  if re.search(pattern, message, re.IGNORECASE)]
+            for key, pattern in {
+                "errno": r"\berrno\s*[=:]?\s*(\d+)\b",
+                "exitStatus": r"\bexited with status\s+(\d+)\b",
+                "signal": r"\b(?:fatal )?signal\s+(\d+)\b",
+            }.items():
+                number_match = re.search(pattern, message, re.IGNORECASE)
+                if number_match:
+                    row[key] = int(number_match.group(1))
+        selected.append(row)
+    total = len(selected)
+    chosen = selected if total <= 160 else selected[:40] + selected[-120:]
+    return {"diagnosticOnly": True, "rawTextExported": False,
+            "lineCount": len(lines), "matchingLineCount": total,
+            "parsedMatchingLineCount": parsed_lines, "classCounts": counts,
+            "selectedLineCount": len(chosen), "omittedMatchingLines": total-len(chosen),
+            "selection": "all up to 160; otherwise first 40 and last 120",
+            "events": chosen}
+
 def log_summary(value):
     result = {}
     for label, pattern in ERROR_PATTERNS.items():
@@ -127,7 +196,9 @@ for pin in PINS:
                 summary["jsonReports"][entry.filename] = json.loads(text)
             elif name in TEXT_NAMES or (pin["label"] == "failed735-host" and name.endswith(".jsonl")):
                 value = bounded_text(archive, entry, 64*1024*1024)
-                if name.endswith("logcat.txt"):
+                if name == "edited-settings-logcat.txt":
+                    selected = guest_service_summary735(value)
+                elif name.endswith("logcat.txt"):
                     selected = log_summary(value)
                 elif name == "memory-samples.txt":
                     selected = memory_summary(value)
