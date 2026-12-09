@@ -13,8 +13,8 @@ import zipfile
 from runtime735_contract import PINS, REPOSITORY, REPOSITORY_ID, need
 from artifact_download735 import download_transfer_archive, _TransferDeadline, _transfer_https_request
 
-SAFE_JSON = {"ANDROID_RUNTIME725.json", "BUILD_RUNTIME725.json", "metadata725.json", "proof.json", "failure.json"}
-TEXT_NAMES = {"progress", "progress.jsonl", "result", "cold", "memory.txt", "memory-samples.txt", "webview.txt", "processes.txt", "logcat.txt"}
+SAFE_JSON = {"ANDROID_RUNTIME725.json", "BUILD_RUNTIME725.json", "metadata725.json", "proof.json", "failure.json", "OBSERVER_SUMMARY.json"}
+TEXT_NAMES = {"progress", "progress.jsonl", "result", "cold", "memory.txt", "memory-samples.txt", "webview.txt", "processes.txt", "logcat.txt", "samples.jsonl", "diagnostics.jsonl", "lifecycle.jsonl"}
 ERROR_PATTERNS = {
     "crash_or_oom": r"OutOfMemoryError|lowmemorykiller|lmkd|am_kill|am_proc_died|ANR in|Application Not Responding|FATAL EXCEPTION|Fatal signal|SIGSEGV|Process .* has died",
     "gc_or_latency": r"GC freed|concurrent.*GC|WaitForGc|Clamp target|Skipped \d+ frames|Davey!|JNI critical lock",
@@ -134,6 +134,11 @@ for pin in PINS:
                 elif name == "processes.txt":
                     selected = [line for line in value.splitlines()
                                 if re.search("recordworkspace|webview|zygote|system_server", line, re.IGNORECASE)][:80]
+                elif name in {"samples.jsonl", "diagnostics.jsonl", "lifecycle.jsonl"}:
+                    need(len(value.encode("utf-8")) <= 262144, "Observer text exceeds its bound")
+                    lines = value.splitlines()
+                    need(len(lines) <= 512, "Observer event count exceeds its bound")
+                    selected = {"lineCount": len(lines), "entries": [json.loads(line) for line in lines]}
                 elif name == "progress.jsonl":
                     lines = value.splitlines()
                     selected = {"lineCount": len(lines), "lines": [scrub(line)[:1600] for line in lines[:150]+(lines[-100:] if len(lines)>150 else [])]}
