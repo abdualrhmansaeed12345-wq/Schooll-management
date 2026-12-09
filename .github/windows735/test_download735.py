@@ -7,6 +7,7 @@ without allocating a 600 MB payload. No real token or network is used.
 import io
 from pathlib import Path
 import socket
+import sys
 import tempfile
 import threading
 import time
@@ -148,13 +149,39 @@ class CarrierDownloadChecks(unittest.TestCase):
             finally:
                 writer.close()
         worker = threading.Thread(target=trickle, daemon=True)
-        deadline = D._TransferDeadline(0.08)
+        interrupted = threading.Event()
+        interrupt_times = []
+        class ObservedDeadline(D._TransferDeadline):
+            def interrupt(self):
+                interrupt_times.append(time.monotonic())
+                super().interrupt()
+                interrupted.set()
+        deadline = ObservedDeadline(0.08)
         started = time.monotonic()
+        body = bytearray()
         try:
             deadline.track(reader)
             worker.start()
             with reader.makefile("rb") as stream:
-                body = stream.read(1024)
+                try:
+                    while len(body) < 1024:
+                        block = stream.read1(1024 - len(body))
+                        if not block:
+                            break
+                        body.extend(block)
+                except ConnectionAbortedError as error:
+                    # Winsock reports shutdown as10053 instead of Linux EOF.
+                    # Both outcomes must follow the observed real watchdog below.
+                    if sys.platform != "win32" or getattr(error, "winerror", None) != 10053:
+                        raise
+            read_finished = time.monotonic()
+            self.assertTrue(interrupted.wait(max(0, started + 0.45 - time.monotonic())))
+            self.assertEqual(len(interrupt_times), 1)
+            self.assertGreaterEqual(interrupt_times[0], deadline.expires)
+            self.assertLessEqual(interrupt_times[0], read_finished)
+            self.assertGreaterEqual(read_finished, deadline.expires)
+            self.assertGreater(len(body), 0)
+            self.assertEqual(body, b"x" * len(body))
             self.assertLess(len(body), 1024)
             self.assertLess(time.monotonic() - started, 0.45)
         finally:

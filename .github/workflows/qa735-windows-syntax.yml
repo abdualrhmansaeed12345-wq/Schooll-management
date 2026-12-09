@@ -43,7 +43,7 @@ jobs:
             '.github/windows735/test-script-syntax.ps1' = 'fc32ae063bb4d6a0e83f0ee2909bd7bf384fa1f7609140975f35952f46cd488f'
             '.github/windows735/test_carrier735.py' = '630d4b468b627548daa12766aa19fa9e2d68f1668b6b1d9948950afff049e39b'
             '.github/windows735/test_delivery735.py' = 'f81966217d3d9dbe648c50645b9f6522fb1696edd56ce0f7e2f2664a98eeb52a'
-            '.github/windows735/test_download735.py' = '48dede9aaa065f66852eb8865d1e81e155208fdad1b01477e35de6de6d8d14c6'
+            '.github/windows735/test_download735.py' = 'd7c42f22399546f20238e16f960938311bac5ff1bbb013c4daa4d13cb1ffbbe9'
             '.github/workflows/school735-windows.yml' = 'be081df1d66e04d578a215e346bdfa76a43c86d244c31fd169e31660bc1d8fd1'
           }
           foreach ($path in $expected.Keys) {
@@ -68,17 +68,35 @@ jobs:
           if (!$b.syntaxPassed -or !$b.desktopUtf8BomPreserved -or ([version]$b.parserVersion).Major -ne 5) { throw 'Windows PowerShell5 syntax/BOM gate failed.' }
           Write-Host $seven
           Write-Host $five
-      - name: Run all31 existing Python contracts with encoding warnings as errors
+      - name: Run all31 existing Python contracts using PowerShell7
         shell: pwsh
         run: |
           $ErrorActionPreference = 'Stop'
           $proof = Join-Path $env:RUNNER_TEMP 'windows735-syntax-proof'
-          python -B -W error::EncodingWarning -m unittest discover -s .github/windows735 -p 'test_*.py' -v > "$proof/python-contracts.txt" 2>&1
+          python -B -W error::EncodingWarning -m unittest discover -s .github/windows735 -p 'test_*.py' -v > "$proof/python-contracts-pwsh.txt" 2>&1
           $status = $LASTEXITCODE
-          Get-Content -LiteralPath "$proof/python-contracts.txt"
-          if ($status) { throw 'Windows Python contracts failed.' }
-          $log = Get-Content -LiteralPath "$proof/python-contracts.txt" -Raw
-          if ($log -notmatch '(?m)^Ran 31 tests in ' -or $log -notmatch '(?m)^OK\s*$') { throw 'Expected all31 existing contracts to pass.' }
+          $status | Set-Content -LiteralPath "$proof/python-pwsh-exitcode.txt" -Encoding ascii
+          Get-Content -LiteralPath "$proof/python-contracts-pwsh.txt"
+          if ($status) { throw 'Windows Python contracts under PowerShell7 failed.' }
+          $log = Get-Content -LiteralPath "$proof/python-contracts-pwsh.txt" -Raw
+          if ($log -notmatch '(?m)^Ran 31 tests in ' -or $log -notmatch '(?m)^OK\s*$') { throw 'Expected all31 existing contracts to pass under PowerShell7.' }
+      - name: Run the same31 Python contracts using Windows PowerShell5
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $proof = Join-Path $env:RUNNER_TEMP 'windows735-syntax-proof'
+          # Merge unittest's normal stderr in cmd before the PowerShell5 host.
+          # The real Python exit code remains the child PowerShell exit code.
+          $command = 'cmd.exe /d /c "python -B -W error::EncodingWarning -m unittest discover -s .github/windows735 -p test_*.py -v 2>&1"; exit $LASTEXITCODE'
+          $fiveLog = & "$env:WINDIR/System32/WindowsPowerShell/v1.0/powershell.exe" -NoProfile -NonInteractive -ExecutionPolicy Bypass -Command $command 2>&1
+          $status = $LASTEXITCODE
+          $fiveLog | Set-Content -LiteralPath "$proof/python-contracts-powershell5.txt" -Encoding utf8
+          Write-Output $fiveLog
+          if ($status) { throw 'Windows Python contracts under PowerShell5 failed.' }
+          $log = Get-Content -LiteralPath "$proof/python-contracts-powershell5.txt" -Raw
+          if ($log -notmatch '(?m)^Ran 31 tests in ' -or $log -notmatch '(?m)^OK\s*$') { throw 'Expected all31 existing contracts to pass under PowerShell5.' }
+          $status7 = [int](Get-Content -LiteralPath "$proof/python-pwsh-exitcode.txt" -Raw)
+          if ($status7) { throw 'The first Python contract result was not successful.' }
           $identity = Get-Content -LiteralPath "$proof/source-inputs.json" -Raw | ConvertFrom-Json
           $seven = Get-Content -LiteralPath "$proof/syntax-pwsh.json" -Raw | ConvertFrom-Json
           $five = Get-Content -LiteralPath "$proof/syntax-powershell5.json" -Raw | ConvertFrom-Json
@@ -86,7 +104,8 @@ jobs:
             format=1; diagnosticOnly=$true; repository=$env:GITHUB_REPOSITORY; repositoryId=$env:GITHUB_REPOSITORY_ID
             runId=$env:GITHUB_RUN_ID; runAttempt=$env:GITHUB_RUN_ATTEMPT; sourceCommit=$env:GITHUB_SHA; branch=$env:GITHUB_REF
             applicationTree=$identity.applicationTree; versionCode=$identity.versionCode; versionName=$identity.versionName
-            powerShell7=$seven; windowsPowerShell5=$five; pythonContractTests=31; pythonContractExitCode=$status
+            powerShell7=$seven; windowsPowerShell5=$five; pythonContractTestsPerShell=31; pythonContractExecutions=62
+            pythonContractExitCodePowerShell7=$status7; pythonContractExitCodePowerShell5=$status
             defaultEncodingWarningsTreatedAsErrors=$true; installerExecuted=$false; carrierDownloaded=$false
             actualWindowsBuildOrUpgradeTested=$false; release735AcceptanceClaimed=$false
           }
