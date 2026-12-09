@@ -2,14 +2,14 @@
 REPOSITORY = "abdualrhmansaeed12345-wq/Schooll-management"
 REPOSITORY_ID = 1489506690
 PINS = [
-    {"label":"failed735-host","artifactId":16275088000,"runId":48281324421,"attempt":1,
-     "sourceCommit":"335cfa0223f91467fa4baa6294a8faa2b762776e","branch":"build/725-android-735-logout-20261209",
-     "archiveBytes":125671,"archiveSha256":"ea8bcfe019fbd98ab215b74019632a18f545ab1886eee63ad4859debfffea8f1",
-     "name":"School-735-production-host-capture-48281324421"},
-    {"label":"failed735-main","artifactId":16274663504,"runId":48281324421,"attempt":1,
-     "sourceCommit":"335cfa0223f91467fa4baa6294a8faa2b762776e","branch":"build/725-android-735-logout-20261209",
-     "archiveBytes":30250356,"archiveSha256":"c8f4696a84d403fd2876c31871674ad1c8eb222b1a2e301a7b95e484d3edb85d",
-     "name":"School-735-production-first-download-48281324421"}
+    {"label":"failed735-host","artifactId":16281600149,"runId":48289280674,"attempt":1,
+     "sourceCommit":"335cfa0223f91467fa4baa6294a8faa2b762776e","branch":"build/725-android-735-verify-20261209",
+     "archiveBytes":125917,"archiveSha256":"bd333079d4cf288936419597c4fb11fa03ab5d5a437e3ac3c7312bb546898c27",
+     "name":"School-735-production-host-capture-48289280674"},
+    {"label":"failed735-main","artifactId":16279534860,"runId":48289280674,"attempt":1,
+     "sourceCommit":"335cfa0223f91467fa4baa6294a8faa2b762776e","branch":"build/725-android-735-verify-20261209",
+     "archiveBytes":28637030,"archiveSha256":"8566e426c4c53f60692539206007be113602b1a08f4306b6b8f9e8fcba495f81",
+     "name":"School-735-production-first-download-48289280674"}
 ]
 def need(condition, message):
     if not condition:
