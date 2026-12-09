@@ -1,0 +1,176 @@
+{
+  "format": 1,
+  "repository": "abdualrhmansaeed12345-wq/Schooll-management",
+  "repositoryId": 1489506690,
+  "branch": "build/735-windows-20261209",
+  "commit": "472ce1521be2abd94cf0e8800d1ea8ff962d3188",
+  "tree": "ad37bc186f164f92c9a4b5d545129a1100b42e37",
+  "parent": "335cfa0223f91467fa4baa6294a8faa2b762776e",
+  "applicationTree": "cc326fafc0280081396fd222a6343f42c8aaeed7",
+  "trackedLeafCount": 3648,
+  "unchangedBaseLeaves": 3634,
+  "addedFiles": [
+    {
+      "path": ".github/windows735/artifact_download735.py",
+      "mode": "100644",
+      "type": "blob",
+      "bytes": 7148,
+      "sha256": "9565b8769afc5bada89816ffc895e2b39353412e2feab325421e9be4788e8049",
+      "sha": "474e560c1c6872405a063f166c598fa74316eb94"
+    },
+    {
+      "path": ".github/windows735/build.ps1",
+      "mode": "100644",
+      "type": "blob",
+      "bytes": 29339,
+      "sha256": "6cbbcdc0eb812d484f16aaf346ed1f92182c3c06825bf8e34c589aaf859e7b01",
+      "sha": "e12aec53eed6a8a9b70351a5d44c93d300d10909"
+    },
+    {
+      "path": ".github/windows735/carrier_receiver.py",
+      "mode": "100644",
+      "type": "blob",
+      "bytes": 8437,
+      "sha256": "a00f1b9e0d7b7563fc2e27a511b26f9f378047170d6ed78c5226a311c6d4d837",
+      "sha": "cb3a14bce4501bbb6d088f15c42d3081000cea8c"
+    },
+    {
+      "path": ".github/windows735/carrier-transfer735.json",
+      "mode": "100644",
+      "type": "blob",
+      "bytes": 685,
+      "sha256": "63b0e5974a0369a66d6a32b215e2d31f2f0bba2e693f2b612ccab26ca17268e9",
+      "sha": "e198c501655c61b6c9caa9a47a3db30b4974f531"
+    },
+    {
+      "path": ".github/windows735/carrier734-history.json",
+      "mode": "100644",
+      "type": "blob",
+      "bytes": 5954,
+      "sha256": "23ce75643afc7fa1d137f912153ad2badcc2a47561379772f57563b8eca029ed",
+      "sha": "7a83ee931c17c6971b3dd2aa45fd6eb4c1e0d3fd"
+    },
+    {
+      "path": ".github/windows735/carrier735.py",
+      "mode": "100644",
+      "type": "blob",
+      "bytes": 19208,
+      "sha256": "5655b5e4149db6fa73d9031adfbc7818184c828bd515bbe59e1726552c3a1026",
+      "sha": "a96092b31f722cd75f109be61b6b0eb7750c4991"
+    },
+    {
+      "path": ".github/windows735/desktop-smoke.ps1",
+      "mode": "100644",
+      "type": "blob",
+      "bytes": 10229,
+      "sha256": "ca405e6f3447315ff3833b5dde9b83ba3652d15f96911a769c5379ee863f80ea",
+      "sha": "4b237aee6df31f85636e34b688f66eb568196493"
+    },
+    {
+      "path": ".github/windows735/split_delivery.py",
+      "mode": "100644",
+      "type": "blob",
+      "bytes": 14476,
+      "sha256": "b937dadd2b4b4a2c83395a399c21563213aae4e9994e60870e4dae39e6364c94",
+      "sha": "afdd2f9fa5c10189aa1a47f9ec5f251c967e56e3"
+    },
+    {
+      "path": ".github/windows735/test_carrier735.py",
+      "mode": "100644",
+      "type": "blob",
+      "bytes": 9548,
+      "sha256": "630d4b468b627548daa12766aa19fa9e2d68f1668b6b1d9948950afff049e39b",
+      "sha": "d6039953d7d8a572101e397fad0403c3bb92a94a"
+    },
+    {
+      "path": ".github/windows735/test_delivery735.py",
+      "mode": "100644",
+      "type": "blob",
+      "bytes": 14992,
+      "sha256": "f81966217d3d9dbe648c50645b9f6522fb1696edd56ce0f7e2f2664a98eeb52a",
+      "sha": "ff4bec8e8dd0b34a342f48977e0c57a1a56b3014"
+    },
+    {
+      "path": ".github/windows735/test_download735.py",
+      "mode": "100644",
+      "type": "blob",
+      "bytes": 13127,
+      "sha256": "42d13f9697934f3062738697f830219609bdff4e8265cf06ff68b9d5fbf5d9ec",
+      "sha": "0ebb5e76099217589d3725ec751831a64284b79c"
+    },
+    {
+      "path": ".github/windows735/test-request-stdin.ps1",
+      "mode": "100644",
+      "type": "blob",
+      "bytes": 6589,
+      "sha256": "1d3ace74da0aa9b53e6d38a4b486007aa531d058d9d8550f62280e302b88dedc",
+      "sha": "343923c211ae73b54866078ac55bb4a82a9d3c92"
+    },
+    {
+      "path": ".github/windows735/test-script-syntax.ps1",
+      "mode": "100644",
+      "type": "blob",
+      "bytes": 995,
+      "sha256": "fc32ae063bb4d6a0e83f0ee2909bd7bf384fa1f7609140975f35952f46cd488f",
+      "sha": "0470dda9250478b38b893f8b5ad459f272c664cc"
+    },
+    {
+      "path": ".github/workflows/school735-windows.yml",
+      "mode": "100644",
+      "type": "blob",
+      "bytes": 6169,
+      "sha256": "be081df1d66e04d578a215e346bdfa76a43c86d244c31fd169e31660bc1d8fd1",
+      "sha": "bfd7dbb6c8f019f2beeba7af4e69fd180587c862"
+    }
+  ],
+  "qaWorkflowsExcluded": true,
+  "preflight": {
+    "commit": "6c1263c0b9073fcc39de0e7e705902dffe5a384b",
+    "run": 48287153481,
+    "attempt": 1,
+    "job": 148244780247,
+    "testsPerShell": 31,
+    "shells": [
+      "7.6.10",
+      "5.1.26100.33822"
+    ],
+    "pythonVersion": "3.12.10",
+    "clockResolution": 0.015625,
+    "artifactId": 16274886032,
+    "archiveBytes": 4675,
+    "archiveSha256": "ebefdf03f913a2cc6b8cf8f77f326408b96cbad886620baf5b45e21f30e75718"
+  },
+  "testOnlyPatch": {
+    "bytes": 3286,
+    "sha256": "bf40f6a747670928dfd050c6cd19c5e4bb830c4948d935a107995f8b80b9482d",
+    "oldBlob": "a1864e75f8d8f904cf3a7741f3e1ebfcdcb4cb51",
+    "newBlob": "0ebb5e76099217589d3725ec751831a64284b79c",
+    "oldSha256": "48dede9aaa065f66852eb8865d1e81e155208fdad1b01477e35de6de6d8d14c6",
+    "newSha256": "42d13f9697934f3062738697f830219609bdff4e8265cf06ff68b9d5fbf5d9ec"
+  },
+  "carrierVerification": {
+    "commit": "a8b7e10d1c4e1778997b03cd74b5db61859f03fb",
+    "run": 48286615087,
+    "job": 148242927625,
+    "artifactId": 16275025548,
+    "archiveBytes": 8519,
+    "archiveSha256": "15312a1f4b49e7a583ac29bad2934af2006eeb6b80b353fe20478c06a4097776"
+  },
+  "carrierPin": {
+    "format": 1,
+    "route": "verified-saved-windows734-carrier-v1",
+    "repository": "abdualrhmansaeed12345-wq/Schooll-management",
+    "repositoryId": 1489506690,
+    "run": 48284506665,
+    "attempt": 1,
+    "sourceCommit": "82614cad9f1fad4cee1f5d82a9665e1ec8eb1b37",
+    "branch": "transfer/735-windows-carrier-20261209",
+    "workflow": ".github/workflows/windows735-carrier-receiver.yml",
+    "artifactId": 16273992051,
+    "artifactName": "School-734-Windows-Carrier-Verified-48284506665-1",
+    "archiveBytes": 601720131,
+    "archiveSha256": "636003081b785a5d164172aa882d4e188a767b38c47dcefaad6d1ca2e4952101",
+    "receiptSha256": "1aa625cb73e886c5a0f10c3343bd9d3cef637ee040f5c1dc5eef90820a72af43"
+  },
+  "release735WindowsAccepted": false
+}

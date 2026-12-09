@@ -1,0 +1,27 @@
+name: Inspect exact source735 ZIP baseline without exporting
+on:
+  push:
+    branches: ['qa/735-source-exporter-20261209']
+permissions:
+  contents: read
+concurrency:
+  group: source735-exporter-${{ github.sha }}
+  cancel-in-progress: false
+jobs:
+  inventory:
+    if: github.repository == 'abdualrhmansaeed12345-wq/Schooll-management' && github.repository_id == '1489506690'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false, fetch-depth: 2}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - name: Inspect only the pinned original ZIP and immutable source tree
+        run: python3 -B .github/source-export735/inspect_baseline.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: School-735-Source-Baseline-Inventory-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/source735-baseline-inventory/
+          if-no-files-found: error
+          retention-days: 14

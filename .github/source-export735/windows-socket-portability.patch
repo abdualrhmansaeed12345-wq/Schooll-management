@@ -1,0 +1,70 @@
+diff --git a/.github/windows735/test_download735.py b/.github/windows735/test_download735.py
+index a1864e75f8d8f904cf3a7741f3e1ebfcdcb4cb51..0ebb5e76099217589d3725ec751831a64284b79c 100644
+--- a/.github/windows735/test_download735.py
++++ b/.github/windows735/test_download735.py
+@@ -7,6 +7,7 @@
+ import io
+ from pathlib import Path
+ import socket
++import sys
+ import tempfile
+ import threading
+ import time
+@@ -136,6 +137,9 @@
+                     self.assertEqual(response.read1.call_count, 0 if phase == "headers" else 2)
+ 
+     def test_hard_deadline_interrupts_a_real_socket_even_when_bytes_keep_arriving(self):
++        clock_resolution = time.get_clock_info("monotonic").resolution
++        self.assertGreater(clock_resolution, 0)
++        self.assertLess(clock_resolution, 0.08)
+         reader, writer = socket.socketpair()
+         stop = threading.Event()
+         def trickle():
+@@ -148,13 +152,45 @@
+             finally:
+                 writer.close()
+         worker = threading.Thread(target=trickle, daemon=True)
++        interrupted = threading.Event()
++        interrupt_times = []
++        interrupt_threads = []
++        class ObservedDeadline(D._TransferDeadline):
++            def interrupt(self):
++                interrupt_times.append(time.monotonic())
++                interrupt_threads.append(threading.current_thread())
++                super().interrupt()
++                interrupted.set()
++        deadline = ObservedDeadline(0.08)
+-        deadline = D._TransferDeadline(0.08)
+         started = time.monotonic()
++        body = bytearray()
+         try:
+             deadline.track(reader)
+             worker.start()
+             with reader.makefile("rb") as stream:
++                try:
++                    while len(body) < 1024:
++                        block = stream.read1(1024 - len(body))
++                        if not block:
++                            break
++                        body.extend(block)
++                except ConnectionAbortedError as error:
++                    # Winsock reports shutdown as10053 instead of Linux EOF.
++                    # Both outcomes must follow the observed real watchdog below.
++                    if sys.platform != "win32" or getattr(error, "winerror", None) != 10053:
++                        raise
++            read_finished = time.monotonic()
++            self.assertTrue(interrupted.wait(max(0, started + 0.45 - time.monotonic())))
++            self.assertEqual(len(interrupt_times), 1)
++            self.assertEqual(interrupt_threads, [deadline.timer])
++            self.assertEqual(deadline.timer.interval, 0.08)
++            # A quantized monotonic clock can stamp the real Timer callback
++            # one reported clock quantum before the computed expiration.
++            self.assertGreaterEqual(interrupt_times[0] + clock_resolution, deadline.expires)
++            self.assertLessEqual(interrupt_times[0], read_finished)
++            self.assertGreaterEqual(read_finished + clock_resolution, deadline.expires)
++            self.assertGreater(len(body), 0)
++            self.assertEqual(body, b"x" * len(body))
+-                body = stream.read(1024)
+             self.assertLess(len(body), 1024)
+             self.assertLess(time.monotonic() - started, 0.45)
+         finally:
