@@ -1,0 +1,134 @@
+{
+  "format": 1,
+  "run": 48289280674,
+  "attempt": 2,
+  "job": 148482967900,
+  "finalFailure": {
+    "ok": false,
+    "stage": "verifying-all-downloaded-document-bytes",
+    "message": "ADB file-pull failed (exit 1); see redacted diagnostics.",
+    "elapsedSeconds": 1899.2863739599998
+  },
+  "diagnosticArtifactsVerified": [
+    {
+      "id": 16313825694,
+      "bytes": 37672071,
+      "sha256": "f5db3b47d77e13d1025259d9e14d2eaf0b0ebf289a99ec5916931b2242ddc2cd"
+    },
+    {
+      "id": 16313620894,
+      "bytes": 121061,
+      "sha256": "02ca272d81506f9e43514b6ecf8bb8abc033d69a451a93d0375e568f85a1f8a1"
+    }
+  ],
+  "verifiedRawJournalSha256": "71896eeaf7bfd780adc5e2cc12051755b5504e665b7539508a2dd121f868cf00",
+  "relevantJournalRecords": [
+    {
+      "operationCategory": "archive-post-identity",
+      "event": "command-failed",
+      "readOnly": true,
+      "attempt": 1,
+      "exitCode": 1,
+      "transportError": true,
+      "stdoutBytes": 0,
+      "stderrBytes": 20,
+      "argvRecorded": false,
+      "mutationReplayed": false,
+      "recognizedStderrClass": "device offline",
+      "rowIndex": 58
+    },
+    {
+      "operationCategory": "attachment-archive-read",
+      "event": "attempt-failed",
+      "readOnly": true,
+      "attempt": 1,
+      "exitCode": 0,
+      "transportError": true,
+      "errorType": "ReadError",
+      "timedOut": false,
+      "sameBoot": true,
+      "sameDatabaseCatalogGeneration": true,
+      "partialResultDiscarded": true,
+      "argvRecorded": false,
+      "mutationReplayed": false,
+      "recognizedStderrClass": "device offline",
+      "rowIndex": 63
+    },
+    {
+      "operationCategory": "archive-post-identity",
+      "event": "command-failed",
+      "readOnly": true,
+      "attempt": 2,
+      "exitCode": 1,
+      "transportError": true,
+      "stdoutBytes": 0,
+      "stderrBytes": 20,
+      "argvRecorded": false,
+      "mutationReplayed": false,
+      "recognizedStderrClass": "device offline",
+      "rowIndex": 65
+    },
+    {
+      "operationCategory": "file-pull",
+      "event": "command-failed",
+      "readOnly": true,
+      "attempt": 1,
+      "exitCode": 1,
+      "transportError": false,
+      "stdoutBytes": 0,
+      "stderrBytes": 0,
+      "argvRecorded": false,
+      "mutationReplayed": false,
+      "phase": "read",
+      "elapsedSeconds": 0.029,
+      "probeCount": 1,
+      "rowIndex": 70
+    },
+    {
+      "operationCategory": "file-pull",
+      "event": "inspection-rejected",
+      "readOnly": true,
+      "attempt": 1,
+      "argvRecorded": false,
+      "mutationReplayed": false,
+      "phase": "read",
+      "elapsedSeconds": 0.029,
+      "probeCount": 1,
+      "rowIndex": 71
+    }
+  ],
+  "hostServerStillOriginal": true,
+  "hostFinalMemoryEvents": {
+    "available": true,
+    "fullyParsed": true,
+    "omittedLines": 0,
+    "values": [
+      "low 0",
+      "high 0",
+      "max 0",
+      "oom 0",
+      "oom_kill 0",
+      "oom_group_kill 0",
+      "sock_throttled 5"
+    ]
+  },
+  "classification": {
+    "recordedAttachmentArchiveTransportInterrupted": true,
+    "finalFilePullCauseDetermined": false,
+    "finalFilePullStdoutBytes": 0,
+    "finalFilePullStderrBytes": 0,
+    "finalFilePullExitCode": 1,
+    "missingApplicationDocumentProven": false,
+    "diskFullProven": false,
+    "permissionFailureProven": false,
+    "overallAcceptancePassed": false
+  },
+  "interpretation": "Archive stream attempts encountered recorded device offline transport failures. The final silent file-pull failure is a secondary guard/read failure; its exact cause and exact DB/WAL/SHM target are not recorded. No missing-document, permission or disk-full cause is established.",
+  "asOfUtc": "2026-12-09T17:38:46.160121+00:00",
+  "sourceCommit": "335cfa0223f91467fa4baa6294a8faa2b762776e",
+  "applicationTree": "cc326fafc0280081396fd222a6343f42c8aaeed7",
+  "runUrl": "https://github.com/abdualrhmansaeed12345-wq/Schooll-management/actions/runs/48289280674",
+  "sourceAccepted": false,
+  "originalOwnerDeviceGateStarted": false,
+  "note": "Observed transport failures do not prove an application data-loss defect. They also do not satisfy the required complete attachment byte-verification gate."
+}

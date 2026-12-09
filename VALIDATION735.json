@@ -6,7 +6,7 @@
   "repository": "abdualrhmansaeed12345-wq/Schooll-management",
   "applicationPath": "source-673/SchoolManagement-673-Source/archive-source/src/SchoolManagement",
   "applicationTree": "cc326fafc0280081396fd222a6343f42c8aaeed7",
-  "status": "windows-and-sync-packages-verified-android-not-yet-accepted",
+  "status": "windows-and-sync-verified-original-owner-android-signed-candidates-source-acceptance-failed",
   "asOfDate": "2026-12-09",
   "dateTimezone": "Asia/Aden",
   "releaseAccepted": false,
@@ -20,17 +20,13 @@
     "commit": "335cfa0223f91467fa4baa6294a8faa2b762776e",
     "branch": "build/725-android-735-verify-20261209",
     "run": 48289280674,
-    "attempt": 1,
+    "attempt": 2,
     "accepted": false,
     "url": "https://github.com/abdualrhmansaeed12345-wq/Schooll-management/actions/runs/48289280674",
     "allSevenSourceGatesRequired": true,
     "originalDeadlinesAndAssertionsPreserved": true,
-    "status": "in_progress",
+    "status": "completed",
     "requiredJobsPassedAtSnapshot": 6,
-    "pendingJobAtSnapshot": {
-      "id": 148255375546,
-      "name": "Production APK school download and cold reopen"
-    },
     "nativeRuntime": {
       "job": 148252169032,
       "completedAt": "2026-12-09T11:50:42Z",
@@ -39,7 +35,108 @@
       "artifactBytes": 24611642,
       "artifactSha256": "37ff338c83c275cc9c3bfb69c08c1aa1107bacd51bd393499069b3d8a4385991",
       "productionLoginFlowCovered": false
-    }
+    },
+    "previousAttempts": [
+      {
+        "attempt": 1,
+        "conclusion": "failure",
+        "job": 148255375546,
+        "stage": "navigation730-reopened-students",
+        "message": "ADB logcat-read transport did not recover within the bounded inspection attempts."
+      }
+    ],
+    "conclusion": "failure",
+    "completedAt": "2026-12-09T17:28:46Z",
+    "failedJobAtSnapshot": {
+      "id": 148482967900,
+      "name": "Production APK, historical records plus one GiB media and offline reopen",
+      "stage": "verifying-all-downloaded-document-bytes",
+      "message": "ADB file-pull failed (exit 1); see redacted diagnostics."
+    },
+    "requiredJobsAtSnapshot": [
+      {
+        "id": 148482967900,
+        "name": "Production APK, historical records plus one GiB media and offline reopen",
+        "status": "completed",
+        "conclusion": "failure",
+        "run_attempt": 2,
+        "completed_at": "2026-12-09T17:28:46Z"
+      },
+      {
+        "id": 148482968153,
+        "name": "android",
+        "status": "completed",
+        "conclusion": "success",
+        "run_attempt": 2,
+        "completed_at": "2026-12-09T11:19:29Z"
+      },
+      {
+        "id": 148482970075,
+        "name": "regression / native (ubuntu-24.04)",
+        "status": "completed",
+        "conclusion": "success",
+        "run_attempt": 2,
+        "completed_at": "2026-12-09T11:18:21Z"
+      },
+      {
+        "id": 148482970249,
+        "name": "regression / native (windows-2025)",
+        "status": "completed",
+        "conclusion": "success",
+        "run_attempt": 2,
+        "completed_at": "2026-12-09T11:23:21Z"
+      },
+      {
+        "id": 148482970669,
+        "name": "android_runtime / Real Android WebView, native SQLite, Worker and process-cold reopen",
+        "status": "completed",
+        "conclusion": "success",
+        "run_attempt": 2,
+        "completed_at": "2026-12-09T11:50:42Z"
+      },
+      {
+        "id": 148482970763,
+        "name": "browser / browser",
+        "status": "completed",
+        "conclusion": "success",
+        "run_attempt": 2,
+        "completed_at": "2026-12-09T11:17:25Z"
+      },
+      {
+        "id": 148482973815,
+        "name": "regression / large-records",
+        "status": "completed",
+        "conclusion": "success",
+        "run_attempt": 2,
+        "completed_at": "2026-12-09T11:24:24Z"
+      }
+    ],
+    "allDownloadedDocumentBytesVerified": false,
+    "failureEvidence": "ANDROID735-ACCEPTANCE-STATUS.json",
+    "failureClassification": {
+      "recordedAttachmentArchiveTransportInterrupted": true,
+      "finalFilePullCauseDetermined": false,
+      "finalFilePullStdoutBytes": 0,
+      "finalFilePullStderrBytes": 0,
+      "finalFilePullExitCode": 1,
+      "missingApplicationDocumentProven": false,
+      "diskFullProven": false,
+      "permissionFailureProven": false,
+      "overallAcceptancePassed": false
+    },
+    "failureInterpretation": "Archive stream attempts encountered recorded device offline transport failures. The final silent file-pull failure is a secondary guard/read failure; its exact cause and exact DB/WAL/SHM target are not recorded. No missing-document, permission or disk-full cause is established.",
+    "diagnosticArtifactsVerified": [
+      {
+        "id": 16313825694,
+        "bytes": 37672071,
+        "sha256": "f5db3b47d77e13d1025259d9e14d2eaf0b0ebf289a99ec5916931b2242ddc2cd"
+      },
+      {
+        "id": 16313620894,
+        "bytes": 121061,
+        "sha256": "02ca272d81506f9e43514b6ecf8bb8abc033d69a451a93d0375e568f85a1f8a1"
+      }
+    ]
   },
   "priorSource": {
     "run": 48281324421,
@@ -137,7 +234,49 @@
       "url": "https://github.com/abdualrhmansaeed12345-wq/Schooll-management/actions/runs/48293590275",
       "allRequiredReportContractsVerified": true,
       "finalExecutableBytesRehashedByThisReader": false
-    }
+    },
+    "localExecutableBytesVerified": true,
+    "localExecutableVerification": {
+      "format": 1,
+      "artifactZipsVerified": true,
+      "crcVerified": true,
+      "splitManifestsIdentical": true,
+      "filename": "SchoolSetup-735-x64.exe",
+      "bytes": 601727394,
+      "sha256": "19800bed28e225419953480e34a15a0b49390db3899933f3396832de340ccbb6",
+      "sourceRun": 48287796580,
+      "sourceCommit": "472ce1521be2abd94cf0e8800d1ea8ff962d3188",
+      "parts": [
+        {
+          "part": "00",
+          "file": "SchoolSetup-735-x64.exe.part00",
+          "bytes": 314572800,
+          "sha256": "42e09f969cdc451707287df51327ab83ff1dc431e6e889764ee20c18a0f776cd",
+          "archiveSha256": "16db33fc7b4d8154ed7e52f11568d67e5cfe6823a384fe00d9f016fc73f02b85"
+        },
+        {
+          "part": "01",
+          "file": "SchoolSetup-735-x64.exe.part01",
+          "bytes": 287154594,
+          "sha256": "e18a59408c4211360d74dd4e3efc639025742a2013431c1c1358008c75db3ca0",
+          "archiveSha256": "56a0094830f42a3acd254a20e2188b79645d72108ad0609c936733562401e68d"
+        }
+      ]
+    },
+    "deliverySplitBundles": [
+      {
+        "filename": "SchoolSetup-735-x64-Part1.zip",
+        "bytes": 314588802,
+        "sha256": "4882f0189bded12143d2643af497ad3b19f06cde93071f6d8a74830fbd4cde88"
+      },
+      {
+        "filename": "SchoolSetup-735-x64-Part2.zip",
+        "bytes": 287170596,
+        "sha256": "3d1cae04e28686c9518504ec06bd30ee11ceea8b8fb59550eb90a9e29081f166"
+      }
+    ],
+    "joinScriptWindowsExecutionTested": false,
+    "joinScriptStaticReviewed": true
   },
   "syncQa": {
     "sourceCommit": "472ce1521be2abd94cf0e8800d1ea8ff962d3188",
@@ -211,7 +350,10 @@
     "liveSchoolTouched": false,
     "largeAndroidSchoolVerified": false,
     "previousPackageUpgradeTested": false,
-    "systemdExecuted": false
+    "systemdExecuted": false,
+    "localPackageManifestVerified": true,
+    "localLoopbackWebHostSmokePassed": true,
+    "localPostgresReadinessTested": false
   },
   "sourceArchive": {
     "originalProjectPathsAndModesVerified": 3618,
@@ -230,7 +372,8 @@
     "finalArchiveReceipt": "SOURCE-EXPORT-RESULT.json generated after the selected source commit and distributed in the export verification artifact",
     "finalArchiveMustBeIndependentlyReadBack": true,
     "finalGitHubDownloadMustBeUnderMaximumBytes": true,
-    "extractionTool": "7-Zip or an equivalent ZIP extractor supporting PPMd and LZMA"
+    "extractionTool": "7-Zip or an equivalent ZIP extractor supporting PPMd and LZMA",
+    "deliveryMetadataUpdatedAfterAttempt2Failure": true
   },
   "ownerSigning": {
     "certificateSha256": "99e0116fbd587dff38008c65fa9a52c388319980169e3e107fecb2b8f47264dc",
@@ -239,8 +382,43 @@
     "acceptedApkAvailable": false,
     "acceptedAabAvailable": false,
     "sourceGateThenOriginalOwnerFreshInstallAndUpgradeRequired": true,
-    "executionEnvironmentAvailable": false,
-    "blocker": "The local execution/signing environment is unavailable; fresh source signing inputs have not been signed and accepted."
+    "executionEnvironmentAvailable": true,
+    "blocker": "Source acceptance attempt 2 failed during final document byte verification. The original-owner fresh-install and upgrade device gate has not been started. Signed APK/AAB remain candidates.",
+    "signaturesGeneratedLocally": true,
+    "originalOwnerSignaturesVerified": true,
+    "exactCompiledPayloadPreserved": true,
+    "localSigningEvidence": {
+      "format": 1,
+      "sourceCommit": "335cfa0223f91467fa4baa6294a8faa2b762776e",
+      "applicationTree": "cc326fafc0280081396fd222a6343f42c8aaeed7",
+      "buildRun": 48289280674,
+      "versionCode": 735,
+      "versionName": "13.10.543",
+      "applicationId": "com.alhumairi.schoolmanagement",
+      "ownerCertificateSha256": "99e0116fbd587dff38008c65fa9a52c388319980169e3e107fecb2b8f47264dc",
+      "exactCompiledPayloadPreserved": true,
+      "ownerSignaturesVerified": true,
+      "androidDeviceTested": false,
+      "largeRecordSchoolVerified": false,
+      "candidateOnly": true,
+      "files": [
+        {
+          "name": "SchoolManagement-13.10.543-735-SIGNED.apk",
+          "bytes": 50313369,
+          "sha256": "0a4d608c6ae42289ff5cd030bf3b0c5a20609e68bc21d37e3fc8dc72c427e692"
+        },
+        {
+          "name": "SchoolManagement-13.10.543-735-PLAY-SIGNED.aab",
+          "bytes": 52291829,
+          "sha256": "55812a4bdfaeead05e41fd312406b0fcccccab9d26cdc81a4d77ee7b3f24e012"
+        }
+      ]
+    },
+    "publicRequestPath": ".github/school735/owner-public-735.json",
+    "publicRequestCommit": "c7eefb460e7d94d858a9bd3cd864ccbd2aa15fd8",
+    "deviceAcceptanceStarted": false,
+    "candidateApkAvailable": true,
+    "candidateAabAvailable": true
   },
   "deployment": {
     "googlePlayPublished": false,
@@ -280,7 +458,7 @@
       "url": "https://github.com/abdualrhmansaeed12345-wq/Schooll-management/actions/runs/48293590275"
     }
   ],
-  "asOfUtc": "2026-12-09T11:51:53Z",
+  "asOfUtc": "2026-12-09T17:38:46.160121+00:00",
   "priorSyncQa": [
     {
       "sourceCommit": "335cfa0223f91467fa4baa6294a8faa2b762776e",
