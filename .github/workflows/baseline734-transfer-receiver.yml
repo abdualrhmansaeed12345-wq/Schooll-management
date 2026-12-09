@@ -1,0 +1,32 @@
+name: Recover the verified saved 732 APK baseline from Git chunks
+on:
+  push:
+    branches: ['transfer/734-baseline-20261209']
+    paths: ['.github/workflows/baseline734-transfer-receiver.yml']
+permissions:
+  contents: read
+concurrency:
+  group: baseline734-transfer
+  cancel-in-progress: false
+jobs:
+  receive:
+    if: github.repository == 'abdualrhmansaeed12345-wq/Schooll-management' && github.repository_id == '1489506690'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - name: Verify committed chunk identities and recover the exact saved APK
+        run: python3 -B .github/baseline734-transfer/receive_chunks734.py
+      - name: Retain the recovered APK and honest transfer receipt
+        uses: actions/upload-artifact@v4
+        with:
+          name: School-732-Android-Baseline-Verified-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/baseline734-transfer/verified/
+          if-no-files-found: error
+          retention-days: 7
+          compression-level: 0

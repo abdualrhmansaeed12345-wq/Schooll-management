@@ -1,0 +1,112 @@
+{
+  "schemaVersion": 1,
+  "protocol": "school734-baseline-git-chunks-v1",
+  "repository": "abdualrhmansaeed12345-wq/Schooll-management",
+  "repositoryId": 1489506690,
+  "sourceKind": "recovered-saved-file-copy",
+  "sourceFile": {
+    "name": "SchoolManagement-13.10.540-732-SIGNED.apk",
+    "bytes": 50301081,
+    "sha256": "7169497808b589d1f1281be4f3b1dd1f8afdb85c3cf8594de85e46cc2446b602",
+    "savedFileVersionId": "2"
+  },
+  "chunkBytes": 3145728,
+  "chunks": [
+    {
+      "path": "baseline734-transfer/chunks/part-000.bin",
+      "bytes": 3145728,
+      "sha256": "69d004fbb9416fc979aae566efd8655380a7d48fa1f589c0efa374fb0923d146",
+      "gitBlobSha1": "2e7acc0e5cf4076641c82a098a8322a2616fc000"
+    },
+    {
+      "path": "baseline734-transfer/chunks/part-001.bin",
+      "bytes": 3145728,
+      "sha256": "8a79292a48519f32542c8894fb41d448dd0eb24e6481c4a979891cd7218ee2a3",
+      "gitBlobSha1": "f6f7da45abc668708d38d3b781af8c5d7d92168d"
+    },
+    {
+      "path": "baseline734-transfer/chunks/part-002.bin",
+      "bytes": 3145728,
+      "sha256": "a1a7bed27be9a7677066eb3e52181ab21ec82190ec904a4c73f8633b8dcb4352",
+      "gitBlobSha1": "f16643e5b6ac0d808948630399478fda5f5d8a1d"
+    },
+    {
+      "path": "baseline734-transfer/chunks/part-003.bin",
+      "bytes": 3145728,
+      "sha256": "b3b120711adf85235ce3470b6428e8c67bf2b7bd4fc34f2f094f60a4f757b74b",
+      "gitBlobSha1": "f741f6364f401172c8d1202b91d0891c9c8f2ff0"
+    },
+    {
+      "path": "baseline734-transfer/chunks/part-004.bin",
+      "bytes": 3145728,
+      "sha256": "dc4add61274582958f5e4fd4a1623703ddc8e58fe4e34afa20978c882a036ff7",
+      "gitBlobSha1": "1434411d9a4e0914e32f262127e48b4cd206f7fc"
+    },
+    {
+      "path": "baseline734-transfer/chunks/part-005.bin",
+      "bytes": 3145728,
+      "sha256": "dfcb674da0d5ddccadb15ac48e31b571f9dc57e124dc494aa0f05ba9878ae337",
+      "gitBlobSha1": "c4ed3bce59de5937cf0adb4a0398d95d7ec72cac"
+    },
+    {
+      "path": "baseline734-transfer/chunks/part-006.bin",
+      "bytes": 3145728,
+      "sha256": "d136d35e071a72c9b5ec7c934b11180cda91363537af1353e5da4f54e1782117",
+      "gitBlobSha1": "cdc4e190ad6ee89fa95c8175e1df18159f02426e"
+    },
+    {
+      "path": "baseline734-transfer/chunks/part-007.bin",
+      "bytes": 3145728,
+      "sha256": "ff58d5b9ac22b6771494e1a331a61f9136f847b666b6ef4d55cdc90fb3e423f1",
+      "gitBlobSha1": "f056356f05fc7b2c1b2afb89a4dd00fa740d02d4"
+    },
+    {
+      "path": "baseline734-transfer/chunks/part-008.bin",
+      "bytes": 3145728,
+      "sha256": "2873f67d05d94a03a6272848f918c964355c7a6f63f442057eb05de0eb697bfa",
+      "gitBlobSha1": "ab454d4e4ef2c05e3739e6b967775f2ca9829201"
+    },
+    {
+      "path": "baseline734-transfer/chunks/part-009.bin",
+      "bytes": 3145728,
+      "sha256": "ac62af69d47c4ac8779d2a7df32fd780db4949e5295b35561e393cda4a7bcb1e",
+      "gitBlobSha1": "f295c9e22dda0240fcf495e03c9205c257881a77"
+    },
+    {
+      "path": "baseline734-transfer/chunks/part-010.bin",
+      "bytes": 3145728,
+      "sha256": "413c0ae6b1d1f314232eeece9ae1c72490a809d6ea074d447b8f4aa38e153333",
+      "gitBlobSha1": "a7506c1b1ecaefcf3ed751a8e1c813f3f9465d3b"
+    },
+    {
+      "path": "baseline734-transfer/chunks/part-011.bin",
+      "bytes": 3145728,
+      "sha256": "a0b8420a5033c321893f6ce16e1679b7d52e886cf2bff4e73138966151b105e2",
+      "gitBlobSha1": "d41c06af85b3b77d64488ad477b93e0c1edee61c"
+    },
+    {
+      "path": "baseline734-transfer/chunks/part-012.bin",
+      "bytes": 3145728,
+      "sha256": "8e99e968214816c4f8546e3a51e22795c4373682c250a2e5977f4f0019ab50e9",
+      "gitBlobSha1": "abf05788867ec403f6f6f4b831b89b0eba440964"
+    },
+    {
+      "path": "baseline734-transfer/chunks/part-013.bin",
+      "bytes": 3145728,
+      "sha256": "20ac44739139f260ab3b4a6f7ae56b3616f834c19e8a6e4a37da8604b74d7f1c",
+      "gitBlobSha1": "e3863c7b8b481cde42e7162849b1259e1d4084aa"
+    },
+    {
+      "path": "baseline734-transfer/chunks/part-014.bin",
+      "bytes": 3145728,
+      "sha256": "4ff66deec09b61b9f5f7da9f41ab62d6085bf1451d743bcea760d2e04b3c195a",
+      "gitBlobSha1": "b1adbcc59695dc0b27537457930bbd7e640bc02f"
+    },
+    {
+      "path": "baseline734-transfer/chunks/part-015.bin",
+      "bytes": 3115161,
+      "sha256": "bed217b498f342c65a2c2f1cd014de72f33dec7cdfa73f3999721cae17c9583e",
+      "gitBlobSha1": "b78edbd3c70f09dec68536298a9499e82f035732"
+    }
+  ]
+}
