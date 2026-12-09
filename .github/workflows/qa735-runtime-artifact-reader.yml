@@ -1,0 +1,36 @@
+name: Inspect exact Android runtime evidence without rerunning gates
+on:
+  push:
+    branches: ['qa/735-runtime-artifact-reader-20261209']
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: runtime735-evidence-reader-${{ github.sha }}
+  cancel-in-progress: false
+jobs:
+  inspect:
+    if: github.repository == 'abdualrhmansaeed12345-wq/Schooll-management' && github.repository_id == '1489506690'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 1
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - name: Read the exact failed735 and passed734 runtime artifacts
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 -B .github/runtime735-diagnostics/inspect_runtime735.py
+      - name: Retain bounded diagnostic observations
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: School735-Runtime-Evidence-Reader-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            ${{ runner.temp }}/runtime735-evidence-reader/*-bounded-evidence.json
+            ${{ runner.temp }}/runtime735-evidence-reader/READER-COMPLETED.json
+          if-no-files-found: error
+          retention-days: 14
