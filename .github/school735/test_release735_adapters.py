@@ -31,7 +31,7 @@ from test_owner735 import OWNER, fixture
 
 class Release735Contracts(unittest.TestCase):
     def config(self):
-        config = json.loads((HERE.parent / 'school725/inputs.json').read_text())
+        config = json.loads((HERE.parent / 'school725/inputs.json').read_text(encoding='utf-8'))
         config.update(versionCode=735, versionName='13.10.543')
         return config
 
@@ -51,7 +51,7 @@ class Release735Contracts(unittest.TestCase):
     def test_current_server_retains_all_recent_predecessors_in_the_actual_packager(self):
         with tempfile.TemporaryDirectory() as temp:
             path, _ = BUILDER.prepare_packager(Path(temp) / 'tools', 735, '13.10.543')
-            tree = ast.parse(path.read_text())
+            tree = ast.parse(path.read_text(encoding='utf-8'))
             blocks = []
             for node in ast.walk(tree):
                 body = getattr(node, 'body', None)
@@ -83,7 +83,7 @@ class Release735Contracts(unittest.TestCase):
             root = Path(temp)
             target = root / '.github/school725/inputs.json'
             target.parent.mkdir(parents=True)
-            target.write_text(json.dumps(self.config()))
+            target.write_text(json.dumps(self.config()), encoding='utf-8')
             original = root / '.github/school723'
             original.mkdir()
             for name in ('prepare-first-download724.py', 'run-first-download724.py'):
@@ -95,7 +95,7 @@ class Release735Contracts(unittest.TestCase):
                     self.assertIn('735', text)
                 bad = self.config()
                 bad['versionName'] = '13.10.542'
-                target.write_text(json.dumps(bad))
+                target.write_text(json.dumps(bad), encoding='utf-8')
                 with self.assertRaisesRegex(ValueError, 'Unreviewed'):
                     GATE.adapted('prepare-first-download724.py')
         with tempfile.TemporaryDirectory() as temp:
@@ -120,7 +120,7 @@ class Release735Contracts(unittest.TestCase):
         self.assertEqual(len(OWNER.SOURCE_JOBS), 7)
         functions = []
         for path in (HERE.parent / 'school734/owner734.py', HERE / 'owner735.py'):
-            tree = ast.parse(path.read_text())
+            tree = ast.parse(path.read_text(encoding='utf-8'))
             node = next(item for item in tree.body if isinstance(item, ast.FunctionDef)
                         and item.name == 'checked_source_run')
             functions.append(ast.dump(node, include_attributes=False))
