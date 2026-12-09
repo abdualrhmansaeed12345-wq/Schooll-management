@@ -17,7 +17,7 @@ jobs:
       PYTHONDONTWRITEBYTECODE: '1'
     steps:
       - uses: actions/checkout@v4
-        with: {persist-credentials: false, fetch-depth: 0}
+        with: {persist-credentials: false, fetch-depth: 1}
       - uses: actions/setup-python@v5
         with: {python-version: '3.12'}
       - name: Install the pinned independent archive reader
@@ -29,7 +29,8 @@ jobs:
       - name: Inventory the exact current Windows source without creating a source ZIP
         run: |
           set -euo pipefail
-          python3 -B -W error::EncodingWarning .github/source-export735/export_source735.py --repo . --commit 472ce1521be2abd94cf0e8800d1ea8ff962d3188 --expected-tree ad37bc186f164f92c9a4b5d545129a1100b42e37 --expected-application-tree cc326fafc0280081396fd222a6343f42c8aaeed7 --output "$RUNNER_TEMP/source735-inventory"
+          git fetch --depth=1 --no-tags --no-write-fetch-head https://github.com/abdualrhmansaeed12345-wq/Schooll-management.git e90567f580df1aa174644c58164815b9677063fa
+          python3 -B -W error::EncodingWarning .github/source-export735/export_source735.py --repo . --commit e90567f580df1aa174644c58164815b9677063fa --expected-tree af28b24b03c6203d35b89f77d72272995dcd6551 --expected-application-tree cc326fafc0280081396fd222a6343f42c8aaeed7 --output "$RUNNER_TEMP/source735-inventory"
           python3 -B -c 'import json,os,pathlib; p=pathlib.Path(os.environ["RUNNER_TEMP"])/"source735-inventory"; r=json.loads((p/"SOURCE-EXPORT-RESULT.json").read_bytes()); assert r["sourceArchiveCreated"] is False; assert not list(p.glob("*.zip")); assert r["estimatedZipBytes"] < 26000000'
       - name: Retain inventory and test evidence only
         if: always()

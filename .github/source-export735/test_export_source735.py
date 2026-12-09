@@ -13,6 +13,10 @@ EPOCH = 1700000000
 PROJECT = (
     '<Project><PropertyGroup><ApplicationId>com.alhumairi.schoolmanagement</ApplicationId>'
     '<ApplicationVersion>735</ApplicationVersion><ApplicationDisplayVersion>13.10.543</ApplicationDisplayVersion>'
+    '</PropertyGroup>'
+    '<PropertyGroup Condition="\'$(SchoolDesktopQA)\' == \'true\'">'
+    '<ApplicationId Condition="\'$(SchoolDesktop)\' == \'true\'">com.alhumairi.schoolmanagement.qa326</ApplicationId>'
+    '<ApplicationId Condition="\'$(SchoolDesktop)\' != \'true\'">com.alhumairi.schoolmanagement.qa326native</ApplicationId>'
     '</PropertyGroup></Project>'
 ).encode("utf-8")
 
@@ -36,7 +40,7 @@ class SourceExport735Tests(unittest.TestCase):
                  "GIT_COMMITTER_DATE": "2023-11-14T22:13:20Z"}, timeout=30).decode("ascii").strip()
 
     def commit(self, files=None):
-        current = {E.APP + "/SchoolManagement.csproj": PROJECT,
+        current = {E.APP + "/SchoolManagement.Mobile.csproj": PROJECT,
                    "prefix.txt": b"prefix", "prefix/child.txt": b"nested",
                    "scripts/run.sh": b"#!/bin/sh\nexit 0\n",
                    "source/ملف.txt": "محتوى محفوظ\n".encode("utf-8")}
@@ -106,8 +110,14 @@ class SourceExport735Tests(unittest.TestCase):
 
     def test_actual_project_version_must_be735_with_the_original_identity(self):
         changed = PROJECT.replace(b"<ApplicationVersion>735", b"<ApplicationVersion>734")
-        commit, tree, app = self.commit({E.APP + "/SchoolManagement.csproj": changed})
+        commit, tree, app = self.commit({E.APP + "/SchoolManagement.Mobile.csproj": changed})
         with self.assertRaisesRegex(ValueError, "active application"):
+            E.source_snapshot(self.repo, commit, tree, app)
+
+    def test_an_unrecognized_conditional_identity_is_not_silently_ignored(self):
+        changed = PROJECT.replace(b"com.alhumairi.schoolmanagement.qa326native", b"unreviewed.application")
+        commit, tree, app = self.commit({E.APP + "/SchoolManagement.Mobile.csproj": changed})
+        with self.assertRaisesRegex(ValueError, "conditional application"):
             E.source_snapshot(self.repo, commit, tree, app)
 
     def test_tracked_symlink_is_rejected_instead_of_silently_omitted(self):

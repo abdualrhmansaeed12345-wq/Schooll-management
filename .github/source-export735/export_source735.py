@@ -174,11 +174,27 @@ def source_snapshot(repo, commit, expected_tree, expected_application_tree):
         body = blobs[item["gitBlobSha1"]]
         need(len(body) == item["bytes"], "Git file length differs")
         records[path] = record(path, item["mode"], body)
-    project = ET.fromstring(records[APP + "/SchoolManagement.csproj"]["data"])
+    project = ET.fromstring(records[APP + "/SchoolManagement.Mobile.csproj"]["data"])
+    qa_ids = {("'$(SchoolDesktop)' == 'true'", APPLICATION_ID + ".qa326"),
+              ("'$(SchoolDesktop)' != 'true'", APPLICATION_ID + ".qa326native")}
     for tag, expected in (("ApplicationId", APPLICATION_ID), ("ApplicationVersion", VERSION_CODE),
                           ("ApplicationDisplayVersion", VERSION_NAME)):
-        values = {node.text.strip() for node in project.iter() if node.tag.rsplit("}", 1)[-1] == tag and node.text}
-        need(values == {expected}, "Unexpected active application " + tag)
+        defaults = []
+        for group in project.iter():
+            if group.tag.rsplit("}", 1)[-1] != "PropertyGroup":
+                continue
+            for node in group:
+                if node.tag.rsplit("}", 1)[-1] != tag:
+                    continue
+                value = (node.text or "").strip()
+                if not group.get("Condition") and not node.get("Condition"):
+                    defaults.append(value)
+                elif (tag == "ApplicationId" and group.get("Condition") == "'$(SchoolDesktopQA)' == 'true'"
+                      and (node.get("Condition"), value) in qa_ids):
+                    pass  # Existing isolated QA identifiers are not the production identity.
+                else:
+                    need(value == expected, "Unexpected conditional application " + tag)
+        need(defaults == [expected], "Unexpected active application " + tag)
     epoch = int(git(repo, "show", "-s", "--format=%ct", commit).decode("ascii").strip())
     return records, epoch
 
