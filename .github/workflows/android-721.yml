@@ -1,0 +1,165 @@
+name: Android 721 first school download
+on:
+  push:
+    branches: [feature/721-first-sync-capacity]
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+env:
+  APP: source-673/SchoolManagement-673-Source/archive-source/src/SchoolManagement
+jobs:
+  package:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - uses: actions/setup-java@v4
+        with: {distribution: temurin, java-version: '21'}
+      - uses: actions/setup-dotnet@v4
+        with: {dotnet-version: '10.0.x'}
+      - uses: actions/setup-node@v4
+        with: {node-version: '22'}
+      - name: Build and check the Android installable
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$APP"
+          node Tools/LocalValidation512/generate.cjs --check
+          node --test Tests/Corrections718/*.test.cjs Tests/Update688/*.test.cjs Tests/Update532/account-switch.test.cjs Tests/AccountWorkspace495/*.test.cjs Tests/UserOperations713/accounts.test.cjs Tests/Admin720/*.test.cjs Tests/FirstSync721/*.test.cjs Tests/Update609/*.test.cjs Tests/Update611/*.test.cjs
+          dotnet build Tests/Workspace489/Workspace489.csproj -c Release
+          dotnet run --project Tests/FirstSync721/Proof.csproj -c Release
+          sdk=$(find "$ANDROID_HOME/cmdline-tools" -type f -path '*/bin/sdkmanager' | sort -V | tail -1)
+          "$sdk" --install 'platforms;android-36' 'build-tools;36.0.0'
+          dotnet workload install maui-android --skip-manifest-update
+          dotnet publish SchoolManagement.Mobile.csproj -f net10.0-android36.0 -c Release -p:AndroidPackageFormats=apk -p:AndroidKeyStore=false -p:AndroidCreatePackagePerAbi=false -p:SchoolGenericBuild=true -p:UseCurrentRuntimeIdentifier=false -p:UseDefaultPublishRuntimeIdentifier=false
+          source_apk=$(find bin/Release -type f -name 'com.alhumairi.schoolmanagement.apk' -print -quit)
+          test -s "$source_apk"
+          bt="$ANDROID_HOME/build-tools/36.0.0"
+          area="$RUNNER_TEMP/android721"; mkdir -p "$area"
+          "$bt/zipalign" -P 16 -f 4 "$source_apk" "$area/aligned.apk"
+          "$bt/zipalign" -P 16 -c 4 "$area/aligned.apk"
+          "$bt/aapt" dump badging "$area/aligned.apk" > "$area/manifest.txt"
+          grep -F "package: name='com.alhumairi.schoolmanagement' versionCode='721' versionName='13.10.529'" "$area/manifest.txt"
+          python3 - "$area/aligned.apk" <<'PY'
+          import sys,zipfile,pathlib
+          with zipfile.ZipFile(sys.argv[1]) as z:
+              assert not z.testzip() and len(z.namelist()) == len(set(z.namelist()))
+              assert {'armeabi-v7a','arm64-v8a','x86_64'} <= {n.split('/')[1] for n in z.namelist() if n.startswith('lib/') and n.endswith('.so')}
+              for path in pathlib.Path('Resources/Raw').rglob('*'):
+                  if path.is_file(): assert z.read('assets/'+path.relative_to('Resources/Raw').as_posix()) == path.read_bytes(), path
+          PY
+          cp "$bt/lib/apksigner.jar" "$area/apksigner.jar"
+          git rev-parse "HEAD:$APP" > "$area/app-tree.txt"
+          (cd "$area" && sha256sum aligned.apk apksigner.jar manifest.txt app-tree.txt > SHA256SUMS.txt)
+
+      - name: Retain the Android build outputs for three days
+        uses: actions/upload-artifact@v4
+        with:
+          name: School-721-QA-Android-build
+          path: |
+            ${{ runner.temp }}/android721/aligned.apk
+            ${{ runner.temp }}/android721/manifest.txt
+            ${{ runner.temp }}/android721/app-tree.txt
+            ${{ runner.temp }}/android721/SHA256SUMS.txt
+          if-no-files-found: error
+          retention-days: 3
+          compression-level: 0
+
+  device:
+    needs: package
+    runs-on: ubuntu-24.04
+    timeout-minutes: 55
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - uses: actions/download-artifact@v4
+        with:
+          name: School-721-QA-Android-build
+          path: ${{ runner.temp }}/phone721/inputs
+      - uses: actions/setup-dotnet@v4
+        with: {dotnet-version: '10.0.x'}
+      - uses: actions/setup-java@v4
+        with: {distribution: temurin, java-version: '21'}
+      - name: Build the Android WebView and SQLite first-download regression
+        run: |
+          set -euo pipefail
+          cd "$APP"
+          sdk=$(find "$ANDROID_HOME/cmdline-tools" -type f -path '*/bin/sdkmanager' | sort -V | tail -1)
+          "$sdk" --install 'platforms;android-36' 'build-tools;36.0.0'
+          dotnet workload install android --skip-manifest-update
+          dotnet publish Tests/FirstSync721/Android/FirstSync721.csproj -c Release -p:AndroidPackageFormats=apk
+          runner=$(find Tests/FirstSync721/Android/bin/Release -name '*-Signed.apk' | head -1)
+          test -s "$runner"
+          cp "$runner" "$RUNNER_TEMP/phone721/first-sync-qa.apk"
+      - name: Prepare two emulator-only copies for the upgrade check
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          area="$RUNNER_TEMP/phone721"
+          gh run download 47426949198 --name School-720-QA-Android-build --dir "$area/previous"
+          sdk=$(find "$ANDROID_HOME/cmdline-tools" -type f -path '*/bin/sdkmanager' | sort -V | tail -1)
+          "$sdk" --install 'build-tools;36.0.0'
+          cd "$area/inputs"
+          cp "$ANDROID_HOME/build-tools/36.0.0/lib/apksigner.jar" .
+          sha256sum -c SHA256SUMS.txt
+          test "$(cat app-tree.txt)" = "$(git -C "$GITHUB_WORKSPACE" rev-parse "HEAD:$APP")"
+          previous="$area/previous/aligned.apk"
+          (cd "$area/previous" && cp "$ANDROID_HOME/build-tools/36.0.0/lib/apksigner.jar" . && sha256sum -c SHA256SUMS.txt)
+          "$ANDROID_HOME/build-tools/36.0.0/aapt" dump badging "$previous" | grep -F "versionCode='720'" > /dev/null
+          store="$RUNNER_TEMP/emulator-only.p12"
+          export TEMP_QA_PASS="$(openssl rand -hex 32)"
+          keytool -genkeypair -storetype PKCS12 -keystore "$store" -alias emulator -keyalg RSA -keysize 2048 -dname 'CN=Temporary Emulator QA' -validity 1 -storepass:env TEMP_QA_PASS
+          java -jar apksigner.jar sign --ks "$store" --ks-pass env:TEMP_QA_PASS --out "$area/SchoolManagement-13.10.529-721.apk" aligned.apk
+          java -jar apksigner.jar sign --ks "$store" --ks-pass env:TEMP_QA_PASS --out "$area/SchoolManagement-720-emulator.apk" "$previous"
+          rm -f "$store"
+          sudo chmod a+rw /dev/kvm
+      - name: Reserve disk space for the Android emulator
+        shell: bash
+        run: |
+          set -euo pipefail
+          # The APKs have already been copied to RUNNER_TEMP.
+          # The emulator uses Java, adb and the system image, with no native compilation.
+          dotnet nuget locals all --clear
+          rm -rf -- "$GITHUB_WORKSPACE/$APP/Tests/FirstSync721/Android/bin" "$GITHUB_WORKSPACE/$APP/Tests/FirstSync721/Android/obj" "$GITHUB_WORKSPACE/$APP/Tests/SixYearSchool/Native/bin" "$GITHUB_WORKSPACE/$APP/Tests/SixYearSchool/Native/obj"
+          sudo rm -rf -- "${ANDROID_HOME:?}/ndk" "${ANDROID_HOME:?}/cmake" "${DOTNET_ROOT:?}/packs" "${DOTNET_ROOT:?}/sdk" "${RUNNER_TOOL_CACHE:?}/CodeQL"
+          available_kib=$(df -Pk "$RUNNER_TEMP" | awk 'NR==2 {print $4}')
+          if (( available_kib < 12 * 1024 * 1024 )); then
+            sudo rm -rf -- /usr/local/.ghcup /usr/share/swift
+            available_kib=$(df -Pk "$RUNNER_TEMP" | awk 'NR==2 {print $4}')
+          fi
+          df -h "$RUNNER_TEMP"
+          if (( available_kib < 12 * 1024 * 1024 )); then
+            echo "Insufficient runner disk for the Android image and 6 GiB data partition." >&2
+            exit 1
+          fi
+      - name: Verify upgrade from 720 and a 407 MiB paged school on Android
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          disk-size: 6144M
+          ram-size: 3072M
+          disable-animations: true
+          emulator-options: -no-metrics -no-snapshot -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          script: bash .github/six-year/launch721.sh
+
+  windows:
+    runs-on: windows-2025
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - uses: actions/setup-dotnet@v4
+        with: {dotnet-version: '10.0.x'}
+      - name: Compile the unchanged desktop mount with the shared sync client
+        shell: pwsh
+        run: |
+          Set-Location $env:APP
+          dotnet workload install maui-windows --skip-manifest-update
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          dotnet build SchoolManagement.Mobile.csproj -f net10.0-windows10.0.19041.0 -c Release -p:SchoolDesktop=true -p:SchoolGenericBuild=true

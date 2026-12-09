@@ -1,0 +1,58 @@
+name: Verify six-year school Android application on a test device
+on:
+  push:
+    branches: [feature/six-year-school-verification]
+    paths: ['.github/workflows/six-year-android-device.yml', '.github/six-year/launch.sh']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  android:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 24
+    steps:
+      - uses: actions/checkout@v4
+      - name: Prepare isolated test copies of the reviewed 718 build and 715
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          area="$RUNNER_TEMP/phone718"
+          mkdir -p "$area/inputs"
+          gh run download 47305597503 --name School-718-QA-owner-signing-input --dir "$area/inputs"
+          gh run download 47245981362 --name school-715-APK-owner-file --dir "$area"
+          cd "$area/inputs"
+          sha256sum -c SHA256SUMS.txt
+          test "$(cat app-tree.txt)" = "a26c6f2712d03386bd942e0a84d77e2b6e548038"
+          java -jar apksigner.jar verify --print-certs "$area/SchoolManagement-13.10.523-715-SIGNED.apk" > "$area/previous-cert.txt"
+          grep -F 'Signer #1 certificate SHA-256 digest: 99e0116fbd587dff38008c65fa9a52c388319980169e3e107fecb2b8f47264dc' "$area/previous-cert.txt"
+          temp_store="$RUNNER_TEMP/emulator-only.p12"
+          export TEMP_QA_PASS="$(openssl rand -hex 32)"
+          keytool -genkeypair -storetype PKCS12 -keystore "$temp_store" -alias emulator -keyalg RSA -keysize 2048 -dname "CN=Temporary Emulator QA" -validity 1 -storepass:env TEMP_QA_PASS
+          java -jar apksigner.jar sign --ks "$temp_store" --ks-pass env:TEMP_QA_PASS --out "$area/SchoolManagement-13.10.526-718.apk" aligned.apk
+          java -jar apksigner.jar sign --ks "$temp_store" --ks-pass env:TEMP_QA_PASS --out "$area/SchoolManagement-715-emulator.apk" "$area/SchoolManagement-13.10.523-715-SIGNED.apk"
+          java -jar apksigner.jar verify "$area/SchoolManagement-13.10.526-718.apk"
+          java -jar apksigner.jar verify "$area/SchoolManagement-715-emulator.apk"
+          rm -f "$temp_store"
+          sudo chmod a+rw /dev/kvm
+      - name: First install, cold launch and in-place upgrade from 715
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          disk-size: 4096M
+          disable-animations: true
+          emulator-options: -no-metrics -no-snapshot -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          script: bash .github/six-year/launch.sh
+  source:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Archive source and reproducible tests
+        run: git archive --format=zip -o "$RUNNER_TEMP/SchoolManagement-718-Six-Year-Source.zip" HEAD -- .github README.md source-673
+      - uses: actions/upload-artifact@v4
+        with:
+          name: SchoolManagement-718-Six-Year-Source
+          path: ${{ runner.temp }}/SchoolManagement-718-Six-Year-Source.zip
+          retention-days: 30

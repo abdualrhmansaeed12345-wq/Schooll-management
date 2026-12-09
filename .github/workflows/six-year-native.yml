@@ -1,0 +1,28 @@
+name: Verify six-year school native restore
+on:
+  push:
+    branches: [feature/six-year-school-verification]
+    paths:
+      - '**/Tests/SixYearSchool/Native/**'
+      - '**/LegacyRecovery387.cs'
+      - '**/SchoolSqliteWorkspaceStore.Startup447.cs'
+      - '.github/workflows/six-year-native.yml'
+permissions:
+  contents: read
+jobs:
+  restore-tool:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      APP: source-673/SchoolManagement-673-Source/archive-source/src/SchoolManagement
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      - name: Compile isolated backup and restore harness
+        run: dotnet publish "$APP/Tests/SixYearSchool/Native/Native.csproj" -c Release -r linux-x64 --self-contained true -o "$RUNNER_TEMP/six-year-native"
+      - name: Exercise earlier backup formats, invalid credentials, and clean restoration
+        run: dotnet run --project "$APP/Tests/LoginBackup461/BackupRestore461.csproj" -c Release -- "$RUNNER_TEMP/integration461"
+      - name: Check release 719 fresh installation and restored startup manifests
+        run: dotnet run --project "$APP/Tests/StartupManifest447/StartupManifest447.csproj" -c Release

@@ -1,0 +1,92 @@
+name: Build and verify six-year school installers
+on:
+  push:
+    branches: [feature/six-year-school-verification]
+    paths: ['.github/workflows/six-year-installers.yml', '.github/six-year/windows.ps1', '.github/six-year/desktop-smoke.ps1', 'source-673/SchoolManagement-673-Source/archive-source/src/SchoolManagement/Resources/Raw/local-business-rules512.js', 'source-673/SchoolManagement-673-Source/archive-source/src/SchoolManagement/Resources/Raw/local-validation512.js', 'source-673/SchoolManagement-673-Source/archive-source/src/SchoolManagement/Resources/Raw/index.html', 'source-673/SchoolManagement-673-Source/archive-source/src/SchoolManagement/Resources/Raw/inventory-management292.js', 'source-673/SchoolManagement-673-Source/archive-source/src/SchoolManagement/Resources/Raw/local-validation512-core.js', 'source-673/SchoolManagement-673-Source/archive-source/src/SchoolManagement/Resources/Raw/local-checkpoint403.js', 'source-673/SchoolManagement-673-Source/archive-source/src/SchoolManagement/Resources/Raw/admin-auto-sync.js']
+permissions:
+  contents: read
+  actions: read
+env:
+  APP719: source-673/SchoolManagement-673-Source/archive-source/src/SchoolManagement
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 80
+    strategy:
+      fail-fast: false
+      matrix: {arch: [x86, x64]}
+    env:
+      SCHOOL_ARCH: ${{ matrix.arch }}
+    steps:
+      - shell: pwsh
+        run: |
+          git config --global core.autocrlf false
+          git config --global core.longpaths true
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - uses: actions/setup-dotnet@v4
+        with: {dotnet-version: 10.0.x}
+      - uses: actions/setup-node@v4
+        with: {node-version: '22'}
+      - name: Download verified offline dependency source from the same repository
+        uses: actions/download-artifact@v4
+        with:
+          run-id: 47246132008
+          github-token: ${{ github.token }}
+          pattern: school-715-owner-${{ matrix.arch }}-*
+          merge-multiple: true
+          path: ${{ runner.temp }}/school-prerequisites
+      - name: Build and validate native payload
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: ./.github/six-year/windows.ps1
+      - name: Open the official device admission screen
+        shell: powershell
+        run: ./.github/six-year/desktop-smoke.ps1
+      - shell: pwsh
+        run: Copy-Item "$env:RUNNER_TEMP/school-source719/artifacts/Build719/Offline/Delivery/SchoolSetup.exe" "$env:RUNNER_TEMP/SchoolSetup-719-QA-$env:SCHOOL_ARCH.exe"
+      - name: Retain the verified Windows installer for three days
+        uses: actions/upload-artifact@v4
+        with:
+          name: SchoolSetup-719-QA-${{ matrix.arch }}
+          path: ${{ runner.temp }}/SchoolSetup-719-QA-${{ matrix.arch }}.exe
+          if-no-files-found: error
+          retention-days: 3
+          compression-level: 0
+  linux:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with: {dotnet-version: 10.0.x}
+      - name: Package original Sync API and update script
+        run: |
+          set -euo pipefail
+          export SCHOOL_PACKAGE_RELEASE=719 SCHOOL_RUNTIME_SOURCE_SHA="$GITHUB_SHA"
+          cd "$GITHUB_WORKSPACE/$APP719"
+          node Tools/LocalValidation512/generate.cjs --check
+          dotnet publish ServerV2/SchoolManagement.SyncApi -c Release -r linux-x64 --self-contained true -p:IncludeHostedProvisioning489=true -p:Version=13.10.527 -o "$RUNNER_TEMP/api"
+          (cd Tools/Hybrid435/bridge && CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -trimpath -ldflags '-s -w' -o "$RUNNER_TEMP/bridge" .)
+          mkdir -p "$RUNNER_TEMP/runtime"
+          (cd "$RUNNER_TEMP/api" && zip -qr "$RUNNER_TEMP/runtime/app.zip" .)
+          (cd "$RUNNER_TEMP/runtime" && sha256sum app.zip > SHA256SUMS.txt)
+          echo "$GITHUB_SHA" > "$RUNNER_TEMP/runtime/SOURCE_COMMIT.txt"
+          cd "$GITHUB_WORKSPACE/source-673/SchoolManagement-673-Source"
+          python3 tools/update676/package_hosted676.py --runtime "$RUNNER_TEMP/runtime/app.zip" --bridge "$RUNNER_TEMP/bridge" --output "$RUNNER_TEMP/delivery"
+          cd "$RUNNER_TEMP/delivery"
+          bash school-sync-719.sh check SchoolManagement.SyncApi-719-linux-x64-QA.zip
+
+      - name: Retain the verified Linux server and its update launcher for three days
+        uses: actions/upload-artifact@v4
+        with:
+          name: SchoolMaintenance-719-Linux-QA
+          path: |
+            ${{ runner.temp }}/delivery/SchoolManagement.SyncApi-719-linux-x64-QA.zip
+            ${{ runner.temp }}/delivery/school-sync-719.sh
+            ${{ runner.temp }}/delivery/SHA256SUMS.txt
+            ${{ runner.temp }}/delivery/SYNC719-PACKAGE-REPORT.json
+          if-no-files-found: error
+          retention-days: 3
+          compression-level: 0

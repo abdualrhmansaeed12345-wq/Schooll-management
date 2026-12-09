@@ -1,0 +1,29 @@
+name: Validate restored-manager login before using the previous host
+on:
+  push:
+    branches: [feature/six-year-school-verification]
+    paths: ['.github/six-year/recovery-route.patch', '.github/workflows/six-year-recovery.yml']
+permissions:
+  contents: write
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    env:
+      APP: source-673/SchoolManagement-673-Source/archive-source/src/SchoolManagement
+    steps:
+      - uses: actions/checkout@v4
+      - name: Apply reviewed WebView edit and check recovery and account isolation
+        run: |
+          set -euo pipefail
+          patch=.github/six-year/recovery-route.patch
+          if git apply --check "$patch" 2>/dev/null; then
+            git apply "$patch"
+          else
+            git apply --reverse --check "$patch"
+          fi
+          (cd "$APP" && node --test Tests/Update574/recovery-login.test.cjs Tests/AccountWorkspace495/entry-account.test.cjs Tests/Enrollment449/first-owner449.tests.cjs)
+          git add -- "$APP/Resources/Raw/index.html"
+          if ! git diff --cached --quiet; then
+            git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'Authenticate a recovered local manager before validating the previous hosting route'
+            git push origin HEAD:refs/heads/feature/six-year-school-verification
+          fi

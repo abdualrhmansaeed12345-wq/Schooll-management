@@ -1,0 +1,76 @@
+name: Verify committed school source in the new repository
+on:
+  push:
+    branches: ['ci/725-*']
+  workflow_dispatch:
+  workflow_call:
+permissions:
+  contents: read
+concurrency:
+  group: school725-native-${{ github.ref }}-${{ github.workflow }}
+  cancel-in-progress: true
+jobs:
+  native:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-2025]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    steps:
+      - name: Keep committed bytes and long paths
+        shell: pwsh
+        run: |
+          git config --global core.autocrlf false
+          git config --global core.longpaths true
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - uses: actions/setup-dotnet@v4
+        with: {dotnet-version: '10.0.x'}
+      - uses: actions/setup-node@v4
+        with: {node-version: '22'}
+      - name: Verify reviewed source and run actual SQLite and JavaScript regressions
+        shell: pwsh
+        run: |
+          python .github/school725/run-native.py
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+      - name: Keep actual failures and source-bound test results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: School-725-native-${{ runner.os }}-${{ github.run_id }}
+          path: ${{ runner.temp }}/school725-native-proof/
+          if-no-files-found: warn
+          retention-days: 3
+  large-records:
+    needs: native
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - uses: actions/setup-dotnet@v4
+        with: {dotnet-version: '10.0.x'}
+      - uses: actions/setup-node@v4
+        with: {node-version: '22'}
+      - name: Verify exact source inputs
+        run: python3 .github/school725/verify_inputs.py --github-env
+      - name: Exercise actual large record pages, baseline, save and reopen in SQLite
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir "$RUNNER_TEMP/school725-large-record-proof"
+          cd "$APP"
+          /usr/bin/time -v dotnet run --project Tests/RecordWorkspace725/RecordWorkspace725.csproj -c Release -- --large 2>&1 | tee "$RUNNER_TEMP/school725-large-record-proof/actual-test.txt"
+      - name: Retain native measured results separately from Android UI proof
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: School-725-large-record-native-${{ github.run_id }}
+          path: ${{ runner.temp }}/school725-large-record-proof/
+          if-no-files-found: warn
+          retention-days: 3

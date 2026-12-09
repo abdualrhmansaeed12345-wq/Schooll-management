@@ -1,0 +1,50 @@
+name: School 728 Android startup candidate and detached signing inputs
+on:
+  push:
+    branches: ['build/728-android-startup']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: school728-android-${{ github.ref }}
+  cancel-in-progress: false
+env:
+  APP: source-673/SchoolManagement-673-Source/archive-source/src/SchoolManagement
+  SCHOOL_APP: source-673/SchoolManagement-673-Source/archive-source/src/SchoolManagement
+  DOTNET_CLI_TELEMETRY_OPTOUT: '1'
+  DOTNET_SKIP_FIRST_TIME_EXPERIENCE: '1'
+  PYTHONDONTWRITEBYTECODE: '1'
+jobs:
+  regression:
+    uses: ./.github/workflows/school725-native.yml
+  android_runtime:
+    uses: ./.github/workflows/school725-runtime.yml
+  android:
+    needs: regression
+    runs-on: ubuntu-24.04
+    timeout-minutes: 55
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - name: Verify exact application tree, release and original certificate identity
+        run: python3 .github/school725/verify_inputs.py --github-env
+      - name: Reserve Android build space while retaining the SDK
+        run: bash .github/school723/prepare-runner-disk.sh android 18
+      - uses: actions/setup-java@v4
+        with: {distribution: temurin, java-version: '21'}
+      - uses: actions/setup-dotnet@v4
+        with: {dotnet-version: '10.0.x'}
+      - uses: actions/setup-node@v4
+        with: {node-version: '22'}
+      - name: Compile native payloads and retain requests for original local owner signing
+        run: bash .github/school725/build-android.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: School-728-detached-signing-inputs-${{ github.run_id }}
+          path: ${{ runner.temp }}/school725-signing-inputs/
+          if-no-files-found: error
+          retention-days: 3
+          compression-level: 0

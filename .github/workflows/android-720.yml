@@ -1,0 +1,200 @@
+name: Android 720 and compatible school sync service
+on:
+  push:
+    branches: [feature/720-admin-and-large-android]
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+env:
+  APP: source-673/SchoolManagement-673-Source/archive-source/src/SchoolManagement
+jobs:
+  package:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - uses: actions/setup-java@v4
+        with: {distribution: temurin, java-version: '21'}
+      - uses: actions/setup-dotnet@v4
+        with: {dotnet-version: '10.0.x'}
+      - uses: actions/setup-node@v4
+        with: {node-version: '22'}
+      - name: Build and check the Android installable
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$APP"
+          node Tools/LocalValidation512/generate.cjs --check
+          node --test Tests/Corrections718/*.test.cjs Tests/Update688/*.test.cjs Tests/Update532/account-switch.test.cjs Tests/AccountWorkspace495/*.test.cjs Tests/UserOperations713/accounts.test.cjs Tests/Admin720/*.test.cjs
+          dotnet build ServerV2/SchoolManagement.SyncApi -c Release
+          sdk=$(find "$ANDROID_HOME/cmdline-tools" -type f -path '*/bin/sdkmanager' | sort -V | tail -1)
+          "$sdk" --install 'platforms;android-36' 'build-tools;36.0.0'
+          dotnet workload install maui-android --skip-manifest-update
+          dotnet publish SchoolManagement.Mobile.csproj -f net10.0-android36.0 -c Release -p:AndroidPackageFormats=apk -p:AndroidKeyStore=false -p:AndroidCreatePackagePerAbi=false -p:SchoolGenericBuild=true -p:UseCurrentRuntimeIdentifier=false -p:UseDefaultPublishRuntimeIdentifier=false
+          source_apk=$(find bin/Release -type f -name 'com.alhumairi.schoolmanagement.apk' -print -quit)
+          test -s "$source_apk"
+          bt="$ANDROID_HOME/build-tools/36.0.0"
+          area="$RUNNER_TEMP/android720"; mkdir -p "$area"
+          "$bt/zipalign" -P 16 -f 4 "$source_apk" "$area/aligned.apk"
+          "$bt/zipalign" -P 16 -c 4 "$area/aligned.apk"
+          "$bt/aapt" dump badging "$area/aligned.apk" > "$area/manifest.txt"
+          grep -F "package: name='com.alhumairi.schoolmanagement' versionCode='720' versionName='13.10.528'" "$area/manifest.txt"
+          python3 - "$area/aligned.apk" <<'PY'
+          import sys,zipfile,pathlib
+          with zipfile.ZipFile(sys.argv[1]) as z:
+              assert not z.testzip() and len(z.namelist()) == len(set(z.namelist()))
+              assert {'armeabi-v7a','arm64-v8a','x86_64'} <= {n.split('/')[1] for n in z.namelist() if n.startswith('lib/') and n.endswith('.so')}
+              for path in pathlib.Path('Resources/Raw').rglob('*'):
+                  if path.is_file(): assert z.read('assets/'+path.relative_to('Resources/Raw').as_posix()) == path.read_bytes(), path
+          PY
+          cp "$bt/lib/apksigner.jar" "$area/apksigner.jar"
+          git rev-parse "HEAD:$APP" > "$area/app-tree.txt"
+          (cd "$area" && sha256sum aligned.apk apksigner.jar manifest.txt app-tree.txt > SHA256SUMS.txt)
+
+      - name: Retain the Android build outputs for three days
+        uses: actions/upload-artifact@v4
+        with:
+          name: School-720-QA-Android-build
+          path: |
+            ${{ runner.temp }}/android720/aligned.apk
+            ${{ runner.temp }}/android720/manifest.txt
+            ${{ runner.temp }}/android720/app-tree.txt
+            ${{ runner.temp }}/android720/SHA256SUMS.txt
+          if-no-files-found: error
+          retention-days: 3
+          compression-level: 0
+
+  device:
+    needs: package
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - uses: actions/download-artifact@v4
+        with:
+          name: School-720-QA-Android-build
+          path: ${{ runner.temp }}/phone720/inputs
+      - uses: actions/setup-dotnet@v4
+        with: {dotnet-version: '10.0.x'}
+      - uses: actions/setup-java@v4
+        with: {distribution: temurin, java-version: '21'}
+      - name: Build the Android storage test and generate an encrypted synthetic school on this runner
+        run: |
+          set -euo pipefail
+          cd "$APP"
+          sdk=$(find "$ANDROID_HOME/cmdline-tools" -type f -path '*/bin/sdkmanager' | sort -V | tail -1)
+          "$sdk" --install 'platforms;android-36' 'build-tools;36.0.0'
+          dotnet workload install android --skip-manifest-update
+          dotnet publish Tests/AndroidStorage720/AndroidStorage720.csproj -c Release -p:AndroidPackageFormats=apk
+          runner=$(find Tests/AndroidStorage720/bin/Release -name '*-Signed.apk' | head -1)
+          test -s "$runner"
+          cp "$runner" "$RUNNER_TEMP/phone720/storage-qa.apk"
+          dotnet run --project Tests/SixYearSchool/Native/Native.csproj -c Release -- --prepare-android-720 "$RUNNER_TEMP/phone720/generated"
+      - name: Prepare two emulator-only copies for the upgrade check
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          area="$RUNNER_TEMP/phone720"
+          gh run download 47385020267 --name School-719-QA-Android-build --dir "$area/previous"
+          sdk=$(find "$ANDROID_HOME/cmdline-tools" -type f -path '*/bin/sdkmanager' | sort -V | tail -1)
+          "$sdk" --install 'build-tools;36.0.0'
+          cd "$area/inputs"
+          cp "$ANDROID_HOME/build-tools/36.0.0/lib/apksigner.jar" .
+          sha256sum -c SHA256SUMS.txt
+          test "$(cat app-tree.txt)" = "$(git -C "$GITHUB_WORKSPACE" rev-parse "HEAD:$APP")"
+          previous="$area/previous/aligned.apk"
+          (cd "$area/previous" && cp "$ANDROID_HOME/build-tools/36.0.0/lib/apksigner.jar" . && sha256sum -c SHA256SUMS.txt)
+          "$ANDROID_HOME/build-tools/36.0.0/aapt" dump badging "$previous" | grep -F "versionCode='719'" > /dev/null
+          store="$RUNNER_TEMP/emulator-only.p12"
+          export TEMP_QA_PASS="$(openssl rand -hex 32)"
+          keytool -genkeypair -storetype PKCS12 -keystore "$store" -alias emulator -keyalg RSA -keysize 2048 -dname 'CN=Temporary Emulator QA' -validity 1 -storepass:env TEMP_QA_PASS
+          java -jar apksigner.jar sign --ks "$store" --ks-pass env:TEMP_QA_PASS --out "$area/SchoolManagement-13.10.528-720.apk" aligned.apk
+          java -jar apksigner.jar sign --ks "$store" --ks-pass env:TEMP_QA_PASS --out "$area/SchoolManagement-719-emulator.apk" "$previous"
+          rm -f "$store"
+          sudo chmod a+rw /dev/kvm
+      - name: Reserve disk space for the emulator and the encrypted school
+        shell: bash
+        run: |
+          set -euo pipefail
+          # Both APKs and the generated backup have already been copied to RUNNER_TEMP.
+          # The emulator uses Java, adb and the system image, with no native compilation.
+          dotnet nuget locals all --clear
+          rm -rf -- "$GITHUB_WORKSPACE/$APP/Tests/AndroidStorage720/bin" "$GITHUB_WORKSPACE/$APP/Tests/AndroidStorage720/obj" "$GITHUB_WORKSPACE/$APP/Tests/SixYearSchool/Native/bin" "$GITHUB_WORKSPACE/$APP/Tests/SixYearSchool/Native/obj"
+          sudo rm -rf -- "${ANDROID_HOME:?}/ndk" "${ANDROID_HOME:?}/cmake" "${DOTNET_ROOT:?}/packs" "${DOTNET_ROOT:?}/sdk" "${RUNNER_TOOL_CACHE:?}/CodeQL"
+          available_kib=$(df -Pk "$RUNNER_TEMP" | awk 'NR==2 {print $4}')
+          if (( available_kib < 12 * 1024 * 1024 )); then
+            sudo rm -rf -- /usr/local/.ghcup /usr/share/swift
+            available_kib=$(df -Pk "$RUNNER_TEMP" | awk 'NR==2 {print $4}')
+          fi
+          df -h "$RUNNER_TEMP"
+          if (( available_kib < 12 * 1024 * 1024 )); then
+            echo "Insufficient runner disk for the Android image and 6 GiB data partition." >&2
+            exit 1
+          fi
+      - name: Open the app after fresh install, a cold restart, and an in-place update from 719
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          disk-size: 6144M
+          ram-size: 3072M
+          disable-animations: true
+          emulator-options: -no-metrics -no-snapshot -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          script: bash .github/six-year/launch720.sh
+  storage:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - uses: actions/setup-dotnet@v4
+        with: {dotnet-version: 10.0.x}
+      - name: Verify restoration and cold reopen of the 500 MiB school, plus rollback after a truncated file
+        run: |
+          cd "$APP"
+          dotnet run --project Tests/SixYearSchool/Native/Native.csproj -c Release -- --large-720
+  linux:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with: {dotnet-version: 10.0.x}
+      - name: Package original Sync API and update script
+        run: |
+          set -euo pipefail
+          export SCHOOL_PACKAGE_RELEASE=720 SCHOOL_RUNTIME_SOURCE_SHA="$GITHUB_SHA"
+          cd "$GITHUB_WORKSPACE/$APP"
+          node Tools/LocalValidation512/generate.cjs --check
+          dotnet publish ServerV2/SchoolManagement.SyncApi -c Release -r linux-x64 --self-contained true -p:IncludeHostedProvisioning489=true -p:Version=13.10.528 -o "$RUNNER_TEMP/api"
+          node Tests/Admin720/http-fixture.cjs "$RUNNER_TEMP/admin720.json"
+          pg=$(ls -d /usr/lib/postgresql/* | sort -V | tail -1)
+          python3 Tests/RegistrationSync510/http510.py --pg-bin "$pg/bin" --pg-lib "$pg/lib" --server "$RUNNER_TEMP/api/SchoolManagement.SyncApi" --source ServerV2/SchoolManagement.SyncApi --cases "$RUNNER_TEMP/admin720.json" --output "$RUNNER_TEMP/http-720"
+          (cd Tools/Hybrid435/bridge && CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -trimpath -ldflags '-s -w' -o "$RUNNER_TEMP/bridge" .)
+          mkdir -p "$RUNNER_TEMP/runtime"
+          (cd "$RUNNER_TEMP/api" && zip -qr "$RUNNER_TEMP/runtime/app.zip" .)
+          (cd "$RUNNER_TEMP/runtime" && sha256sum app.zip > SHA256SUMS.txt)
+          echo "$GITHUB_SHA" > "$RUNNER_TEMP/runtime/SOURCE_COMMIT.txt"
+          cd "$GITHUB_WORKSPACE/source-673/SchoolManagement-673-Source"
+          python3 tools/update676/package_hosted676.py --runtime "$RUNNER_TEMP/runtime/app.zip" --bridge "$RUNNER_TEMP/bridge" --output "$RUNNER_TEMP/delivery"
+          cd "$RUNNER_TEMP/delivery"
+          bash school-sync-720.sh check SchoolManagement.SyncApi-720-linux-x64-QA.zip
+
+      - name: Retain the verified Linux server and its update launcher for three days
+        uses: actions/upload-artifact@v4
+        with:
+          name: SchoolMaintenance-720-Linux-QA
+          path: |
+            ${{ runner.temp }}/delivery/SchoolManagement.SyncApi-720-linux-x64-QA.zip
+            ${{ runner.temp }}/delivery/school-sync-720.sh
+            ${{ runner.temp }}/delivery/SHA256SUMS.txt
+            ${{ runner.temp }}/delivery/SYNC720-PACKAGE-REPORT.json
+          if-no-files-found: error
+          retention-days: 3
+          compression-level: 0

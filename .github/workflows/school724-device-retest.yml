@@ -1,0 +1,72 @@
+name: Retest the complete device gate with the exact existing Android 723 payload
+on:
+  push:
+    branches: [ci/724-device-retest]
+    paths:
+      - .github/workflows/school724-device-retest.yml
+      - .github/school723/prepare-device-retest724.sh
+      - .github/school723/device_retest724.py
+      - .github/school723/async-harness724/**
+      - .github/school723/adb_inspection724.py
+      - .github/school723/run-large-application.py
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: school724-device-retest-${{ github.ref }}-${{ github.sha }}
+  cancel-in-progress: false
+env:
+  APP: source-673/SchoolManagement-673-Source/archive-source/src/SchoolManagement
+  SCHOOL724_SOURCE_COMMIT: fdaf6e01b7d7bd7e4ce510f18c2fa95863582d78
+  SCHOOL724_BUILD_RUN: '47484651908'
+jobs:
+  device:
+    name: Android startup, data-preserving upgrade and large-school regression
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - name: Reserve emulator and real-school disk while preserving Android tools
+        shell: bash
+        run: bash .github/school723/prepare-runner-disk.sh android 24
+      - uses: actions/download-artifact@v4
+        with:
+          name: School-723-detached-signing-inputs
+          run-id: ${{ env.SCHOOL724_BUILD_RUN }}
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/phone723/inputs
+      - uses: actions/setup-java@v4
+        with: {distribution: temurin, java-version: '21'}
+      - uses: actions/setup-dotnet@v4
+        with: {dotnet-version: '10.0.x'}
+      - name: Reuse the exact APK payload and build only the isolated test harnesses
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash .github/school723/prepare-device-retest724.sh
+      - name: Exercise every original application and storage gate in Android WebView
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          disk-size: 12288M
+          ram-size: 3072M
+          disable-animations: true
+          emulator-options: -no-metrics -no-snapshot -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          script: bash "$RUNNER_TEMP/phone723/launch-device-retest724.sh"
+      - name: Bind complete unchanged device proofs to both original payload and test harness
+        shell: bash
+        run: python3 .github/school723/device_retest724.py complete
+      - name: Retain measured Android results and diagnostics on failure
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: School-724-Android-device-retest-proof
+          path: |
+            ${{ runner.temp }}/phone723/diagnostics/
+            ${{ runner.temp }}/phone723/proof/
+          if-no-files-found: warn
+          retention-days: 14

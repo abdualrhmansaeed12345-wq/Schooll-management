@@ -1,0 +1,22 @@
+name: School 728 source and focused regression
+on:
+  push:
+    branches: ['feature/728-invoice-admin-session-performance']
+permissions:
+  contents: read
+jobs:
+  source:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Export exact committed source for local regression
+        run: git bundle create "${RUNNER_TEMP}/school-source.bundle" HEAD
+      - uses: actions/upload-artifact@v4
+        with:
+          name: school728-committed-source
+          path: ${{ runner.temp }}/school-source.bundle
+          retention-days: 3

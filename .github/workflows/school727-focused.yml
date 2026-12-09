@@ -1,0 +1,32 @@
+name: School 727 focused safety regression
+on:
+  push:
+    branches: ['feature/727-safe-sync-year-performance']
+permissions:
+  contents: read
+jobs:
+  js:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    defaults:
+      run:
+        working-directory: source-673/SchoolManagement-673-Source/archive-source/src/SchoolManagement
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - uses: actions/setup-node@v4
+        with: {node-version: '22'}
+      - run: node Tools/LocalValidation512/generate.cjs --check
+      - run: node --test Tests/Performance727/safe-year.test.cjs Tests/Update543/branch-year543.test.cjs Tests/YearCycle518/cycle.test.cjs Tests/Sync546/year-close-audit-isolation.test.cjs Tests/Update529/year-save.test.cjs Tests/Transport709/retry.test.cjs
+  server:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    defaults:
+      run:
+        working-directory: source-673/SchoolManagement-673-Source/archive-source/src/SchoolManagement
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - uses: actions/setup-dotnet@v4
+        with: {dotnet-version: '10.0.x'}
+      - run: dotnet build ServerV2/SchoolManagement.SyncApi/SchoolManagement.SyncApi.csproj -c Release

@@ -1,0 +1,39 @@
+name: Import the verified complete school 732 source
+on:
+  push:
+    branches: ['import/732-reviewed-source']
+    paths:
+      - '.github/source732/import.py'
+      - '.github/workflows/source-import732.yml'
+      - '.github/source732-parts/SchoolManagement-732-Latest-Source.zip.part00'
+      - '.github/source732-parts/SchoolManagement-732-Latest-Source.zip.part01'
+permissions:
+  contents: read
+concurrency:
+  group: source-import732-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  import:
+    if: github.repository == 'abdualr/Schoolmanagement' && github.ref == 'refs/heads/import/732-reviewed-source'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - name: Check out the exact source-transfer commit
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: true
+      - name: Verify every source byte and import only the reviewed files
+        env:
+          PYTHONDONTWRITEBYTECODE: '1'
+        run: python3 -B .github/source732/import.py --report "$RUNNER_TEMP/source732-import/SOURCE732_IMPORT.json"
+      - name: Preserve source verification and any actual failure
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: School732-source-import-proof-${{ github.run_id }}
+          path: ${{ runner.temp }}/source732-import/SOURCE732_IMPORT.json
+          if-no-files-found: error
+          retention-days: 14

@@ -1,0 +1,30 @@
+name: Verify Windows PowerShell admission request transport
+on:
+  push:
+    branches: ['probe/725-windows-stdin-*']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  stdin:
+    runs-on: windows-2025
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - uses: actions/setup-dotnet@v4
+        with: {dotnet-version: '10.0.x'}
+      - name: Build the unchanged production admission parser and bounded inspector
+        shell: pwsh
+        run: dotnet build .github/windows725/Inspect/Inspect.csproj -c Release
+      - name: Reproduce original BOM corruption and check the corrected desktop function
+        shell: powershell
+        run: ./.github/windows725/test-request-stdin.ps1
+      - name: Retain only synthetic transport checks and fixed diagnostic flags
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: School725-request-stdin-${{ github.run_id }}
+          path: ${{ runner.temp }}/windows725-request-stdin/
+          if-no-files-found: warn
+          retention-days: 14
