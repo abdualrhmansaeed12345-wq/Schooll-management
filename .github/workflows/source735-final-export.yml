@@ -20,7 +20,7 @@ jobs:
       - name: Read only the selected final source snapshot
         uses: actions/checkout@v4
         with:
-          ref: 6d977647c840bd45fcbb31b6f93a84ab649bc35a
+          ref: 62e0815ed5e378752b66b5f90352963a601d172a
           path: selected-source
           persist-credentials: false
           fetch-depth: 1
@@ -31,23 +31,23 @@ jobs:
       - name: Verify exact source and unchanged tested exporter identities
         run: |
           set -euo pipefail
-          test "$(git -C selected-source rev-parse HEAD)" = '6d977647c840bd45fcbb31b6f93a84ab649bc35a'
-          test "$(git -C selected-source rev-parse 'HEAD^{tree}')" = 'f84c12edf3da62cd676e6c84fbeb2e0a17f2602b'
+          test "$(git -C selected-source rev-parse HEAD)" = '62e0815ed5e378752b66b5f90352963a601d172a'
+          test "$(git -C selected-source rev-parse 'HEAD^{tree}')" = '3ede1f327d7aefab1ebec0eb6c36bba5fb0eabb6'
           test "$(git -C selected-source rev-parse 'HEAD:.github/source-export735/export_source735.py')" = '68c455bb844881b4d5eeb25d29cede8519687583'
           test "$(git -C selected-source rev-parse 'HEAD:.github/source-export735/test_export_source735.py')" = '403ca655268d9d62f930b7190735018d938981bd'
           test -z "$(git -C selected-source status --porcelain --untracked-files=all)"
       - name: Export and independently read back every source path
         run: |
           set -euo pipefail
-          python3 -B -W error::EncodingWarning selected-source/.github/source-export735/export_source735.py --repo selected-source --commit 6d977647c840bd45fcbb31b6f93a84ab649bc35a --expected-tree f84c12edf3da62cd676e6c84fbeb2e0a17f2602b --expected-application-tree cc326fafc0280081396fd222a6343f42c8aaeed7 --output "$RUNNER_TEMP/source735-final" --mode export --final-release-commit 6d977647c840bd45fcbb31b6f93a84ab649bc35a --public-metadata VALIDATION735.json --public-metadata README-CURRENT-735-AR.md
+          python3 -B -W error::EncodingWarning selected-source/.github/source-export735/export_source735.py --repo selected-source --commit 62e0815ed5e378752b66b5f90352963a601d172a --expected-tree 3ede1f327d7aefab1ebec0eb6c36bba5fb0eabb6 --expected-application-tree cc326fafc0280081396fd222a6343f42c8aaeed7 --output "$RUNNER_TEMP/source735-final" --mode export --final-release-commit 62e0815ed5e378752b66b5f90352963a601d172a --public-metadata VALIDATION735.json --public-metadata README-CURRENT-735-AR.md --public-metadata .github/school735/owner-public-735.json --public-metadata ANDROID735-ACCEPTANCE-STATUS.json --public-metadata DELIVERY735-AR.md
           python3 -B - <<'PY'
           import hashlib, json, os, pathlib
           folder = pathlib.Path(os.environ["RUNNER_TEMP"]) / "source735-final"
           result = json.loads((folder / "SOURCE-EXPORT-RESULT.json").read_bytes())
           assert result["sourceArchiveCreated"] is True
-          assert result["sourceCommit"] == "6d977647c840bd45fcbb31b6f93a84ab649bc35a"
-          assert result["sourceTree"] == "f84c12edf3da62cd676e6c84fbeb2e0a17f2602b"
-          assert result["exportedSourceGitTreeReconstructed"] == "f84c12edf3da62cd676e6c84fbeb2e0a17f2602b"
+          assert result["sourceCommit"] == "62e0815ed5e378752b66b5f90352963a601d172a"
+          assert result["sourceTree"] == "3ede1f327d7aefab1ebec0eb6c36bba5fb0eabb6"
+          assert result["exportedSourceGitTreeReconstructed"] == "3ede1f327d7aefab1ebec0eb6c36bba5fb0eabb6"
           assert result["applicationTree"] == "cc326fafc0280081396fd222a6343f42c8aaeed7"
           assert result["independentReadback"]["allPathsModesSizesSha256GitBlobsVerified"] is True
           assert result["originalSourceFilesPreserved"] == 3618
@@ -108,13 +108,13 @@ jobs:
               throw new Error('Finalized source artifact binding or actual download size differs');
             }
             const result = JSON.parse(fs.readFileSync(path.join(process.env.RUNNER_TEMP, 'source735-final', 'SOURCE-EXPORT-RESULT.json'), 'utf8'));
-            if (result.sourceArchiveCreated !== true || result.sourceCommit !== '6d977647c840bd45fcbb31b6f93a84ab649bc35a' ||
-                result.sourceTree !== 'f84c12edf3da62cd676e6c84fbeb2e0a17f2602b' || result.archiveBytes >= 26000000) {
+            if (result.sourceArchiveCreated !== true || result.sourceCommit !== '62e0815ed5e378752b66b5f90352963a601d172a' ||
+                result.sourceTree !== '3ede1f327d7aefab1ebec0eb6c36bba5fb0eabb6' || result.archiveBytes >= 26000000) {
               throw new Error('Source ZIP evidence does not match the selected final source');
             }
             const proof = {
               format: 1, sourcePackageOnly: true, binaryAcceptanceVerifiedByExporter: false,
-              sourceCommit: '6d977647c840bd45fcbb31b6f93a84ab649bc35a', sourceTree: 'f84c12edf3da62cd676e6c84fbeb2e0a17f2602b',
+              sourceCommit: '62e0815ed5e378752b66b5f90352963a601d172a', sourceTree: '3ede1f327d7aefab1ebec0eb6c36bba5fb0eabb6',
               applicationTree: 'cc326fafc0280081396fd222a6343f42c8aaeed7',
               workflowRunId: context.runId, workflowRunAttempt: Number(process.env.GITHUB_RUN_ATTEMPT),
               workflowCommit: context.sha,
