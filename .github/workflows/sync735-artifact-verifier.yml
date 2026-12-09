@@ -1,0 +1,32 @@
+name: Verify the existing Sync735 QA package
+on:
+  push:
+    branches: [qa/735-sync-artifact-20261209]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Check manifest rejection and honest coverage fixtures
+        env:
+          PYTHONWARNDEFAULTENCODING: '1'
+        run: python3 -B -W error::EncodingWarning -m unittest discover -s .github/sync735 -p 'test_sync_artifact735.py' -v
+      - name: Download the exact existing archive and verify all 452 packaged file hashes
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PYTHONWARNDEFAULTENCODING: '1'
+        run: python3 -B -W error::EncodingWarning .github/sync735/sync_artifact735.py
+      - name: Retain complete verification evidence without executing the package
+        uses: actions/upload-artifact@v4
+        with:
+          name: School-Sync735-QA-Archive-Verification-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/sync735-artifact-proof/
+          if-no-files-found: error
+          retention-days: 14
