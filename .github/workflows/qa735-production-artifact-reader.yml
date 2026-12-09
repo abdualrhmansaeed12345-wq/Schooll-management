@@ -1,0 +1,36 @@
+name: Inspect exact production transport evidence without rerunning gates
+on:
+  push:
+    branches: ['qa/735-production-artifact-reader-20261209']
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: production735-evidence-reader-${{ github.sha }}
+  cancel-in-progress: false
+jobs:
+  inspect:
+    if: github.repository == 'abdualrhmansaeed12345-wq/Schooll-management' && github.repository_id == '1489506690'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 1
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - name: Read exact production host and failure diagnostics
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 -B .github/production735-diagnostics/inspect_production735.py
+      - name: Retain bounded diagnostic observations
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: School735-Production-Evidence-Reader-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            ${{ runner.temp }}/production735-evidence-reader/*-bounded-evidence.json
+            ${{ runner.temp }}/production735-evidence-reader/READER-COMPLETED.json
+          if-no-files-found: error
+          retention-days: 14
