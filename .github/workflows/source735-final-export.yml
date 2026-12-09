@@ -1,0 +1,126 @@
+name: Export verified source735 ZIP under26MB
+on:
+  push:
+    branches: ['qa/735-source-final-20261209']
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: source735-final-export-${{ github.sha }}
+  cancel-in-progress: false
+jobs:
+  source:
+    if: github.repository == 'abdualrhmansaeed12345-wq/Schooll-management' && github.repository_id == '1489506690'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      PYTHONWARNDEFAULTENCODING: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+    steps:
+      - name: Read only the selected final source snapshot
+        uses: actions/checkout@v4
+        with:
+          ref: 6d977647c840bd45fcbb31b6f93a84ab649bc35a
+          path: selected-source
+          persist-credentials: false
+          fetch-depth: 1
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - name: Install the pinned independent archive reader
+        run: python3 -m pip install --disable-pip-version-check libarchive-c==5.3
+      - name: Verify exact source and unchanged tested exporter identities
+        run: |
+          set -euo pipefail
+          test "$(git -C selected-source rev-parse HEAD)" = '6d977647c840bd45fcbb31b6f93a84ab649bc35a'
+          test "$(git -C selected-source rev-parse 'HEAD^{tree}')" = 'f84c12edf3da62cd676e6c84fbeb2e0a17f2602b'
+          test "$(git -C selected-source rev-parse 'HEAD:.github/source-export735/export_source735.py')" = '68c455bb844881b4d5eeb25d29cede8519687583'
+          test "$(git -C selected-source rev-parse 'HEAD:.github/source-export735/test_export_source735.py')" = '403ca655268d9d62f930b7190735018d938981bd'
+          test -z "$(git -C selected-source status --porcelain --untracked-files=all)"
+      - name: Export and independently read back every source path
+        run: |
+          set -euo pipefail
+          python3 -B -W error::EncodingWarning selected-source/.github/source-export735/export_source735.py --repo selected-source --commit 6d977647c840bd45fcbb31b6f93a84ab649bc35a --expected-tree f84c12edf3da62cd676e6c84fbeb2e0a17f2602b --expected-application-tree cc326fafc0280081396fd222a6343f42c8aaeed7 --output "$RUNNER_TEMP/source735-final" --mode export --final-release-commit 6d977647c840bd45fcbb31b6f93a84ab649bc35a --public-metadata VALIDATION735.json --public-metadata README-CURRENT-735-AR.md
+          python3 -B - <<'PY'
+          import hashlib, json, os, pathlib
+          folder = pathlib.Path(os.environ["RUNNER_TEMP"]) / "source735-final"
+          result = json.loads((folder / "SOURCE-EXPORT-RESULT.json").read_bytes())
+          assert result["sourceArchiveCreated"] is True
+          assert result["sourceCommit"] == "6d977647c840bd45fcbb31b6f93a84ab649bc35a"
+          assert result["sourceTree"] == "f84c12edf3da62cd676e6c84fbeb2e0a17f2602b"
+          assert result["exportedSourceGitTreeReconstructed"] == "f84c12edf3da62cd676e6c84fbeb2e0a17f2602b"
+          assert result["applicationTree"] == "cc326fafc0280081396fd222a6343f42c8aaeed7"
+          assert result["independentReadback"]["allPathsModesSizesSha256GitBlobsVerified"] is True
+          assert result["originalSourceFilesPreserved"] == 3618
+          archives = list(folder.glob("*.zip"))
+          assert len(archives) == 1 and archives[0].name == result["archiveFilename"]
+          raw = archives[0].read_bytes()
+          assert 0 < len(raw) < 26000000
+          assert len(raw) == result["archiveBytes"] == result["estimatedZipBytes"]
+          assert hashlib.sha256(raw).hexdigest() == result["archiveSha256"]
+          (folder / "SHA256SUMS.txt").write_text(
+              result["archiveSha256"] + "  " + result["archiveFilename"] + "\n", encoding="utf-8")
+          PY
+      - name: Retain the complete source ZIP as one downloadable file
+        id: source_zip
+        uses: actions/upload-artifact@v4
+        with:
+          name: SchoolManagement-735-Latest-Source-Under26MB-${{ github.run_id }}
+          path: ${{ runner.temp }}/source735-final/*.zip
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 14
+      - name: Verify the actual GitHub download wrapper also meets the size limit
+        uses: actions/github-script@v7
+        env:
+          SOURCE_ARTIFACT_ID: ${{ steps.source_zip.outputs.artifact-id }}
+          SOURCE_ARTIFACT_DIGEST: ${{ steps.source_zip.outputs.artifact-digest }}
+        with:
+          script: |
+            const fs = require('fs');
+            const path = require('path');
+            const idText = process.env.SOURCE_ARTIFACT_ID;
+            const digest = process.env.SOURCE_ARTIFACT_DIGEST;
+            if (!/^[1-9][0-9]+$/.test(idText) || !/^[a-f0-9]{64}$/.test(digest)) {
+              throw new Error('Missing or invalid finalized source artifact identity');
+            }
+            const id = Number(idText);
+            if (!Number.isSafeInteger(id)) throw new Error('Artifact ID is not a safe integer');
+            const {data: artifact} = await github.rest.actions.getArtifact({...context.repo, artifact_id: id});
+            const expectedName = 'SchoolManagement-735-Latest-Source-Under26MB-' + context.runId;
+            if (artifact.id !== id || artifact.name !== expectedName || artifact.expired !== false ||
+                !Number.isSafeInteger(artifact.size_in_bytes) || artifact.size_in_bytes <= 0 ||
+                artifact.size_in_bytes >= 26000000 || artifact.digest !== 'sha256:' + digest ||
+                artifact.workflow_run?.id !== context.runId ||
+                artifact.workflow_run?.head_sha !== context.sha) {
+              throw new Error('Finalized source artifact binding or actual download size differs');
+            }
+            const result = JSON.parse(fs.readFileSync(path.join(process.env.RUNNER_TEMP, 'source735-final', 'SOURCE-EXPORT-RESULT.json'), 'utf8'));
+            if (result.sourceArchiveCreated !== true || result.sourceCommit !== '6d977647c840bd45fcbb31b6f93a84ab649bc35a' ||
+                result.sourceTree !== 'f84c12edf3da62cd676e6c84fbeb2e0a17f2602b' || result.archiveBytes >= 26000000) {
+              throw new Error('Source ZIP evidence does not match the selected final source');
+            }
+            const proof = {
+              format: 1, sourcePackageOnly: true, binaryAcceptanceVerifiedByExporter: false,
+              sourceCommit: '6d977647c840bd45fcbb31b6f93a84ab649bc35a', sourceTree: 'f84c12edf3da62cd676e6c84fbeb2e0a17f2602b',
+              applicationTree: 'cc326fafc0280081396fd222a6343f42c8aaeed7',
+              workflowRunId: context.runId, workflowRunAttempt: Number(process.env.GITHUB_RUN_ATTEMPT),
+              workflowCommit: context.sha,
+              artifactId: id, artifactName: artifact.name, artifactBytes: artifact.size_in_bytes,
+              artifactSha256: digest, artifactExpiresAt: artifact.expires_at,
+              artifactDownloadUrl: 'https://github.com/' + context.repo.owner + '/' + context.repo.repo + '/actions/runs/' + context.runId + '/artifacts/' + id,
+              archiveFilename: result.archiveFilename, archiveBytes: result.archiveBytes,
+              archiveSha256: result.archiveSha256, strictMaxBytesExclusive: 26000000,
+              actualSourceZipAndGitHubDownloadBothBelowLimit: true
+            };
+            fs.writeFileSync(path.join(process.env.RUNNER_TEMP, 'source735-final', 'SOURCE-DELIVERY-ARTIFACT735.json'), JSON.stringify(proof, null, 2) + '\n', {encoding: 'utf8', flag: 'wx'});
+            console.log('SOURCE735_DELIVERY_RESULT=' + JSON.stringify(proof));
+      - name: Retain complete inventory and delivery verification separately
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: School-735-Source-Export-Proof-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            ${{ runner.temp }}/source735-final/*.json
+            ${{ runner.temp }}/source735-final/*.txt
+          if-no-files-found: error
+          retention-days: 14
