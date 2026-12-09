@@ -137,6 +137,9 @@ class CarrierDownloadChecks(unittest.TestCase):
                     self.assertEqual(response.read1.call_count, 0 if phase == "headers" else 2)
 
     def test_hard_deadline_interrupts_a_real_socket_even_when_bytes_keep_arriving(self):
+        clock_resolution = time.get_clock_info("monotonic").resolution
+        self.assertGreater(clock_resolution, 0)
+        self.assertLess(clock_resolution, 0.08)
         reader, writer = socket.socketpair()
         stop = threading.Event()
         def trickle():
@@ -151,9 +154,11 @@ class CarrierDownloadChecks(unittest.TestCase):
         worker = threading.Thread(target=trickle, daemon=True)
         interrupted = threading.Event()
         interrupt_times = []
+        interrupt_threads = []
         class ObservedDeadline(D._TransferDeadline):
             def interrupt(self):
                 interrupt_times.append(time.monotonic())
+                interrupt_threads.append(threading.current_thread())
                 super().interrupt()
                 interrupted.set()
         deadline = ObservedDeadline(0.08)
@@ -177,9 +182,13 @@ class CarrierDownloadChecks(unittest.TestCase):
             read_finished = time.monotonic()
             self.assertTrue(interrupted.wait(max(0, started + 0.45 - time.monotonic())))
             self.assertEqual(len(interrupt_times), 1)
-            self.assertGreaterEqual(interrupt_times[0], deadline.expires)
+            self.assertEqual(interrupt_threads, [deadline.timer])
+            self.assertEqual(deadline.timer.interval, 0.08)
+            # A quantized monotonic clock can stamp the real Timer callback
+            # one reported clock quantum before the computed expiration.
+            self.assertGreaterEqual(interrupt_times[0] + clock_resolution, deadline.expires)
             self.assertLessEqual(interrupt_times[0], read_finished)
-            self.assertGreaterEqual(read_finished, deadline.expires)
+            self.assertGreaterEqual(read_finished + clock_resolution, deadline.expires)
             self.assertGreater(len(body), 0)
             self.assertEqual(body, b"x" * len(body))
             self.assertLess(len(body), 1024)

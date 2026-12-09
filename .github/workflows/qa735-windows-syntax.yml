@@ -43,7 +43,7 @@ jobs:
             '.github/windows735/test-script-syntax.ps1' = 'fc32ae063bb4d6a0e83f0ee2909bd7bf384fa1f7609140975f35952f46cd488f'
             '.github/windows735/test_carrier735.py' = '630d4b468b627548daa12766aa19fa9e2d68f1668b6b1d9948950afff049e39b'
             '.github/windows735/test_delivery735.py' = 'f81966217d3d9dbe648c50645b9f6522fb1696edd56ce0f7e2f2664a98eeb52a'
-            '.github/windows735/test_download735.py' = 'd7c42f22399546f20238e16f960938311bac5ff1bbb013c4daa4d13cb1ffbbe9'
+            '.github/windows735/test_download735.py' = '42d13f9697934f3062738697f830219609bdff4e8265cf06ff68b9d5fbf5d9ec'
             '.github/workflows/school735-windows.yml' = 'be081df1d66e04d578a215e346bdfa76a43c86d244c31fd169e31660bc1d8fd1'
           }
           foreach ($path in $expected.Keys) {
@@ -52,6 +52,10 @@ jobs:
           }
           python -B .github/school725/verify_inputs.py --report "$proof/source-inputs.json"
           if ($LASTEXITCODE) { throw 'Exact application input verification failed.' }
+          $clock = python -B -c "import json,platform,time; info=time.get_clock_info('monotonic'); print(json.dumps({'python':platform.python_version(),'implementation':info.implementation,'resolution':info.resolution,'monotonic':info.monotonic,'adjustable':info.adjustable}))"
+          if ($LASTEXITCODE) { throw 'Python clock metadata failed.' }
+          $clock | Set-Content -LiteralPath "$proof/monotonic-clock.json" -Encoding utf8
+          Write-Host $clock
       - name: Run the exact PowerShell7 and Windows PowerShell5 syntax and BOM checks
         shell: pwsh
         run: |
@@ -106,6 +110,7 @@ jobs:
             applicationTree=$identity.applicationTree; versionCode=$identity.versionCode; versionName=$identity.versionName
             powerShell7=$seven; windowsPowerShell5=$five; pythonContractTestsPerShell=31; pythonContractExecutions=62
             pythonContractExitCodePowerShell7=$status7; pythonContractExitCodePowerShell5=$status
+            pythonMonotonicClock=(Get-Content -LiteralPath "$proof/monotonic-clock.json" -Raw | ConvertFrom-Json)
             defaultEncodingWarningsTreatedAsErrors=$true; installerExecuted=$false; carrierDownloaded=$false
             actualWindowsBuildOrUpgradeTested=$false; release735AcceptanceClaimed=$false
           }
