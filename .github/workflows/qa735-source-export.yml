@@ -1,4 +1,4 @@
-name: Inspect exact source735 ZIP baseline without exporting
+name: Validate source735 exporter without publishing a source ZIP
 on:
   push:
     branches: ['qa/735-source-exporter-20261209']
@@ -11,17 +11,33 @@ jobs:
   inventory:
     if: github.repository == 'abdualrhmansaeed12345-wq/Schooll-management' && github.repository_id == '1489506690'
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    timeout-minutes: 20
+    env:
+      PYTHONWARNDEFAULTENCODING: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
     steps:
       - uses: actions/checkout@v4
-        with: {persist-credentials: false, fetch-depth: 2}
+        with: {persist-credentials: false, fetch-depth: 0}
       - uses: actions/setup-python@v5
         with: {python-version: '3.12'}
-      - name: Inspect only the pinned original ZIP and immutable source tree
-        run: python3 -B .github/source-export735/inspect_baseline.py
-      - uses: actions/upload-artifact@v4
+      - name: Install the pinned independent archive reader
+        run: python3 -m pip install --disable-pip-version-check libarchive-c==5.3
+      - name: Check real tiny Git and ZIP fixtures including negative cases
+        run: |
+          set -euo pipefail
+          python3 -B -W error::EncodingWarning -m unittest discover -s .github/source-export735 -p test_export_source735.py -v 2>&1 | tee "$RUNNER_TEMP/source735-exporter-tests.txt"
+      - name: Inventory the exact current Windows source without creating a source ZIP
+        run: |
+          set -euo pipefail
+          python3 -B -W error::EncodingWarning .github/source-export735/export_source735.py --repo . --commit 472ce1521be2abd94cf0e8800d1ea8ff962d3188 --expected-tree ad37bc186f164f92c9a4b5d545129a1100b42e37 --expected-application-tree cc326fafc0280081396fd222a6343f42c8aaeed7 --output "$RUNNER_TEMP/source735-inventory"
+          python3 -B -c 'import json,os,pathlib; p=pathlib.Path(os.environ["RUNNER_TEMP"])/"source735-inventory"; r=json.loads((p/"SOURCE-EXPORT-RESULT.json").read_bytes()); assert r["sourceArchiveCreated"] is False; assert not list(p.glob("*.zip")); assert r["estimatedZipBytes"] < 26000000'
+      - name: Retain inventory and test evidence only
+        if: always()
+        uses: actions/upload-artifact@v4
         with:
-          name: School-735-Source-Baseline-Inventory-${{ github.run_id }}-${{ github.run_attempt }}
-          path: ${{ runner.temp }}/source735-baseline-inventory/
+          name: School-735-Source-Exporter-Inventory-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            ${{ runner.temp }}/source735-inventory/
+            ${{ runner.temp }}/source735-exporter-tests.txt
           if-no-files-found: error
           retention-days: 14
