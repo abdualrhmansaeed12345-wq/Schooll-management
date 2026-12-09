@@ -1,0 +1,33 @@
+name: Independently download and verify the exact734 carrier artifact
+on:
+  push:
+    branches: ['qa/735-carrier-roundtrip-20261209']
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: windows735-carrier-roundtrip-${{ github.sha }}
+  cancel-in-progress: false
+jobs:
+  verify:
+    if: github.repository == 'abdualrhmansaeed12345-wq/Schooll-management' && github.repository_id == '1489506690'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 1
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - name: Download the complete pinned ZIP and independently verify every original payload entry
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 -B .github/windows735/verify_carrier_artifact735.py
+      - name: Retain the actual consumer pin and complete byte verification
+        uses: actions/upload-artifact@v4
+        with:
+          name: School-734-Windows-Carrier-Roundtrip-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/windows735-carrier-roundtrip-proof/
+          if-no-files-found: error
+          retention-days: 14
