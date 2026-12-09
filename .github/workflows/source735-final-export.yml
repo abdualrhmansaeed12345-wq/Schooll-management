@@ -85,7 +85,20 @@ jobs:
             }
             const id = Number(idText);
             if (!Number.isSafeInteger(id)) throw new Error('Artifact ID is not a safe integer');
-            const {data: artifact} = await github.rest.actions.getArtifact({...context.repo, artifact_id: id});
+            let artifact;
+            let metadataReadAttempts = 0;
+            for (let attempt = 1; attempt <= 5; attempt++) {
+              metadataReadAttempts = attempt;
+              try {
+                const response = await github.rest.actions.getArtifact({...context.repo, artifact_id: id});
+                artifact = response.data;
+                break;
+              } catch (error) {
+                if (error.status !== 404 || attempt === 5) throw error;
+                core.info('Finalized artifact metadata is not visible yet; retrying the same read-only GET.');
+                await new Promise(resolve => setTimeout(resolve, 2000));
+              }
+            }
             const expectedName = 'SchoolManagement-735-Latest-Source-Under26MB-' + context.runId;
             if (artifact.id !== id || artifact.name !== expectedName || artifact.expired !== false ||
                 !Number.isSafeInteger(artifact.size_in_bytes) || artifact.size_in_bytes <= 0 ||
@@ -105,7 +118,7 @@ jobs:
               applicationTree: 'cc326fafc0280081396fd222a6343f42c8aaeed7',
               workflowRunId: context.runId, workflowRunAttempt: Number(process.env.GITHUB_RUN_ATTEMPT),
               workflowCommit: context.sha,
-              artifactId: id, artifactName: artifact.name, artifactBytes: artifact.size_in_bytes,
+              metadataReadAttempts, artifactId: id, artifactName: artifact.name, artifactBytes: artifact.size_in_bytes,
               artifactSha256: digest, artifactExpiresAt: artifact.expires_at,
               artifactDownloadUrl: 'https://github.com/' + context.repo.owner + '/' + context.repo.repo + '/actions/runs/' + context.runId + '/artifacts/' + id,
               archiveFilename: result.archiveFilename, archiveBytes: result.archiveBytes,
