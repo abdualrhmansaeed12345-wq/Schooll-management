@@ -1,0 +1,86 @@
+name: Consolidated 565 phase 3 - verified academic identity repair
+on:
+  push:
+    branches: [audit/564-consolidated-20261124]
+    paths: [.github/workflows/audit565-phase3.yml]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  repair:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: audit/564-consolidated-20261124
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - name: Prove the original duplicate identity behavior
+        working-directory: archive-source/src/SchoolManagement
+        run: |
+          set +e
+          node --test Tests/Consolidated565/historical-identity-index.test.cjs > "$RUNNER_TEMP/identity-before.tap" 2>&1
+          rc=$?
+          set -e
+          cat "$RUNNER_TEMP/identity-before.tap"
+          test "$rc" -eq 1
+          grep -Fx '# pass 2' "$RUNNER_TEMP/identity-before.tap"
+          grep -Fx '# fail 5' "$RUNNER_TEMP/identity-before.tap"
+      - name: Patch shared academic engine and regenerate exact offline validation
+        run: |
+          python3 tools/audit565/apply_historical_index.py
+          cd archive-source/src/SchoolManagement
+          node Tools/LocalValidation512/generate.cjs
+          node Tools/LocalValidation512/generate.cjs --check
+      - name: Verify new cases and existing historical import sync guards
+        working-directory: archive-source/src/SchoolManagement
+        run: |
+          set -euo pipefail
+          node --test --test-concurrency=4 Tests/Consolidated565/*.test.cjs Tests/Update561/historical-year-academic-id.test.cjs Tests/Regression452/HistoricalBackend/historical-backend.test.cjs Tests/Regression452/Historical/historical-import.test.cjs Tests/Regression452/Historical/historical-sync.test.cjs Tests/LocalValidation512/*.test.cjs | tee "$RUNNER_TEMP/identity-after.tap"
+      - name: Actual compiled server rejects duplicate receipt and accepts valid one
+        working-directory: archive-source/src/SchoolManagement
+        run: |
+          set -euo pipefail
+          node Tests/Consolidated565/historical-native-cases.cjs "$RUNNER_TEMP/identity-cases.json"
+          dotnet run --project Tests/Update534/NativeCases534.csproj -c Release -- "$RUNNER_TEMP/identity-cases.json" "$RUNNER_TEMP/identity-native.json"
+          python3 - <<'PY'
+          import json,os
+          from pathlib import Path
+          r=json.loads((Path(os.environ['RUNNER_TEMP'])/'identity-native.json').read_text())
+          assert r['ok'] and r['actualCSharpJint']
+          assert len(r['checks'])==2
+          assert r['checks'][0]['accepted']
+          assert not r['checks'][1]['accepted'] and 'رقم السجل الأكاديمي مرتبط باسم طالب مختلف' in r['checks'][1]['error']
+          print('HISTORICAL_NATIVE_ACCEPT_AND_REJECT_VERIFIED')
+          PY
+      - name: Commit only three verified application files
+        run: |
+          set -euo pipefail
+          root=archive-source/src/SchoolManagement
+          python3 - <<'PY'
+          import subprocess
+          prefix='archive-source/src/SchoolManagement/'
+          expected={prefix+x for x in ['Resources/Raw/historical-import452-core.js','Resources/Raw/local-business-rules512.js','Tools/LocalValidation512/sources512.json']}
+          assert set(subprocess.check_output(['git','diff','--name-only'],text=True).splitlines())==expected
+          PY
+          git diff --check
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add "$root/Resources/Raw/historical-import452-core.js" "$root/Resources/Raw/local-business-rules512.js" "$root/Tools/LocalValidation512/sources512.json"
+          git commit -m "Keep academic record index current during existing-student historical imports"
+          git push origin HEAD:audit/564-consolidated-20261124
+          git rev-parse HEAD > "$RUNNER_TEMP/identity-commit.txt"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: Audit565-academic-identity-evidence
+          path: |
+            ${{ runner.temp }}/identity-before.tap
+            ${{ runner.temp }}/identity-after.tap
+            ${{ runner.temp }}/identity-native.json
+            ${{ runner.temp }}/identity-commit.txt

@@ -1,0 +1,12 @@
+.school250-policy-dialog .fee263-tabs{display:flex;gap:7px;margin:12px 0 14px;overflow-x:auto}
+.school250-policy-dialog .fee263-tabs button{flex:1 0 auto;min-height:38px;border:1px solid #c9dce8;border-radius:10px;background:#f4f9fc;color:#174766;font:700 13px Tahoma,Arial;cursor:pointer}
+.school250-policy-dialog .fee263-tabs button[aria-selected="true"]{background:#0a6491;color:#fff;border-color:#0a6491}
+.school250-policy-dialog [data-fee-panel][hidden]{display:none!important}
+.school250-policy-dialog [data-fee-panel]{min-width:0}
+.school250-policy-dialog #fee263Rules{display:grid;gap:10px;margin:10px 0}
+.school250-policy-dialog .fee263-rule{display:grid;grid-template-columns:minmax(150px,1fr) minmax(105px,.6fr) minmax(160px,1.3fr) auto;align-items:end;gap:8px;padding:10px;border:1px solid #d3e1e9;border-radius:12px;background:#f8fbfd}
+.school250-policy-dialog .fee263-rule label{display:grid;gap:5px;min-width:0;font-weight:700}
+.school250-policy-dialog .fee263-rule select,.school250-policy-dialog .fee263-rule input{width:100%;min-height:39px;padding:6px;border:1px solid #c7d9e5;border-radius:8px;background:#fff;font:inherit}
+.school250-policy-dialog .fee263-rule select[multiple]{height:80px}
+.school250-policy-dialog .fee263-rule button{min-height:38px;border:1px solid #e3a1a1;border-radius:8px;background:#fff4f4;color:#9c2525;font:700 12px Tahoma,Arial}
+@media(max-width:760px){.school250-policy-dialog .fee263-rule{grid-template-columns:repeat(2,minmax(0,1fr))}.school250-policy-dialog .fee263-rule label:nth-child(3){grid-column:1/-1}}

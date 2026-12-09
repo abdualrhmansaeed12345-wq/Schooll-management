@@ -1,0 +1,17 @@
+name: Active sync and concurrent local saves
+on:
+  pull_request:
+    branches: [fix/626-device-request]
+permissions:
+  contents: read
+jobs:
+  coordinator:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Exercise local edits during sync
+        working-directory: archive-source/src/SchoolManagement
+        run: SCHOOL_SOURCE515="$PWD" node --test Tests/SaveCheckpoint515/coordinator.test.cjs

@@ -1,0 +1,27 @@
+.uw708{min-width:0;--uw-ink:#173b45;--uw-line:#cbdfe3;--uw-teal:#146a70}
+.uw708-header{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:11px 14px;border:1px solid #c3ddd9;border-radius:12px;background:linear-gradient(110deg,#dff0ec,#e9f1fb);color:var(--uw-ink)}
+.uw708-header small{display:block;font-size:11px;color:#4a6c70}.uw708-header h2{margin:0!important;font-size:21px!important;line-height:1.4}.uw708-header>span{padding:5px 9px;border-radius:8px;background:#ffffffb8;font-size:12px}
+.uw708-tabs{display:flex;gap:2px;overflow:auto;margin:5px 0;padding:3px;border:1px solid var(--uw-line);border-radius:10px;background:#e8f2f0;scrollbar-width:thin}
+.im292-page .uw708-tabs>button{flex:0 0 auto;min-height:34px;padding:5px 10px;border-radius:7px;background:transparent;color:var(--uw-ink);font-size:12px;white-space:nowrap}
+.im292-page .uw708-tabs>button[aria-selected=true]{background:var(--uw-teal);color:#fff}
+.uw708>[role=tabpanel]{min-width:0}.uw708 [hidden]{display:none!important}
+.uw708-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin:5px 0}
+.uw708-card{min-width:0;padding:11px;border:1px solid var(--uw-line);border-radius:11px;background:#f7fbfa}.uw708-card:nth-child(4n+2){background:#f3f7fd;border-color:#d2deee}.uw708-card:nth-child(4n+3){background:#fff9ef;border-color:#e8d8be}.uw708-card:nth-child(4n+4){background:#f6f3fc;border-color:#ded4ee}
+.uw708-card h3{font-size:15px;margin:0 0 4px;color:var(--uw-ink)}.uw708-card p{font-size:12px;line-height:1.7;color:#4b6470;margin:0 0 8px}
+.uw708-actions{display:flex;flex-wrap:wrap;gap:3px;margin-block:5px}.im292-page .uw708-actions>button{min-height:34px;padding:6px 10px;border:1px solid #b8d3d5;border-radius:8px;background:#fff;color:#225e65;font-size:12px;line-height:1.5}
+.im292-page .uw708-actions>button:hover{background:#e8f5f2;border-color:#7ab0ae}
+.uw708-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin:6px 0}.uw708-metrics article{display:flex;align-items:center;justify-content:space-between;gap:5px;min-width:0;padding:9px 12px;border:1px solid var(--uw-line);border-radius:10px;background:#edf6f4}.uw708-metrics article:nth-child(2){background:#eaf1fb}.uw708-metrics article:nth-child(3){background:#f7f0e3}.uw708-metrics small{font-size:12px;color:#365c65}.uw708-metrics b{font-size:22px;color:#184e5a}
+.uw708-note,.uw708-empty{margin:6px 0;padding:9px 11px;border:1px solid #d0e1e6;border-inline-start:3px solid #428e99;border-radius:8px;background:#eef6f9;font-size:12px;line-height:1.8;color:#315866}
+.uw708 .im292-table td:not(:first-child),.uw708 .im292-table th:not(:first-child){text-align:center}
+.uw708-finance{grid-template-columns:repeat(4,minmax(0,1fr))}.uw708-finance article{display:grid;gap:2px;padding:8px}.uw708-finance b{font-size:20px;overflow-wrap:anywhere}.uw708-finance span{font-size:11px;color:#4a6c70}.uw708-stage-balances{display:flex;flex-wrap:wrap;gap:5px;margin:7px 0}.uw708-stage-balances>span{padding:5px 8px;border-radius:6px;background:#eaf1f3;font-size:12px;color:#315866}.uw708-stage-balances b{margin-inline-start:8px;font-variant-numeric:tabular-nums}
+@media(max-width:760px){.uw708-grid{grid-template-columns:1fr}.im292-page .uw708-tabs>button,.im292-page .uw708-actions>button{min-height:44px}.uw708-metrics article{display:grid;padding:7px;text-align:center;gap:2px}.uw708-metrics small{font-size:10px}.uw708-metrics b{font-size:20px}.uw708-header{padding:9px}.uw708-header h2{font-size:19px!important}.uw708-header>span{font-size:10px}.uw708-card{padding:9px}.uw708-actions>button{flex:1 1 auto}}
+@media(max-width:760px){.uw708-finance{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+@media(min-width:761px){
+ .uw708 .uw708-tabs{background:#eaf1f6;border:1px solid #c5d6e1;padding:4px;border-radius:9px;gap:3px}
+ .uw708 .uw708-tabs [aria-selected=true]{background:#164d65;color:#fff}
+ .uw708 .uw708-tabs button:focus-visible,.uw708 .uw708-card button:focus-visible{outline:3px solid #cc882b;outline-offset:2px}
+ .uw708 .im292-table thead th{background:#e7f1f5;color:#123e52}
+ .uw708 .im292-table tbody tr:nth-child(even){background:#f5f9fb}
+}
+#erpForm [hidden],#imUniformDelivery710 [hidden]{display:none!important}

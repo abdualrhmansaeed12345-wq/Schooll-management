@@ -1,0 +1,1373 @@
+الكتاب أو حجزه أو طلبه لا يطابق السلسلة المدققة.');
+ if(!D.equal(rows(work.v12,'notifications'),rows(after.v12,'notifications')))throw Error('لا يمكن تعديل إشعار سابق مع سند تسليم الكتاب.');
+ if(!clockReplayEqual(work.settings.inventoryManagement292,after.settings?.inventoryManagement292,before.settings?.inventoryManagement292,['settings','inventoryManagement292'],changes))throw Error('سند الكتاب لا يغير سياسة المخزون.');
+}
+function validate(x,lifecycle349=false){if(lifecycle349===true)return;if(receiptSelected495(x.changes))validateReceipts495(x);else validateDefinitions463(x);}
+
+root.SchoolNativeInventory463={validate};
+})(globalThis);
+
+}).call(realm,realm,realm,realm,undefined,undefined,undefined,undefined);
+// SOURCE: ServerV2/SchoolManagement.SyncApi/BusinessRules/native-api337-infrastructure.js SHA256: 68968f0bc0c9f7dbf3f87bb4a865d51bd03fb6e760a44e8bffe435e9248113bc
+(function(window,globalThis,self,module,exports,require,document){
+(function(root){'use strict';
+const D=root.SchoolDelta250,rows=(d,k)=>Array.isArray(d?.[k])?d[k]:[],copy=x=>JSON.parse(JSON.stringify(x)),same=(a,b)=>String(a??'')===String(b??'');
+const chartKeys=new Set(['accounts','ledger250','accountConsolidationLog']);
+function chartImage431(before){
+ // These are all fields read/remapped by the existing accounting/ledger
+ // initializers. Account permissions, marks and academic audit bodies never
+ // participate in initializing a chart. Their authoritative input stays intact.
+ const out={settings:copy(before.settings||{}),v12:{}};
+ for(const key of ['financialAccounts','financialVouchers','payments','expenses','bookPurchases','purchaseInvoices','schoolAssets'])if(Object.hasOwn(before,key))out[key]=copy(before[key]);
+ for(const key of ['accounts','journalEntries','journalLines','ledger250','accountConsolidationLog'])if(Object.hasOwn(before.v12||{},key))out.v12[key]=copy(before.v12[key]);
+ root.SchoolAccountingV56Core.init(out);root.SchoolLedger250.init(out);return out;
+}
+const ordered=value=>Array.isArray(value)?[...value].sort((a,b)=>String(a.id||'').localeCompare(String(b.id||''))):value;
+const eq=(a,b)=>D.equal(ordered(a),ordered(b));
+function hash(s){let h=0x811c9dc5;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,0x01000193);}return ('00000000'+(h>>>0).toString(16)).slice(-8);}
+function validateFundDefinitions345({before,after,actor,changes},initialized){
+ const selected=changes.filter(c=>c.path?.[0]==='financialAccounts');
+ const empty=c=>c.path.length===1&&c.beforeExists===false&&c.afterExists===true&&Array.isArray(c.after)&&c.after.length===0;
+ const canonical=r=>{if(r==null)return null;const q=copy(r),code=r.type==='bank'?'1102-BANK':'1101-CASH';delete q.updatedAt;if(q.glAccountId&&same(q.glAccountId,code))delete q.glAccountId;return q;};
+ const oldAudit=new Map(rows(before.v12,'operationLedger').map(r=>[String(r.id),r]));
+ const freshAudit=rows(after.v12,'operationLedger').filter(r=>!oldAudit.has(String(r.id)));
+ for(const a of rows(before.v12,'operationLedger').filter(r=>r.kind==='bankSettings'))if(!rows(after.v12,'operationLedger').some(r=>same(r.id,a.id)&&D.equal(r,a)))throw Error('تدقيق تعريف الحساب المالي السابق لا يمكن تغييره أو حذفه.');
+ const noOpIds=new Set();
+ for(const a of freshAudit.filter(a=>a.kind==='bankSettings'&&!selected.some(c=>same(c.path?.[1]?.id,a.recordId)))){
+  const prior=rows(before,'financialAccounts').find(r=>same(r.id,a.recordId)),row=rows(after,'financialAccounts').find(r=>same(r.id,a.recordId));
+  if(a.action!=='edit'||!prior||!row||!D.equal(canonical(prior),canonical(row))||!D.equal(canonical(a.before),canonical(prior))||!D.equal(canonical(a.after),canonical(row)))throw Error('تدقيق تعريف الحساب يحتاج تغييره المطابق في الدفعة نفسها؛ لا يقبل تدقيقاً بلا تعريف أو بمحتوى آخر.');
+  noOpIds.add(String(a.recordId));
+ }
+ if(!selected.length&&!noOpIds.size)return;
+ if(selected.every(empty)&&rows(after,'financialAccounts').length===0)return;
+ // Preserve the existing, exact initializer for automatic GL links. It cannot
+ // create a fund, edit metadata, or authorize an opening-balance operation.
+ if(!freshAudit.some(a=>a.kind==='bankSettings')&&selected.every(c=>c.path.length===3&&c.path[2]==='glAccountId')&&eq(initialized.financialAccounts,after.financialAccounts))return;
+ const role=String(actor.role||'').replace(/[\s_-]/g,'').toLowerCase();
+ const full=actor.active!==false&&!actor.deletedAt&&(actor.isFullAdmin===true||['admin','manager','schoolmanager','مدير','مديرالنظام','مديرالمدرسة'].includes(role));
+ const branchScope=before.settings?.branchScoped===true||actor.branchId&&actor.isFullAdmin!==true&&String(actor.username||'').toLowerCase()!=='admin';
+ if(!full||branchScope)throw Error('حفظ تعريف الصندوق أو البنك متاح لمدير النظام العام فقط.');
+ const active=r=>r&&r.active!==false&&!r.deletedAt;
+ const old=new Map(rows(before,'financialAccounts').map(r=>[String(r.id),r])),next=new Map(rows(after,'financialAccounts').map(r=>[String(r.id),r]));
+ const ids=new Set(noOpIds);for(const c of selected){if(empty(c))continue;if(c.path.length<2||c.path.length>3||!c.path[1]||typeof c.path[1]!=='object'||!Object.hasOwn(c.path[1],'id'))throw Error('تعريف الحساب المالي يحتاج مسار سجل مستقل؛ لا يستبدل دليل الصناديق.');ids.add(String(c.path[1].id));}
+ const allowed=new Set(['id','createdAt','name','type','branchId','bankName','accountNo','showToParents','showInParentPortal','openingBalance','active','updatedAt','glAccountId','currency','openingDate']);
+ const branches=[...rows(after,'branches'),...rows(after.v12,'branches250')];
+ const history=new Set((before._nativeFundHistory345||[]).map(String));
+ const references=['financialVouchers','payments','expenses','salaryTransactions','salaryPayments','invoices','bookPurchases','purchaseInvoices','openingBalances','schoolAssets','users'];
+ for(const r of [...references.flatMap(k=>rows(before,k)),...rows(before.v12,'journalLines'),...rows(before.v12,'journalEntries').flatMap(r=>rows(r,'lines'))])for(const k of ['accountId','financialAccountId','cashAccountId','bankAccountId','paymentAccountId','fundingAccountId','cashboxId','assignedFinancialAccountId'])if(r[k]!=null)history.add(String(r[k]));
+ for(const id of ids){
+  const prior=old.get(id),row=next.get(id);if(!row||row.deletedAt)throw Error('حذف حساب مالي يحتاج حارس مراجعة ارتباطاته؛ أوقف الحساب عند الحاجة.');
+  if(!String(row.name||'').trim()||String(row.name).length>150||!['cash','bank'].includes(row.type)||!Number.isFinite(Date.parse(row.createdAt))||!Number.isFinite(Date.parse(row.updatedAt)))throw Error('بيانات تعريف الصندوق أو البنك غير صالحة.');
+  if(!same(row.id,id)||prior&&(!same(row.id,prior.id)||!D.equal(row.createdAt,prior.createdAt)))throw Error('لا يمكن تغيير هوية أو تاريخ إنشاء الحساب المالي.');
+  for(const k of Object.keys(row))if(!allowed.has(k)&&(!prior||!D.equal(row[k],prior[k])))throw Error('حقل الحساب المالي يحتاج حارسه المعتمد: '+k);
+  for(const k of Object.keys(prior||{}))if(!allowed.has(k)&&!D.equal(prior[k],row[k]))throw Error('لا يمكن حذف حقل تاريخي من الحساب المالي: '+k);
+  const opening=Number(row.openingBalance??0);if(!Number.isFinite(opening)||Math.abs(opening)>1e12||!prior&&opening!==0||prior&&opening!==Number(prior.openingBalance??0))throw Error('الرصيد الافتتاحي يحتاج حارس العملية المالية؛ لا يعدل ضمن تعريف الصندوق.');
+  if(row.branchId&&!branches.some(b=>same(b.id,row.branchId)&&active(b)))throw Error('فرع الحساب المالي غير موجود أو موقوف.');
+  if(String(row.bankName||'').length>150||String(row.accountNo||'').length>120||row.showToParents!=null&&typeof row.showToParents!=='boolean'||row.showInParentPortal!=null&&typeof row.showInParentPortal!=='boolean'||row.active!=null&&typeof row.active!=='boolean')throw Error('بيانات البنك أو حالة الحساب غير صالحة.');
+  const visible=row.showToParents===true||row.showInParentPortal===true;
+  if(visible&&(row.type!=='bank'||!String(row.accountNo||'').trim())||row.type==='cash'&&(row.bankName||row.accountNo))throw Error('عرض البنك لولي الأمر يحتاج حسابًا بنكياً ورقم حساب صحيحاً.');
+  const gl=row.type==='bank'?'1102-BANK':'1101-CASH';if(row.glAccountId&&!same(row.glAccountId,gl))throw Error('ربط الصندوق لا يطابق الحساب الأساسي المعتمد.');
+  if(row.currency!=null&&!/^[A-Z]{3}$/.test(row.currency))throw Error('عملة تعريف الحساب غير صالحة.');
+  if(row.openingDate!=null&&(!/^\d{4}-\d{2}-\d{2}$/.test(row.openingDate)||!Number.isFinite(Date.parse(row.openingDate+'T12:00:00Z'))||new Date(row.openingDate+'T12:00:00Z').toISOString().slice(0,10)!==row.openingDate))throw Error('تاريخ افتتاح الحساب غير صالح.');
+  if(prior&&history.has(id)&&['type','branchId','currency','openingDate'].some(k=>!D.equal(prior[k]??'',row[k]??'')))throw Error('لا يمكن تغيير نوع أو فرع أو عملة حساب مرتبط بحركات أو مستخدمين سابقين.');
+  // Several offline edits can be coalesced into one record delta. Verify the
+  // entire append-only metadata chain, rather than require one invented audit
+  // that jumps straight from the server record to the last local value.
+  const audits=freshAudit.filter(a=>a.kind==='bankSettings'&&same(a.recordId,id));let current=prior??null;
+  for(const a of audits){
+   const value=a.after,correctLink=value?.type==='bank'?'1102-BANK':'1101-CASH';
+   if(a.table!=='financialAccounts'||!same(a.userId,actor.id)||a.action!==(current?'edit':'add')||!same(a.id,a.operationId)||!Number.isFinite(Date.parse(a.at))||!D.equal(canonical(a.before??null),canonical(current))||!value||!same(value.id,id))throw Error('تدقيق تعريف الحساب المالي لا يطابق المنفذ أو تسلسل القيمة السابقة والجديدة.');
+   if(!['cash','bank'].includes(value.type)||Number(value.openingBalance??0)!==Number(prior?.openingBalance??0)||!Number.isFinite(Number(value.openingBalance??0))||current&&!D.equal(current.createdAt,value.createdAt)||value.glAccountId&&!same(value.glAccountId,correctLink)||Object.keys(value).some(k=>!allowed.has(k)&&(!current||!D.equal(current[k],value[k]))))throw Error('تدقيق تعريف الحساب لا يسمح بتغيير الرصيد أو هوية الحساب.');
+   if(!String(value.name||'').trim()||String(value.name).length>150||!Number.isFinite(Date.parse(value.createdAt))||!Number.isFinite(Date.parse(value.updatedAt))||value.branchId&&!branches.some(b=>same(b.id,value.branchId)&&active(b))||String(value.accountNo||'').length>120||String(value.bankName||'').length>150)throw Error('بيانات تدقيق تعريف الحساب أو فرعه غير صالحة.');
+   if(['active','showToParents','showInParentPortal'].some(k=>value[k]!=null&&typeof value[k]!=='boolean')||(value.showToParents===true||value.showInParentPortal===true)&&(value.type!=='bank'||!String(value.accountNo||'').trim())||value.type==='cash'&&(value.bankName||value.accountNo))throw Error('حالة الحساب أو عرض البنك في التدقيق غير صالح.');
+   if(prior&&history.has(id)&&['type','branchId','currency','openingDate'].some(k=>!D.equal(prior[k]??'',value[k]??'')))throw Error('تدقيق التعريف لا يسمح بتغيير حساب مرتبط بحركات أو مستخدمين سابقين.');
+   current=value;
+  }
+  if(!audits.length||!D.equal(canonical(current),canonical(row)))throw Error('تعريف الصندوق أو البنك يحتاج تدقيقًا جديدًا مطابقًا للمنفذ والقيمة السابقة والجديدة.');
+ }
+}
+function validateFloorAssignments452({before,after,actor:requested,changes}){
+ const selected=changes.filter(c=>c.path?.[0]==='floorAssignments');if(!selected.length)return;
+ const empty=c=>c.path.length===1&&c.beforeExists===false&&c.afterExists===true&&Array.isArray(c.after)&&c.after.length===0;
+ if(selected.every(empty)&&rows(after,'floorAssignments').length===0)return;
+ const actor=rows(before,'users').find(u=>same(u.id,requested?.id)),R=root.SchoolRolePermissions292Core,E=root.SchoolErpCore,Y=root.SchoolAcademicYearScope326;
+ if(!actor||actor.active===false||actor.deletedAt||!E.admin(actor))throw Error('تكليف مشرف الدور متاح لإدارة المدرسة فقط.');
+ const current=String(before.settings?.academicYearId||''),year=rows(before,'years').find(y=>same(y.id,current));
+ const closed=new Set((before.settings?.closedYearIds||[]).map(String));
+ for(const y of rows(before,'years'))if(y.closed===true||y.locked===true||y.archived===true||['closed','archived','locked','مغلق','مقفلة'].includes(y.status))closed.add(String(y.id));
+ for(const closing of rows(before.v12,'yearClosings'))if(closing.active!==false&&!closing.deletedAt&&closing.status==='posted')closed.add(String(closing.fromYearId));
+ if(!year||closed.has(current))throw Error('تكليف مشرف الدور يحتاج السنة الدراسية الحالية المفتوحة.');
+ const identity=v=>(typeof v==='string'&&v.trim().length>0&&v.length<=200)||(typeof v==='number'&&Number.isFinite(v));
+ const old=new Map(rows(before,'floorAssignments').map(r=>[String(r.id),r])),next=new Map(rows(after,'floorAssignments').map(r=>[String(r.id),r])),ids=new Set();
+ if(old.size!==rows(before,'floorAssignments').length||next.size!==rows(after,'floorAssignments').length)throw Error('معرف تكليف مشرف الدور مكرر.');
+ for(const c of selected){if(empty(c))continue;const p=c.path;
+  if(p.length<2||p.length>3||!p[1]||typeof p[1]!=='object'||Array.isArray(p[1])||Object.keys(p[1]).length!==1||!identity(p[1].id)||p.length===3&&typeof p[2]!=='string')throw Error('تكليف مشرف الدور يحتاج مسار سجل محدد؛ لا تستبدل قائمة التكليفات.');
+  ids.add(String(p[1].id));
+ }
+ const classes=new Map(rows(after,'classes').map(c=>[String(c.id),c])),staff=new Map(rows(after,'staff').map(s=>[String(s.id),s]));
+ const allowedClasses=new Set(Y.classes(after,current).map(c=>String(c.id))),active=r=>r&&r.active!==false&&!r.deletedAt&&!r.cancelled&&!r.cancelledAt&&!r.deleted;
+ const assignmentYear=r=>{const explicit=Y.yearOf(r);if(explicit)return String(explicit);const linked=[...new Set((r.classIds||[]).map(id=>Y.yearOf(classes.get(String(id)))).filter(Boolean).map(String))];return linked.length===1?linked[0]:current;};
+ const scope=(data,row)=>{if(R.isSystemAdmin(actor))return;const branch=R.recordBranch(data,row);if(actor.branchId&&(!branch||!same(branch,actor.branchId))||!R.recordAllowed(data,actor,row,{module:'academic',dataType:'academic'}))throw Error('تكليف مشرف الدور أو أحد فصوله خارج نطاق حساب الإدارة.');};
+ const mutable=new Set(['floorId','floor','staffId','classIds','active','yearId','updatedAt','updatedBy']),created=new Set(['id','floorId','floor','staffId','classIds','active','yearId','createdAt','updatedAt','createdBy']);
+ const comparable=r=>Object.fromEntries(Object.entries(r||{}).filter(([k])=>!['active','updatedAt','updatedBy'].includes(k)));
+ for(const id of ids){
+  const prior=old.get(id),row=next.get(id);if(!row)throw Error('تكليف مشرف الدور يحتفظ بأصله؛ أوقف التكليف بدلاً من حذفه.');
+  E.requireRight(before,actor,'academic',prior?'edit':'add');
+  if(!identity(row.id)||!same(row.id,id)||prior&&!D.equal(row.id,prior.id))throw Error('هوية تكليف مشرف الدور ثابتة.');
+  if(prior&&(assignmentYear(prior)!==current||closed.has(assignmentYear(prior)))||assignmentYear(row)!==current||row.yearId&&!same(row.yearId,current)||row.academicYearId&&!same(row.academicYearId,current)||!prior&&!same(row.yearId,current))throw Error('لا يمكن نقل تكليف مشرف الدور بين السنوات.');
+  if(prior&&(prior.deletedAt||prior.cancelled||prior.cancelledAt||prior.deleted))throw Error('تكليف مشرف الدور المحذوف أو الملغى يحتفظ بأصله التاريخي.');
+  for(const key of new Set([...Object.keys(prior||{}),...Object.keys(row)]))if(prior?!mutable.has(key)&&!D.equal(prior[key],row[key]):!created.has(key))throw Error('حقل تكليف مشرف الدور لا يطابق عقده المعتمد: '+key);
+  if(typeof row.floor!=='string'||!row.floor.trim()||row.floor.length>150||!identity(row.staffId)||!Array.isArray(row.classIds)||!row.classIds.length||row.classIds.length>1000||row.classIds.some(v=>!identity(v))||new Set(row.classIds.map(String)).size!==row.classIds.length||row.active!=null&&typeof row.active!=='boolean')throw Error('حدد الدور ومشرفاً وفصولاً صحيحة دون تكرار.');
+  if(!prior&&(!same(row.createdBy,actor.id)||!Number.isFinite(Date.parse(row.createdAt)))||row.updatedAt!=null&&!Number.isFinite(Date.parse(row.updatedAt))||!D.equal(prior?.updatedBy,row.updatedBy)&&row.updatedBy!=null&&!same(row.updatedBy,actor.id))throw Error('منشئ تكليف مشرف الدور أو تحديثه غير صالح.');
+  const disableOnly=!!prior&&row.active===false&&D.equal(comparable(prior),comparable(row));
+  for(const [data,value]of [[before,prior],[after,row]])if(value){
+   scope(data,{...value,yearId:current,academicYearId:current});
+   for(const cid of value.classIds||[]){const c=rows(data,'classes').find(c=>same(c.id,cid));if(c)scope(data,{...c,classId:c.id,yearId:current,academicYearId:current});}
+  }
+  if(disableOnly)continue; // Revoking an unchanged legacy assignment cannot widen access.
+  if(row.floorId){const floor=rows(after,'schoolFloors').find(f=>same(f.id,row.floorId)&&active(f));if(!floor||row.floor!==floor.name||row.classIds.some(id=>!same(classes.get(String(id))?.floorId,floor.id)))throw Error('دور المشرف أو اسمه لا يطابق فصوله المرتبطة.');}
+  const person=staff.get(String(row.staffId));if(!active(person))throw Error('الموظف المشرف غير موجود أو غير فعال.');
+  scope(after,{...person,staffId:person.id,yearId:current,academicYearId:current});
+  for(const cid of row.classIds){const c=classes.get(String(cid));if(!c||!allowedClasses.has(String(cid)))throw Error('اختر فصول السنة الحالية الفعالة فقط لتكليف مشرف الدور.');if(row.branchId&&!same(row.branchId,c.branchId))throw Error('فرع تكليف مشرف الدور لا يطابق فصوله.');}
+ }
+ const seen=new Map();for(const row of rows(after,'floorAssignments').filter(active)){
+  const key=assignmentYear(row)+'|'+String(row.floor||'').trim(),prior=seen.get(key);
+  if(prior&&(ids.has(String(row.id))||ids.has(String(prior.id))))throw Error('يوجد مشرف نشط لهذا الدور في السنة نفسها؛ عدّل التكليف الحالي.');seen.set(key,row);
+ }
+}
+function validateAcademic({before,after,changes,archivedClasses350=[]}){
+ const tables=['staffYears','classCurricula','classSubjects','timetable'];
+ const relevant=changes.filter(c=>tables.includes(c.path?.[0])||['staff','classes','subjects'].includes(c.path?.[0]));
+ if(!relevant.length)return;
+ const active=r=>r&&r.active!==false&&!r.deletedAt&&!r.deleted;
+ const idMap=(d,k)=>new Map(rows(d,k).map(r=>[String(r.id),r]));
+ const old=Object.fromEntries(tables.map(k=>[k,idMap(before,k)])),next=Object.fromEntries(tables.map(k=>[k,idMap(after,k)]));
+ const years=idMap(after,'years'),staff=idMap(after,'staff'),classes=idMap(after,'classes'),subjects=idMap(after,'subjects');
+ const closed=new Set((before.settings?.closedYearIds||[]).map(String));
+ for(const y of rows(before,'years'))if(y.closed===true||y.locked===true||['closed','مغلق'].includes(y.status))closed.add(String(y.id));
+ const yearOf=r=>String(r?.yearId||r?.academicYearId||classes.get(String(r?.classId))?.yearId||classes.get(String(r?.classId))?.academicYearId||before.settings?.academicYearId||'');
+ const teacher=r=>String(r?.staffId||r?.teacherId||'');
+ const changed=Object.fromEntries(tables.map(k=>[k,new Set()]));
+ const staffIds=new Set(),classIds=new Set(),subjectIds=new Set();
+ const priorStaff=idMap(before,'staff');
+ const academicStaffChanged509=id=>{
+  const prior=priorStaff.get(id),current=staff.get(id);
+  if(!prior||!current)return true;
+  // Profile edits do not change an existing academic assignment. Keep the
+  // dependency guard for identity, activation, deletion, type and branch;
+  // old rows may omit the same active/teacher defaults used by the form.
+  return active(prior)!==active(current)||!D.equal(prior.deletedAt??null,current.deletedAt??null)||!D.equal(prior.deleted??false,current.deleted??false)||String(prior.type||'معلم').trim().toLowerCase()!==String(current.type||'معلم').trim().toLowerCase()||String(prior.branchId??'')!==String(current.branchId??'');
+ };
+ for(const c of relevant){
+  const table=c.path[0],part=c.path[1];
+  if(!tables.includes(table)){if(part&&typeof part==='object'&&(table!=='staff'||academicStaffChanged509(String(part.id))))({'staff':staffIds,'classes':classIds,'subjects':subjectIds}[table]).add(String(part.id));continue;}
+  if(c.path.length===1&&c.beforeExists===false&&c.afterExists===true&&Array.isArray(c.after)&&!c.after.length)continue;
+  if(!part||typeof part!=='object'||part.id==null)throw Error('المزامنة الأكاديمية تقبل سجلات محددة بمعرفاتها؛ لا تستبدل المجموعة كاملة.');
+  const id=String(part.id);changed[table].add(id);
+  for(const r of [old[table].get(id),next[table].get(id)])if(r&&closed.has(yearOf(r)))throw Error('السنة الدراسية مقفلة؛ لا يمكن تغيير الكادر أو المنهج أو التكليف أو الجدول.');
+ }
+ const archived=new Set(archivedClasses350);
+ // Only a definition replayed by the real archive guard can preserve an
+ // unchanged historical assignment. New/edited rows still require active refs.
+ const classAffected=(table,r)=>classIds.has(String(r.classId))&&!(archived.has(String(r.classId))&&!changed[table].has(String(r.id))&&D.operationEqual(old[table].get(String(r.id)),r));
+ const affected=(table,r)=>(changed[table].has(String(r.id))||staffIds.has(teacher(r))||classAffected(table,r)||subjectIds.has(String(r.subjectId)))&&(changed[table].has(String(r.id))||!closed.has(yearOf(r)));
+ const duplicate=(table,key)=>{
+  const seen=new Map();for(const r of rows(after,table).filter(active)){const signature=key(r),prior=seen.get(signature);if(prior&&(affected(table,r)||affected(table,prior)))throw Error('السجل الأكاديمي مكرر في السنة والنطاق نفسه: '+table);seen.set(signature,r);}
+ };
+ duplicate('staffYears',r=>yearOf(r)+'|'+r.staffId);
+ for(const table of ['classCurricula','classSubjects'])duplicate(table,r=>yearOf(r)+'|'+r.classId+'|'+r.subjectId);
+ const assertYear=r=>{const id=yearOf(r);if(!years.has(id))throw Error('السنة الدراسية المرتبطة بالسجل غير موجودة.');if(closed.has(id))throw Error('السنة الدراسية مقفلة للقراءة فقط.');return id;};
+ const assertClassSubject=r=>{
+  const year=assertYear(r),c=classes.get(String(r.classId)),s=subjects.get(String(r.subjectId));
+  if(!active(c)||!active(s))throw Error('الفصل أو المادة غير موجود أو موقوف.');
+  const cy=String(c.yearId||c.academicYearId||'');if(cy&&cy!==year)throw Error('الفصل لا يتبع سنة المنهج أو التكليف.');
+  if(r.branchId&&String(r.branchId)!==String(c.branchId||''))throw Error('فرع السجل لا يطابق فرع الفصل.');
+  if(c.branchId&&!r.branchId)r.branchId=c.branchId;
+  return year;
+ };
+ for(const r of rows(after,'staffYears').filter(r=>active(r)&&affected('staffYears',r))){assertYear(r);if(!active(staff.get(String(r.staffId))))throw Error('موظف السنة غير موجود أو موقوف.');}
+ for(const table of ['classCurricula','classSubjects'])for(const r of rows(after,table).filter(r=>active(r)&&affected(table,r))){
+  const y=assertClassSubject(r),periods=Number(r.weeklyPeriods);
+  if(!Number.isInteger(periods)||periods<1||periods>60)throw Error('عدد حصص المادة يجب أن يكون من 1 إلى 60.');
+  if(table==='classSubjects'&&teacher(r)){
+   const member=staff.get(teacher(r));if(!active(member)||!/معلم|مدرس|teacher/i.test(String(member.type||'معلم')))throw Error('التكليف يحتاج معلماً نشطاً من الموظفين.');
+   if(r.staffId&&r.teacherId&&!same(r.staffId,r.teacherId))throw Error('معرفا المعلم في التكليف غير متطابقين.');
+   // Legacy schools may predate memberships/curricula. Enforce a configured
+   // scope; the current assignment screen creates the membership atomically.
+   const memberships=rows(after,'staffYears').filter(m=>same(m.yearId,y));
+   if(memberships.length&&!memberships.some(m=>active(m)&&same(m.staffId,teacher(r))))throw Error('المعلم غير مسجل ضمن كادر السنة الدراسية.');
+   const curricula=rows(after,'classCurricula').filter(m=>same(m.yearId,y)&&same(m.classId,r.classId));
+   if(curricula.length&&!curricula.some(m=>active(m)&&same(m.subjectId,r.subjectId)))throw Error('مادة التكليف غير موجودة ضمن منهج الفصل.');
+  }
+ }
+ const A=root.SchoolAcademicCore;
+ const scopes=new Set(rows(after,'classCurricula').filter(r=>active(r)&&affected('classCurricula',r)).map(r=>yearOf(r)+'|'+r.classId));
+ for(const scope of scopes){const total=rows(after,'classCurricula').filter(r=>active(r)&&yearOf(r)+'|'+r.classId===scope).reduce((n,r)=>n+Number(r.weeklyPeriods),0);if(!Number.isFinite(total)||total>A.calendar(after).weeklyPeriods)throw Error('مجموع حصص المنهج يتجاوز الحصص الأسبوعية للفصل.');}
+ // Validate retained neighbours as well: removing a membership/curriculum or
+ // changing a teacher must never strand a surviving assignment or lesson.
+ for(const [id,r]of old.staffYears)if(active(r)&&changed.staffYears.has(id)&&!active(next.staffYears.get(id)))if(rows(after,'classSubjects').some(a=>active(a)&&yearOf(a)===yearOf(r)&&same(teacher(a),r.staffId)))throw Error('أزل تكليفات المعلم قبل إخراجه من كادر السنة.');
+ for(const [id,r]of old.classCurricula)if(active(r)&&changed.classCurricula.has(id)&&!active(next.classCurricula.get(id)))if(rows(after,'classSubjects').some(a=>active(a)&&teacher(a)&&yearOf(a)===yearOf(r)&&same(a.classId,r.classId)&&same(a.subjectId,r.subjectId))||rows(after,'timetable').some(a=>active(a)&&yearOf(a)===yearOf(r)&&same(a.classId,r.classId)&&same(a.subjectId,r.subjectId)))throw Error('أزل التكليف والحصص قبل حذف مادة المنهج.');
+ const assignmentScopes=new Set([...changed.classSubjects].flatMap(id=>[old.classSubjects.get(id),next.classSubjects.get(id)].filter(Boolean).map(r=>yearOf(r)+'|'+r.classId+'|'+r.subjectId)));
+ const lessons=rows(after,'timetable').filter(active);
+ for(const r of lessons)if(affected('timetable',r)||assignmentScopes.has(yearOf(r)+'|'+r.classId+'|'+r.subjectId)){
+  assertClassSubject(r);
+  const candidate={...r,yearId:r.yearId||r.academicYearId,staffId:r.staffId||r.teacherId,start:r.start||r.startTime,end:r.end||r.endTime};
+  A.validateLesson(after,candidate,lessons);
+ }
+}
+function validateGradePolicies344({before,after,actor,changes}){
+ const touched=changes.some(c=>c.path?.[0]==='years'||c.path?.[0]==='v12'&&c.path[1]==='gradeConfig');if(!touched)return;
+ const P=root.SchoolGradePolicyCore,oldYears=new Map(rows(before,'years').map(y=>[String(y.id),y]));
+ const history={...before,grades:[...rows(before,'grades'),...rows(before,'_nativeGradeHistory344')]};
+ const sameCalc=(a,b)=>P.calculationSignature(a)===P.calculationSignature(b);
+ const responsible=p=>{for(const id of Object.values(p.responsibilities||{}))if(id&&!rows(after,'users').some(u=>same(u.id,id)&&u.active!==false&&!u.deletedAt))throw Error('حساب مسؤول التقييم غير موجود أو موقوف.');};
+ for(const prior of oldYears.values())if(!rows(after,'years').some(y=>same(y.id,prior.id))&&P.scopeHistory326(history,prior.id,{}))throw Error('لا يمكن حذف سنة لها درجات أو نتائج تاريخية.');
+ for(const y of rows(after,'years')){
+  const prior=oldYears.get(String(y.id)),old=prior?.gradePolicy||{},next=y.gradePolicy||{},changed=!D.equal(old,next);
+  if(!changed)continue;
+  if(P.closed(before,y.id)||prior?.closed||prior?.locked||prior?.archived||['closed','archived','مغلق'].includes(prior?.status))throw Error('سياسة السنة المقفلة للقراءة فقط.');
+  if(!next.assessmentPolicy||typeof next.assessmentPolicy!=='object')throw Error('سياسة تقييم السنة مطلوبة؛ لا تحذف الحسابات التاريخية.');
+  const base=P.validate(next.assessmentPolicy);responsible(base);
+  if(prior&& !D.equal(old.assessmentPolicy,next.assessmentPolicy))P.assertPolicyChange(history,y.id,base);
+  const list=next.scopedAssessmentPolicies326||[],previous=old.scopedAssessmentPolicies326||[];
+  if(!Array.isArray(list)||list.length>500||!Array.isArray(previous))throw Error('قائمة نطاقات التقييم غير صالحة أو تجاوزت الحد.');
+  const keys=new Set(),ids=new Set();
+  for(const entry of list){
+   if(!entry||typeof entry!=='object'||!entry.id||!entry.scope||!entry.policy)throw Error('نطاق التقييم يحتاج معرفاً وسياسة متحققة.');
+   const scope=P.validateScope326(after,y.id,entry.scope),key=P.scopeKey326(scope);
+   if(keys.has(key)||ids.has(String(entry.id)))throw Error('تكرر نطاق سياسة التقييم أو معرفه.');keys.add(key);ids.add(String(entry.id));
+   const policy=P.validate(entry.policy);responsible(policy);
+   const prev=previous.find(r=>P.scopeKey326(r.scope)===key);
+   if(prior&&!D.equal(prev?.policy,entry.policy)&&P.scopeHistory326(history,y.id,scope)&&!sameCalc(P.policy(before,y.id,scope),policy))throw Error('توجد درجات تاريخية في نطاق التقييم؛ لا يمكن تغيير حساباتها.');
+  }
+  for(const entry of previous)if(!keys.has(P.scopeKey326(entry.scope))&&P.scopeHistory326(history,y.id,entry.scope)&&!sameCalc(P.policy(before,y.id,entry.scope),P.policy(after,y.id,entry.scope)))throw Error('لا يمكن حذف سياسة نطاق يغيّر حسابات الدرجات التاريخية.');
+  const months=P.monthlyAttendanceSources503(after,y.id),priorMonths=P.monthlyAttendanceSources503(before,y.id),monthKeys=new Set(),monthIds=new Set();
+  if(months.length>500)throw Error('الحد الأقصى 500 تخصيص حضور شهري في السنة.');
+  for(const entry of months){
+   if(!entry||typeof entry!=='object'||Array.isArray(entry)||Object.keys(entry).some(k=>!['id','scope','source','revision','updatedAt','updatedBy'].includes(k))||typeof entry.id!=='string'||!entry.id||entry.id.length>2048||!['manual','attendance'].includes(entry.source)||!Number.isSafeInteger(entry.revision)||entry.revision<1)throw Error('تخصيص مصدر الحضور الشهري غير صالح.');
+   const scope=P.validateMonthlyAttendanceScope503(after,y.id,entry.scope),key=P.monthlyAttendanceKey503(scope);
+   if(monthKeys.has(key)||monthIds.has(entry.id))throw Error('تكرر تخصيص الحضور الشهري أو معرفه.');monthKeys.add(key);monthIds.add(entry.id);
+   const prev=priorMonths.find(x=>P.monthlyAttendanceKey503(x.scope)===key);if(prev&&entry.id!==prev.id)throw Error('لا يمكن استبدال معرف تخصيص الحضور الشهري.');
+   if(prior)P.assertMonthlyAttendanceChange503(history,after,y.id,scope);
+  }
+  for(const entry of priorMonths)if(!monthKeys.has(P.monthlyAttendanceKey503(entry.scope)))P.assertMonthlyAttendanceChange503(history,after,y.id,entry.scope);
+ }
+ if(changes.some(c=>c.path?.[0]==='v12'&&c.path[1]==='gradeConfig')){
+  const cfg=after.v12?.gradeConfig,allowed=new Set(['version','guardianVisibility','monthlyPeriods','monthlyComponents','termAssessment','finalExam','total','responsibleUsers']);
+  if(!cfg||typeof cfg!=='object'||Array.isArray(cfg)||Object.keys(cfg).some(k=>!allowed.has(k)))throw Error('نسخة إعدادات الدرجات تحتاج سياسة سنة متحققة.');
+  if(!Number.isInteger(cfg.version)||cfg.version<0||cfg.version>4||!Array.isArray(cfg.monthlyComponents)||!['monthly','term','hidden'].includes(cfg.guardianVisibility)||!cfg.responsibleUsers||typeof cfg.responsibleUsers!=='object'||Array.isArray(cfg.responsibleUsers))throw Error('نسخة إعدادات الدرجات غير صالحة.');
+  // The existing immutable planner sends this UI projection before the year
+  // policy in a separate transaction. It never determines canonical scores.
+  // Validate its bounds independently; require history freezes on the actual
+  // year policies and on legacy settings that still determine calculations.
+  const maximum=(cfg.monthlyComponents||[]).filter(f=>f.active!==false&&f.includeInTotal!==false).reduce((n,f)=>n+Number(f.max),0);
+  let mirror;try{mirror=P.validate({...P.defaults(),...cfg,version:Math.max(3,Number(cfg.version)),monthlyMaximum:maximum,allowCustomMonthlyMaximum:maximum!==100,termTotal:cfg.total,responsibilities:cfg.responsibleUsers});}catch(error){throw Error('نسخة إعدادات الدرجات غير صالحة: '+error.message);}
+  responsible(mirror);
+  for(const prior of oldYears.values())if(!prior.gradePolicy?.assessmentPolicy&&!sameCalc(P.policy(before,prior.id),P.policy(after,prior.id)))P.assertPolicyChange(history,prior.id,P.policy(after,prior.id));
+ }
+}
+function validateActivities475(x){
+ const E=root.SchoolErpCore,b=x.before,a=x.after,u=rows(b,'users').find(v=>same(v.id,x.actor?.id)),changes=x.changes||[],tables=['radioSegments','radioPrograms','morningAssembly'];
+ const list=(d,key)=>E.activityRows475(d,key),table=c=>c.path?.[0]==='v12'&&c.path[1]==='morningAssembly'?'morningAssembly':['radioPrograms','radioSegments'].includes(c.path?.[0])?c.path[0]:'';
+ const radio=n=>n?.sourceType==='radioProgram475'||!n?.sourceType&&n?.type==='الإذاعة المدرسية'&&String(n.message||'').startsWith('موعد الإذاعة ')&&String(n.title||'').startsWith('تكليف ');
+ const noticeChanges=changes.some(c=>c.path?.[0]==='v12'&&c.path[1]==='notifications'),domain=changes.some(c=>table(c));
+ if(!domain&&!noticeChanges)return;
+ const work={...b,settings:{...b.settings,closedYearIds:[...new Set([...(b.settings?.closedYearIds||[]),...(a.settings?.closedYearIds||[])])]},years:rows(a,'years'),classes:rows(a,'classes'),staff:rows(a,'staff'),students:rows(a,'students'),enrollments:rows(a,'enrollments'),guardians:rows(a,'guardians'),studentGuardians292:rows(a,'studentGuardians292'),guardianLinks:rows(a,'guardianLinks'),radioPrograms:list(a,'radioPrograms'),radioSegments:list(a,'radioSegments'),v12:{...b.v12,yearClosings:a.v12?.yearClosings||b.v12?.yearClosings,notifications:rows(a.v12,'notifications')}};
+ for(const key of tables){
+  const selected=changes.filter(c=>table(c)===key);if(!selected.length)continue;
+  const offset=key==='morningAssembly'?2:1,ids=new Set(),before=new Map(list(b,key).map(v=>[String(v.id),v])),after=new Map(list(a,key).map(v=>[String(v.id),v]));
+  if(before.size!==list(b,key).length||after.size!==list(a,key).length)throw Error('هوية برنامج أو فقرة مكررة.');
+  for(const c of selected){const p=c.path;if(p.length===offset&&!c.beforeExists&&c.afterExists&&Array.isArray(c.after)&&!c.after.length)continue;if(p.length<offset+1||p.length>offset+2||!p[offset]||typeof p[offset]!=='object'||Object.keys(p[offset]).length!==1||!['string','number'].includes(typeof p[offset].id))throw Error('البرامج تحتاج مسار سجل مستقل؛ لا تستبدل قائمة الإذاعة أو الطابور.');ids.add(String(p[offset].id));}
+  for(const id of ids){const prior=before.get(id),row=after.get(id);if(!row)throw Error('لا يحذف أصل برنامج أو فقرة؛ استخدم الحذف المنطقي.');E.activityValidate475(work,u,key,row,prior);}
+ }
+ if(!noticeChanges)return;
+ const old=new Map(rows(b.v12,'notifications').map(n=>[String(n.id),n])),next=new Map(rows(a.v12,'notifications').map(n=>[String(n.id),n]));
+ const programs=list(a,'radioPrograms').filter(p=>p.active!==false),current=String(b.settings?.academicYearId||'');
+ const realDate=v=>typeof v==='string'&&Number.isFinite(Date.parse(v))&&new Date(v).toISOString()===v;
+ const clearing=root.SchoolNotificationYear312.validateClear461(x)===true;
+ const deletionAudit=rows(a.v12,'operationLedger').some(n=>n.kind==='communicationLifecycle451'&&n.action==='delete'&&same(n.userId,u?.id)&&!rows(b.v12,'operationLedger').some(o=>same(o.id,n.id)));
+ for(const id of new Set([...old.keys(),...next.keys()])){
+  const prior=old.get(id),n=next.get(id);if(D.operationEqual(prior,n)||!radio(prior)&&!radio(n))continue;
+  if(prior){
+   if(clearing||deletionAudit)continue; // The independent communication guard has already verified its exact audited deletion.
+   if(!n)throw Error('إشعار الإذاعة يحتفظ بتاريخه؛ استخدم حذف التواصل الموثق.');
+   const mutable=new Set(['scheduledAt','visibleFrom','active','archivedAt','archivedBy','updatedAt','updatedBy']);
+   if(!E.admin(u))throw Error('تعديل توقيت إشعار الإذاعة متاح لإدارة المدرسة فقط.');
+   for(const k of new Set([...Object.keys(prior),...Object.keys(n)]))if(!mutable.has(k)&&!D.equal(prior[k],n[k]))throw Error('لا تغير رسالة الإذاعة التاريخية أو مشاركها ومستلميها.');
+   for(const k of ['scheduledAt','visibleFrom','archivedAt'])if(n[k]!=null&&!realDate(n[k]))throw Error('توقيت إشعار الإذاعة غير صالح.');continue;
+  }
+  if(!n||!['string','number'].includes(typeof n.id)||String(n.id).length>200||!String(n.id)||!same(n.createdBy,u?.id)||!realDate(n.createdAt)||n.public===true||n.deletedAt||n.active!==true||!Array.isArray(n.recipients)||new Set(n.recipients.map(String)).size!==n.recipients.length)throw Error('هوية إشعار الإذاعة أو منشئه أو خصوصيته غير صالحة.');
+  const allowed=new Set(['id','type','title','message','studentId','classId','yearId','segmentId','sourceType','sourceId','recipients','public','createdAt','createdBy','active']);
+  if(Object.keys(n).some(k=>!allowed.has(k))||typeof n.title!=='string'||!n.title.trim()||n.title.length>600||typeof n.message!=='string'||n.message.length>2000)throw Error('حقول إشعار الإذاعة غير صالحة.');
+  const student=rows(a,'students').find(v=>same(v.id,n.studentId));if(!student)throw Error('مشارك إشعار الإذاعة غير موجود.');
+  const event=/^موعد الإذاعة (\d{4}-\d{2}-\d{2}) ((?:[01]\d|2[0-3]):[0-5]\d)، المشرف /.exec(n.message),year=rows(work,'years').find(y=>same(y.id,current)),cls=rows(work,'classes').find(c=>same(c.id,n.classId));
+  if(!event||!Number.isFinite(Date.parse(event[1]+'T12:00:00Z'))||new Date(event[1]+'T12:00:00Z').toISOString().slice(0,10)!==event[1]||!year||year.start&&event[1]<year.start||year.end&&event[1]>year.end||!cls||cls.active===false||cls.deletedAt||(cls.yearId||cls.academicYearId)&&!same(cls.yearId||cls.academicYearId,current))throw Error('موعد إشعار الإذاعة أو فصله غير صالح.');
+  const candidates=programs.filter(p=>(n.sourceType==='radioProgram475'?same(p.id,n.sourceId):same(p.classId,n.classId))&&same(p.yearId,current)&&(!n.yearId||same(n.yearId,p.yearId)));
+  const program=candidates.find(p=>{
+   const assigned=same(p.classId,n.classId)&&((p.participants||[]).some(v=>same(v.studentId,n.studentId))||same(p.studentId,n.studentId)),enrolled=E.enrolled(work,n.classId,current).some(s=>same(s.id,n.studentId));
+   // An assignment notice is a historical event. Later local edits may replace
+   // the final roster in the same offline batch; membership and scope still hold.
+   return enrolled||assigned&&E.admin(u);
+  });
+  if(!program)throw Error('إشعار الإذاعة يحتاج برنامجًا حقيقيًا ومشاركًا من فصله.');
+  E.activityYearOpen475(work);if(program.deletedAt&&n.createdAt>program.deletedAt)throw Error('الإشعار يسبق حذف برنامجه ويحتفظ بتاريخه فقط.');
+  const priorProgram=list(b,'radioPrograms').find(p=>same(p.id,program.id));E.requireRight(b,u,'activities',priorProgram&&!same(priorProgram.createdBy,u.id)?'edit':'add');E.activityScope475(work,u,program);E.activityScope475(work,u,{...program,classId:n.classId,studentId:n.studentId});
+  if(!n.title.startsWith('تكليف ')||!n.title.includes(' بفقرة '))throw Error('عنوان إشعار الإذاعة غير صالح.');
+  if(n.sourceType==='radioProgram475'&&n.segmentId&&!rows(a,'radioSegments').some(s=>same(s.id,n.segmentId)))throw Error('مرجع فقرة إشعار الإذاعة غير موجود.');
+  const family=new Set(E.activityFamily475(work,student,false).map(String));if(n.recipients.some(id=>!family.has(String(id))))throw Error('مستلم إشعار الإذاعة لا يتبع الطالب وعائلته.');
+  // Scoped office clients do not download family accounts. Resolve recipients
+  // from authoritative identities; the existing canonical-delta path persists it.
+  n.recipients=E.activityFamily475(work,student,true);n.public=false;n.yearId=program.yearId;
+ }
+}
+
+function validate(x,lifecycle349=false){
+ root.SchoolNativeInventory463.validate(x,lifecycle349);
+ validateActivities475(x);
+ const {before,after,actor,changes}=x;
+ const currencyChanges361=changes.filter(c=>c.path?.[0]==='currencies');
+ const emptyCurrency361=currencyChanges361.length>0&&currencyChanges361.every(c=>c.path.length===1&&c.beforeExists===false&&c.afterExists===true&&Array.isArray(c.after)&&c.after.length===0)&&rows(after,'currencies').length===0;
+ if(currencyChanges361.length&&!emptyCurrency361){
+  // Accept only the client's existing deterministic defaults. Arbitrary rates,
+  // edits or deletions still need their separate configuration contract.
+  const initialized361={settings:copy(before.settings||{}),currencies:copy(before.currencies||[])};root.SchoolV60Core.init(initialized361);
+  if(!eq(initialized361.currencies,after.currencies))throw Error('تعريف أو تغيير سعر العملة يحتاج حارس إعداداته؛ التهيئة الافتراضية فقط متاحة هنا.');
+ }
+ // A complete year replay has already compared every floor assignment,
+ // including its source/year/class identities, against the canonical engine.
+ // Ordinary edits retain the stricter current-open-year assignment contract.
+ if(!lifecycle349)validateFloorAssignments452(x);
+ validateAcademic(x);
+ validateGradePolicies344(x);
+ for(const staff of rows(after,'staff')){
+  const previous=rows(before,'staff').find(p=>same(p.id,staff.id));
+  if(eq(previous?.salaryAccrualPolicies435,staff.salaryAccrualPolicies435))continue;
+  const full=root.SchoolRolePermissions292Core.isSystemAdmin(actor)||!actor.branchId&&['manager','schoolmanager','مديرالمدرسة','مديرالمدرسه'].includes(String(actor.role||'').replace(/[\s_-]/g,'').toLowerCase());
+  if(!full)throw Error('سياسة أشهر استحقاق الراتب متاحة لمدير المدرسة الكامل فقط.');
+  root.SchoolPayrollV57.validateTeachingPolicies435(after,staff,previous||{});
+ }
+ const mirrorFromStaff=staff=>({...copy(staff),type:/^(معلم|مدرس|teacher)$/i.test(String(staff.type||'').trim())?'معلم':staff.type});
+ const teacherChanges=changes.filter(c=>c.path?.[0]==='teachers');
+ for(const c of teacherChanges){
+  if(c.path.length===1&&c.beforeExists===false&&c.afterExists===true&&Array.isArray(c.after)&&c.after.length===0)continue;
+  if(c.path.length<2||!c.path[1]||typeof c.path[1]!=='object')throw Error('سجل المعلمين للتوافق يقبل سجلات محددة مرتبطة بالموظفين فقط.');
+  const id=c.path[1].id,staff=rows(after,'staff').find(r=>same(r.id,id)),teacher=rows(after,'teachers').find(r=>same(r.id,id));
+  if(!teacher){if(staff&&!staff.deletedAt)throw Error('لا يمكن حذف نسخة المعلم مع بقاء سجل الموظف.');continue;}
+  if(!staff||!same(teacher.id,id)||!String(teacher.fullName||teacher.name||'').trim()||Object.keys(teacher).some(k=>!Object.hasOwn(staff,k)))throw Error('نسخة المعلم يجب أن ترتبط بسجل موظف بنفس المعرف والحقول المعتمدة.');
+  // Old import screens copy staff into teachers, but later staff edits do not
+  // refresh that mirror. Always derive this compatibility copy from canonical
+  // staff; mirror fields never change a salary, identity or account permission.
+  after.teachers[after.teachers.indexOf(teacher)]=mirrorFromStaff(staff);
+ }
+ const changedStaff=new Set(changes.filter(c=>c.path?.[0]==='staff'&&typeof c.path[1]==='object').map(c=>String(c.path[1].id)));
+ for(const [index,teacher]of rows(after,'teachers').entries())if(changedStaff.has(String(teacher.id))){const staff=rows(after,'staff').find(r=>same(r.id,teacher.id));if(staff)after.teachers[index]=mirrorFromStaff(staff);}
+ // Build this witness once. Rebuilding both histories for every grade audit
+ // exhausted Jint's allocation budget even though no bank was being edited.
+ const bankAuditIds369=new Set();for(const image of [before,after])for(const a of rows(image.v12,'operationLedger'))if(a.kind==='bankSettings')bankAuditIds369.add(String(a.id??''));
+ const fundAuditChanged=changes.some(c=>c.path?.[0]==='v12'&&c.path[1]==='operationLedger'&&bankAuditIds369.has(String(c.path?.[2]?.id??'')));
+ if(fundAuditChanged||changes.some(c=>c.path?.[0]==='v12'&&chartKeys.has(c.path[1])||c.path?.[0]==='financialAccounts')){
+  // A partner-only change has no chart initializer to compare. Its complete
+  // ledger replay below still verifies every definition, balance and journal.
+  const needsChart431=fundAuditChanged||changes.some(c=>c.path?.[0]==='financialAccounts'||c.path?.[0]==='v12'&&['accounts','accountConsolidationLog'].includes(c.path[1]));
+  const expected=needsChart431?chartImage431(before):null;
+  for(const key of chartKeys){
+   if(!changes.some(c=>c.path?.[0]==='v12'&&c.path[1]===key))continue;
+   if(key==='ledger250'){root.SchoolNativeFinancial346.validateLedger347(before,after,actor);continue;}
+   const normalize=value=>key==='accountConsolidationLog'?rows({value},'value').map(r=>{const q=copy(r);delete q.at;return q;}):value;
+   if(!eq(normalize(expected.v12[key]),normalize(after.v12?.[key])))throw Error('تغيير الدليل مسموح لتهيئته المطابقة للمصدر فقط؛ العمليات المحاسبية تحتاج حارسها المعتمد: '+key);
+  }
+  validateFundDefinitions345(x,expected);
+ }
+ for(const [key,nested,limit,dateField] of [['v6AuditLog',false,3000,'createdAt'],['auditChain',true,10000,'at']]){
+  const selected=changes.filter(c=>c.path?.[0]===(nested?'v12':key)&&(!nested||c.path[1]===key));if(!selected.length)continue;
+  const old=rows(nested?before.v12:before,key),next=rows(nested?after.v12:after,key),oldById=new Map(old.map(r=>[String(r.id),r]));
+  if(next.length>limit)throw Error('سجل التدقيق تجاوز حد الاحتفاظ المعتمد.');
+  for(const prior of old)if(!next.some(r=>same(r.id,prior.id)&&D.equal(r,prior)))throw Error('لا يمكن تغيير أو حذف سجل تدقيق سابق ضمن هذه الخدمة.');
+  const hashes=new Set([...old,...next].map(r=>String(r.hash||'')));
+  for(const c of selected){const offset=nested?2:1;if(c.path.length===offset&&c.beforeExists===false&&Array.isArray(c.after)&&!c.after.length)continue;
+   if(c.path.length!==offset+1||!c.path[offset]||typeof c.path[offset]!=='object'||c.beforeExists!==false||c.afterExists!==true)throw Error('التدقيق يقبل إضافة سجل مستقل فقط.');
+   const row=c.after;if(!row||!same(row.id,c.path[offset].id)||oldById.has(String(row.id))||!same(row.userId,actor.id)&&!(row.userId==null&&row.username==='system')||!Number.isFinite(Date.parse(row[dateField]))||typeof row.action!=='string'||row.action.length>500||JSON.stringify(row).length>65536)throw Error('سجل التدقيق لا يطابق هوية المنفذ أو بنيته.');
+   if(nested&&(row.hash!==hash([row.at,row.user,row.action,row.detail,row.prev].join('|'))||row.prev===row.hash))throw Error('بصمة سجل التدقيق غير صحيحة.');
+   if(nested&&row.prev&&!hashes.has(row.prev))throw Error('مرجع سجل التدقيق السابق لم يصل بعد؛ العملية محفوظة لإعادة المحاولة.');
+  }
+ }
+ for(const c of changes.filter(c=>c.path?.[0]==='v6StudentClassSnapshot')){
+  const entries=c.path.length===1&&c.beforeExists===false&&c.after&&typeof c.after==='object'&&!Array.isArray(c.after)?Object.entries(c.after):c.path.length===2?[[c.path[1],c.after]]:null;
+  if(!entries||c.afterExists!==true)throw Error('مؤشر الصف يقبل خريطة الطلاب أو حقل طالب محدد فقط.');
+  for(const [id,value]of entries){const student=rows(after,'students').find(r=>same(r.id,id)),classId=student&&(student.classId||student.classroomId||student.gradeId||student.sectionId||'');
+   if(!student||!same(value,classId))throw Error('مؤشر الصف يجب أن يطابق صف الطالب المحفوظ.');}
+ }
+}
+root.SchoolNativeInfrastructure338={validate};
+})(globalThis);
+
+}).call(realm,realm,realm,realm,undefined,undefined,undefined,undefined);
+// SOURCE: ServerV2/SchoolManagement.SyncApi/BusinessRules/native-api337-financial.js SHA256: 99bc9293226ebf3105982c9ffd2a7867968935c50e79cbca603a3ed9307765ac
+(function(window,globalThis,self,module,exports,require,document){
+// Native API financial contracts. Client cores replay onto a private validation
+// image; only the original, validated delta is persisted by the server.
+(function(root){'use strict';
+const D=()=>root.SchoolDelta250,F=()=>root.SchoolFinanceCore,E=()=>root.SchoolErpCore;
+const rows=(d,p)=>{const v=p.split('.').reduce((a,k)=>a?.[k],d);return Array.isArray(v)?v:[];};
+const copy=x=>x==null?x:JSON.parse(JSON.stringify(x)),same=(a,b)=>String(a??'')===String(b??''),map=(d,p)=>new Map(rows(d,p).map(r=>[String(r.id),r]));
+const active=r=>r&&r.active!==false&&!r.deletedAt&&!r.cancelled&&!r.cancelledAt&&!['cancelled','canceled','rejected','deleted','void'].includes(r.status);
+const docTables=['invoices','bookPurchases','financialVouchers','payments','expenses','salaryTransactions'];
+const feeTables=['feePlans','feeRangePlans','v12.feePolicies250'];
+const catalogs=['schoolBooks','schoolWarehouses','suppliers'];
+const numeric=v=>{if(v==null||v===''||!Number.isFinite(Number(v))||Number(v)<0||Number(v)>1e12)throw Error('قيمة مالية غير صالحة.');return Number(v);};
+const date=v=>{v=String(v||'').slice(0,10);if(!/^\d{4}-\d{2}-\d{2}$/.test(v)||new Date(v+'T12:00:00Z').toISOString().slice(0,10)!==v)throw Error('تاريخ المستند المالي غير صالح.');return v;};
+function year(d,r){return String(root.SchoolFinancialYear326.yearId(d,r)||'');}
+function setRows(d,p,value){const keys=p.split('.');let target=d;for(const key of keys.slice(0,-1))target=target[key]??={};target[keys.at(-1)]=value;}
+let changedReads432=null;
+function changed(b,a,p){
+ const owner=changedReads432?.before===b&&changedReads432.after===a?changedReads432:null,left=rows(b,p),right=rows(a,p),cached=owner?.tables.get(p);
+ if(cached&&cached.left===left&&cached.right===right&&cached.leftCount===left.length&&cached.rightCount===right.length)return cached.result;
+ const before=map(b,p),after=map(a,p),result=[...new Set([...before.keys(),...after.keys()])].filter(id=>!D().equal(before.get(id),after.get(id))).map(id=>({id,before:before.get(id),after:after.get(id)}));
+ if(owner)owner.tables.set(p,{left,right,leftCount:left.length,rightCount:right.length,result});return result;
+}
+function fields(expected,actual,keys,label){for(const key of keys)if(!D().equal(expected?.[key]??null,actual?.[key]??null))throw Error(label+': '+key);}
+function open(b,a,u,r){const y=year(a,r);if(!y||!rows(a,'years').some(v=>same(v.id,y)))throw Error('المستند المالي يحتاج سنة موجودة.');root.SchoolFinancialYear326.assertOpen(b,y);root.SchoolFinancialYear326.assertOpen(a,y);F().assertFinancialDateOpen(b,date(r.date||r.createdAt));F().assertFinancialDateOpen(a,date(r.date||r.createdAt));if(r.yearLocked)throw Error('المستند المالي مقفل.');if(u.branchId&&u.isFullAdmin!==true&&r.branchId&&!same(u.branchId,r.branchId))throw Error('المستند خارج فرع المستخدم.');}
+function privateImage(b,a){
+ const d={settings:copy(a.settings||{}),v12:{}};
+ for(const p of [...docTables,...feeTables,'stockTransfers','stockAdjustments','purchaseReturns','studentInvoiceReturns','openingBalances','staffAttendance','salaryPayments','salaryDeductions'])setRows(d,p,copy(rows(b,p)));
+ for(const p of ['v12.accounts','v12.ledger250','v12.yearClosings','v12.studentCreditApplications326']){const keys=p.split('.'),v=b[keys[0]]?.[keys[1]];if(v!=null)d.v12[keys[1]]=copy(v);}
+ for(const p of ['v12.journalEntries','v12.journalLines','v12.installmentPlans','v12.feeSettingsAudit292','v12.operationLedger'])setRows(d,p,copy(rows(b,p)));
+ // Referential definitions are separately validated. New grades are not needed
+ // to calculate a cash balance or replay a salary payment.
+ for(const p of [...catalogs,'financialAccounts','currencies','years','financialYears','classes','classCurricula','subjects','students','enrollments','staff','teachers','termStates','transportAssignments','buses','routes','bookPriceRules','branches'])setRows(d,p,copy(rows(a,p)));
+ // Replay needs recipient bindings, not every parent's permission document.
+ // The authoritative actor and access checks still use the full input image.
+ d.users=rows(a,'users').map(r=>Object.fromEntries(['id','studentId','guardianId','parentId','staffId','teacherId','role','active','deletedAt'].filter(k=>Object.hasOwn(r,k)).map(k=>[k,r[k]])));
+ for(const fund of d.financialAccounts){const original=map(b,'financialAccounts').get(String(fund.id));fund.openingBalance=original?.openingBalance??0;}
+ d.v12.branches250=copy(rows(a,'v12.branches250'));return d;
+}
+function feeBusinessEqual470(left,right){
+ if(!left||!right)return D().equal(left,right);
+ const l={...left},r={...right};delete l.updatedAt;delete r.updatedAt;return D().equal(l,r);
+}
+function feeFinalEqual470(expected,actual,prior,table,id,changes){
+ if(D().equal(expected,actual))return true;
+ // The historic field delta omits updatedAt. Compare against the exact clock
+ // proven by the replayed audit only if SQL retained its old/absent clock and
+ // the original request did not explicitly write it or an ancestor record.
+ if(!expected||!actual||!prior||!feeBusinessEqual470(expected,actual)||Object.hasOwn(actual,'updatedAt')!==Object.hasOwn(prior,'updatedAt')||!D().equal(actual.updatedAt,prior.updatedAt))return false;
+ const target=[...table.split('.'),{id:String(id)},'updatedAt'];
+ return !changes.some(c=>!c.ensureCollection&&Array.isArray(c.path)&&c.path.length<=target.length&&c.path.every((p,i)=>p&&typeof p==='object'?target[i]&&typeof target[i]==='object'&&same(p.id,target[i].id):p===target[i]));
+}
+function validateFees(b,a,u,d,changes){
+ const auditBefore=map(b,'v12.feeSettingsAudit292'),ledger=map(a,'v12.operationLedger'),newAudit=rows(a,'v12.feeSettingsAudit292').filter(r=>!auditBefore.has(String(r.id))),required=new Set(feeTables.flatMap(p=>changed(b,a,p).map(r=>p+'|'+r.id)));
+ for(const old of auditBefore.values())if(!D().equal(old,map(a,'v12.feeSettingsAudit292').get(String(old.id))))throw Error('سجل تدقيق الرسوم السابق ثابت.');
+ const historical=new Map();for(const entry of auditBefore.values())if(feeTables.includes(entry.table))historical.set(entry.table+'|'+String(entry.recordId),entry);
+ const touched=new Set();
+ for(const entry of newAudit){
+  const table=String(entry.table||''),id=String(entry.recordId||'');if(!feeTables.includes(table)||!same(entry.actorId,u.id)||!entry.after||!same(entry.after.id,id))throw Error('تدقيق إعدادات الرسوم لا يطابق المستخدم والسجل.');
+  let prior=map(d,table).get(id);
+  if(!D().equal(prior??null,entry.before??null)){
+   // A preceding verified ACK can retain SQL's old clock while the client
+   // still has the exact, already stored audit snapshot. No business field,
+   // version or new in-batch preimage may use this compatibility path.
+   const previous=historical.get(table+'|'+id);
+   if(touched.has(table+'|'+id)||!previous?.after||!D().equal(previous.after,entry.before)||!feeBusinessEqual470(prior,previous.after))throw Error('سلسلة تعديلات الرسوم لا تطابق القيمة السابقة.');
+   prior=copy(previous.after);setRows(d,table,rows(d,table).map(r=>same(r.id,id)?prior:r));
+  }
+  const log=ledger.get(String(entry.id));if(!log||log.kind!=='feeSettings292'||!same(log.userId,u.id)||log.table!==table||!same(log.recordId,id))throw Error('إعدادات الرسوم تحتاج تدقيق العملية المرتبط.');fields(entry,log,['action','before','after','at'],'تدقيق الرسوم غير مطابق');
+  const value=entry.after;let expected;
+  if(!Number.isFinite(Date.parse(value.updatedAt))||!Number.isFinite(Date.parse(entry.at))||Date.parse(entry.at)<Date.parse(value.updatedAt)||Date.parse(entry.at)-Date.parse(value.updatedAt)>60000)throw Error('توقيت تدقيق إعدادات الرسوم غير صالح.');
+  const RealDate=root.Date;let ticks=0;
+  try{root.Date=class extends RealDate{constructor(...args){super(...(args.length?args:[ticks++===0?value.updatedAt:entry.at]));}static now(){return RealDate.parse(entry.at);}};
+   if(table==='v12.feePolicies250'){
+    if(entry.action==='deletePolicy')expected=root.SchoolFeePolicy250.remove(d,u,id,value.deletionReason);
+    else if(['activatePolicy','deactivatePolicy'].includes(entry.action))expected=root.SchoolFeePolicy250.setActive(d,u,value.classId,entry.action==='activatePolicy',{yearId:value.yearId,branchId:value.branchId,schoolType:value.schoolType});
+    else{if(entry.action!==(prior?'updatePolicy':'createPolicy'))throw Error('نوع تعديل سياسة الرسوم غير صالح.');const input=copy(value);if(input.discountRules==null)delete input.discountRules;expected=root.SchoolFeePolicy250.save(d,u,input);}
+   }else if(entry.action==='deleteDefinition'){
+    expected=root.SchoolFeeSettings292.removeDefinition(d,u,table,id,value.deletionReason);
+   }else if(['activate','deactivate'].includes(entry.action)){
+    expected=root.SchoolFeeSettings292.setActive(d,u,table,id,entry.action==='activate');
+   }else{
+    if(entry.action!==(prior?'update':'create'))throw Error('نوع تعديل تعريف الرسوم غير صالح.');expected=root.SchoolFeeSettings292.saveDefinition(d,u,value,table==='feeRangePlans');
+   }
+  }finally{root.Date=RealDate;}
+  if(entry.action==='deletePolicy'&&!D().equal(expected.deletedAt,value.deletedAt))throw Error('وقت حذف السياسة لا يطابق التدقيق.');
+  const ignored=new Set(['createdAt','updatedAt','deletedAt']);fields(expected,value,[...new Set([...Object.keys(expected),...Object.keys(value)])].filter(k=>!ignored.has(k)),'إعداد الرسوم لا يطابق قواعده');
+  if(prior&&(!same(prior.id,value.id)||!D().equal(prior.createdAt,value.createdAt)))throw Error('هوية تعريف الرسوم التاريخية ثابتة.');
+  setRows(d,table,rows(d,table).map(r=>same(r.id,id)?copy(value):r));touched.add(table+'|'+id);
+ }
+ for(const key of required)if(!touched.has(key))throw Error('تغيير إعداد الرسوم يحتاج سلسلة تدقيق كاملة.');
+ for(const key of touched){const at=key.indexOf('|'),p=key.slice(0,at),id=key.slice(at+1);if(!feeFinalEqual470(map(d,p).get(id),map(a,p).get(id),map(b,p).get(id),p,id,changes))throw Error('نهاية تدقيق الرسوم لا تطابق التعريف المحفوظ.');}
+}
+// Offline saves may combine fee-policy edits and approval into one immutable
+// delta. Verify the entire fee audit first, then give registration only the
+// policy state that existed when its invoice was created. The later financial
+// pass still replays every document, voucher, mirror and journal.
+function registrationPolicies511(x,image,invoice,decisionAt){
+ const oldAudit=map(x.before,'v12.feeSettingsAudit292'),audit=rows(x.after,'v12.feeSettingsAudit292').filter(r=>!oldAudit.has(String(r.id)));
+ if(!audit.length)return;
+ validateFees(x.before,x.after,x.actor,privateImage(x.before,x.after),x.changes||[]);
+ const snapshot=invoice?.feePolicy250,at=Date.parse(snapshot?.appliedAt);
+ if(!snapshot||!Number.isFinite(at)||new Date(at).toISOString()!==snapshot.appliedAt||at>decisionAt||decisionAt-at>60000)throw Error('توقيت سياسة فاتورة التسجيل غير مطابق.');
+ // Check the complete chain, including entries after the invoice. Stopping at
+ // its first future entry would otherwise hide a later backdated policy edit.
+ let last=-Infinity;
+ for(const entry of audit){const clock=Date.parse(entry.at);if(!Number.isFinite(clock)||clock<last)throw Error('ترتيب توقيت تدقيق الرسوم غير صالح.');last=clock;}
+ const state={...image,settings:copy(image.settings||{}),v12:{...image.v12}};
+ for(const table of feeTables)setRows(state,table,copy(rows(x.before,table)));
+ const apply=entry=>{const list=rows(state,entry.table),found=list.findIndex(r=>same(r.id,entry.recordId)),value=copy(entry.after);if(found<0)list.push(value);else list[found]=value;};
+ let cursor=0;while(cursor<audit.length&&Date.parse(audit[cursor].at)<at)apply(audit[cursor++]);
+ let selected=null;
+ const consider=()=>{const policy=root.SchoolFeePolicy250.policy(state,invoice.classId);
+  if(same(policy?.id||'',snapshot.policyId||'')&&Number(policy?.version||1)===Number(snapshot.policyVersion))selected=Object.fromEntries(feeTables.map(table=>[table,copy(rows(state,table))]));
+ };
+ consider();
+ // Multiple verified edits can share one millisecond. The immutable invoice's
+ // policy ID/version identifies the exact prefix, never an arbitrary payload.
+ while(cursor<audit.length&&Date.parse(audit[cursor].at)===at){apply(audit[cursor++]);consider();}
+ if(!selected)throw Error('سياسة فاتورة التسجيل لا تطابق سلسلة التدقيق المتحققة.');
+ for(const table of feeTables)setRows(image,table,selected[table]);
+}
+function validateCatalogs(b,a,u){for(const p of catalogs){const list=changed(b,a,p);if(!list.length)continue;E().requireRight(b,u,'books',list.some(r=>r.before)?'edit':'add');for(const r of list){if(!r.after)throw Error('تعريف مخزني مرتبط لا يحذف من المزامنة.');if(!String(r.after.name||r.after.fullName||'').trim())throw Error('اسم المورد أو المخزن أو الكتاب مطلوب.');if(r.before)fields(r.before,r.after,['id','createdAt'],'هوية التعريف التاريخية ثابتة');for(const key of ['price','basePrice','lastPurchasePrice','openingQuantity','openingStock','quantity'])if(r.after[key]!=null)numeric(r.after[key]);if(p==='schoolBooks'){E().validateSharedBook489(a,r.after);if(r.after.classId&&!rows(a,'classes').some(c=>same(c.id,r.after.classId))||r.after.subjectId&&!rows(a,'subjects').some(s=>same(s.id,r.after.subjectId)))throw Error('مرجع صف أو مادة الكتاب غير موجود.');if(r.before)for(const key of ['openingQuantity','openingStock','quantity','stock','balance'])if(!D().equal(r.before[key],r.after[key]))throw Error('رصيد الكتاب يتغير بمستند مخزني متحقق فقط.');}}}}
+// A validation-local read view: authoritative school/year boundaries still
+// come from E.enrolled, and the original duplicate-fee guard still runs.
+// No index survives this call or crosses the later stock mutation boundary.
+function invoiceReads484(a){
+ const scopes=new Map(),byStudent=new Map();
+ for(const row of rows(a,'invoices')){const key=String(row.studentId??''),list=byStudent.get(key)||[];list.push(row);byStudent.set(key,list);}
+ return {invoices:row=>byStudent.get(String(row.studentId??''))||[],enrolled:row=>{
+  const y=year(a,row),key=JSON.stringify([row.classId,y]);let ids=scopes.get(key);
+  if(!ids){ids=new Set(E().enrolled({...a,settings:{...a.settings,academicYearId:y}},row.classId).map(s=>String(s.id??'')));scopes.set(key,ids);}
+  return ids.has(String(row.studentId??''));
+ }};
+}
+function invoiceContract(b,a,u,row,registrationInvoices=new Set(),reads=invoiceReads484(a)){
+ if(!E().canDocument495(b,u,'invoice','add'))throw Error('ROLE_DOCUMENT_SCOPE495');
+ if(!active(row))return;open(b,a,u,row);const pupil=rows(a,'students').find(s=>same(s.id,row.studentId));if(!pupil||!reads.enrolled(row))throw Error('الفاتورة لا تخص طالبًا مسجلًا في الصف والسنة.');
+ if(!Array.isArray(row.items)||!row.items.length)throw Error('الفاتورة بلا بنود.');E().assertSharedStock489(a,row.items);let gross=0;const seen=new Set();
+ for(const item of row.items){const qty=E().quantity(item.quantity),price=numeric(item.unitPrice);gross=F().round(gross+qty*price);if(item.type==='book'){if(!rows(a,'schoolBooks').some(x=>same(x.id,item.bookId)&&E().bookMatchesClass489(a,x,row.classId))||!rows(a,'schoolWarehouses').some(x=>same(x.id,item.warehouseId)))throw Error('بند الكتاب لا يطابق الكتاب والصف والمخزن.');}else if(item.type==='fee'){
+   const key=E().feeCategory(item);if(seen.has(key))throw Error('بند رسوم مكرر.');seen.add(key);
+   if(!item.feePlanId&&item.isTransport===true){const expected=E().normalizeTransportItem({...a,settings:{...a.settings,academicYearId:year(a,row)}},item,row.studentId,row.term);fields(expected,item,['busId','routeId','driverId','term','quantity'],'اشتراك النقل لا يطابق الحافلة والمسار');continue;}
+   if(registrationInvoices.has(String(row.id)))continue;
+   const definition=[...rows(a,'feePlans'),...rows(a,'feeRangePlans')].find(x=>same(x.id,item.feePlanId));if(!definition||!active(definition))throw Error('تعريف رسم الفاتورة غير موجود.');
+   fields({feeDefinitionVersion:definition.configurationVersion||1,revenueAccountId:definition.revenueAccountId,collectionAccountId:definition.collectionAccountId||'',minimumPayment:definition.minimumPayment||0},item,['feeDefinitionVersion','revenueAccountId','collectionAccountId','minimumPayment'],'لقطة تعريف الرسم لا تطابق المصدر');
+   for(const field of ['feeType','serviceCode','dueDate','feeYearId','feeSchoolType'])if(!String(item[field]||'').trim())throw Error('لقطة إعداد الرسوم غير مكتملة.');
+   if(item.feeYearId&&!same(item.feeYearId,year(a,row)))throw Error('بند الرسوم يخص سنة أخرى.');
+  }else throw Error('نوع بند الفاتورة غير صالح.');
+ }
+ const discount=numeric(row.discount??0);if(discount>gross||Math.abs(F().round(gross-discount)-numeric(row.total))>.001)throw Error('إجمالي الفاتورة لا يطابق بنودها وخصمها.');
+ E().assertUniqueFeeItems({...a,invoices:reads.invoices(row)},row,row.items,row.id);F().assertInvoiceAccounts(a,row);if(row.items.some(i=>i.type==='fee')&&!row.feeSettingsSnapshotAt)throw Error('تاريخ تثبيت إعدادات الرسوم مفقود.');
+}
+function groupLines(lines){const result={};for(const l of lines){const debit=numeric(l.debit??0),credit=numeric(l.credit??0);if(debit===0&&credit===0)continue;if(debit&&credit)throw Error('سطر قيد يجمع مدينًا ودائنًا.');const key=['accountId','studentId','supplierId','staffId','financialAccountId','costCenterId','originalCurrency326'].map(k=>String(l[k]||'')).join('|');const sum=result[key]??=[0,0];sum[0]=F().round(sum[0]+debit);sum[1]=F().round(sum[1]+credit);}return result;}
+// Used only while F.post appends journals to its private replay image, or
+// after replay has finished. Management/legacy mutation routes keep full reads.
+function journalRead484(d){
+ let entryArray=null,lineArray=null,entryCount=0,lineCount=0,bySource=new Map(),byJournal=new Map();
+ function update(){
+  const entries=rows(d,'v12.journalEntries'),lines=rows(d,'v12.journalLines');
+  if(entries!==entryArray||entries.length<entryCount){entryArray=entries;entryCount=0;bySource=new Map();}
+  if(lines!==lineArray||lines.length<lineCount){lineArray=lines;lineCount=0;byJournal=new Map();}
+  while(entryCount<entries.length){const row=entries[entryCount++];let ids=bySource.get(row.sourceType);if(!ids){ids=new Map();bySource.set(row.sourceType,ids);}const key=String(row.sourceId??''),list=ids.get(key)||[];list.push(row);ids.set(key,list);}
+  while(lineCount<lines.length){const row=lines[lineCount++],key=String(row.journalId??''),list=byJournal.get(key)||[];list.push(row);byJournal.set(key,list);}
+ }
+ return {entries(type,id){update();return bySource.get(type)?.get(String(id??''))||[];},lines(id){update();return byJournal.get(String(id??''))||[];}};
+}
+function assertJournal(actual,expected,sourceType,sourceId,reads){
+ const wanted=reads?reads.expected.entries(sourceType,sourceId):rows(expected,'v12.journalEntries').filter(j=>j.sourceType===sourceType&&same(j.sourceId,sourceId)),found=reads?reads.actual.entries(sourceType,sourceId):rows(actual,'v12.journalEntries').filter(j=>j.sourceType===sourceType&&same(j.sourceId,sourceId));
+ if(wanted.length!==1||found.length!==1)throw Error('قيد المصدر مفقود أو مكرر.');const x=wanted[0],y=found[0],transferTotal445=sourceType==='financialTransfer292'&&!Object.hasOwn(x,'total')&&!Object.hasOwn(y,'total');if(y.status!=='posted'||year(actual,y)!==year(expected,x)||date(y.date)!==date(x.date)||!transferTotal445&&Math.abs(numeric(y.total)-numeric(x.total))>.001)throw Error('القيد لا يطابق مصدره وتاريخه وسنته.');
+ if(!D().equal(groupLines(reads?reads.actual.lines(y.id):rows(actual,'v12.journalLines').filter(l=>same(l.journalId,y.id))),groupLines(reads?reads.expected.lines(x.id):rows(expected,'v12.journalLines').filter(l=>same(l.journalId,x.id)))))throw Object.assign(Error('سطور القيد لا تطابق المستند والنقد والذمة وفرق الصرف.'),{contractSource:sourceType});
+}
+function legacyInvoiceContract(a,d,u,row,reads){
+ const legacy=(reads?reads.entries('invoice',row.id):rows(a,'v12.journalEntries')).find(j=>j.sourceType==='invoice'&&same(j.sourceId,row.id)&&j.yearId==null&&/^JV-\d{7}$/.test(String(j.number||'')));
+ if(!legacy)return;
+ // index.html's existing postJournal/reconcileAccounting route predates the
+ // per-item revenue core. Validate its exact two-line contract, never an
+ // arbitrary balanced alternative or an unvalued foreign-currency journal.
+ if((row.currency||d.settings.legacyCurrency||d.settings.baseCurrency)!==(d.settings.baseCurrency||'YER')||!same(legacy.createdBy,u.id)||legacy.description!=='إثبات فاتورة '+(row.number||row.id)||date(legacy.date)!==date(row.date)||numeric(legacy.total)!==numeric(row.total))throw Error('قيد الفاتورة التاريخي لا يطابق مسار إنشائه.');
+ const previous=rows(d,'v12.journalEntries').find(j=>j.sourceType==='invoice'&&same(j.sourceId,row.id));
+ setRows(d,'v12.journalEntries',rows(d,'v12.journalEntries').filter(j=>j!==previous));setRows(d,'v12.journalLines',rows(d,'v12.journalLines').filter(l=>!same(l.journalId,previous?.id)));
+ d.v12.journalEntries.push(copy(legacy));const income=/كتاب|book/i.test(String(row.type||row.description||''))?'4102-BOOKS':'4101-FEES';
+ d.v12.journalLines.push({journalId:legacy.id,accountId:'1103-AR',debit:Number(row.total),credit:0,studentId:row.studentId},{journalId:legacy.id,accountId:income,debit:0,credit:Number(row.total),studentId:row.studentId});assertJournal(a,d,'invoice',row.id);
+}
+const voucherFields=['id','number','type','amount','baseAmount','accountAmount','currency','receivedCurrency','receivedAmount','exchangeRate','invoiceExchangeRate','accountCurrency','accountExchangeRate','date','accountId','financialAccountId','costCenterId','paymentMethod','paymentMethodCode','method','partyType','partyId','studentId','staffId','supplierId','invoiceId','purchaseId','category','receiptKind','expenseKind','expensePeriod','description','reference','yearId','status','createdBy','settlementVersion326','settledBaseAmount326','realizedFx326','allocations','allocationPolicy','allocationKey','journalSourceType','journalSourceId'];
+function partnerReplayYear431(d,a,row,journal){
+ const scope=year(a,row),stored=journal?.yearId;
+ // Historical school years may have numeric IDs. Preserve the original
+ // journal's representation only after the unchanged source/year guard agrees;
+ // coercing the replay setting to a string rejected otherwise identical money.
+ if(stored!=null){if(!['string','number'].includes(typeof stored)||!same(stored,scope))throw Error('سنة قيد الشريك لا تطابق مصدر العملية.');d.settings.academicYearId=stored;}
+ else d.settings.academicYearId=same(a.settings?.academicYearId,scope)?a.settings.academicYearId:rows(a,'years').find(r=>same(r.id,scope))?.id||scope;
+}
+function validatePartnerMoney392(b,a,u,d){
+ const L=root.SchoolLedger250,l=L.init(d),times=['createdAt','updatedAt','reversedAt','deletedAt'];
+ const compare=(expected,value)=>{
+  const journalKey=value.status==='reversed'?'reversalJournalId':'journalId',expectedJournal=rows(d,'v12.journalEntries').find(j=>same(j.id,expected[journalKey])),actualJournal=rows(a,'v12.journalEntries').find(j=>same(j.id,value[journalKey]));
+  if(!expectedJournal||!actualJournal)throw Error('سجل الشريك يحتاج قيده الأصلي المتحقق.');
+  fields(expectedJournal,actualJournal,[...new Set([...Object.keys(expectedJournal),...Object.keys(actualJournal)])].filter(k=>!['id',...times].includes(k)),'قيد الشريك لا يطابق العملية');
+  const clean=lines=>lines.map(line=>Object.fromEntries(Object.entries(line).filter(([key])=>!['id','journalId'].includes(key)))).sort((x,y)=>x.line-y.line);
+  if(!D().equal(clean(rows(d,'v12.journalLines').filter(x=>same(x.journalId,expectedJournal.id))),clean(rows(a,'v12.journalLines').filter(x=>same(x.journalId,actualJournal.id)))))throw Error('سطور الشريك لا تطابق رأس المال أو أنصبة الأرباح.');
+  for(const key of times)if(value[key]!=null&&!Number.isFinite(Date.parse(value[key])))throw Error('تاريخ تدقيق الشريك غير صالح.');
+  fields(expected,value,[...new Set([...Object.keys(expected),...Object.keys(value)])].filter(k=>![journalKey,...times].includes(k)),'سجل الشريك لا يطابق مصدره');
+ };
+ for(const table of ['contributions','distributions']){
+  const deltas=changed(b,a,'v12.ledger250.'+table),seen=new Set();
+  for(const row of rows(a,'v12.ledger250.'+table)){if(!row?.id||seen.has(String(row.id)))throw Error('معرف عملية الشريك مفقود أو مكرر.');seen.add(String(row.id));}
+  for(const r of deltas.filter(r=>r.before)){
+   const value=r.after;if(!value)throw Error('عملية الشريك التاريخية لا تحذف.');
+   let expected;
+   if(r.before.status==='posted'&&value.status==='reversed'){
+    const journal=rows(a,'v12.journalEntries').find(j=>same(j.id,value.reversalJournalId));if(!journal)throw Error('قيد عكس الشريك مفقود.');open(b,a,u,journal);partnerReplayYear431(d,a,journal,journal);
+    expected=table==='contributions'?L.reverseContribution(d,u,value.id,journal.date,value.reversalReason):L.reverseDistribution(d,u,value.id,journal.date,value.reversalReason);
+    // Preserve the exact original reversal number; it contains a clock suffix.
+    rows(d,'v12.journalEntries').find(j=>same(j.id,expected.reversalJournalId)).number=journal.number;
+    if(table==='contributions'&&value.correctedByContributionId){const correction=rows(a,'v12.ledger250.contributions').find(c=>same(c.id,value.correctedByContributionId)&&same(c.correctsContributionId,value.id));if(!correction||rows(b,'v12.ledger250.contributions').some(c=>same(c.id,correction.id)))throw Error('تصحيح المساهمة بلا أصل جديد مرتبط.');expected.correctedByContributionId=correction.id;}
+    compare(expected,value);
+   }else if(table==='contributions'&&r.before.status==='reversed'&&value.hidden===true){expected=L.archiveContribution(d,u,value.id);fields(expected,value,[...new Set([...Object.keys(expected),...Object.keys(value)])].filter(k=>!times.includes(k)),'إخفاء المساهمة لا يطابق أصلها');}
+   else throw Error('عملية الشريك ثابتة؛ استخدم العكس أو التصحيح الموثق.');
+  }
+  for(const r of deltas.filter(r=>!r.before)){
+   const value=r.after,originalJournal=value&&rows(a,'v12.journalEntries').find(j=>same(j.id,value.journalId)),legacyDistribution=table==='distributions'&&value&&value.createdBy==null&&value.createdAt==null&&value.yearId==null&&originalJournal?.sourceType==='manualJournal'&&same(originalJournal.sourceId,originalJournal.id)&&same(originalJournal.createdBy,u.id);if(!value||value.status!=='posted'||!same(value.createdBy,u.id)&&!legacyDistribution)throw Error('عملية الشريك أو منفذها غير صالح.');open(b,a,u,value);partnerReplayYear431(d,a,value,originalJournal);
+   let expected;
+   if(table==='contributions'){
+    expected=L.contribute(d,u,{partnerId:value.partnerId,financialAccountId:value.financialAccountId,amount:value.originalAmountCents/100,currency:value.currency,exchangeRate:value.exchangeRate,date:value.date,reference:value.reference});
+    const journal=rows(d,'v12.journalEntries').find(j=>same(j.id,expected.journalId));expected.id=value.id;journal.sourceId=value.id;journal.number='CAP-'+value.id;
+    if(value.correctsContributionId){const prior=l.contributions.find(c=>same(c.id,value.correctsContributionId)&&c.status==='reversed'&&same(c.correctedByContributionId,value.id));if(!prior)throw Error('المساهمة المصححة بلا عكس مرتبط متحقق.');expected.correctsContributionId=prior.id;}
+   }else{expected=L.distribute(d,u,{id:value.id,periodId:value.periodId,date:value.date,amount:value.totalCents/100});if(legacyDistribution){for(const key of ['yearId','createdAt','createdBy'])delete expected[key];const journal=rows(d,'v12.journalEntries').find(j=>same(j.id,expected.journalId));journal.sourceType='manualJournal';journal.sourceId=originalJournal.id;}}
+   compare(expected,value);
+  }
+ }
+}
+function validatePeriods401(b,a,u,d){
+ const old=rows(b,'v12.ledger250.periods'),next=a.v12?.ledger250?.periods;if(D().equal(old,next))return;
+ if(!Array.isArray(next)||next.some((r,i)=>!r?.id||next.findIndex(x=>same(x?.id,r.id))!==i))throw Error('معرف الفترة المالية مفقود أو مكرر.');
+ const deltas=changed(b,a,'v12.ledger250.periods');if(deltas.length!==1)throw Error('اعتمد إقفال أو إعادة فتح فترة واحدة في العملية.');
+ for(const key of ['version','analytics','partners','contributions','distributions','adminSupplies'])if(!D().equal(b.v12?.ledger250?.[key],a.v12?.ledger250?.[key]))throw Error('الفترة المالية لا تعدل بيانات الشركاء أو مساهماتهم معها.');
+ const change=deltas[0],value=change.after;if(!value)throw Error('الفترة المالية التاريخية لا تحذف.');
+ const replay=copy(b);root.SchoolLedger250.init(replay);let expected,clock;
+ if(!change.before){
+  if(value.kind!=='monthly'||value.status!=='closed'||!root.SchoolCloseReadiness268?.assertReady)throw Error('إقفال السنة يتم عبر دورة السنوات المعتمدة.');
+  expected=root.SchoolLedger250.closePeriod(replay,u,{kind:'monthly',from:value.from,to:value.to,reason:value.reason});expected.id=value.id;clock='closedAt';
+ }else{
+  if(change.before.status!=='closed'||value.status!=='open')throw Error('تغيير الفترة يحتاج إعادة فتح موثقة.');
+  expected=root.SchoolLedger250.reopenPeriod(replay,u,value.id,value.reopenReason);clock='reopenedAt';
+ }
+ if(typeof value[clock]!=='string'||!Number.isFinite(Date.parse(value[clock])))throw Error('توقيت اعتماد الفترة غير صالح.');
+ fields(expected,value,[...new Set([...Object.keys(expected),...Object.keys(value)])].filter(k=>![clock,'reopenJournalId'].includes(k)),'الفترة لا تطابق عملية الإقفال أو إعادة الفتح');
+ if(expected.reopenJournalId){
+  const j=rows(replay,'v12.journalEntries').find(x=>same(x.id,expected.reopenJournalId)),actual=rows(a,'v12.journalEntries').find(x=>same(x.id,value.reopenJournalId));
+  if(!j||!actual||rows(b,'v12.journalEntries').some(x=>same(x.id,actual.id))||typeof actual.number!=='string'||!actual.number.startsWith('REOPEN-')||rows(b,'v12.journalEntries').some(x=>x.number===actual.number&&same(x.yearId,actual.yearId)))throw Error('قيد إعادة الفتح مفقود أو مكرر.');
+  fields(j,actual,[...new Set([...Object.keys(j),...Object.keys(actual)])].filter(k=>!['id','number','createdAt','updatedAt'].includes(k)),'قيد إعادة الفتح لا يطابق قيد الإقفال');
+  for(const k of ['createdAt','updatedAt'])if(!Number.isFinite(Date.parse(actual[k])))throw Error('توقيت قيد إعادة الفتح غير صالح.');
+  const clean=list=>list.map(line=>Object.fromEntries(Object.entries(line).filter(([k])=>!['id','journalId'].includes(k)))).sort((x,y)=>x.line-y.line);
+  const lines=rows(replay,'v12.journalLines').filter(x=>same(x.journalId,j.id)),actualLines=rows(a,'v12.journalLines').filter(x=>same(x.journalId,actual.id));
+  if(!D().equal(clean(lines),clean(actualLines)))throw Error('قيد إعادة الفتح يجب أن يعكس قيد الإقفال كاملاً.');
+  d.v12.journalEntries.unshift(copy(actual));d.v12.journalLines.push(...copy(actualLines));
+ }else if(value.reopenJournalId!=null&&value.reopenJournalId!=='')throw Error('الفترة الشهرية لا تضيف قيد إعادة فتح مصطنعاً.');
+ d.v12.ledger250.periods=copy(next);
+}
+function validateLedger347(b,a,u,replay){
+ const old=b.v12?.ledger250,next=a.v12?.ledger250;if(D().equal(old,next))return replay;
+ root.SchoolLedger250.admin(u);if(u.branchId&&u.isFullAdmin!==true)throw Error('إدارة الشركاء والتحليلات والتوريد متاحة لمدير النظام العام فقط.');
+ const d=replay||privateImage(b,a),l=root.SchoolLedger250.init(d),allowed=new Set(['version','periods','analytics','partners','contributions','distributions','adminSupplies']);
+ if(!next||typeof next!=='object'||Array.isArray(next))throw Error('دفتر الإدارة المالية لا يحذف أو يستبدل بسجل غير صالح.');
+ for(const table of ['partners','analytics','adminSupplies']){const ids=new Set();if(!Array.isArray(next[table]))throw Error('قائمة دفتر الإدارة غير صالحة.');for(const r of next[table]){if(!r||!['string','number'].includes(typeof r.id)||!String(r.id)||String(r.id).length>200||ids.has(String(r.id)))throw Error('معرف سجل دفتر الإدارة مفقود أو مكرر.');ids.add(String(r.id));}}
+ for(const k of new Set([...Object.keys(l),...Object.keys(next)]))if(!allowed.has(k)&&!D().equal(l[k],next[k]))throw Error('حقل دفتر الإدارة يحتاج حارسه المعتمد.');
+ if(!D().equal(l.version,next.version))throw Error('إصدار دفتر الإدارة غير مطابق.');
+ validatePeriods401(b,a,u,d);
+ for(const table of ['partners','analytics']){
+  if(!Array.isArray(next[table]))throw Error('تعريف الشركاء والتحليلات يحتاج قائمة سجلات صالحة.');
+  for(const r of changed({v12:{ledger250:old}},a,'v12.ledger250.'+table)){
+   if(!r.after)throw Error('التعريف المرتبط لا يحذف من دفتر الإدارة.');const value=r.after,prior=r.before;
+   const schema=table==='partners'?['id','name','phone','active','updatedAt','updatedBy']:['id','accountId','code','name','active'];
+   for(const k of new Set([...Object.keys(prior||{}),...Object.keys(value)]))if(!schema.includes(k)&&!D().equal(prior?.[k],value[k]))throw Error('حقل تعريف الشريك أو التحليلي غير معتمد.');
+   if(typeof value.name!=='string'||!value.name.trim()||value.name.length>200||typeof value.active!=='boolean'||value.updatedBy!=null&&!same(value.updatedBy,u.id)||value.updatedAt!=null&&!Number.isFinite(Date.parse(value.updatedAt)))throw Error('بيانات تعريف الشريك أو التحليلي غير صالحة.');
+   if(table==='partners'&&(typeof value.phone!=='string'||value.phone.length>40)||table==='analytics'&&(typeof value.code!=='string'||!value.code.trim()||value.code.length>100))throw Error('بيانات الاتصال أو الرمز التحليلي غير صالح.');
+   const expected=table==='partners'?root.SchoolLedger250.partnerSave(d,u,value):root.SchoolLedger250.analyticSave(d,u,value);expected.id=value.id;
+   fields(expected,value,[...new Set([...Object.keys(expected),...Object.keys(value)])].filter(k=>!['updatedAt','updatedBy'].includes(k)),'تعريف دفتر الإدارة لا يطابق مصدره');
+  }
+ }
+ validatePartnerMoney392(b,a,u,d);
+ if(!Array.isArray(next.adminSupplies))throw Error('سندات توريد الإدارة تحتاج قائمة صالحة.');
+ for(const r of changed({v12:{ledger250:old}},a,'v12.ledger250.adminSupplies')){
+  if(r.before){
+   const value=r.after,journal=value&&rows(a,'v12.journalEntries').find(j=>same(j.id,value.reversalJournalId));
+   if(r.before.status!=='posted'||value?.status!=='reversed'||!journal||!Number.isFinite(Date.parse(value.reversedAt)))throw Error('سند توريد الإدارة الأصلي ثابت؛ التصحيح يحتاج حارس العكس الكامل.');
+   open(b,a,u,journal);partnerReplayYear431(d,a,journal,journal);
+   const expected=root.SchoolLedger250.reverseAdminSupply(d,u,value.id,journal.date,value.reversalReason),entry=rows(d,'v12.journalEntries').find(j=>same(j.id,expected.reversalJournalId));entry.number=journal.number;
+   fields(expected,value,[...new Set([...Object.keys(expected),...Object.keys(value)])].filter(k=>!['reversalJournalId','reversedAt'].includes(k)),'عكس توريد الإدارة لا يطابق أصله');
+   for(const key of ['createdAt','updatedAt'])if(!Number.isFinite(Date.parse(journal[key]))||Math.abs(Date.parse(journal[key])-Date.parse(value.reversedAt))>1000)throw Error('توقيت قيد عكس التوريد لا يطابق قراره.');
+   fields(entry,journal,[...new Set([...Object.keys(entry),...Object.keys(journal)])].filter(k=>!['id','createdAt','updatedAt'].includes(k)),'قيد عكس التوريد لا يطابق أصله');
+   assertJournal(a,d,entry.sourceType,entry.sourceId);continue;
+  }
+  const value=r.after;if(!value||value.status!=='posted'||!same(value.createdBy,u.id)||!Number.isFinite(Date.parse(value.createdAt))||typeof value.number!=='string'||!value.number.trim()||value.number.length>100||!Number.isSafeInteger(value.originalAmountCents)||value.originalAmountCents<=0||!Number.isSafeInteger(value.amountCents)||value.amountCents<=0)throw Error('سند توريد الإدارة أو منفذه غير صالح.');
+  const allowedFields=['id','number','date','financialAccountId','amountCents','originalAmountCents','currency','exchangeRate','baseCurrency','reference','description','journalId','status','createdAt','createdBy','createdByName'];if(Object.keys(value).some(k=>!allowedFields.includes(k)))throw Error('حقل سند توريد الإدارة غير معتمد.');
+  if(l.adminSupplies.some(s=>s.number===value.number&&year(d,s)===year(a,value)))throw Error('رقم سند توريد الإدارة مكرر.');open(b,a,u,value);
+  const number=root.SchoolV60Core.nextNumber;let expected;
+  try{root.SchoolV60Core.nextNumber=(db,type)=>type==='supply'?value.number:number(db,type);expected=root.SchoolLedger250.supplyAdmin(d,u,{...copy(value),amount:value.originalAmountCents/100});}finally{root.SchoolV60Core.nextNumber=number;}
+  const generatedId=expected.id,journal=rows(d,'v12.journalEntries').find(j=>same(j.id,expected.journalId));
+  expected.id=value.id;journal.sourceId=value.id;journal.number='HQJ-'+value.id;
+  fields(expected,value,allowedFields.filter(k=>!['journalId','createdAt'].includes(k)),'توريد الإدارة لا يطابق الصندوق والعملة والمصدر');
+  const actual=rows(a,'v12.journalEntries').filter(j=>j.sourceType==='upperAdministrationSupply250'&&same(j.sourceId,value.id));
+  if(actual.length!==1||!same(actual[0].id,value.journalId))throw Error('قيد التوريد لا يرتبط بسنده.');
+  fields(journal,actual[0],['number','date','description','reference','sourceType','sourceId','status','total','yearId','createdBy','createdByName'],'قيد توريد الإدارة لا يطابق المصدر');
+  assertJournal(a,d,'upperAdministrationSupply250',value.id);
+  const expectedLines=rows(d,'v12.journalLines').filter(t=>same(t.journalId,journal.id)).sort((x,y)=>x.line-y.line),actualLines=rows(a,'v12.journalLines').filter(t=>same(t.journalId,value.journalId)).sort((x,y)=>x.line-y.line);
+  if(expectedLines.length!==actualLines.length)throw Error('عدد سطور توريد الإدارة غير مطابق.');for(let i=0;i<expectedLines.length;i++)fields(expectedLines[i],actualLines[i],['accountId','debit','credit','memo','financialAccountId','analyticAccountId','accountCurrency','accountExchangeRate','accountAmount','yearId'],'سطر توريد الإدارة لا يطابق مصدره');
+  if(generatedId===value.id&&l.adminSupplies.filter(s=>same(s.id,value.id)).length!==1)throw Error('معرف سند التوريد مكرر.');
+ }
+ return d;
+}
+function deferredPurchaseMirrors350(b,a,u,d,newVouchers){
+ for(const change of changed(b,a,'bookPurchases').filter(r=>r.before&&r.after)){
+  const value=change.after,prior=change.before,id=value.id;
+  if(newVouchers.some(v=>same(v.purchaseId,id))||['paid','paidCash','paidBank','credit','paymentStatus'].every(k=>D().equal(prior[k],value[k])))continue;
+  const origins=rows(b,'financialVouchers').filter(v=>active(v)&&v.status==='posted'&&v.type==='payment'&&same(v.purchaseId,id)).sort((l,r)=>String(l.createdAt).localeCompare(String(r.createdAt))||String(l.id).localeCompare(String(r.id)));
+  if(!origins.length||Number(value.paid)<Number(prior.paid)||Number(value.paidCash)<Number(prior.paidCash||0)||Number(value.paidBank)<Number(prior.paidBank||0))throw Error('تصحيح رصيد الشراء يحتاج سندات صرف أصلية مكتملة؛ لا يخفض الرصيد يدويًا.');
+  const replay=privateImage(b,a),ids=new Set(origins.map(v=>String(v.id))),sources=new Set(origins.map(v=>v.journalSourceType+'|'+v.journalSourceId));
+  replay.financialVouchers=replay.financialVouchers.filter(v=>!ids.has(String(v.id)));
+  replay.expenses=replay.expenses.filter(e=>!ids.has(String(e.voucherId)));
+  const journals=new Set(replay.v12.journalEntries.filter(j=>sources.has(j.sourceType+'|'+j.sourceId)).map(j=>String(j.id)));
+  replay.v12.journalEntries=replay.v12.journalEntries.filter(j=>!journals.has(String(j.id)));replay.v12.journalLines=replay.v12.journalLines.filter(l=>!journals.has(String(l.journalId)));
+  const purchase=map(replay,'bookPurchases').get(String(id));Object.assign(purchase,{paid:0,paidCash:0,paidBank:0,credit:Number(purchase.total),paymentStatus:'credit'});
+  for(const origin of origins){
+   const creator=rows(b,'users').find(v=>same(v.id,origin.createdBy));
+   if(!creator||!same(year(b,origin),year(b,prior))||prior.supplierId&&!same(origin.supplierId,prior.supplierId)||origin.allocations?.length||origin.journalSourceType!=='expense'||!same(origin.journalSourceId,'E-'+origin.id))throw Error('مصدر رصيد الشراء أو سنة السند غير مطابق.');
+   replay.settings.academicYearId=year(b,prior);const expected=F().post(replay,creator,{...copy(origin),amount:origin.receivedAmount??origin.amount,currency:origin.receivedCurrency||origin.currency});
+   fields(expected,origin,voucherFields,'سند تصحيح رصيد الشراء لا يطابق أصله');assertJournal(b,replay,expected.journalSourceType,expected.journalSourceId);
+   const mirrors=rows(b,'expenses').filter(e=>same(e.voucherId,origin.id));if(mirrors.length!==1)throw Error('سند رصيد الشراء يحتاج مرآة صرف أصلية واحدة.');
+   fields(map(replay,'expenses').get('E-'+origin.id),mirrors[0],voucherFields.filter(k=>!['journalSourceType','journalSourceId'].includes(k)).concat('id','voucherId'),'مرآة صرف رصيد الشراء غير مطابقة');
+  }
+  fields(purchase,value,['paid','paidCash','paidBank','credit','paymentStatus'],'رصيد الشراء لا يطابق جميع سنداته الأصلية');
+  Object.assign(map(d,'bookPurchases').get(String(id)),{paid:purchase.paid,paidCash:purchase.paidCash,paidBank:purchase.paidBank,credit:purchase.credit,paymentStatus:purchase.paymentStatus});
+ }
+}
+function deferredInvoiceMirrors426(b,a,u,d,newVouchers){
+ for(const change of changed(b,a,'invoices').filter(r=>r.before&&r.after)){
+  const value=change.after,prior=change.before,id=value.id;
+  if(newVouchers.some(v=>same(v.invoiceId,id)||Array.isArray(v.allocations)&&v.allocations.some(allocation=>allocation?.targetType==='invoice'&&same(allocation.targetId,id)))||['paid','paidCash','paidBank','remaining','paymentStatus'].every(k=>D().equal(prior[k],value[k])))continue;
+  const origins=rows(b,'financialVouchers').filter(v=>active(v)&&v.status==='posted'&&v.type==='receipt'&&same(v.invoiceId,id)).sort((l,r)=>String(l.createdAt).localeCompare(String(r.createdAt))||String(l.id).localeCompare(String(r.id)));
+  if(!origins.length||Number(prior.creditApplied||0)!==0||Number(value.paid)<Number(prior.paid||0)||Number(value.paidCash)<Number(prior.paidCash||0)||Number(value.paidBank)<Number(prior.paidBank||0))throw Error('تصحيح رصيد الفاتورة يحتاج سندات قبض أصلية مكتملة؛ لا يخفض الرصيد يدويًا.');
+  const ids=new Set(origins.map(v=>String(v.id))),sources=new Set(origins.map(v=>v.journalSourceType+'|'+v.journalSourceId));
+  if(rows(b,'payments').some(p=>active(p)&&same(p.invoiceId,id)&&!origins.some(v=>F().linked(v,p))))throw Error('رصيد الفاتورة يتضمن حركة قديمة تحتاج تحقق مصدرها قبل التصحيح.');
+  const replay=privateImage(b,a);replay.financialVouchers=replay.financialVouchers.filter(v=>!ids.has(String(v.id)));replay.payments=replay.payments.filter(p=>!ids.has(String(p.voucherId)));
+  const journals=new Set(replay.v12.journalEntries.filter(j=>sources.has(j.sourceType+'|'+j.sourceId)).map(j=>String(j.id)));
+  replay.v12.journalEntries=replay.v12.journalEntries.filter(j=>!journals.has(String(j.id)));replay.v12.journalLines=replay.v12.journalLines.filter(l=>!journals.has(String(l.journalId)));
+  const invoice=map(replay,'invoices').get(String(id));Object.assign(invoice,{paid:0,paidCash:0,paidBank:0,remaining:Number(invoice.total),paymentStatus:'credit'});
+  for(const origin of origins){
+   const creator=rows(b,'users').find(v=>same(v.id,origin.createdBy));
+   if(!creator||!same(year(b,origin),year(b,prior))||!same(origin.studentId,prior.studentId)||origin.allocations?.length||origin.journalSourceType!=='payment'||!same(origin.journalSourceId,'P-'+origin.id))throw Error('مصدر رصيد الفاتورة أو سنة سند القبض غير مطابق.');
+   replay.settings.academicYearId=year(b,prior);const expected=F().post(replay,creator,{...copy(origin),amount:origin.receivedAmount??origin.amount,currency:origin.receivedCurrency||origin.currency});
+   fields(expected,origin,voucherFields,'سند تصحيح رصيد الفاتورة لا يطابق أصله');assertJournal(b,replay,expected.journalSourceType,expected.journalSourceId);
+   const mirrors=rows(b,'payments').filter(p=>same(p.voucherId,origin.id));if(mirrors.length!==1)throw Error('سند رصيد الفاتورة يحتاج مرآة قبض أصلية واحدة.');
+   fields(map(replay,'payments').get('P-'+origin.id),mirrors[0],voucherFields.filter(k=>!['journalSourceType','journalSourceId'].includes(k)).concat('id','voucherId'),'مرآة قبض رصيد الفاتورة غير مطابقة');
+  }
+  fields(invoice,value,['paid','paidCash','paidBank','remaining','paymentStatus'],'رصيد الفاتورة لا يطابق جميع سنداتها الأصلية');
+  Object.assign(map(d,'invoices').get(String(id)),{paid:invoice.paid,paidCash:invoice.paidCash,paidBank:invoice.paidBank,remaining:invoice.remaining,paymentStatus:invoice.paymentStatus});
+ }
+}
+// One exact traversal proves all three historical rows equal. Unlike two
+// separate equality walks, it does not allocate four key arrays per object.
+function equalThree432(a,b,c){
+ if(a===b&&a===c)return true;
+ if(!a||!b||!c||typeof a!=='object'||typeof b!=='object'||typeof c!=='object')return D().equal(a,b)&&D().equal(a,c);
+ const array=Array.isArray(a);if(array!==Array.isArray(b)||array!==Array.isArray(c))return false;
+ if(array){if(a.length!==b.length||a.length!==c.length)return false;for(let i=0;i<a.length;i++)if(!equalThree432(a[i],b[i],c[i]))return false;return true;}
+ let left=0,middle=0,right=0;for(const key in a)if(Object.hasOwn(a,key)){left++;if(!Object.hasOwn(b,key)||!Object.hasOwn(c,key)||!equalThree432(a[key],b[key],c[key]))return false;}
+ for(const key in b)if(Object.hasOwn(b,key))middle++;for(const key in c)if(Object.hasOwn(c,key))right++;return left===middle&&left===right;
+}
+// Reconstruct complete correction chains, including a replacement corrected
+// again before the same offline batch is uploaded. Every edge is new and
+// unique; the unchanged final comparison still proves every monetary row.
+function correctionRecord490(row){return row&&['correctsVoucherId','correctedByVoucherId','correctsVoucherNumber','correctionReason'].some(key=>Object.hasOwn(row,key));}
+function correctionSteps490(b,a,u,cancelled){
+ const prior=map(b,'financialVouchers'),current=map(a,'financialVouchers'),added=rows(a,'financialVouchers').filter(v=>!prior.has(String(v.id))),used=new Set(),newRoots=new Set(cancelled.filter(r=>!r.before).map(r=>String(r.id))),steps=[];
+ for(const change of cancelled){let original=change.after;while(original.correctedByVoucherId){
+  const id=String(original.correctedByVoucherId),replacement=current.get(id),continues=!!replacement?.correctedByVoucherId;
+  if(!replacement||prior.has(id)||used.has(id)||!same(replacement.correctsVoucherId,original.id)||!same(replacement.correctsVoucherNumber,original.number)||!same(replacement.createdBy,u.id))throw Error('سلسلة التصحيح تحتاج بديلًا جديدًا واحدًا مرتبطًا بأصله ومنفذه.');
+  if(original.status!=='cancelled'||original.cancelled!==true||!same(original.cancelledBy,u.id)||typeof original.correctionReason!=='string'||(continues?active(replacement)||replacement.status!=='cancelled':!active(replacement)||replacement.status!=='posted'||replacement.correctionReason!==original.correctionReason))throw Error('حالة طرفي التصحيح أو سبب آخر بديل غير متطابق.');
+  used.add(id);steps.push({original,replacement,order:steps.length});original=replacement;
+ }}
+ for(const row of added)if(correctionRecord490(row)&&!used.has(String(row.id))&&!newRoots.has(String(row.id)))throw Error('طرف تصحيح غير مرتبط بسلسلة أصلية كاملة.');
+ return steps;
+}
+function reversal431(x){
+ const {before:b,after:a,actor:u,changes}=x,returns=['purchaseReturns','studentInvoiceReturns'],cancelled=changed(b,a,'financialVouchers').filter(r=>r.before&&active(r.before)&&r.after&&!active(r.after)),newReturns=returns.flatMap(table=>changed(b,a,table).filter(r=>!r.before).map(r=>({table,value:r.after}))),transfers=changed(b,a,'stockTransfers');
+ const newCorrections490=changed(b,a,'financialVouchers').filter(r=>!r.before&&correctionRecord490(r.after));
+ if(!cancelled.length&&!newReturns.length&&!transfers.length&&!newCorrections490.length)return false;
+ const transportCancellations432=changed(b,a,'transportAssignments').filter(r=>r.before&&active(r.before)&&r.after?.status==='cancelled'&&rows(a,'transportHistory292').some(h=>h.action==='cancelSubscription'&&same(h.assignmentId,r.id)&&!map(b,'transportHistory292').has(String(h.id))));
+ const tables=[...docTables,...returns,'stockTransfers','transportAssignments',...(transportCancellations432.length?['transportHistory292']:[])],extensions=['journalEntries','journalLines','operationLedger','notifications'];
+ if(!changes.every(c=>tables.includes(c.path?.[0])||c.path?.[0]==='v12'&&extensions.includes(c.path[1])||c.path?.[0]==='v6AuditLog'))throw Error('اعتمد العكس أو المردود مستقلاً عن تعديل التعريفات أو الأرصدة.');
+ const d=privateImage(b,a);for(const key of ['bookDistributions','transportAssignments','inventoryCounts292','warehousePermissions292','inventoryReservations292','inventoryMovements292','goodsReceipts292','inventoryOpeningBalances'])d[key]=copy(rows(b,key));
+ if(transportCancellations432.length)for(const key of ['transportPolicies292','transportRequests292','transportWaitlist292','transportHistory292','routeStops292','studentGuardians292'])d[key]=copy(rows(b,key));
+ d.v12.notifications=copy(rows(b,'v12.notifications'));
+ const RealDate=root.Date,clocks=new Set(),clockKeys=new Set(['createdAt','updatedAt','cancelledAt','returnedAt','reversedAt','at']),generated=new Map();
+ function at(stamp,work){if(typeof stamp!=='string'||!Number.isFinite(Date.parse(stamp)))throw Error('توقيت العكس أو المردود غير صالح.');clocks.add(Date.parse(stamp));try{root.Date=class extends RealDate{constructor(...args){super(...(args.length?args:[stamp]));}static now(){return RealDate.parse(stamp);}};return work();}finally{root.Date=RealDate;}}
+ const newRoots490=newCorrections490.filter(r=>r.after.correctedByVoucherId&&!r.after.correctsVoucherId),corrections490=correctionSteps490(b,a,u,[...cancelled,...newRoots490]),corrected490=new Set(corrections490.map(step=>String(step.original.id))),prior490=map(b,'financialVouchers'),created490=new Set();
+ const work490=[...newRoots490.map((r,i)=>({original:r.after,post490:true,order:-newRoots490.length+i})),...corrections490,...cancelled.filter(r=>!corrected490.has(String(r.id))).map((r,i)=>({original:r.after,order:corrections490.length+i}))];
+ const positions490=new Map(rows(a,'financialVouchers').map((v,i)=>[String(v.id),i])),stamp490=step=>step.original[step.post490?'createdAt':'cancelledAt'],postedId490=step=>step.post490?step.original.id:step.replacement?.id;
+ work490.sort((l,r)=>Date.parse(stamp490(l))-Date.parse(stamp490(r))||(postedId490(l)&&postedId490(r)?positions490.get(String(postedId490(r)))-positions490.get(String(postedId490(l))):l.order-r.order));
+ const input490=row=>({...copy(row),amount:row.receivedAmount??row.amount,currency:row.receivedCurrency||row.currency,allocations:row.allocations?row.allocations.map(v=>({targetType:v.targetType,targetId:v.targetId,amount:v.amount})):undefined});
+ while(work490.length){
+  // A same-clock child can sort before its parent. Only replay it once its
+  // source has actually been created by a verified earlier posting.
+  const index490=work490.findIndex(step=>step.post490||prior490.has(String(step.original.id))||created490.has(String(step.original.id)));if(index490<0)throw Error('سلسلة التصحيح دورية أو مصدرها غير متاح.');
+  const {original,replacement,post490}=work490.splice(index490,1)[0];E().requireRight(b,u,'finance','delete');open(b,a,u,prior490.get(String(original.id))||original);
+  if(post490){if(!same(original.createdBy,u.id))throw Error('منفذ أصل التصحيح الجديد غير مطابق.');d.settings.academicYearId=rows(a,'years').find(y=>same(y.id,year(a,original))).id;at(original.createdAt,()=>F().post(d,u,input490(original)));created490.add(String(original.id));}
+  else if(replacement){open(b,a,u,replacement);d.settings.academicYearId=rows(a,'years').find(y=>same(y.id,year(a,replacement))).id;
+   // Intermediate reasons are overwritten by the next canonical correction.
+   // Replay each step's original reason; compare() proves the final lineage.
+   const input={...input490(replacement),correctionReason:original.correctionReason===''?' ':original.correctionReason};
+   at(original.cancelledAt,()=>F().correct(d,u,original.id,input));created490.add(String(replacement.id));
+  }else{const audited=rows(a,'v12.operationLedger').some(row=>row.kind==='financialCancellation292'&&same(row.recordId,original.id)&&!map(b,'v12.operationLedger').has(String(row.id)));at(original.cancelledAt,()=>{if(audited)F().deleteVoucher(d,u,original.id);else F().cancel(d,u,original.id);});}
+ }
+ for(const {table,value}of newReturns){if(!value||!same(value.createdBy,u.id)||typeof value.id!=='string'||value.id.length>200||!value.id)throw Error('هوية المردود أو منفذه غير صالح.');const source=table==='purchaseReturns'?'bookPurchases':'invoices',sourceId=value[table==='purchaseReturns'?'purchaseId':'invoiceId'],original=map(b,source).get(String(sourceId));if(!original)throw Error('المردود يحتاج فاتورة أصلية قائمة.');open(b,a,u,original);d.settings.academicYearId=rows(a,'years').find(y=>same(y.id,year(a,original))).id;
+  const linked432=table==='studentInvoiceReturns'?transportCancellations432.filter(r=>same(r.before.invoiceId,sourceId)):[];if(linked432.length>1)throw Error('إلغاء النقل يحتاج اشتراكًا أصليًا واحدًا.');
+  const row=at(value.createdAt,()=>{if(!linked432.length)return table==='purchaseReturns'?E().returnPurchase(d,u,sourceId,value.reason):E().returnStudentInvoice(d,u,sourceId,value.reason);const record=linked432[0];if(!root.SchoolTransportManagement292Core||!same(record.after.refundRecordId,value.id)||Number(original.paid||0)>0)throw Error('إلغاء النقل لا يطابق مردود فاتورته غير المسددة.');const owned432=root.__nativeOwnedTransportReplay432;try{root.__nativeOwnedTransportReplay432=d;return root.SchoolTransportManagement292Core.cancelAssignment(d,u,record.id,{isOnline:true,reason:value.reason,refundAmount:record.after.refundAmount}).financial;}finally{if(owned432===undefined)delete root.__nativeOwnedTransportReplay432;else root.__nativeOwnedTransportReplay432=owned432;}}),oldId=row?.id;if(!oldId)throw Error('المردود المتحقق غير مكتمل.');generated.set(String(oldId),value.id);row.id=value.id;map(d,source).get(String(sourceId)).returnId=value.id;
+ }
+ for(const r of transfers){if(r.before||!r.after||!same(r.after.createdBy,u.id))throw Error('حركة نقل المخزون التاريخية ثابتة.');open(b,a,u,r.after);d.settings.academicYearId=rows(a,'years').find(y=>same(y.id,year(a,r.after))).id;at(r.after.updatedAt,()=>E().transfer(d,u,copy(r.after)));}
+ // Random audit identifiers are transport details. Bind each new identifier to
+ // one unique replayed business record before comparing every other field.
+ for(const p of ['v12.operationLedger','v12.notifications','transportHistory292'].filter(p=>p!=='transportHistory292'||transportCancellations432.length)){const old=map(b,p),actual=rows(a,p).filter(r=>!old.has(String(r.id))),expected=rows(d,p).filter(r=>!old.has(String(r.id)));if(actual.length!==expected.length)throw Error('تدقيق العكس أو إشعاره غير مكتمل.'+' '+p+' '+actual.length+'/'+expected.length);const seen=new Set();for(const e of expected){const matches=actual.filter(v=>!seen.has(String(v.id))&&(p==='transportHistory292'?v.action===e.action&&same(v.assignmentId,e.assignmentId):p.endsWith('operationLedger')?v.kind===e.kind&&v.action===e.action&&same(v.recordId,e.recordId):v.title===e.title&&v.message===e.message&&D().equal(v.recipients,e.recipients)));if(matches.length!==1)throw Error('تدقيق العكس أو مستلمه غير مطابق.');const v=matches[0];seen.add(String(v.id));generated.set(String(e.id),v.id);if(e.kind==='transportManagement292'&&e.operationId!==v.operationId)generated.set(String(e.operationId),v.operationId);e.id=v.id;}}
+ const aliasFields432=new Set(['id','operationId','recordId','returnId','refundRecordId','financialId']);
+ function aliases432(value,key=''){if(Array.isArray(value))return value.map(v=>aliases432(v,key));if(value&&typeof value==='object')return Object.fromEntries(Object.entries(value).map(([key,v])=>[key,aliases432(v,key)]));return aliasFields432.has(key)&&typeof value==='string'&&generated.has(value)?generated.get(value):value;}
+ function auditClocks432(normal,actual,prior){if(!normal||!actual||typeof normal!=='object'||typeof actual!=='object')return;for(const key of Object.keys(normal)){if(key==='before')continue;if(clockKeys.has(key)&&!D().equal(normal[key],actual[key])&&!D().equal(prior?.[key],normal[key])){const t=Date.parse(actual[key]),expectedClock432=Date.parse(normal[key]);if(!Number.isFinite(t)||!Number.isFinite(expectedClock432)||![...clocks].some(c=>Math.abs(c-t)<=1000)||![...clocks].some(c=>Math.abs(c-expectedClock432)<=1000))throw Error('توقيت تدقيق العكس لا يطابق مصدره.');normal[key]=actual[key];}else if(normal[key]&&typeof normal[key]==='object')auditClocks432(normal[key],actual[key],prior?.[key]);}}
+ function compare(p){const before=map(b,p),expected=rows(d,p),actual=map(a,p);if(actual.size!==rows(a,p).length||expected.length!==actual.size)throw Error('سجلات العكس أو المردود ناقصة أو مكررة: '+p);for(const e of expected){const v=actual.get(String(e.id));if(!v)throw Error('سجل العكس أو المردود غير مرتبط: '+p);const prior=before.get(String(e.id));if(prior&&equalThree432(prior,e,v))continue;const normal=transportCancellations432.length?aliases432(e):copy(e);for(const key of clockKeys)if(!D().equal(prior?.[key],e[key])&&!D().equal(e[key],v[key])){if(key==='updatedAt'&&prior&&D().equal(v[key],prior[key])){if(Object.hasOwn(v,key))normal[key]=v[key];else delete normal[key];continue;}const t=Date.parse(v[key]);if(!Number.isFinite(t)||![...clocks].some(c=>Math.abs(c-t)<=1000))throw Error('توقيت أثر العكس لا يطابق القرار: '+p+'.'+key);normal[key]=v[key];}if(transportCancellations432.length&&!prior&&(p==='v12.operationLedger'||p==='transportHistory292'))auditClocks432(normal,v,prior);if(!D().equal(normal,v))throw Error('العكس أو المردود لا يطابق مصدره الكامل: '+p);}}
+ for(const p of [...tables,...extensions.map(k=>'v12.'+k)])compare(p);
+ return true;
+}
+function* validateSteps484(x){
+ const {before:b,after:a,actor:u}=x,paths=(x.changes||[]).map(c=>(c.path||[]).filter(p=>typeof p==='string').slice(0,c.path?.[0]==='v12'?2:1).join('.'));
+ const management445=root.SchoolNativeFinancialManagement445?.relevant(x)===true;
+ const financial=management445||paths.some(p=>[...docTables,...feeTables,...catalogs,'purchaseReturns','studentInvoiceReturns','stockTransfers','v12.feeSettingsAudit292','v12.installmentPlans','v12.journalEntries','v12.journalLines','v12.ledger250'].includes(p));if(!financial)return;
+ if(reversal431(x))return;
+ yield 'financial-read';
+ const d=privateImage(b,a);validateFees(b,a,u,d,x.changes||[]);validateCatalogs(b,a,u);validateLedger347(b,a,u,d);
+ const management=management445?root.SchoolNativeFinancialManagement445.prepare(x,d,assertJournal,open):null;
+ const money=paths.some(p=>[...docTables,'v12.journalEntries','v12.journalLines'].includes(p));if(!money){management?.finish();validateInstallments(b,a,u,d);return;}
+ E().requireRight(b,u,'finance','add');
+ // Posted monetary origins and journal lines are immutable. Settlement totals
+ // are checked below against the replayed vouchers, never trusted separately.
+ for(const table of docTables)for(const r of changed(b,a,table)){if(!r.after)throw Error('العملية المالية الأصلية لا تحذف.');if(r.before){
+   if(!active(r.before)&&!D().equal(r.before,r.after))throw Error('المستند المالي الملغى يحتفظ بأصله التاريخي.');
+   if(!active(r.after))throw Error('إلغاء المستند يحتاج حارس العكس الكامل قبل النقل.');
+   const mutable=table==='invoices'?['paid','paidCash','paidBank','remaining','paymentStatus','updatedAt','updatedBy','operationId','deviceOperationId','operationRevision','stockCheckedAt','stockShortages','stockPending','fulfillmentStatus','stockNote']:table==='bookPurchases'?['paid','paidCash','paidBank','credit','paymentStatus','updatedAt','updatedBy']:['updatedAt','updatedBy','operationId','deviceOperationId','operationRevision'];
+   const prior=management?.managedTarget(table,r.id)?management.withoutMetadata(r.before):r.before,current=management?.managedTarget(table,r.id)?management.withoutMetadata(r.after):r.after;
+   fields(prior,current,[...new Set([...Object.keys(prior),...Object.keys(current)])].filter(k=>!mutable.includes(k)),'أصل العملية المالية ثابت');
+  }open(b,a,u,r.after);}
+ // A new line cannot extend an immutable existing journal merely by using a
+ // new row ID. Both legacy links must describe the same newly replayed head;
+ // otherwise the host's OR index would count one line in two journals.
+ const existingJournalIds455=new Set(rows(b,'v12.journalEntries').map(j=>String(j.id)));
+ for(const r of changed(b,a,'v12.journalLines'))if(!r.before){
+  const journalId=String(r.after?.journalId??''),entryId=String(r.after?.entryId??'');
+  if(entryId&&entryId!==journalId)throw Error('مرجع سطر القيد متعارض؛ يجب أن يشير journalId وentryId إلى القيد نفسه.');
+  if(existingJournalIds455.has(journalId))throw Error('لا يمكن إلحاق سطر بقيد موجود؛ أنشئ قيد تصحيح أو عكس بمصدره المتحقق.');
+ }
+ for(const p of ['v12.journalEntries','v12.journalLines'])for(const r of changed(b,a,p))if(r.before){if(p!=='v12.journalEntries'||!management?.managedTarget(p,r.id)||!D().equal(management.withoutMetadata(r.before),management.withoutMetadata(r.after)))throw Error('القيد الأصلي وسطره ثابتان؛ يحتاج التصحيح حارس عكس كامل.');open(b,a,u,r.after);}
+ const newInvoices=changed(b,a,'invoices').filter(r=>!r.before).map(r=>r.after),newPurchases=changed(b,a,'bookPurchases').filter(r=>!r.before).map(r=>r.after);
+ const invoiceReads=invoiceReads484(a),registrationInvoices=new Set([...(x.verifiedRegistrationInvoices392||[]),...(x.verifiedPaymentInvoices393||[])]);
+ const invoiceJournals484=journalRead484(a);
+ yield 'financial-invoices';
+ for(let offset484=0;offset484<newInvoices.length;offset484+=64){const replayDocuments484=()=>{
+ for(const row of newInvoices.slice(offset484,offset484+64)){invoiceContract(b,a,u,row,registrationInvoices,invoiceReads);const initial={...copy(row),paid:0,paidCash:0,paidBank:0,remaining:Number(row.total),paymentStatus:'credit'};d.invoices.push(initial);d.settings.academicYearId=rows(a,'years').find(y=>same(y.id,year(a,row))).id;F().postInvoiceJournal(d,u,initial,row.currency===(d.settings.baseCurrency||'YER')?1:Number(row.exchangeRate||1));legacyInvoiceContract(a,d,u,row,invoiceJournals484);}
+ };if(F().replayJournals484)F().replayJournals484(d,replayDocuments484);else replayDocuments484();
+ yield 'financial-invoices';}
+ for(let offset484=0;offset484<newPurchases.length;offset484+=64){const replayDocuments484=()=>{
+ for(const row of newPurchases.slice(offset484,offset484+64)){if(!E().canDocument495(b,u,'purchase','add'))throw Error('ROLE_DOCUMENT_SCOPE495');E().requireRight(b,u,'books','add');if(!active(row)||!rows(a,'schoolWarehouses').some(w=>same(w.id,row.warehouseId))||row.supplierId&&!rows(a,'suppliers').some(s=>same(s.id,row.supplierId)&&active(s))||!Array.isArray(row.lines)||!row.lines.length)throw Error('فاتورة الشراء تحتاج موردًا ومخزنًا وبنودًا فعالة.');let total=0;const seen=new Set();for(const l of row.lines){const qty=E().quantity(l.quantity),cost=numeric(l.unitCost),key=String(l.bookId||l.name);if(!key||seen.has(key))throw Error('بند مشتريات مفقود أو مكرر.');seen.add(key);if(l.itemType!=='other'&&!rows(a,'schoolBooks').some(book=>same(book.id,l.bookId)))throw Error('كتاب المشتريات غير موجود.');total=F().round(total+qty*cost);}if(Math.abs(total-numeric(row.total))>.001)throw Error('إجمالي الشراء لا يطابق بنوده.');const initial={...copy(row),paid:0,paidCash:0,paidBank:0,credit:total,paymentStatus:'credit'};d.bookPurchases.push(initial);d.settings.academicYearId=rows(a,'years').find(y=>same(y.id,year(a,row))).id;F().postPurchaseJournal(d,u,initial,row.currency===(d.settings.baseCurrency||'YER')?1:Number(row.exchangeRate||1),Number(row.accountingRevision||0));}
+ };if(F().replayJournals484)F().replayJournals484(d,replayDocuments484);else replayDocuments484();
+ yield 'financial-purchases';}
+ // At an equal creation timestamp, replay salary and funding before advances so an atomic offline batch observes its verified salary payment.
+ const advanceRank404=row=>row.type==='payment'&&row.staffId&&/سلف|advance/i.test([row.category,row.expenseKind].join(' '))?1:0;
+ const vouchers=changed(b,a,'financialVouchers').filter(r=>!r.before&&!management?.transferVoucher(r.id)).map(r=>r.after).sort((l,r)=>String(l.createdAt).localeCompare(String(r.createdAt))||advanceRank404(l)-advanceRank404(r)||String(l.id).localeCompare(String(r.id)));
+ deferredPurchaseMirrors350(b,a,u,d,vouchers);deferredInvoiceMirrors426(b,a,u,d,vouchers);
+ const voucherJournals484=management?null:{actual:journalRead484(a),expected:journalRead484(d)};
+ yield 'financial-vouchers';
+ for(let offset484=0;offset484<vouchers.length;offset484+=64){const replayVouchers=()=>{for(const row of vouchers.slice(offset484,offset484+64)){management?.runUntil(String(row.createdAt),true);if(!active(row)||!same(row.createdBy,u.id))throw Error('هوية منفذ السند أو حالته غير صالحة.');d.settings.academicYearId=rows(a,'years').find(y=>same(y.id,year(a,row))).id;const input={...copy(row),amount:row.receivedAmount??row.amount,currency:row.receivedCurrency||row.currency,allocations:row.allocations?row.allocations.map(v=>({targetType:v.targetType,targetId:v.targetId,amount:v.amount})):undefined};const expected=management?management.atVoucher(row.createdAt,()=>F().post(d,u,input)):F().post(d,u,input);fields(expected,row,voucherFields,'السند لا يطابق الحساب والتسوية المعتمدة');assertJournal(a,d,expected.journalSourceType,expected.journalSourceId,voucherJournals484);}};
+ if(!management&&F().replayVouchers484)F().replayVouchers484(d,replayVouchers);else replayVouchers();
+ yield 'financial-vouchers';}
+ management?.finish();
+ yield 'financial-compare';
+ const finalRows484=new Map(['payments','expenses','salaryTransactions','invoices','bookPurchases'].map(p=>[p,map(d,p)]));
+ // Check both supplied rows and effects produced by the trusted replay. A
+ // filtered offline delta must not ACK a voucher while omitting its movement
+ // mirror or leaving its invoice/purchase balance at the previous value.
+ for(const p of ['payments','expenses','salaryTransactions']){
+  const prior=map(b,p),actual=map(a,p),expectedRows=finalRows484.get(p),ids=new Set(changed(b,a,p).filter(r=>!r.before).map(r=>r.id));
+  for(const id of expectedRows.keys())if(!prior.has(id))ids.add(id);
+  for(const id of ids){const expected=expectedRows.get(id),value=actual.get(id);if(!expected)throw Error('حركة مالية بلا سند أصلي متحقق.');if(!value)throw Error('مرآة الحركة المالية المتحققة مفقودة: '+p);fields(expected,value,voucherFields.filter(k=>!['journalSourceType','journalSourceId','type'].includes(k)).concat('voucherId'),'مرآة الحركة لا تطابق سندها');if(p!=='salaryTransactions')fields(expected,value,['type'],'نوع مرآة الحركة غير مطابق');}
+ }
+ for(const p of ['invoices','bookPurchases']){
+  const prior=map(b,p),actual=map(a,p),expectedRows=finalRows484.get(p),ids=new Set(changed(b,a,p).map(r=>r.id)),totals=['paid','paidCash','paidBank'],state=p==='invoices'?['remaining','paymentStatus']:['credit','paymentStatus'];
+  // Ignore clocks and every unrelated legacy field. Only settlement business
+  // values changed by replay extend the existing changed-document comparison.
+  for(const [id,expected]of expectedRows){const old=prior.get(id);if(!old||totals.some(k=>!D().equal(expected[k]??0,old[k]??0))||state.some(k=>!D().equal(expected[k]??null,old[k]??null)))ids.add(id);}
+  for(const id of ids){const expected=expectedRows.get(id),value=actual.get(id),old=prior.get(id);if(!expected||!value)throw Error('أثر تسوية المستند المالي المتحقق مفقود.');const settled=totals.some(k=>!D().equal(expected[k]??0,old?.[k]??0));for(const key of totals)if(numeric(expected[key]??0)!==numeric(value[key]??0))throw Error('رصيد المستند لا يطابق السندات: '+key);for(const key of state)if(value[key]!=null||old?.[key]!=null||settled&&expected[key]!=null)fields(expected,value,[key],'رصيد المستند لا يطابق السندات');}
+ }
+ if(changed(b,a,'v12.journalEntries').some(r=>['bookGift392','bookGiftReturn392'].includes(r.after?.sourceType))){if(!root.SchoolNativeBooks350?.replay392)throw Error('حارس التوزيع المجاني غير متاح.');const gifts=root.SchoolNativeBooks350.replay392(x);d.v12.journalEntries.push(...gifts.entries);d.v12.journalLines.push(...gifts.lines);}
+ const finalJournals484={actual:journalRead484(a),expected:journalRead484(d)};
+ const allowedSources=new Set();for(const j of rows(d,'v12.journalEntries'))allowedSources.add(j.sourceType+'|'+String(j.sourceId));for(const r of changed(b,a,'v12.journalEntries')){if(r.before&&management?.managedTarget('v12.journalEntries',r.id))continue;if(!same(r.after.createdBy,u.id)||!allowedSources.has(r.after.sourceType+'|'+String(r.after.sourceId)))throw Error('القيد بلا مصدر مالي متحقق.');assertJournal(a,d,r.after.sourceType,r.after.sourceId,finalJournals484);}
+ const journalIds484=new Set(rows(a,'v12.journalEntries').map(j=>String(j.id??'')));
+ for(const r of changed(b,a,'v12.journalLines'))if(!journalIds484.has(String(r.after.journalId??'')))throw Error('سطر قيد بلا قيد مصدر.');
+ // Prior passes mutate only the private replay d. Stock initialization can
+ // touch a, so discard every read result before crossing that boundary.
+ yield 'financial-stock';
+ changedReads432?.tables.clear();
+ if(a.settings?.offlineSalesBackorder===false&&!x.invoiceFeeOnlyScope404)E().validateStock(a);
+ else {
+  // Replay is complete; these projections alter no stock quantities or links.
+  // Build the same final stock image once, not once for each new invoice.
+  E().invalidateStock();for(const row of newInvoices){const expected=finalRows484.get('invoices').get(String(row.id));E().updateInvoiceStockState(d,expected);fields(expected,row,['stockPending','fulfillmentStatus','stockShortages'],'حالة حجز الكتاب لا تطابق المخزون');}
+ }
+ // Stock projections may change after a verified purchase. Recompute them on
+ // the final guarded graph; accepting a new check time never authorizes edits
+ // to quantities, prices, valuation, settlement or the original journal.
+ E().invalidateStock();
+ const stockFields358=['stockCheckedAt','stockShortages','stockPending','fulfillmentStatus','stockNote'];
+ for(const r of changed(b,a,'invoices'))if(r.before&&stockFields358.some(k=>!D().equal(r.before[k],r.after[k]))){
+  const stamp=r.after.stockCheckedAt;if(typeof stamp!=='string'||!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/.test(stamp)||!Number.isFinite(Date.parse(stamp)))throw Error('وقت فحص مخزون الفاتورة غير صالح.');
+  const expected=copy(r.after);E().updateInvoiceStockState(a,expected);fields(expected,r.after,['stockShortages','stockPending','fulfillmentStatus','stockNote'],'حالة حجز الكتاب لا تطابق المخزون');
+ }
+ validateInstallments(b,a,u,d);
+}
+function validateInstallments(b,a,u,d){
+ const priorPlans=rows(b,'v12.installmentPlans'),plans=rows(a,'v12.installmentPlans');
+ for(const r of changed(b,a,'v12.installmentPlans')){
+  if(!r.after)throw Error('خطة الأقساط الأصلية لا تحذف؛ استخدم الإلغاء الموثق.');
+  const invoice=rows(a,'invoices').find(i=>same(i.id,r.after.invoiceId));
+  if(!invoice||!active(invoice))throw Error('خطة الأقساط تحتاج فاتورة فعالة.');
+  E().requireRight(b,u,'finance',r.before?'edit':'add');open(b,a,u,invoice);
+  if(plans.filter(p=>same(p.invoiceId,invoice.id)&&!p.deletedAt).length!==1)throw Error('توجد خطة مكررة للفاتورة.');
+  const version=Number(r.after.version),oldVersion=Number(r.before?.version||0);
+  // This counter counts local business edits, not Upload calls. Several valid
+  // offline edits can be one delta. Its exact preimage still has to pass the
+  // original JsonDelta/operation receipt checks; server Revision is unchanged.
+  const legacyCancel=r.before&&r.after.active===false&&version===oldVersion&&D().equal(r.after.updatedBy,r.before.updatedBy)&&D().equal(r.after.updatedAt,r.before.updatedAt);
+  if(!Number.isSafeInteger(version)||version<1||r.before&&version<=oldVersion&&!legacyCancel)throw Error('إصدار خطة الأقساط يجب أن يتزايد مع التعديل المحلي.');
+  if(r.after.active===false){
+   if(!r.before||r.before.active===false||!same(r.before.invoiceId,invoice.id))throw Error('إلغاء الأقساط يحتاج خطتها الأصلية الفعالة.');
+   const stamp=r.after.cancelledAt;if(typeof stamp!=='string'||!Number.isFinite(Date.parse(stamp))||new Date(stamp).toISOString()!==stamp||!same(r.after.cancelledBy,u.id))throw Error('إلغاء الأقساط يحتاج وقتًا ومنفذًا صحيحين.');
+   const expected={...copy(r.before),active:false,cancelledAt:stamp,cancelledBy:u.id,version,...(!legacyCancel&&Object.hasOwn(r.after,'updatedBy')?{updatedBy:u.id}:{})};
+   fields(expected,r.after,[...new Set([...Object.keys(expected),...Object.keys(r.after)])].filter(k=>k!=='updatedAt'),'إلغاء الأقساط لا يغير أصل الخطة أو الفاتورة');
+   if(!D().equal(r.before.updatedAt,r.after.updatedAt)&&r.after.updatedAt!==stamp)throw Error('وقت إلغاء الأقساط غير مطابق.');
+   continue;
+  }
+  const work={...d,invoices:copy(rows(a,'invoices')),v12:{...d.v12,installmentPlans:copy(priorPlans)}};
+  const expected=root.SchoolInstallments250.save(work,u,r.after);expected.version=version;
+  fields(expected,r.after,['id','invoiceId','studentId','currency','totalCents','schedule','policyId','policySourcePlanId','active','version','updatedBy','cancelledAt','cancelledBy'],'خطة الأقساط لا تطابق فاتورتها');
+ }
+}
+function* steps432(x){
+ const reads={before:x.before,after:x.after,tables:new Map()},iterator=validateSteps484(x);
+ while(true){const previous=changedReads432;let next;changedReads432=reads;try{next=iterator.next();}finally{changedReads432=previous;}if(next.done)return next.value;yield next.value;}
+}
+function validate432(x){const iterator=steps432(x);let next;do{next=iterator.next();}while(!next.done);return next.value;}
+root.SchoolNativeFinancial346={validate:validate432,steps484:steps432,validateLedger347,registrationPolicies511};
+})(globalThis);
+
+}).call(realm,realm,realm,realm,undefined,undefined,undefined,undefined);
+// SOURCE: ServerV2/SchoolManagement.SyncApi/BusinessRules/native-api337-books.js SHA256: e16fb29b2865117760935db9d07fb6a31d4f246036ab8018eecc9a1c31972f2e
+(function(window,globalThis,self,module,exports,require,document){
+(function(root){'use strict';
+const D=root.SchoolDelta250,E=root.SchoolErpCore,rows=(d,k)=>Array.isArray(d?.[k])?d[k]:[],same=(a,b)=>String(a??'')===String(b??''),copy=x=>JSON.parse(JSON.stringify(x));
+function batch443(changed,old,after,actor,work){
+ // Replay one original, uniform Cartesian delivery through the SAME core.
+ // Legacy IDs, returns, gifts, partial matrices and mixed clocks stay below.
+ if(changed.length<2)return null;
+ const first=changed[0][1],stamp=first.decisionAt392,fields=['yearId','classId','warehouseId','updatedBy','decisionAt392','updatedAt'];
+ if(typeof stamp!=='string'||stamp!==first.updatedAt||!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/.test(stamp)||!Number.isFinite(Date.parse(stamp))||new Date(stamp).toISOString()!==stamp||!rows(after,'years').some(y=>same(y.id,first.yearId)))return null;
+ const students=new Map(),books=new Map(),pairs=new Set();
+ for(const [id,row]of changed){
+  if(old.has(id)||row.received!==true||row.updatedBy!==actor.id||row.freeDelivery===true||row.freeReason||Object.keys(row).some(k=>k.startsWith('gift'))||fields.some(k=>row[k]!==first[k])||id.length>200||!/^(?:[A-Za-z0-9_-]|%[0-9A-F]{2})+$/.test(id)||id!=='BOOK-'+row.yearId+'-'+row.classId+'-'+row.studentId+'-'+row.bookId)return null;
+  const sid=String(row.studentId),bid=String(row.bookId),pair=JSON.stringify([sid,bid]);
+  if(students.has(sid)&&students.get(sid)!==row.studentId||books.has(bid)&&books.get(bid)!==row.bookId||pairs.has(pair))return null;
+  students.set(sid,row.studentId);books.set(bid,row.bookId);pairs.add(pair);
+ }
+ if(pairs.size!==students.size*books.size)return null;
+ if(rows(work,'bookDistributions').some(row=>same(row.yearId,first.yearId)&&same(row.classId,first.classId)&&pairs.has(JSON.stringify([String(row.studentId),String(row.bookId)]))))return null;
+ work.settings.academicYearId=first.yearId;
+ const RealDate=root.Date;let result;
+ try{
+  root.Date=class extends RealDate{constructor(...args){super(...(args.length?args:[stamp]));}static now(){return RealDate.parse(stamp);}};
+  result=E.distributeBatch(work,actor,{classId:first.classId,studentIds:[...students.values()],bookIds:[...books.values()],warehouseId:first.warehouseId,received:true});
+ }finally{root.Date=RealDate;}
+ if(result.changedCount!==changed.length||result.records.length!==changed.length)throw Error('دفعة توزيع الكتب لا تطابق صفوف التسليم الأصلية.');
+ return new Map(result.records.map(row=>[String(row.id),row]));
+}
+function replay392({before,after,actor,changes}){
+ if(!changes.some(c=>c.path?.[0]==='bookDistributions'))return {entries:[],lines:[]};
+ const old=new Map(rows(before,'bookDistributions').map(r=>[String(r.id),r])),next=new Map(rows(after,'bookDistributions').map(r=>[String(r.id),r]));
+ if(next.size!==rows(after,'bookDistributions').length)throw Error('معرف توزيع الكتاب مكرر.');
+ const work={...after,settings:{...after.settings},v12:{...after.v12,journalEntries:copy(rows(before.v12,'journalEntries')),journalLines:copy(rows(before.v12,'journalLines'))},bookDistributions:copy(rows(before,'bookDistributions'))};
+ for(const [id,value]of old)if(!next.has(id))throw Error('لا تحذف سجل توزيع الكتاب التاريخي؛ استخدم إجراء الاسترجاع المتحقق.');
+ const changed=[...next].sort((a,b)=>a[0]<b[0]?-1:a[0]>b[0]?1:0).filter(([id,value])=>!D.equal(old.get(id),value)),batched=batch443(changed,old,after,actor,work);
+ for(const [id,value]of changed){
+  // Historic distribution IDs include numeric SQLite IDs. Replay below still
+  // proves the immutable pupil/book/year pair, actor, entitlement and stock.
+  if(id.length>200||!/^(?:[A-Za-z0-9_-]|%[0-9A-F]{2})+$/.test(id)||typeof value.received!=='boolean'||!same(value.updatedBy,actor.id)||!Number.isFinite(Date.parse(value.updatedAt)))throw Error('منفذ أو هوية توزيع الكتاب غير صالح.');
+  if(!rows(after,'years').some(y=>same(y.id,value.yearId)))throw Error('سنة توزيع الكتاب غير موجودة.');
+  work.settings.academicYearId=value.yearId;
+  const RealDate=root.Date,stamp=value.decisionAt392||value.updatedAt;
+  if(!Number.isFinite(Date.parse(stamp))||value.freeDelivery===true&&!value.decisionAt392)throw Error('وقت قرار التسليم المجاني مفقود أو غير صالح.');
+  let expected;if(batched)expected=batched.get(id);else try{
+   root.Date=class extends RealDate{constructor(...args){super(...(args.length?args:[stamp]));}static now(){return RealDate.parse(stamp);}};
+   expected=E.distribute(work,actor,{id:value.id,classId:value.classId,studentId:value.studentId,bookId:value.bookId,warehouseId:value.warehouseId,received:value.received,freeDelivery:value.freeDelivery===true,freeReason:value.freeReason});
+  }finally{root.Date=RealDate;}
+  // The core itself checks entitlement, stock, count locks, warehouse rights,
+  // immutable pair IDs and year locks. Compare every field, including history.
+  const journalKey=value.received?'giftJournalId392':'giftReturnJournalId392';
+  if(expected[journalKey]&&expected[journalKey]!==old.get(id)?.[journalKey]){
+   const journal=work.v12.journalEntries.find(j=>same(j.id,expected[journalKey])),actual=rows(after.v12,'journalEntries').filter(j=>j.sourceType===journal.sourceType&&same(j.sourceId,journal.sourceId));
+   if(actual.length!==1||!same(actual[0].id,value[journalKey]))throw Error('سند الكتاب المجاني بلا قيد مرتبط متحقق.');
+   const strip=(row,keys)=>Object.fromEntries(Object.entries(row).filter(([key])=>!keys.includes(key)));
+   if(!D.equal(strip(journal,['id']),strip(actual[0],['id'])))throw Error('قيد الكتاب المجاني لا يطابق التكلفة والمنفذ والتاريخ: '+[...new Set([...Object.keys(journal),...Object.keys(actual[0])])].filter(k=>k!=='id'&&!D.equal(journal[k],actual[0][k])).join(','));
+   const lines=work.v12.journalLines.filter(l=>same(l.journalId,journal.id)),actualLines=rows(after.v12,'journalLines').filter(l=>same(l.journalId,actual[0].id));
+   if(!D.equal(lines.map(l=>strip(l,['id','journalId'])),actualLines.map(l=>strip(l,['id','journalId']))))throw Error('سطور قيد الكتاب المجاني لا تطابق تكلفة المخزون.');
+   expected[journalKey]=value[journalKey];
+  }
+  if(!value.decisionAt392)delete expected.decisionAt392;
+  const businessRow=r=>Object.fromEntries(Object.entries(r).filter(([k])=>k!=='updatedAt'));
+  if(!D.equal(businessRow(expected),businessRow(value)))throw Error('توزيع الكتاب لا يطابق الطالب والفاتورة والمخزون والمنفذ.');
+ }
+ const oldJournalIds=new Set(rows(before.v12,'journalEntries').map(j=>String(j.id))),entries=work.v12.journalEntries.filter(j=>!oldJournalIds.has(String(j.id))),ids=new Set(entries.map(j=>String(j.id)));
+ return {entries,lines:work.v12.journalLines.filter(l=>ids.has(String(l.journalId)))};
+}
+// This planner runs only after the original stock/entitlement replay succeeds.
+// A retry or another book from the same pupil/batch updates the same notice.
+function deliveryNotices451(input){
+ const {before,after,actor,changes}=input;if(!changes.some(c=>c.path?.[0]==='bookDistributions'))return [];
+ const C=root.SchoolPortalCore,R=root.SchoolRolePermissions292Core,old=new Map(rows(before,'bookDistributions').map(row=>[String(row.id),row])),groups=new Map(),accounts=Array.isArray(input.liveNotificationAccounts451)?input.liveNotificationAccounts451:rows(after,'users');
+ for(const row of rows(after,'bookDistributions')){
+  const prior=old.get(String(row.id));if(prior&&prior.received===row.received||row.deletedAt||row.active===false)continue;
+  const key=JSON.stringify([row.yearId,row.classId,row.studentId,row.decisionAt392||row.updatedAt].map(value=>String(value??'')));groups.set(key,row);
+ }
+ if(!groups.size)return [];const students=new Map(rows(after,'students').map(row=>[String(row.id),row])),existing=new Map(rows(after.v12,'notifications').map(row=>[String(row.id),row])),books=new Map(rows(after,'schoolBooks').map(row=>[String(row.id),row])),byStudent=new Map(),result=[];
+ const touchedStudents=new Set([...groups.values()].map(row=>String(row.studentId)));
+ for(const row of rows(after,'bookDistributions')){if(!touchedStudents.has(String(row.studentId)))continue;const key=JSON.stringify([String(row.yearId),String(row.classId),String(row.studentId)]);if(!byStudent.has(key))byStudent.set(key,[]);byStudent.get(key).push(row);}
+ const curricula=new Map(),parents=new Map(),pupils=new Map(),links=new Map(),enrollments=new Map(),familyViews=new Map(),append=(map,id,row)=>{id=String(id??'');if(!id)return;if(!map.has(id))map.set(id,[]);map.get(id).push(row);};
+ for(const user of accounts){if(user.active===false||user.deletedAt||['deleted','disabled'].includes(user.accountStatus))continue;const role=C.profileRole(user);if(role==='parent')append(parents,user.guardianId,user);else if(role==='student')append(pupils,user.studentId,user);}
+ for(const table of ['guardianLinks','studentGuardians292'])for(const row of rows(after,table))if(row.active!==false&&!row.deletedAt)append(links,row.studentId,{...row,_table451:table});
+ for(const row of rows(after,'enrollments'))append(enrollments,row.studentId,row);
+ for(const [key,row]of groups){
+  const student=students.get(String(row.studentId));if(!student||student.active===false||student.deletedAt)continue;
+  const sid=String(student.id);if(!familyViews.has(sid)){const related=links.get(sid)||[],guardians=new Set([String(student.guardianId||''),...related.map(link=>String(link.guardianId||''))]),members=new Map((pupils.get(sid)||[]).map(user=>[String(user.id),user]));for(const guardian of guardians)for(const user of parents.get(guardian)||[])members.set(String(user.id),user);familyViews.set(sid,{...after,students:[student],users:[...members.values()],enrollments:enrollments.get(sid)||[],guardianLinks:related.filter(link=>link._table451==='guardianLinks'),studentGuardians292:related.filter(link=>link._table451==='studentGuardians292')});}
+  const view=familyViews.get(sid),family=new Set(C.familyRecipients402(view,student).map(String)),record={yearId:row.yearId,classId:row.classId,studentId:row.studentId};
+  const recipients=rows(view,'users').filter(user=>family.has(String(user.id))&&!same(user.id,actor.id)&&!user.deletedAt&&['parent','student'].includes(C.profileRole(user))&&C.can(view,user,'notifications','view')&&C.addressed(view,user,{...record,recipients:[user.id]},student)&&(!R||R.recordAllowed(view,user,{...record,recipientUserId:user.id},{module:'notifications',dataType:'communication'}))).map(user=>user.id);
+  if(!recipients.length)continue;
+  const curriculumKey=JSON.stringify([String(row.yearId),String(row.classId)]);if(!curricula.has(curriculumKey))curricula.set(curriculumKey,E.curriculumBooks({...after,settings:{...after.settings,academicYearId:row.yearId}},row.classId));
+  const deliveries=byStudent.get(JSON.stringify([String(row.yearId),String(row.classId),String(row.studentId)]))||[],received=new Map();
+  for(const delivery of deliveries)if(delivery.received===true&&!delivery.deletedAt&&delivery.active!==false)received.set(String(delivery.bookId),books.get(String(delivery.bookId))?.name||delivery.bookName||String(delivery.bookId));
+  const remaining=curricula.get(curriculumKey).filter(book=>!received.has(String(book.id))),title='تحديث تسليم الكتب — '+(student.fullName||student.name||row.studentName||'الطالب'),message=title+'\nالكتب المستلمة ('+received.size+'): '+([...received.values()].join('، ')||'لم يستلم كتبًا بعد')+'\nالكتب المتبقية ('+remaining.length+'): '+(remaining.map(book=>book.name||String(book.id)).join('، ')||'اكتمل تسليم الكتب المحددة للمنهج'),id='BOOK-N451-'+encodeURIComponent(key),prior=existing.get(id);
+  if(prior&&(prior.type!=='book_delivery451'||!same(prior.studentId,row.studentId)||!same(prior.yearId,row.yearId)||!same(prior.classId,row.classId)))throw Error('هوية إشعار الكتب مستخدمة لعملية أخرى.');
+  result.push({...prior,id,title,message,body:message,type:'book_delivery451',sourceType:'bookDistributions',sourceId:prior?.sourceId||row.id,targetRoute:'notificationsV12',...record,recipients,public:false,active:true,sound:true,createdBy:prior?.createdBy||actor.id,createdAt:prior?.createdAt||row.decisionAt392||row.updatedAt,updatedAt:row.decisionAt392||row.updatedAt});
+ }
+ return result;
+}
+function validate(input){
+ replay392(input);const planned=deliveryNotices451(input);if(!planned.length)return;
+ input.after.v12=input.after.v12||{};const list=input.after.v12.notifications=rows(input.after.v12,'notifications'),positions=new Map(list.map((row,index)=>[String(row.id),index]));
+ for(const row of planned){const index=positions.get(String(row.id));if(index==null){positions.set(String(row.id),list.length);list.push(row);}else list[index]=row;}
+}
+root.SchoolNativeBooks350={validate,replay392,deliveryNotices451};
+})(globalThis);
+
+}).call(realm,realm,realm,realm,undefined,undefined,undefined,undefined);
+// SOURCE: ServerV2/SchoolManagement.SyncApi/BusinessRules/native-api337-metadata.js SHA256: a4df68984b558cc0055660a12fe7e8da4b9ebf6692a75f151012b06dbf207bf6
+(function(window,globalThis,self,module,exports,require,document){
+(function(root){
+'use strict';
+const D=root.SchoolDelta250,A=root.SchoolAcademicStructure292Core;
+const rows=(d,k)=>Array.isArray(d?.[k])?d[k]:[],same=(a,b)=>String(a??'')===String(b??''),copy=x=>JSON.parse(JSON.stringify(x));
+const equal=(a,b)=>D.operationEqual(a,b),keys=(a,b)=>new Set([...Object.keys(a||{}),...Object.keys(b||{})]);
+function academicReplay350(before){
+ // The academic core mutates only these definitions, settings and append-only
+ // audit lists. Keep all historical students, grades and financial witnesses
+ // available for its checks without serializing another full school image.
+ const work={...before,settings:{...(before.settings||{})},v12:{...(before.v12||{})}};
+ for(const key of ['years','classes','subjects','classSubjects','terms','termStates','gradeLevels292','academicStages292'])work[key]=copy(rows(before,key));
+ work.settings.studyTypes250=copy(rows(before.settings,'studyTypes250'));
+ for(const key of ['academicStructureAudit292','operationLedger'])work.v12[key]=rows(before.v12,key).slice();
+ return work;
+}
+function manager(actor,before){
+ const role=String(actor.role||'').normalize('NFKC').replace(/[\s_-]/g,'').toLowerCase(),full=actor.active!==false&&!actor.deletedAt&&(actor.isFullAdmin===true||['admin','manager','schoolmanager','مدير','مديرالنظام','مديرالمدرسة','مديرالمدرسه'].includes(role));
+ if(!full||before.settings?.branchScoped===true||actor.branchId&&actor.isFullAdmin!==true&&String(actor.username||'').toLowerCase()!=='admin')throw Error('بيانات المدرسة والتقويم متاحة لمدير النظام العام فقط.');
+}
+function profile(before,after,actor,changes){
+ const touched=changes.some(c=>c.path?.[0]==='v12'&&c.path[1]==='schoolProfile'||c.path?.[0]==='settings'&&c.path[1]==='schoolProfile');if(!touched)return;
+ manager(actor,before);
+ const policyFields404=['educationGender','educationLayout306','genderPolicy404'];
+ if(['settings','v12'].some(scope=>policyFields404.some(k=>!D.equal(before[scope]?.schoolProfile?.[k],after[scope]?.schoolProfile?.[k])))){
+  const a=after.settings?.schoolProfile,b=after.v12?.schoolProfile;
+  for(const k of policyFields404)if(a&&b&&Object.hasOwn(a,k)&&Object.hasOwn(b,k)&&!D.equal(a[k],b[k]))throw Error('إعداد سياسة الطلاب مختلف بين سجلي المدرسة؛ احفظ السياسة الموحدة.');
+ }
+ const limits={name:150,schoolName:150,nameEn:150,phone:40,whatsapp:40,email:160,website:240,address:300,header:300,portalPhone:40,portalEmail:160,portalAddress:300,portalContactNote:300,schoolCode:150,licenseNo:150,ownershipName:150,academicYearLabel:150,educationOffice:150,ministry:150,principalName:150,deputyName:150,socialWorkerName:150,village:150,street:300,postalCode:40,addressDetails:600,notes:2000,countryName:150,governorateName:150,directorateName:150,uzlaName:150};
+ const additional=new Set(['configured','configuredAt','schoolType','educationGender','educationLayout306','genderPolicy404','countryId','governorateId','directorateId','uzlaId','principalPersonRef','deputyPersonRef','latitude','longitude','logo']);
+ for(const scope of ['v12','settings']){
+  if(!changes.some(c=>c.path?.[0]===scope&&c.path[1]==='schoolProfile'))continue;
+  const old=before[scope]?.schoolProfile||{},next=after[scope]?.schoolProfile;
+  if(!next||typeof next!=='object'||Array.isArray(next))throw Error('بيانات المدرسة تحتاج سجلًا صالحًا؛ لا تحذف ملف المدرسة.');
+  for(const k of keys(old,next)){
+   if(D.equal(old[k],next[k]))continue;
+   if(!Object.hasOwn(next,k))throw Error('لا يمكن حذف حقل تاريخي من بيانات المدرسة.');
+   const v=next[k];
+   if(!Object.hasOwn(limits,k)&&!additional.has(k))throw Error('حقل بيانات المدرسة يحتاج حارسه المعتمد: '+k);
+   if(Object.hasOwn(limits,k)&&(typeof v!=='string'||v.length>limits[k]||['name','schoolName'].includes(k)&&!v.trim()))throw Error('قيمة بيانات المدرسة أو طولها غير صالح.');
+   if(['email','portalEmail'].includes(k)&&v&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v))throw Error('البريد الإلكتروني للمدرسة أو البوابة غير صالح.');
+   if(k==='website'&&v&&!/^https?:\/\/[^\s]+$/i.test(v))throw Error('الموقع الإلكتروني للمدرسة غير صالح.');
+   if(k==='configured'&&typeof v!=='boolean'||k==='schoolType'&&!['government','private','community'].includes(v)||k==='educationGender'&&!['mixed','boys','girls'].includes(v)||k==='educationLayout306'&&!['shared','classes','separate'].includes(v))throw Error('نوع المدرسة أو تنظيم الدراسة غير صالح.');
+   if(k==='configuredAt'&&(typeof v!=='string'||!Number.isFinite(Date.parse(v))||old[k]!=null))throw Error('لا تغير تاريخ إعداد المدرسة السابق.');
+   if(['countryId','governorateId','directorateId','uzlaId'].includes(k)&&!(typeof v==='string'&&v.length<=150||typeof v==='number'&&Number.isSafeInteger(v)&&v>=0))throw Error('مرجع الموقع الجغرافي للمدرسة غير صالح.');
+   if(['latitude','longitude'].includes(k)&&(!['string','number'].includes(typeof v)||v!==''&&(!Number.isFinite(Number(v))||Math.abs(Number(v))>(k==='latitude'?90:180))))throw Error('إحداثيات المدرسة غير صالحة.');
+   if(['principalPersonRef','deputyPersonRef'].includes(k)){
+    if(typeof v!=='string'||v.length>200)throw Error('مرجع مسؤول المدرسة غير صالح.');
+    if(v){const m=/^(staff|teachers|employees):(.+)$/.exec(v),person=m&&rows(after,m[1]).find(p=>same(p.id,m[2])&&p.active!==false&&!p.deletedAt);if(!person)throw Error('مسؤول المدرسة المختار غير موجود أو موقوف.');const nameKey=k==='principalPersonRef'?'principalName':'deputyName';if(!same(next[nameKey],person.fullName||person.name))throw Error('اسم مسؤول المدرسة لا يطابق مرجع الموظف.');}
+   }
+   if(k==='logo'&&(typeof v!=='string'||v.length>3*1024*1024||v&&!/^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=\r\n]+$|^https?:\/\/[^\s]+$/i.test(v)))throw Error('شعار المدرسة غير صالح أو يتجاوز حد الحجم.');
+  }
+  if(['educationGender','educationLayout306','genderPolicy404'].some(k=>!D.equal(old[k],next[k]))&&Object.hasOwn(next,'genderPolicy404')){
+   const policy=next.genderPolicy404;
+   if(!policy||typeof policy!=='object'||Array.isArray(policy)||policy.version!==1||typeof policy.autoCreateSections!=='boolean'||!Array.isArray(policy.rules)||policy.rules.length>1000)throw Error('سياسة الطلاب غير صالحة أو تتجاوز الحد المسموح.');
+   const validationDb={...after,settings:{...after.settings,schoolProfile:before.settings?.schoolProfile},v12:{...after.v12,schoolProfile:before.v12?.schoolProfile}};
+   const normalized=root.SchoolGenderClasses257.validateProfile(validationDb,next);
+   if(!D.equal(policy,normalized.genderPolicy404))throw Error('حقول سياسة الطلاب لا تطابق القواعد المعتمدة.');
+  }
+  for(const [refKey,nameKey]of [['principalPersonRef','principalName'],['deputyPersonRef','deputyName']])if(next[refKey]&&(!D.equal(old[refKey],next[refKey])||!D.equal(old[nameKey],next[nameKey]))){const m=/^(staff|teachers|employees):(.+)$/.exec(next[refKey]),p=m&&rows(after,m[1]).find(p=>same(p.id,m[2])&&p.active!==false&&!p.deletedAt);if(!p||!same(next[nameKey],p.fullName||p.name))throw Error('اسم مسؤول المدرسة لا يطابق مرجع الموظف.');}
+ }
+}
+function calendar(before,after,actor,changes){
+ if(!changes.some(c=>c.path?.[0]==='v12'&&c.path[1]==='schoolCalendar'))return;manager(actor,before);
+ const old=before.v12?.schoolCalendar||{},c=after.v12?.schoolCalendar,allowed=new Set(['weekend','dayStart','weekDays','weekStart','breakAfter','breakMinutes','lessonMinutes','lessonsPerDay']);
+ if(!c||typeof c!=='object'||Array.isArray(c))throw Error('تقويم المدرسة يحتاج سجلًا صالحًا.');
+ for(const k of keys(old,c))if(!D.equal(old[k],c[k])&&(!allowed.has(k)||!Object.hasOwn(c,k)))throw Error('لا يمكن تغيير حقل تقويم غير معتمد أو حذف تاريخه.');
+ const days=root.SchoolAcademicCore.days;
+ if(!Array.isArray(c.weekDays)||!c.weekDays.length||c.weekDays.length>7||new Set(c.weekDays).size!==c.weekDays.length||c.weekDays.some(d=>!days.includes(d)))throw Error('أيام الدراسة غير صالحة.');
+ if(c.weekend!=null&&(!Array.isArray(c.weekend)||c.weekend.length>7||c.weekend.some(d=>!days.includes(d)))||c.weekStart!=null&&!days.includes(c.weekStart)&&!['sunday','monday','tuesday','wednesday','thursday','friday','saturday'].includes(c.weekStart))throw Error('أيام تقويم المدرسة غير صالحة.');
+ for(const [k,min,max]of [['lessonsPerDay',1,12],['lessonMinutes',5,180],['breakAfter',1,12],['breakMinutes',0,120]])if(!Number.isInteger(c[k])||c[k]<min||c[k]>max)throw Error('عدد الحصص أو أوقات التقويم غير صالحة.');
+ if(c.breakAfter>c.lessonsPerDay||!/^([01]\d|2[0-3]):[0-5]\d$/.test(c.dayStart)||root.SchoolAcademicCore.slots(after).some(s=>Number(s.end.split(':')[0])>=24))throw Error('جدول اليوم الدراسي يتجاوز الوقت المسموح.');
+ for(const lesson of rows(after,'timetable').filter(t=>same(t.yearId,after.settings?.academicYearId)))root.SchoolAcademicCore.validateLesson(after,lesson,rows(after,'timetable'));
+}
+function terms(before,after,actor,changes,verifiedDefinitions=new Set()){
+ const selected=changes.filter(c=>c.path?.[0]==='terms'||c.path?.[0]==='v12'&&c.path[1]==='academicStructureAudit292');
+ const academicAuditIds369=new Set();for(const image of [before,after])for(const a of rows(image.v12,'operationLedger'))if(a.kind==='academicStructure292')academicAuditIds369.add(String(a.id??''));
+ const ledgerTouched=changes.some(c=>c.path?.[0]==='v12'&&c.path[1]==='operationLedger'&&academicAuditIds369.has(String(c.path[2]?.id??'')));
+ if(!selected.length&&!ledgerTouched&&!changes.some(c=>c.path?.[0]==='years'&&c.path.at(-1)==='termIds'))return;
+ manager(actor,before);
+ const oldAudit=new Map(rows(before.v12,'academicStructureAudit292').map(a=>[String(a.id),a])),allAudit=rows(after.v12,'academicStructureAudit292');
+ for(const a of oldAudit.values())if(!allAudit.some(n=>same(n.id,a.id)&&D.equal(n,a)))throw Error('تدقيق الهيكل السابق لا يمكن تعديله أو حذفه.');
+ const oldLedger=new Map(rows(before.v12,'operationLedger').map(a=>[String(a.id),a])),ledger=rows(after.v12,'operationLedger');
+ for(const a of oldLedger.values())if(a.kind==='academicStructure292'&&!ledger.some(n=>same(n.id,a.id)&&D.equal(n,a)))throw Error('دفتر تدقيق الهيكل السابق لا يمكن تعديله أو حذفه.');
+ const fresh=allAudit.filter(a=>!oldAudit.has(String(a.id))&&!verifiedDefinitions.has(String(a.id)));
+ if(!fresh.length&&!changes.some(c=>['terms','termStates'].includes(c.path?.[0])||c.path?.[0]==='years'&&c.path.at(-1)==='termIds')){
+  // Definition replay already checked these new audits and their ledger mirrors.
+  // With no term/state/link edit, avoid cloning the entire school a second time.
+  for(const entry of ledger.filter(a=>a.kind==='academicStructure292'&&!oldLedger.has(String(a.id))))if(!verifiedDefinitions.has(String(entry.id)))throw Error('دفتر الهيكل الجديد يحتاج تدقيقًا مطابقًا.');
+  return;
+ }
+ const replay=academicReplay350(before),touched=new Set(),years=new Map(rows(before,'years').map(y=>[String(y.id),y]));
+ replay.terms=rows(replay,'terms');replay.termStates=rows(replay,'termStates');
+ for(const c of selected){const offset=c.path[0]==='v12'?2:1;
+  if(c.path.length===offset&&c.beforeExists===false&&c.afterExists===true&&Array.isArray(c.after)&&!c.after.length)continue;
+  if(c.path.length<=offset||typeof c.path[offset]!=='object')throw Error('تعريف الفصول والتدقيق يحتاج مسار سجل محدد.');
+  if(c.path[0]==='v12'&&(c.path.length!==3||c.beforeExists!==false||c.afterExists!==true))throw Error('تدقيق الهيكل يقبل إضافة أصل جديد فقط.');
+ }
+ const fields=new Set(['id','createdAt','createdBy','name','yearId','academicYearId','order','start','end','status','active','updatedAt','updatedBy']);
+ for(const audit of fresh){
+  // Replaying another term may normalize this untouched term. Its first
+  // audit must match the original raw preimage; repeated audits follow replay.
+  const value=audit.after,current=rows(touched.has(String(audit.recordId))?replay:before,'terms').find(t=>same(t.id,audit.recordId)),year=years.get(String(value?.yearId));
+  if(audit.entity!=='terms'||!['addTerm','updateTerm'].includes(audit.action))throw Error('تدقيق الهيكل لهذا الإجراء يحتاج حارسه المعتمد.');
+  if(!value||!['string','number'].includes(typeof value.id)||!String(value.id)||String(value.id).length>200||typeof audit.id!=='string'||!audit.id||audit.id.length>200||!same(audit.recordId,value.id)||!same(audit.userId,actor.id)||!same(audit.userName,actor.name||actor.username)||!Number.isFinite(Date.parse(audit.at))||!Number.isFinite(Date.parse(value.updatedAt))||!same(value.updatedBy,actor.id))throw Error('تدقيق الفصل لا يطابق المنفذ أو السجل.');
+  if(!year||year.closed||year.locked||year.archived||['closed','archived','مغلق'].includes(year.status))throw Error('السنة الدراسية مقفلة أو غير موجودة.');
+  if(!same(value.yearId,value.academicYearId)||current&&!same(current.yearId||current.academicYearId,value.yearId)||!equal(current||null,audit.before)||audit.action!==(current?'updateTerm':'addTerm'))throw Error('تدقيق الفصل لا يطابق القيمة السابقة أو هوية السنة.');
+  const expectedLedger={...copy(audit),operationId:audit.id,table:'terms',kind:'academicStructure292'};
+  if(!ledger.some(a=>same(a.id,audit.id)&&D.equal(a,expectedLedger))||oldLedger.has(String(audit.id)))throw Error('تدقيق الفصل يحتاج دفتر عمليات جديدًا مطابقًا.');
+  for(const k of keys(current,value))if(!fields.has(k)&&!D.equal(current?.[k],value[k]))throw Error('حقل الفصل يحتاج حارسه المعتمد: '+k);
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(value.start)||!/^\d{4}-\d{2}-\d{2}$/.test(value.end)||new Date(value.start+'T12:00:00Z').toISOString().slice(0,10)!==value.start||new Date(value.end+'T12:00:00Z').toISOString().slice(0,10)!==value.end)throw Error('تواريخ الفصل غير صالحة.');
+  if(!current){if(!Number.isFinite(Date.parse(value.createdAt))||!same(value.createdBy,actor.id))throw Error('هوية إنشاء الفصل غير صالحة.');replay.terms.push({id:value.id,createdAt:value.createdAt,createdBy:value.createdBy});}
+  else if(!D.equal(current.createdAt,value.createdAt)||!D.equal(current.createdBy,value.createdBy))throw Error('لا يمكن تغيير أصل إنشاء الفصل.');
+  const RealDate=root.Date,stamp=value.updatedAt;
+  try{root.Date=class extends RealDate{constructor(...args){super(...(args.length?args:[stamp]));}static now(){return RealDate.parse(stamp);}};
+   const expected=A.saveTerm(replay,actor,value);if(!equal(expected,value))throw Error('قيمة الفصل لا تطابق حارس التعريف الأكاديمي.');
+  }finally{root.Date=RealDate;}
+  touched.add(String(value.id));
+ }
+ for(const entry of ledger.filter(a=>a.kind==='academicStructure292'&&!oldLedger.has(String(a.id))&&!verifiedDefinitions.has(String(a.id))))if(!fresh.some(a=>same(a.id,entry.id)))throw Error('دفتر الهيكل الجديد يحتاج تدقيقًا مطابقًا.');
+ const next=new Map(rows(after,'terms').map(t=>[String(t.id),t]));
+ for(const id of touched)if(!next.has(id))throw Error('تدقيق الفصل الجديد يحتاج سجل الفصل نفسه في الدفعة.');
+ for(const id of touched){const term=next.get(id),states=rows(after,'termStates').filter(s=>same(s.termId,id)&&same(s.yearId,term.yearId)),expected=rows(replay,'termStates').find(s=>same(s.termId,id)&&same(s.yearId,term.yearId));if(states.length!==1||!expected||!equal({...expected,id:states[0].id},states[0]))throw Error('تعريف الفصل يحتاج حالته المطابقة في المعاملة نفسها.');}
+ const stateKeys=new Set();for(const s of rows(after,'termStates').filter(s=>s.termId)){const key=String(s.yearId)+'|'+String(s.termId);if(stateKeys.has(key))throw Error('حالة الفصل الدراسي مكررة.');stateKeys.add(key);}
+ for(const id of new Set([...rows(before,'terms').map(t=>String(t.id)),...next.keys()])){
+  const b=rows(before,'terms').find(t=>same(t.id,id)),n=next.get(id),r=rows(replay,'terms').find(t=>same(t.id,id));
+  if(!equal(b,n)&&(!touched.has(id)||!n||!equal(r,n)))throw Error('تعديل الفصل يحتاج تدقيقًا مطابقًا؛ لا تحذف الفصل التاريخي.');
+ }
+ for(const c of changes.filter(c=>c.path?.[0]==='termStates')){
+  if(c.path.length===1&&c.beforeExists===false&&Array.isArray(c.after)&&!c.after.length)continue;
+  const id=c.path[1]?.id,n=rows(after,'termStates').find(s=>same(s.id,id)),r=n&&rows(replay,'termStates').find(s=>same(s.termId,n.termId)&&same(s.yearId,n.yearId));
+  if(!n||!r||!touched.has(String(n.termId))||!equal({...r,id:n.id},n))throw Error('حالة الفصل لا تطابق التعريف والتدقيق.');
+ }
+ for(const c of changes.filter(c=>c.path?.[0]==='years'&&c.path.at(-1)==='termIds')){
+  const id=c.path[1]?.id,y=rows(after,'years').find(y=>same(y.id,id)),prior=years.get(String(id));
+  const expected=[...new Set([...(prior?.termIds||[]).map(String),...fresh.filter(a=>same(a.after.yearId,id)).map(a=>String(a.recordId))])];
+  if(!y||!Array.isArray(y.termIds)||new Set(y.termIds.map(String)).size!==y.termIds.length||!D.equal([...y.termIds.map(String)].sort(),expected.sort()))throw Error('روابط فصول السنة لا تطابق التدقيق المحفوظ.');
+ }
+}
+function lessonPeriods349(before,after,actor,changes){
+ if(!changes.some(c=>c.path?.[0]==='lessonPeriods'||c.path?.[0]==='settings'&&['schoolDayStart','lessonCount','breakAfterPeriod','breakMinutes','lessonDurationMinutes','periodDuration','classDuration'].includes(c.path[1])||c.path?.[0]==='v12'&&c.path[1]==='schoolCalendar'&&['dayStart','lessonsPerDay','lessonMinutes','breakAfter','breakMinutes'].includes(c.path[2])))return;
+ manager(actor,before);const list=after.lessonPeriods;if(!Array.isArray(list))throw Error('لا تحذف جدول أوقات الحصص.');
+ if(!list.length&&!rows(before,'lessonPeriods').length)return;
+ const s=after.settings||{},cal=after.v12?.schoolCalendar||{},count=Number(s.lessonCount??cal.lessonsPerDay??8),breakAfter=Number(s.breakAfterPeriod??cal.breakAfter??4),pause=Number(s.breakMinutes??cal.breakMinutes??20),duration=Number(s.lessonDurationMinutes??s.periodDuration??s.classDuration??cal.lessonMinutes??40),start=String(s.schoolDayStart??cal.dayStart??'07:30');
+ if(!Number.isInteger(count)||count<1||count>12||!/^([01]\d|2[0-3]):[0-5]\d$/.test(start)||!Number.isInteger(breakAfter)||breakAfter<1||breakAfter>count||!Number.isInteger(pause)||pause<0||pause>120||!Number.isInteger(duration)||duration<5||duration>180||list.length!==count)throw Error('إعدادات أوقات الحصص غير صالحة.');
+ for(const field of ['lessonDurationMinutes','periodDuration','classDuration'])if(s[field]!=null&&s[field]!==duration)throw Error('مدة الحصة يجب أن تتطابق في إعدادات المدرسة.');
+ for(const [field,value]of [['lessonsPerDay',count],['lessonMinutes',duration],['breakAfter',breakAfter],['breakMinutes',pause],['dayStart',start]])if(cal[field]!=null&&cal[field]!==value)throw Error('أوقات الحصص يجب أن تتطابق مع تقويم المدرسة.');
+ const [h,m]=start.split(':').map(Number),clock=n=>String(Math.floor(n/60)).padStart(2,'0')+':'+String(n%60).padStart(2,'0');let cursor=h*60+m;
+ for(let i=0;i<count;i++){const end=cursor+duration;if(end>=1440||!D.equal(list[i],{id:i+1,number:i+1,start:clock(cursor),end:clock(end),duration}))throw Error('أوقات الحصص يجب أن تطابق مولد الحصص وإعدادات المدرسة.');cursor=end;if(i+1===breakAfter)cursor+=pause;}
+}
+function assets349(before,after,actor,changes){
+ if(!changes.some(c=>c.path?.[0]==='schoolAssets'))return;manager(actor,before);
+ const original=new Map(rows(before,'schoolAssets').map(r=>[String(r.id),r])),next=new Map(rows(after,'schoolAssets').map(r=>[String(r.id),r]));
+ if(next.size!==rows(after,'schoolAssets').length)throw Error('معرف أصل المدرسة مكرر.');
+ const work=copy(before);work.schoolAssets=copy(rows(before,'schoolAssets'));
+ for(const [id,old]of original)if(!next.has(id))throw Error('حذف أصل المدرسة يحتاج مسار أرشفة معتمدًا؛ حافظ على سجله.');
+ for(const [id,value]of next){const old=original.get(id);if(equal(old,value))continue;
+  if(!/^[A-Za-z0-9_-]{4,160}$/.test(id)||!same(value.updatedBy,actor.id)||!old&&!same(value.createdBy,actor.id)||!Number.isFinite(Date.parse(value.updatedAt))||!Number.isFinite(Date.parse(value.createdAt)))throw Error('هوية منفذ أصل المدرسة أو تاريخه غير صالح.');
+  if(old&&(!D.equal(old.createdAt,value.createdAt)||!same(old.createdBy,value.createdBy)))throw Error('هوية أصل المدرسة التاريخية ثابتة.');
+  const input=copy(value);if(!old)delete input.id;const expected=root.SchoolAccountingV56Core.saveAsset(work,actor,input);
+  const ignored=new Set(['id','createdAt','createdBy','updatedAt']);for(const field of keys(expected,value))if(!ignored.has(field)&&!D.equal(expected[field],value[field]))throw Error('تعريف أصل المدرسة لا يطابق احتساب التكلفة والعملة والإهلاك.');
+  expected.id=value.id;
+ }
+}
+function legacyPeriodTimes401(before,after,actor,changes){
+ const selected=changes.filter(c=>c.path?.[0]==='periodTimes');if(!selected.length)return;manager(actor,before);
+ // Older clients serialized the bell schedule as an array. Object merging can
+ // preserve its numbered entries while adding empty stage lists. Other legacy
+ // initializers restore the array. Accept only this exact conversion in either
+ // direction: populated stage lists, periods, times and extra fields stay fixed.
+ const old=before.periodTimes,next=after.periodTimes;
+ const forward=Array.isArray(old)&&next&&!Array.isArray(next)&&typeof next==='object'&&D.equal({...old,primary:[],upper:[]},next);
+ const reverse=Array.isArray(next)&&old&&!Array.isArray(old)&&typeof old==='object'&&D.equal({...next,primary:[],upper:[]},old);
+ if(selected.length!==1||selected[0].path.length!==1||selected[0].beforeExists!==true||selected[0].afterExists!==true||!forward&&!reverse)throw Error('تحويل صيغة أوقات الحصص يجب أن يحافظ على جميع الحصص والأوقات وبيانات المراحل دون تعديل.');
+}
+function academicStageInitialization463(before,after,actor,changes){
+ if(!changes.some(c=>c.path?.[0]==='academicStages292'&&!(c.path.length===1&&c.beforeExists===false&&c.afterExists===true&&Array.isArray(c.after)&&!c.after.length)))return false;
+ manager(actor,before);
+ // A retried original creation may already have been materialized identically by another guarded operation.
+ if(Array.isArray(before.academicStages292)&&D.equal(before.academicStages292,after.academicStages292))return true;
+ // Only deterministic first materialization of legacy stages; existing edits require their audited guard.
+ if(rows(before,'academicStages292').length)throw Error('تعديل مرحلة تعليمية قائمة يحتاج حارس تعريفها وتدقيقها؛ لم تتغير المرحلة.');
+ const current=String(before.settings?.academicYearId||''),year=rows(before,'years').find(y=>same(y.id,current));
+ if(!year||A.closed(before,current)||year.closed||year.locked||year.archived||['closed','archived','مغلق'].includes(year.status))throw Error('لا تهيئ المراحل التعليمية في سنة مقفلة أو غير موجودة.');
+ const replay=academicReplay350(before);A.init(replay);
+ const expected=rows(replay,'academicStages292'),actual=after.academicStages292;
+ if(!Array.isArray(actual)||new Set(actual.map(r=>String(r?.id??''))).size!==actual.length||actual.some(r=>!r||!['string','number'].includes(typeof r.id)||!String(r.id))||!D.equal(expected,actual))throw Error('تهيئة المراحل التعليمية لا تطابق تعريف المدرسة القديم؛ لم تقبل مرحلة معدلة أو محذوفة.');
+ if(!D.equal(after.settings?.studyTypes250,replay.settings.studyTypes250))throw Error('نسخة المراحل التعليمية في الإعدادات لا تطابق التهيئة المعتمدة.');
+ return true;
+}
+function gradeMigration349(before,after,actor,changes){
+ if(!changes.some(c=>c.path?.[0]==='gradeLevels292'))return false;
+ manager(actor,before);
+ // Legacy classes deterministically define these rows. This is not permission
+ // to save arbitrary grade definitions or to modify an archived year.
+ const replay=academicReplay350(before);A.init(replay);
+ const prior=new Map(rows(before,'gradeLevels292').map(r=>[String(r.id),r])),expected=new Map(rows(replay,'gradeLevels292').map(r=>[String(r.id),r])),next=new Map(rows(after,'gradeLevels292').map(r=>[String(r.id),r]));
+ if(next.size!==rows(after,'gradeLevels292').length)throw Error('معرف الصف الأكاديمي مكرر.');
+ for(const id of new Set([...prior.keys(),...next.keys()])){
+  const old=prior.get(id),row=next.get(id);if(equal(old,row))continue;
+  if(!row||!expected.has(id)||!equal(expected.get(id),row))throw Error('تعريف الصف يحتاج تدقيقه؛ التهيئة تقبل الصف المشتق المطابق فقط.');
+  const year=rows(before,'years').find(y=>same(y.id,row.yearId));
+  if(!year||year.closed||year.locked||year.archived||['closed','archived','مغلق'].includes(year.status)||A.closed(before,row.yearId))throw Error('لا تهيئ صفوف سنة مقفلة أو غير موجودة.');
+ }
+ return true;
+}
+function preserveUntouchedAcademicHistory489(work,before,after,audits,tables){
+ const years=new Set(audits.map(a=>String(a.after?.yearId||a.after?.academicYearId||''))),touched=new Set(audits.map(a=>a.entity+'|'+String(a.recordId)));
+ for(const table of tables){
+  const expected=rows(work,table),actual=new Map(rows(after,table).map(r=>[String(r.id),r]));
+  for(const original of rows(before,table)){
+   const sourceClass=table==='classSubjects'?rows(before,'classes').find(c=>same(c.id,original.classId)):null,year=String(original.yearId||original.academicYearId||sourceClass?.yearId||sourceClass?.academicYearId||before.settings?.academicYearId||'');
+   if(years.has(year)||touched.has(table+'|'+String(original.id))||!equal(original,actual.get(String(original.id))))continue;
+   const index=expected.findIndex(r=>same(r.id,original.id));if(index>=0)expected[index]=copy(original);
+  }
+ }
+}
+function definitions349(before,after,actor,changes){
+ // A capacity update must not smuggle an edit to a closed historical section
+ // alongside audited changes to the current year.
+ if(changes.some(c=>c.path?.[0]==='classes'))for(const old of rows(before,'classes')){
+  const next=rows(after,'classes').find(c=>same(c.id,old.id));if(!next||D.equal(old.capacity,next.capacity))continue;
+  const yearId=old.yearId||old.academicYearId,year=rows(before,'years').find(y=>same(y.id,yearId));
+  const legacyDefault=old.capacity==null&&Number(next.capacity)===35;
+  if(!legacyDefault&&(A.closed(before,yearId)||year?.closed||year?.locked||year?.archived||['closed','archived','مغلق'].includes(year?.status)))throw Error('لا يمكن تغيير سعة شعبة في سنة مقفلة.');
+ }
+ const oldAudit=new Map(rows(before.v12,'academicStructureAudit292').map(a=>[String(a.id),a]));
+ const fresh=rows(after.v12,'academicStructureAudit292').filter(a=>!oldAudit.has(String(a.id))&&['classes','gradeLevels292'].includes(a.entity));
+ const unverifiedBuilding474=rows(before,'classes').filter(old=>{const row=rows(after,'classes').find(c=>same(c.id,old.id));return row&&['floorId','floor','roomId','room'].some(k=>!D.equal(old[k],row[k]))&&!fresh.some(a=>a.entity==='classes'&&same(a.recordId,old.id));});
+ if(unverifiedBuilding474.length){const initialized=academicReplay350(before);initialized.schoolRooms=rows(after,'schoolRooms');initialized.schoolFloors=rows(after,'schoolFloors');A.init(initialized);for(const row of unverifiedBuilding474)if(!equal(rows(initialized,'classes').find(c=>same(c.id,row.id)),rows(after,'classes').find(c=>same(c.id,row.id))))throw Error('ربط الفصل بالمبنى يحتاج تدقيقه الأصلي المطابق.');}
+ const flags=changes.some(c=>['classes','gradeLevels292'].includes(c.path?.[0])&&(['archivedAt','archivedBy','deletedAt','deletedBy','deleteReason'].includes(c.path.at(-1))||c.after&&typeof c.after==='object'&&['archivedAt','deletedAt'].some(k=>c.after[k]!=null&&!D.equal(c.before?.[k],c.after[k]))));
+ if(!fresh.length){if(flags)throw Error('أرشفة التعريف أو حذفه المنطقي تحتاج التدقيق الأصلي.');return new Set();}
+ manager(actor,before);const work=academicReplay350(before),verified=new Set(),touchedClasses=new Set();work.schoolRooms=rows(after,'schoolRooms');work.schoolFloors=rows(after,'schoolFloors');A.init(work);
+ const RealDate=root.Date;
+ const compareAudit=(generated,actual,stamp)=>{
+  if(!actual||!same(actual.userId,actor.id)||!Number.isFinite(Date.parse(actual.at))||Math.abs(Date.parse(actual.at)-Date.parse(stamp))>60000)throw Error('تدقيق التعريف أو وقت المنفذ غير صالح.');
+  const expected=copy(generated);expected.id=actual.id;expected.at=actual.at;
+  if(expected.after){for(const k of ['createdAt','updatedAt','archivedAt','deletedAt'])if(expected.after[k]!=null&&!D.equal(expected.before?.[k],expected.after[k])){
+   if(!Number.isFinite(Date.parse(actual.after?.[k]))||Math.abs(Date.parse(actual.after[k])-Date.parse(stamp))>60000)throw Error('تاريخ تغيير التعريف لا يطابق الحدث الأصلي.');expected.after[k]=actual.after[k];
+  }}
+  if(!equal(expected,actual))throw Error('تدقيق التعريف لا يطابق إعادة تطبيق الحارس الأصلي.');
+  const mirror={...copy(actual),operationId:actual.id,table:actual.entity,kind:'academicStructure292'};
+  if(!rows(after.v12,'operationLedger').some(r=>same(r.id,actual.id)&&equal(r,mirror))||rows(before.v12,'operationLedger').some(r=>same(r.id,actual.id)))throw Error('التعريف يحتاج دفتر تدقيق جديدًا مطابقًا.');
+  verified.add(String(actual.id));
+  if(actual.entity==='classes')touchedClasses.add(String(actual.recordId));
+  return expected.after;
+ };
+ for(let at=0;at<fresh.length;){
+  const audit=fresh[at],value=audit.after,table=audit.entity,stamp=audit.at;
+  if(!value||!same(value.id,audit.recordId)||!Number.isFinite(Date.parse(stamp)))throw Error('هوية التعريف وتدقيقه غير متطابقة.');
+  const year=rows(before,'years').find(y=>same(y.id,value.yearId||value.academicYearId));
+  if(!year||year.closed||year.locked||year.archived||['closed','archived','مغلق'].includes(year.status)||A.closed(before,year.id))throw Error('لا تعدل تعريفًا في سنة مقفلة أو غير موجودة.');
+  const old=rows(before,table).find(r=>same(r.id,audit.recordId)),oldYear=old&&rows(before,'years').find(y=>same(y.id,old.yearId||old.academicYearId));
+  if(oldYear&&(oldYear.closed||oldYear.locked||oldYear.archived||['closed','archived','مغلق'].includes(oldYear.status)||A.closed(before,oldYear.id)))throw Error('لا تنقل تعريف سنة مقفلة بتغيير سنة عرضه.');
+  const start=rows(work.v12,'academicStructureAudit292').length;
+  let method={addGrade:'saveGrade',updateGrade:'saveGrade',addClass:'saveClass',updateClass:'saveClass',archiveGrade:'archiveGrade',archiveClass:'archiveClass'}[audit.action];
+  // deleteDefinition emits archive, zero or more unlink audits, then its
+  // deletion audit; replay that complete call once, preserving its originals.
+  const deleted=['archiveGrade','archiveClass'].includes(audit.action)?fresh.slice(at+1).find(a=>a.action==='deleteDefinition'&&a.entity===table&&same(a.recordId,audit.recordId)):null;
+  try{
+   root.Date=class extends RealDate{constructor(...args){super(...(args.length?args:[stamp]));}static now(){return RealDate.parse(stamp);}};
+   if(deleted)A.deleteDefinition306(work,actor,table,audit.recordId,deleted.after?.deleteReason);
+   else if(method==='saveGrade'||method==='saveClass'){
+    const existed=rows(work,table).some(r=>same(r.id,value.id));
+    if(existed!==(audit.action.startsWith('update')))throw Error('نوع إنشاء التعريف أو تعديله لا يطابق أصله.');
+    const existing=rows(work,table).find(r=>same(r.id,value.id));
+     if(table==='classes'&&existing&&!equal(existing,audit.before))legacyBuildingLink474(existing,audit.before,work);
+     const room=table==='classes'&&rows(work,'schoolRooms').find(r=>same(r.id,value.roomId)),floor=room&&rows(work,'schoolFloors').find(r=>same(r.id,room.floorId));
+     const legacyBuilding474=table==='classes'&&floor&&(value.floorId==null&&value.floor==null||D.equal(value.floorId,existing?.floorId)&&D.equal(value.floor,existing?.floor))&&(!same(value.floorId,floor.id)||value.floor!==floor.name);
+     const row=A[method](work,actor,value,{legacyBuilding474}),generatedId=row.id;
+    if(!existed&&!same(generatedId,value.id)){
+     if(rows(work,table).some(r=>r!==row&&same(r.id,value.id)))throw Error('معرف التعريف الجديد مستخدم.');
+     row.id=value.id;
+     for(const k of ['gradeLevels292','classes'])for(const r of rows(work,k))for(const f of ['gradeLevelId','nextGradeLevelId','previousGradeLevelId'])if(same(r[f],generatedId))r[f]=value.id;
+     for(const a of rows(work.v12,'academicStructureAudit292').slice(start)){if(same(a.recordId,generatedId))a.recordId=String(value.id);if(a.after&&same(a.after.id,generatedId))a.after.id=value.id;}
+    }
+   }else if(method)A[method](work,actor,audit.recordId);
+   else throw Error('عملية تعريف أكاديمي غير منقولة؛ حافظ على أصلها.');
+  }finally{root.Date=RealDate;}
+  const generated=rows(work.v12,'academicStructureAudit292').slice(start);if(!generated.length)throw Error('الحارس لم ينتج تدقيق التعريف.');
+  for(let offset=0;offset<generated.length;offset++){
+   const actual=fresh[at+offset],normalized=compareAudit(generated[offset],actual,stamp),row=rows(work,actual.entity).find(r=>same(r.id,actual.recordId));
+   if(row&&normalized)Object.assign(row,copy(normalized));
+  }
+  at+=generated.length;
+ }
+ preserveUntouchedAcademicHistory489(work,before,after,fresh,['gradeLevels292','classes']);
+ const expectedGrades=new Map(rows(work,'gradeLevels292').map(r=>[String(r.id),r]));
+ if(rows(after,'gradeLevels292').length!==expectedGrades.size||rows(after,'gradeLevels292').some(r=>!expectedGrades.has(String(r.id))||!equal(expectedGrades.get(String(r.id)),r)))throw Error('تعريف الصفوف أو روابطها لا يطابق الحارس والتدقيق الكامل.');
+ for(const row of rows(work,'classes'))if(!equal(rows(before,'classes').find(r=>same(r.id,row.id)),row))touchedClasses.add(String(row.id));
+ for(const id of touchedClasses){const expected=rows(work,'classes').find(r=>same(r.id,id)),actual=rows(after,'classes').find(r=>same(r.id,id));if(!equal(expected,actual)&&!legacyBuildingLink474(expected,actual,work))throw Error('تعريف الشعبة لا يطابق الحارس والتدقيق.');}
+ verified.definitionReplay489=work;return verified;
+}
+function assignments431(before,after,actor,definitions489){
+ const oldAudits=new Map(rows(before.v12,'academicStructureAudit292').map(a=>[String(a.id),a])),fresh=rows(after.v12,'academicStructureAudit292').filter(a=>a.entity==='classSubjects'&&!oldAudits.has(String(a.id)));
+ if(!fresh.length)return new Set();manager(actor,before);if(new Set(fresh.map(a=>String(a.id))).size!==fresh.length)throw Error('تدقيق تكليف المعلم مكرر.');
+ const work=academicReplay350(before),verified=new Set(),RealDate=root.Date;
+ // Only definitions already replayed and fully compared by definitions349 may precede assignments in the same operation.
+ if(definitions489?.definitionReplay489){const validated=definitions489.definitionReplay489;work.classes=copy(rows(validated,'classes'));work.gradeLevels292=copy(rows(validated,'gradeLevels292'));work.academicStages292=copy(rows(validated,'academicStages292'));}
+ A.init(work);
+ for(const audit of fresh){
+  const value=audit.after,stamp=value?.updatedAt,old=rows(work,'classSubjects').find(r=>same(r.id,audit.recordId));
+  if(old){const oldClass=rows(before,'classes').find(c=>same(c.id,old.classId)),oldYearId=old.yearId||old.academicYearId||oldClass?.yearId||oldClass?.academicYearId,oldYear=rows(before,'years').find(y=>same(y.id,oldYearId));if(!oldYear||A.closed(

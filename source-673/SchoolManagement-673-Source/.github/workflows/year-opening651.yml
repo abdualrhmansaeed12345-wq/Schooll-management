@@ -1,0 +1,17 @@
+name: Year opening 651 QA
+on:
+  push:
+    branches: ['fix/651-year-opening-balances']
+permissions:
+  contents: read
+jobs:
+  year-closing:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Run year closing and currency regressions
+        run: node --test archive-source/src/SchoolManagement/Tests/YearCycle518/preview-stability635.test.cjs archive-source/src/SchoolManagement/Tests/YearCycle518/cycle.test.cjs archive-source/src/SchoolManagement/Tests/Update651/opening-balances.test.cjs

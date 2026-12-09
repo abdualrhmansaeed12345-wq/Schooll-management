@@ -1,0 +1,69 @@
+name: Final 611 health HTTP and business regression
+on:
+  push:
+    branches: [qa/611-final-installer]
+    paths: ['.github/workflows/qa611-final-http.yml','archive-source/src/SchoolManagement/Tests/Update611/health-http-fixture.cjs','archive-source/src/SchoolManagement/Tests/RegistrationSync510/http510.py']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: archive-source/src/SchoolManagement
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Rebuild rules and run current and historical regressions
+        run: |
+          node Tools/LocalValidation512/generate.cjs
+          node Tools/LocalValidation512/generate.cjs --check
+          node --test Tests/Update611/*.test.cjs Tests/Update610/*.test.cjs Tests/Update609/*.test.cjs Tests/Update608/*.test.cjs Tests/Update607/*.test.cjs Tests/Update606/*.test.cjs Tests/Finance524/accounting.test.cjs Tests/Update547/book-profit-proof547.test.cjs Tests/Update591/*.test.cjs Tests/YearSync477/year-ui-session477.test.cjs Tests/RegistrationSync510/registration.test.cjs Tests/Design554/*.test.cjs Tests/SyncRecovery465/background-recovery.test.cjs Tests/SyncRecovery467/credentials-and-transport.test.cjs
+      - name: Build and test server guard
+        run: |
+          dotnet run --project Tests/Update610/HealthGuard610.csproj -c Release
+          dotnet publish ServerV2/SchoolManagement.SyncApi/SchoolManagement.SyncApi.csproj -c Release -r linux-x64 --self-contained true -p:IncludeHostedProvisioning489=true -o "$RUNNER_TEMP/sync611"
+      - name: Actual PostgreSQL HTTP health creation update and prohibited mutations
+        run: |
+          set -euo pipefail
+          node Tests/Update611/health-http-fixture.cjs "$RUNNER_TEMP/health611.json"
+          node Tools/Release535/wire_cases535.cjs "$PWD" "$RUNNER_TEMP/health611.json"
+          mkdir -p "$RUNNER_TEMP/health611-proof"
+          python3 Tools/Historical566/http566.py --pg-bin "$(pg_config --bindir)" --pg-lib "$(pg_config --libdir)" --server "$RUNNER_TEMP/sync611/SchoolManagement.SyncApi" --source "$PWD/ServerV2/SchoolManagement.SyncApi" --cases "$RUNNER_TEMP/health611.json" --output "$RUNNER_TEMP/health611-proof"
+
+  lan-vpn:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: archive-source/src/SchoolManagement
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Compile actual gateway route supervisor fixture
+        run: |
+          dotnet build Tests/SchoolSetup/Vpn450/SetupVpn450.Tests.csproj -c Release
+          if($LASTEXITCODE -ne 0){throw 'Gateway fixture compilation failed'}
+          $dll=Get-ChildItem 'Tests/SchoolSetup/Vpn450/bin/Release' -Recurse -Filter 'SetupVpn450.Tests.dll' | Where-Object {$_.FullName -notmatch '[\\/]ref[\\/]'} | Select-Object -First 1
+          if(!$dll){throw 'Gateway test assembly missing'}
+          $env:SCHOOL_SETUP450_BRIDGE_TEST_DLL=$dll.FullName
+          node --test Tests/SchoolSetup/setup-vpn450.test.cjs Tests/Hybrid435/integration.test.cjs Tests/PublicAccess469/public-route.test.cjs
+          if($LASTEXITCODE -ne 0){throw 'LAN/VPN route validation failed'}
+      - name: Test real TLS route reload with isolated processes
+        run: |
+          $trial=Join-Path ([IO.Path]::GetTempPath()) ('SchoolManagement-Regression450-Setup-'+[guid]::NewGuid())
+          dotnet run --project Tests/SchoolSetup/Vpn450/SetupVpn450.Tests.csproj -c Release -- $trial
+          if($LASTEXITCODE -ne 0){throw 'Pinned gateway reload or rollback failed'}

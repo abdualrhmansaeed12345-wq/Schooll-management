@@ -1,0 +1,37 @@
+name: Electronic uniform approval regression 589
+on:
+  push:
+    branches: [fix/589-electronic-uniform-approval]
+permissions:
+  contents: write
+jobs:
+  regression:
+    runs-on: ubuntu-24.04
+    defaults:
+      run:
+        working-directory: archive-source/src/SchoolManagement
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Regenerate exact server and offline client rule bundle
+        run: |
+          node Tools/LocalValidation512/generate.cjs
+          node Tools/LocalValidation512/generate.cjs --check
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add Resources/Raw/local-business-rules512.js Tools/LocalValidation512/sources512.json
+          if ! git diff --cached --quiet; then
+            git commit -m 'Regenerate offline rule bundle for electronic uniform approval'
+            git push origin HEAD:refs/heads/fix/589-electronic-uniform-approval
+          fi
+      - name: Electronic registration and previous finance regressions
+        run: node --test Tests/Update589/*.test.cjs Tests/Update587/*.test.cjs Tests/Update586/*.test.cjs Tests/Update585/*.test.cjs Tests/Update584/*.test.cjs Tests/Update583/*.test.cjs Tests/Update571/uniform-finance.test.cjs Tests/LocalValidation512/*.test.cjs
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - name: Build sync server and confirm rule packaging
+        run: |
+          dotnet publish ServerV2/SchoolManagement.SyncApi/SchoolManagement.SyncApi.csproj -c Release -o /tmp/sync589
+          test -s /tmp/sync589/BusinessRules/school-uniform555-core.js

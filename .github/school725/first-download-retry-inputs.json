@@ -1,0 +1,49 @@
+{
+  "repository": "abdu2052lrahman-stack/School-managament",
+  "applicationPath": "source-673/SchoolManagement-673-Source/archive-source/src/SchoolManagement",
+  "applicationTree": "075de15e24e26ec762ad0925338c94a0568bee62",
+  "applicationId": "com.alhumairi.schoolmanagement",
+  "versionCode": 725,
+  "versionName": "13.10.533",
+  "ownerCertificateSha256": "99e0116fbd587dff38008c65fa9a52c388319980169e3e107fecb2b8f47264dc",
+  "format": 1,
+  "sourceCommit": "7e21d2f06029dc2d9376f962337278459902bbff",
+  "buildRun": 47573251007,
+  "buildRef": "refs/heads/build/725-android-7e21d2f",
+  "sourceWorkflow": ".github/workflows/school725-android.yml",
+  "serverBuildJob": 145845421030,
+  "artifacts": {
+    "inputs": {
+      "id": 15955259404,
+      "name": "School-725-detached-signing-inputs-47573251007",
+      "bytes": 126702143,
+      "sha256": "7e64660fefcd6288aa2fc4de3760212210e764c217890c5ae669e7a13e32c557",
+      "files": {
+        "ANDROID_SIGNING_INPUT_REPORT.json": "15c05c69007e72fb00ce01ac7aa47d673eee8c1e756664d4c3d497b780695256",
+        "BUILD_INPUTS.json": "f0c4d66617a6141ced9df3a60563e7c081597c752aec5aff3cf6a56fe005b2d9",
+        "SHA256SUMS.txt": "922102e5049d3c100519a6543688e38230a3fb40ab1341b0ddd2dc6fb466fd64",
+        "SOURCE_COMMIT.txt": "b611dc411ee0d1e22e457720c23d21fadac1166d8de42876ae040d921e3b3e8f",
+        "apksigner.jar": "3716d9311e55d2b0918a2fd9d54ba9e406c5f6abeea700b287f11259bc163dec",
+        "app-tree.txt": "a83816a74966588cb440e05d3c578246d8c894d22e956292d826f47734adfcf5",
+        "bundletool.jar": "ced4fe9bfb4af1f196bbcefadbe5c64afb014cdc690dee0465cc8056edefeb18",
+        "manifest.txt": "4eb9bcc4f026d7c0169d1923e23265577c47b58257c7bf215f8db2aa9068a274",
+        "placeholder-725.aab.tmp": "95cc28d31cc4103cab68bba0e1ed556e5686074a1bd1f21d59f1a6c3b90a76db",
+        "placeholder-725.apk.tmp": "91b53ce3a114d6b99923fffbd9da43d17f0a82f342310ae9d5d5db4842dd4ff3",
+        "request725.json": "36281b98f46a1e57aa5571a50831accbbd6a32d44ae8f67194d9df6c2ab56449"
+      }
+    },
+    "server-inputs": {
+      "id": 15955937273,
+      "name": "SchoolManagement-SyncApi-725-linux-x64-47573251007",
+      "bytes": 54466209,
+      "sha256": "db7fed5651597138fdc0f0b60f7d9f6cfad1adee85fde8297e7f91eafa425bee",
+      "files": {
+        "SHA256SUMS.txt": "c5649c0ebb094c6dc3918f17dcb365f54cf737c2ddc3338072ed0e2fde9173e8",
+        "SYNC725-PACKAGE-REPORT.json": "02e92e0f9999ca14dd1fd02acd0d5cade2830e24a4481aa5a6c2c65aa720d280",
+        "SYNC725_BUILD.json": "89a74dac094bca59f272806c059000925e015149a22bdb1d0d4f04b0b7cab6af",
+        "SchoolManagement.SyncApi-725-linux-x64-QA.zip": "01e6cded6d6e752e54cd83ca2917a244a123c4f648d5ef92eeca6bd251f3c7bf",
+        "school-sync-725.sh": "1944c33a6cc7bbd9ceb26f34d14a5b0e7ee1feee91554ecd65626e7d0339e5ed"
+      }
+    }
+  }
+}

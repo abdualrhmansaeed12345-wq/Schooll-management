@@ -1,0 +1,30 @@
+name: 593 debit credit and complete tailor regression
+on:
+  push:
+    branches: [fix/593-debit-credit-tailor-sync]
+    paths: ['.github/workflows/qa593.yml','archive-source/src/SchoolManagement/Tests/Update593/**','archive-source/src/SchoolManagement/Resources/Raw/**']
+permissions:
+  contents: write
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Check sources and regenerate local validation
+        working-directory: archive-source/src/SchoolManagement
+        run: |
+          node --check Resources/Raw/accounting-v56-core.js
+          node --check Resources/Raw/reports-center-v56.js
+          node --check Resources/Raw/portal.js
+          node Tools/LocalValidation512/generate.cjs
+          node Tools/LocalValidation512/generate.cjs --check
+          node --test Tests/Update593/*.test.cjs Tests/Update592/*.test.cjs Tests/Update591/*.test.cjs Tests/Update590/*.test.cjs Tests/Update589/*.test.cjs Tests/Update587/*.test.cjs Tests/Update584/*.test.cjs Tests/Update571/uniform-finance.test.cjs Tests/Finance524/accounting.test.cjs Tests/Finance524/withdrawal.test.cjs Tests/Update547/book-profit-proof547.test.cjs Tests/LocalValidation512/*.test.cjs
+      - name: Save generated rules
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add archive-source/src/SchoolManagement/Resources/Raw/local-business-rules512.js archive-source/src/SchoolManagement/Tools/LocalValidation512/sources512.json
+          git diff --cached --quiet || (git commit -m 'Regenerate 593 validation sources' && git push origin HEAD:fix/593-debit-credit-tailor-sync)

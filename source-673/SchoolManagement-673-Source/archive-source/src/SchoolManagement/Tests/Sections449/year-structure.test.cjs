@@ -1,0 +1,64 @@
+'use strict';
+const test=require('node:test'),assert=require('node:assert/strict');
+const {fixture,C}=require('../Sync445/year-fixture.cjs');
+const Structure=require('../../Resources/Raw/academic-structure292-core.js');
+const Scope=require('../../Resources/Raw/academic-year-scope326.js'),Academic=require('../../Resources/Raw/academic-core.js'),Import=require('../../Resources/Raw/student-import-core.js'),Gender=require('../../Resources/Raw/release257-gender.js'),UI=require('../Sync445/year-creation-ui-fixture.cjs');
+function copied(){const d=fixture();C.cloneYearStructure(d,d.years[0],d.years[1],d.users[0]);return d;}
+const target=(d,id)=>d.classes.find(c=>c.copiedFromClassId===id);
+function unique(d){for(const table of ['classes','gradeLevels292','classCurricula','classSubjects'])assert.equal(new Set(d[table].map(r=>String(r.id))).size,d[table].length,table+' IDs');}
+test('audited deletion of a copied section survives repeated automatic year repair',()=>{
+ const d=copied(),row=target(d,'C2');Structure.deleteDefinition306(d,d.users[0],'classes',row.id,'Manager removed unused section');const before=structuredClone(row),count=d.classes.length;
+ for(let i=0;i<3;i++){C.repairCopiedYearStructures(d);assert.equal(d.classes.length,count);assert.deepEqual(row,before);unique(d);}
+ assert.equal(d.classes.filter(c=>c.copiedFromClassId==='C2'&&c.active!==false&&!c.deletedAt).length,0);
+});
+for(const state of [{active:false,status:'archived',archivedAt:'2026-10-25T16:00:00Z'},{active:false,status:'stopped'},{archived:true},{status:'archived'}])test('copied section reservation retains manager state '+JSON.stringify(state),()=>{
+ const d=copied(),row=target(d,'C2');Object.assign(row,state);const before=structuredClone(row),count=d.classes.length;C.cloneYearStructure(d,d.years[0],d.years[1],d.users[0]);assert.equal(d.classes.length,count);assert.deepEqual(row,before);unique(d);
+});
+test('a deleted copied grade cannot regenerate itself or its sections',()=>{
+ const d=copied(),row=target(d,'C2'),grade=d.gradeLevels292.find(g=>g.id===row.gradeLevelId);Structure.deleteDefinition306(d,d.users[0],'classes',row.id,'Remove empty section');Structure.deleteDefinition306(d,d.users[0],'gradeLevels292',grade.id,'Remove unused grade');const before=structuredClone({row,grade}),counts=[d.classes.length,d.gradeLevels292.length];C.repairCopiedYearStructures(d);assert.deepEqual([d.classes.length,d.gradeLevels292.length],counts);assert.deepEqual({row,grade},before);unique(d);
+});
+test('repair keeps a manager customized copied section and promotion link',()=>{
+ const d=copied(),row=target(d,'C1'),next=target(d,'C2');Object.assign(row,{name:'Manager section',section:'ب',room:'Manager room',roomId:'ROOM-MANAGER',nextClassId:next.id,previousClassId:'MANAGER-PREVIOUS'});const before=structuredClone(row);C.repairCopiedYearStructures(d);assert.deepEqual(row,before);unique(d);
+});
+test('deleted section prevents new curriculum, teaching and fee dependents',()=>{
+ const d=copied(),row=target(d,'C2');Structure.deleteDefinition306(d,d.users[0],'classes',row.id,'Remove empty section');d.classCurricula.push({id:'CUR-AFTER-DELETE',classId:'C2',yearId:1,subjectId:'SUB2',active:true});d.classSubjects.push({id:'TEACH-AFTER-DELETE',classId:'C2',yearId:1,subjectId:'SUB2',staffId:'STAFF2',active:true});const n=[d.classCurricula.length,d.classSubjects.length];C.repairCopiedYearStructures(d);assert.deepEqual([d.classCurricula.length,d.classSubjects.length],n);unique(d);
+});
+test('a deterministic class ID occupied outside the target year fails before changing definitions',()=>{
+ const d=copied(),row=target(d,'C2');d.classes=d.classes.filter(c=>c!==row);d.classes.push({...row,yearId:99,academicYearId:99,copiedFromClassId:'OTHER-SOURCE'});const before=JSON.stringify(d);assert.throws(()=>C.cloneYearStructure(d,d.years[0],d.years[1],d.users[0]),/معر.ف|معرف|هوية/);assert.equal(JSON.stringify(d),before);
+});
+test('a newly copied ordinary structure remains idempotent and preserves source records',()=>{
+ const d=fixture(),before=structuredClone({classes:d.classes,grades:d.gradeLevels292});C.cloneYearStructure(d,d.years[0],d.years[1],d.users[0]);const counts=[d.classes.length,d.gradeLevels292.length,d.classCurricula.length];C.cloneYearStructure(d,d.years[0],d.years[1],d.users[0]);assert.deepEqual([d.classes.length,d.gradeLevels292.length,d.classCurricula.length],counts);assert.deepEqual(d.classes.filter(c=>c.yearId===1),before.classes);assert.deepEqual(d.gradeLevels292.filter(c=>c.yearId===1),before.grades);unique(d);
+});
+test('archived source-year definitions do not fall back to old unscoped templates',()=>{
+ const d=fixture();for(const row of d.classes)Object.assign(row,{active:false,status:'archived'});for(const row of d.gradeLevels292)Object.assign(row,{active:false,status:'archived'});d.classes.push({id:'LEGACY-CLASS',name:'Old unused template',gradeOrder:1,active:true});d.gradeLevels292.push({id:'LEGACY-GRADE',name:'Old grade template',order:1,active:true});const n=[d.classes.length,d.gradeLevels292.length];C.cloneYearStructure(d,d.years[0],d.years[1],d.users[0]);assert.deepEqual([d.classes.length,d.gradeLevels292.length],n);unique(d);
+});
+test('closing a year keeps a manager deleted target section reserved',()=>{
+ const d=copied(),row=target(d,'C2');Structure.deleteDefinition306(d,d.users[0],'classes',row.id,'Remove empty target section');const before=structuredClone(row),count=d.classes.length,preview=C.preview(d,d.users[0],{fromYearId:1,toYearId:2});assert.equal(preview.issues.length,0);C.commit(d,d.users[0],{fromYearId:1,toYearId:2,policy:preview.policy,previewSignature:preview.signature});assert.deepEqual(row,before);assert.equal(d.classes.length,count);assert.equal(C.closed(d,1),true);unique(d);
+});
+test('automatic repair leaves a deleted legacy curriculum body untouched',()=>{
+ const d=copied();const row=d.classCurricula.find(r=>r.yearId===2&&target(d,'C2').id===r.classId);Object.assign(row,{classId:'C2',active:false,deletedAt:'2026-10-25T16:00:00Z'});const before=structuredClone(row);C.repairCopiedYearStructures(d);assert.deepEqual(row,before);unique(d);
+});
+for(const table of ['classCurricula','classSubjects'])test('foreign deterministic '+table+' ID rejects before adding or changing any definitions',()=>{
+ const reference=fixture();reference.classSubjects.push({id:'TEACH-PREFLIGHT',classId:'C1',subjectId:'SUB1',yearId:1,active:true,staffId:'STAFF1'});C.cloneYearStructure(reference,reference.years[0],reference.years[1],reference.users[0]);const generated=reference[table].find(r=>r.yearId===2),d=fixture();d.classSubjects.push({id:'TEACH-PREFLIGHT',classId:'C1',subjectId:'SUB1',yearId:1,active:true,staffId:'STAFF1'});d[table].push({...generated,yearId:99,academicYearId:99});const before=JSON.stringify(d);assert.throws(()=>C.cloneYearStructure(d,d.years[0],d.years[1],d.users[0]),/معر.ف|معرف|هوية/);assert.equal(JSON.stringify(d),before);
+});
+for(const table of ['classCurricula','classSubjects'])test('automatic repair preserves the exact workspace on a '+table+' ID collision',()=>{
+ const d=copied();d.classSubjects.push({id:'TEACH-REPAIR',classId:'C1',subjectId:'SUB2',yearId:1,active:true,staffId:'STAFF1'});C.repairCopiedYearStructures(d);const row=d[table].find(r=>r.yearId===2);Object.assign(row,{yearId:99,academicYearId:99});const managerRow=target(d,'C1');managerRow.previousClassId='MANAGER-LINK';const before=JSON.stringify(d);assert.throws(()=>C.repairCopiedYearStructures(d),/معر.ف|معرف|هوية/);assert.equal(JSON.stringify(d),before);
+});
+test('actual year wizard defaults to manager defined sections and preserves all historical room definitions',async()=>{
+ const input=fixture({withTarget:false});input.schoolRooms=[{id:'ROOM-EXISTING',name:'Manager room',active:true}];input.classes[0].roomId='ROOM-EXISTING';const result=await UI.create(input,{copyStructure449:false}),d=result.after,year=d.years.find(y=>String(y.id)==='2');assert.equal(year.structureMode449,'manual');assert.equal(d.classes.filter(c=>String(c.yearId)==='2').length,0);assert.equal(d.gradeLevels292.filter(g=>String(g.yearId)==='2').length,0);assert.equal(d.classCurricula.filter(g=>String(g.yearId)==='2').length,0);assert.equal(d.classSubjects.filter(g=>String(g.yearId)==='2').length,0);assert.deepEqual(d.schoolRooms,input.schoolRooms);assert.equal(d.classes.filter(c=>String(c.yearId)==='1').length,input.classes.length);assert.equal(year.structureCopiedAt,undefined);assert.equal(C.repairCopiedYearStructures(d).changed,false);assert.equal(d.classes.filter(c=>String(c.yearId)==='2').length,0);const before=structuredClone(d.classes),p=C.preview(d,d.users[0],{fromYearId:1,toYearId:2});assert.equal(p.issues.length,0);C.commit(d,d.users[0],{fromYearId:1,toYearId:2,policy:p.policy,previewSignature:p.signature});assert.deepEqual(d.classes,before);assert.deepEqual(d.schoolRooms,input.schoolRooms);unique(d);
+});
+for(const copyStructure449 of [true,undefined])test('explicit copy and older missing checkbox retain compatible year structure '+copyStructure449,async()=>{
+ const result=await UI.create(fixture({withTarget:false}),{copyStructure449}),d=result.after,year=d.years.find(y=>String(y.id)==='2');assert.notEqual(year.structureMode449,'manual');assert.equal(d.classes.filter(c=>String(c.yearId)==='2').length,2);unique(d);
+});
+test('manual empty year hides unscoped legacy sections in all class selectors and imports',async()=>{
+ const d=fixture();d.settings.academicYearId=2;d.years[1].structureMode449='manual';d.years[1].active=true;d.classes.push({id:'LEGACY-UNSCOPED',name:'Old unscoped section',gradeOrder:1,active:true,gender:'mixed'});assert.equal(Structure.classesForYear(d,2).length,0);assert.equal(Scope.classes(d,2).length,0);assert.equal(Academic.classes(d,2).length,0);assert.equal(Import.classesForYear403(d,d.users[0]).length,0);assert.equal(Gender.readScope(d,{yearId:2}).classes.length,0);const p=await Import.prepare(d,[{name:'Synthetic new pupil',classId:'LEGACY-UNSCOPED',gender:'male'}],{actor:d.users[0],mode:'existing'});assert.equal(p.stats.added,0);assert.equal(p.stats.invalid,1);assert.equal(p.stats.classesCreated,0);
+});
+test('manual year accepts manager current definitions and retains explicit gender creation policy',()=>{
+ const d=fixture();d.settings.academicYearId=2;d.years[1].structureMode449='manual';d.years[1].active=true;d.settings.schoolProfile={educationGender:'mixed',educationLayout306:'classes',genderPolicy404:{version:1,autoCreateSections:true,rules:[]}};d.gradeLevels292.push({id:'MANAGER-GRADE',yearId:2,order:1,studyTypeId:'primary',name:'Manager grade',active:true});d.classes.push({id:'MANAGER-BOYS',name:'Manager boys',yearId:2,gradeOrder:1,gradeLevelId:'MANAGER-GRADE',studyTypeId:'primary',section:'ب',gender:'boys',active:true},{id:'LEGACY-GIRLS',name:'Old unscoped girls',gradeOrder:1,studyTypeId:'primary',section:'ب',gender:'girls',active:true});assert.deepEqual(Structure.classesForYear(d,2).map(c=>c.id),['MANAGER-BOYS']);assert.deepEqual(Scope.classes(d,2).map(c=>c.id),['MANAGER-BOYS']);assert.deepEqual(Academic.classes(d,2).map(c=>c.id),['MANAGER-BOYS']);assert.deepEqual(Import.classesForYear403(d,d.users[0]).map(c=>c.id),['MANAGER-BOYS']);const plan=Gender.planIntake(d,'MANAGER-BOYS','female',{actor:d.users[0],yearId:2,allowCreate:true});assert.notEqual(plan.target.id,'LEGACY-GIRLS');assert.equal(plan.additions.classes.length,1);assert.equal(plan.target.yearId,2);
+});
+test('initialization cannot assign an unused legacy section or create its grade in a manual year',()=>{
+ const d=fixture();d.settings.academicYearId=2;d.years[1].active=true;d.years[1].structureMode449='manual';const legacy={id:'UNSCOPED-UNUSED',name:'Old unused section',gradeOrder:9,section:'أ',room:'Old room',active:true};d.classes.push(legacy);const before=structuredClone(legacy),gradeCount=d.gradeLevels292.length;Structure.init(d);assert.deepEqual(legacy,before);assert.equal(d.gradeLevels292.length,gradeCount);assert.equal(Structure.classesForYear(d,2).length,0);assert.equal(Scope.classes(d,2).length,0);assert.equal(Academic.classes(d,2).length,0);assert.equal(Import.classesForYear403(d,d.users[0]).length,0);assert.equal(Gender.readScope(d,{yearId:2}).classes.length,0);
+});
+test('initialization retains a provable historical year and accepts manager explicit manual-year sections',()=>{
+ const d=fixture();d.settings.academicYearId=2;d.years[1].active=true;d.years[1].structureMode449='manual';delete d.classes[0].yearId;d.classes.push({id:'MANAGER-CURRENT',name:'Manager current section',yearId:2,gradeOrder:3,section:'ب',gender:'mixed',active:true});Structure.init(d);assert.equal(d.classes.find(c=>c.id==='C1').yearId,'1');assert.deepEqual(Structure.classesForYear(d,2).map(c=>c.id),['MANAGER-CURRENT']);assert.equal(d.gradeLevels292.filter(g=>String(g.yearId)==='2').length,1);
+});

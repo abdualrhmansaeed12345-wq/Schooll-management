@@ -1,0 +1,44 @@
+{
+  "format": "ci-staff-qualification510",
+  "release": 510,
+  "purpose": "Exact pure functions needed by the unchanged StaffSync509 Node tests; never an application index.",
+  "source": {
+    "path": "Resources/Raw/index.html",
+    "bytes": 2822625,
+    "sha256": "708e293f0e182351e3093ef8648b5df23e76de39514d549c9adb66b1e1a87ef3",
+    "fullSourceIncluded": false
+  },
+  "test": {
+    "path": "Tests/StaffSync509/staff-sync.test.cjs",
+    "bytes": 18112,
+    "sha256": "8d448c81eebe13be40a3bdea342426d0df50b23e6c33d3c886a73aaa0b405981",
+    "modified": false
+  },
+  "review": {
+    "schoolRecordsIncluded": false,
+    "credentialsIncluded": false,
+    "onlyTwoPureFunctionFragments": true
+  },
+  "fragments": [
+    {
+      "name": "qualificationMigration",
+      "startMarker": "function migrateQualifications(){",
+      "endMarker": "function enhanceQualificationFields(){",
+      "sourceStartByte": 2106812,
+      "sourceEndByte": 2107457,
+      "bytes": 645,
+      "sha256": "d8c59be6b3e6315bae7f542c194ac646615001d94caf0e40fca17a19a56f6e2d",
+      "code": "function migrateQualifications(){\n  const d=D();if(!d||!d.v12)return;const list=Array.isArray(d.v12.qualifications)?d.v12.qualifications:(d.v12.qualifications=[]);rows('staff').forEach(function(staff){\n    const existingId=staff.qualificationId;if(existingId!=null&&String(existingId)!==''){const linked=list.find(item=>String(item.id)===String(existingId));if(linked)staff.qualification=String(linked.name||'');return;}\n    const value=String(staff.qualification||'').trim();if(!value)return;let q=list.find(item=>norm(item.name)===norm(value));if(!q){q={id:nextId(list),name:value,active:true};list.push(q)}staff.qualificationId=q.id;\n  });\n}\n"
+    },
+    {
+      "name": "qualificationSave",
+      "startMarker": "const qualificationDrafts509=new WeakMap();",
+      "endMarker": "function showSchoolStructure(){",
+      "sourceStartByte": 882479,
+      "sourceEndByte": 885138,
+      "bytes": 2659,
+      "sha256": "8387b357e05ec31c33529556a2e22a5c72a074deb406a38c55c39ad4545e3382",
+      "code": "const qualificationDrafts509=new WeakMap();\nlet qualificationSaving509=false;\nV12.saveQualification=async function(i){\n  if(qualificationSaving509)return false;\n  const data=db,nameInput=document.getElementById('v12QualName'),activeInput=document.getElementById('v12QualActive');\n  let accepted=false,undo=null;qualificationSaving509=true;\n  const sameForm=()=>db===data&&document.getElementById('v12QualName')===nameInput;\n  try{\n    if(!requireCan('qualifications',i?'edit':'add'))return false;\n    if(!nameInput||!activeInput)throw Error('نموذج المؤهل غير متاح.');\n    if(window.__schoolNativeHost===true&&typeof window.SchoolOfflineData?.committed!=='function')throw Error('خدمة تأكيد الحفظ المحلي غير متاحة.');\n    const rows=data.v12.qualifications,draft=qualificationDrafts509.get(nameInput),owned=!i&&draft?.data===data&&rows.includes(draft.row)?draft.row:null,existing=by(rows,i)||owned;\n    if(i&&!existing)throw Error('تعذر العثور على المؤهل المطلوب.');\n    const name=nameInput.value.trim(),normal=value=>String(value||'').trim().toLocaleLowerCase();\n    if(!name||/[\\u0000-\\u001f\\u007f]/.test(name))throw Error('اكتب اسم مؤهل صحيحًا دون محارف تحكم.');\n    if(rows.some(row=>row!==existing&&normal(row.name)===normal(name)))throw Error('اسم المؤهل موجود مسبقًا.');\n    const row=existing||{id:id(rows)},patch={name,active:activeInput.checked},prior=Object.fromEntries(Object.keys(patch).map(key=>[key,{present:Object.hasOwn(row,key),value:row[key]}]));\n    Object.assign(row,patch);if(!existing){rows.push(row);qualificationDrafts509.set(nameInput,{data,row});}\n    undo=()=>{if(data.v12.qualifications!==rows||!rows.includes(row))return;for(const [key,value]of Object.entries(patch))if(Object.is(row[key],value)){if(prior[key].present)row[key]=prior[key].value;else delete row[key];}if(!existing&&Object.keys(row).every(key=>key==='id')){rows.splice(rows.indexOf(row),1);qualificationDrafts509.delete(nameInput);}};\n    if(await saveDirect('حفظ مؤهل')===false)throw Error('تعذر بدء حفظ المؤهل على الجهاز.');\n    accepted=true;if(window.__schoolNativeHost===true)await window.SchoolOfflineData.committed();\n    qualificationDrafts509.delete(nameInput);if(sameForm()){V12.closeModal();showQualifications();}return true;\n  }catch(error){if(!accepted)undo?.();if(sameForm())toast12((accepted?'لم يتأكد حفظ المؤهل على الجهاز. أعد الحفظ: ':'تعذر حفظ المؤهل: ')+(error?.message||String(error)));return false;}\n  finally{qualificationSaving509=false;}\n};\n"
+    }
+  ]
+}

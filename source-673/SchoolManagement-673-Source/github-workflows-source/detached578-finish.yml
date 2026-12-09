@@ -1,0 +1,63 @@
+name: Assemble and verify original-key signed Android 578 delivery
+on:
+  push:
+    branches: [fix/578-recovery-diagnostics]
+    paths: ['tools/release578/signatures.json']
+permissions:
+  contents: write
+jobs:
+  finalize:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Assemble exact signed APK and AAB; independently verify original certificate and unchanged payload
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          test "$(gh repo view --json visibility --jq .visibility)" = PRIVATE
+          mkdir work578
+          cd work578
+          for f in placeholder-578.apk.tmp placeholder-578.aab.tmp request578.json intermediate578.sha256; do
+            id=$(gh api "repos/$GITHUB_REPOSITORY/releases/459678259" --jq ".assets[] | select(.name==\"$f\") | .id")
+            test -n "$id"
+            gh api -H 'Accept: application/octet-stream' "repos/$GITHUB_REPOSITORY/releases/assets/$id" > "$f"
+          done
+          sha256sum -c intermediate578.sha256
+          gh api -H 'Accept: application/octet-stream' "repos/$GITHUB_REPOSITORY/releases/assets/796853784" > unsigned.apk
+          gh api -H 'Accept: application/octet-stream' "repos/$GITHUB_REPOSITORY/releases/assets/796853777" > unsigned.aab
+          echo 'e37a7591e60d1ffd1b3021bbf0f486b155edf44a0e07cf41d9cd9b949db9f772  unsigned.apk' | sha256sum -c
+          echo 'a4484c52e8a1c624f3f9bc2bd6811160930a64cee36cc370c050aeeb827f2515  unsigned.aab' | sha256sum -c
+          python3 ../tools/release578/detached.py finish ../tools/release578/signatures.json
+          BT="$ANDROID_HOME/build-tools/36.0.0"
+          if [ ! -x "$BT/apksigner" ]; then
+            SDKMANAGER=$(find "$ANDROID_HOME/cmdline-tools" -type f -path '*/bin/sdkmanager' | sort -V | tail -n 1)
+            "$SDKMANAGER" --install "build-tools;36.0.0"
+          fi
+          apk=SchoolManagement-13.10.386-578-SIGNED.apk
+          aab=SchoolManagement-13.10.386-578-PLAY-SIGNED.aab
+          "$BT/apksigner" verify --verbose --print-certs "$apk" | tee verify578.txt
+          grep -F 'Verified using v2 scheme (APK Signature Scheme v2): true' verify578.txt
+          grep -F 'Verified using v3 scheme (APK Signature Scheme v3): true' verify578.txt
+          grep -F 'Signer #1 certificate SHA-256 digest: 99e0116fbd587dff38008c65fa9a52c388319980169e3e107fecb2b8f47264dc' verify578.txt
+          "$BT/zipalign" -c -P 16 4 "$apk"
+          "$BT/aapt" dump badging "$apk" | grep -F "package: name='com.alhumairi.schoolmanagement' versionCode='578' versionName='13.10.386'"
+          jarsigner -verify "$aab" | tee aab-verify578.txt
+          grep -F 'jar verified.' aab-verify578.txt
+          keytool -printcert -jarfile "$aab" | tee aab-certificate578.txt
+          grep -F '99:E0:11:6F:BD:58:7D:FF:38:00:8C:65:FA:9A:52:C3:88:31:99:80:16:9E:3E:10:7F:EC:B2:B8:F4:72:64:DC' aab-certificate578.txt
+          python3 - <<'PY'
+          import zipfile, hashlib, re
+          def entries(path):
+              with zipfile.ZipFile(path) as z:
+                  assert len(z.namelist())==len(set(z.namelist()))
+                  assert z.testzip() is None
+                  return {i.filename:hashlib.sha256(z.read(i)).hexdigest() for i in z.infolist() if not re.fullmatch(r'META-INF/(MANIFEST\.MF|[^/]+\.(SF|RSA|DSA|EC))',i.filename,re.I)}
+          for ext,final in [('apk','SchoolManagement-13.10.386-578-SIGNED.apk'),('aab','SchoolManagement-13.10.386-578-PLAY-SIGNED.aab')]:
+              assert entries('unsigned.'+ext)==entries(final), ext+' non-signature content changed'
+              print('EXACT_UNSIGNED_PAYLOAD_VERIFIED',ext)
+          PY
+          sha256sum "$apk" "$aab" > Android578-SHA256SUMS.txt
+          cat Android578-SHA256SUMS.txt
+          gh release upload qa-578-45861526651 --repo "$GITHUB_REPOSITORY" "$apk" "$aab" Android578-SHA256SUMS.txt verify578.txt aab-verify578.txt

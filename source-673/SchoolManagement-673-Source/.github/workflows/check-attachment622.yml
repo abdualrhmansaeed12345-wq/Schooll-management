@@ -1,0 +1,27 @@
+name: Verify large attachment approval and audit protection
+on:
+  pull_request:
+    branches: [fix/621-recovery-enrollment-serialization]
+  push:
+    branches: [fix/622-attachment-infrastructure-memory]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    defaults:
+      run:
+        working-directory: archive-source/src/SchoolManagement
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      - run: |
+          node Tools/LocalValidation512/generate.cjs
+          node --test --test-reporter=tap Tests/SyncMedia454/attachments454.test.cjs Tests/AttachmentSave453/*.test.cjs Tests/Finance524/*.test.cjs
+          node Tests/Update618/fixture.cjs "$RUNNER_TEMP/review622.json"
+          dotnet run --project Tests/Update618/Review618.csproj -- "$RUNNER_TEMP/review622.json"

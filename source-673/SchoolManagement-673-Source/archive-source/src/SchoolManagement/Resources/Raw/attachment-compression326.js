@@ -1,0 +1,58 @@
+/* Bounded attachment preparation. Source images are resized before the saved-file limit.
+   Document bytes remain unchanged. Work is serialized and every asynchronous stage is bounded. */
+(function(root,factory){const api=factory(root);if(typeof module==='object'&&module.exports)module.exports=api;else root.SchoolAttachmentCompression326=api;})(typeof window!=='undefined'?window:globalThis,function(root){
+'use strict';
+const MiB=1024*1024,IMAGE_SOURCE_LIMIT=32*MiB,PIXEL_LIMIT=48*1000*1000,DEFAULT_LIMIT=5*MiB;
+const imageTypes=new Set(['image/png','image/jpeg','image/webp']);
+const extensions={png:'image/png',jpg:'image/jpeg',jpeg:'image/jpeg',webp:'image/webp',pdf:'application/pdf',docx:'application/vnd.openxmlformats-officedocument.wordprocessingml.document'};
+let tail=Promise.resolve(),queued=0;
+function error(message,code){return Object.assign(Error(message),{code});}
+function limits(options={}){const value=Number(options.maxFileBytes);return {...options,maxFileBytes:Number.isFinite(value)&&value>0?Math.min(10*MiB,Math.floor(value)):DEFAULT_LIMIT,compressImages:options.compressImages!==false,maxDimension:Math.max(256,Math.min(1600,Number(options.maxDimension)||1600)),quality:Math.max(.60,Math.min(.92,Number(options.quality)||.82)),timeoutMs:Math.max(250,Math.min(60000,Number(options.timeoutMs)||30000))};}
+function sourceLimit(mime,options={}){const cfg=limits(options);return imageTypes.has(mime)&&cfg.compressImages?IMAGE_SOURCE_LIMIT:cfg.maxFileBytes;}
+function fileMime(file){return String(file?.type||file?.mime||extensions[String(file?.name||'').split('.').pop().toLowerCase()]||'').toLowerCase();}
+function validateSource(file,options={}){const cfg=limits(options),mime=fileMime(file),size=Number(file?.size);if(!Object.values(extensions).includes(mime)||cfg.allowedMimes&&!cfg.allowedMimes.includes(mime))throw error('نوع الملف غير مسموح في إعدادات المدرسة.','ATTACHMENT_TYPE');if(!Number.isSafeInteger(size)||size<=0)throw error('الملف فارغ أو حجم محتواه غير صالح.','ATTACHMENT_EMPTY');if(size>sourceLimit(mime,cfg))throw error(imageTypes.has(mime)&&cfg.compressImages?'الصورة المصدر أكبر من 32 ميجابايت؛ اختر نسخة أصغر قبل تجهيزها.':'حجم المستند يتجاوز الحد المحدد. ملفات PDF وWord تحفظ بمحتواها الأصلي؛ اختر نسخة أصغر.','ATTACHMENT_SOURCE_SIZE');return {mime,size,cfg};}
+const yieldUi=()=>new Promise(resolve=>setTimeout(resolve,0));
+function taskContext(cfg){const deadline=Date.now()+cfg.timeoutMs;return {cfg,check(){if(cfg.signal?.aborted)throw error('أُلغي تجهيز المرفق.','ATTACHMENT_CANCELLED');if(Date.now()>=deadline)throw error('تعذر إكمال تجهيز المرفق في الوقت المتاح. جرّب صورة أصغر.','ATTACHMENT_TIMEOUT');},remaining(){this.check();return Math.max(1,deadline-Date.now());}};}
+async function bounded(promise,ctx,onLate){ctx.check();let timer,abort;const work=Promise.resolve(promise);let expired=false;const stop=new Promise((_,reject)=>{timer=setTimeout(()=>{expired=true;reject(error('تأخر تجهيز المرفق. اختر الملف مجدداً أو جرّب نسخة أصغر.','ATTACHMENT_TIMEOUT'));},ctx.remaining());if(ctx.cfg.signal){abort=()=>{expired=true;reject(error('أُلغي تجهيز المرفق.','ATTACHMENT_CANCELLED'));};ctx.cfg.signal.addEventListener('abort',abort,{once:true});}});work.then(value=>{if(expired&&onLate)onLate(value);},()=>{});try{return await Promise.race([work,stop]);}finally{clearTimeout(timer);if(abort)ctx.cfg.signal.removeEventListener('abort',abort);}}
+function progress(ctx,text){ctx.check();try{ctx.cfg.onProgress?.(text);}catch{}}
+function headerMime(bytes){if(bytes[0]===0xff&&bytes[1]===0xd8&&bytes[2]===0xff)return'image/jpeg';if(bytes.length>=8&&[137,80,78,71,13,10,26,10].every((v,i)=>bytes[i]===v))return'image/png';if(bytes.length>=12&&String.fromCharCode(...bytes.slice(0,4))==='RIFF'&&String.fromCharCode(...bytes.slice(8,12))==='WEBP')return'image/webp';if(String.fromCharCode(...bytes.slice(0,5))==='%PDF-')return'application/pdf';if(bytes[0]===80&&bytes[1]===75&&bytes[2]===3&&bytes[3]===4)return extensions.docx;return'';}
+function imageDimensions(bytes,mime){
+ const view=new DataView(bytes.buffer,bytes.byteOffset,bytes.byteLength);let width=0,height=0;
+ if(mime==='image/png'&&bytes.length>=24){width=view.getUint32(16);height=view.getUint32(20);}
+ if(mime==='image/webp'&&bytes.length>=30){const kind=String.fromCharCode(...bytes.slice(12,16));if(kind==='VP8X'){width=1+bytes[24]+(bytes[25]<<8)+(bytes[26]<<16);height=1+bytes[27]+(bytes[28]<<8)+(bytes[29]<<16);}else if(kind==='VP8 '&&bytes[23]===157&&bytes[24]===1&&bytes[25]===42){width=view.getUint16(26,true)&16383;height=view.getUint16(28,true)&16383;}else if(kind==='VP8L'&&bytes[20]===47){const bits=view.getUint32(21,true);width=(bits&16383)+1;height=((bits>>>14)&16383)+1;}}
+ if(mime==='image/jpeg'){for(let at=2;at+8<bytes.length;){if(bytes[at]!==255){at++;continue;}const marker=bytes[at+1];if(marker===255){at++;continue;}if(marker===217||marker===218)break;if(marker===0||marker===216||marker>=208&&marker<=215){at+=2;continue;}const size=view.getUint16(at+2);if(size<2)break;if([192,193,194,195,197,198,199,201,202,203,205,206,207].includes(marker)){height=view.getUint16(at+5);width=view.getUint16(at+7);break;}at+=2+size;}}
+ return width>0&&height>0?{width,height}:null;
+}
+async function dataBlob(out,ctx){const match=/^data:([^;,]+);base64,([A-Za-z0-9+/]*={0,2})$/.exec(String(out.data||out.dataUrl||''));if(!match||!match[2]||match[2].length%4)throw error('بيانات المرفق غير صالحة.','ATTACHMENT_DATA');const mime=match[1].toLowerCase(),size=match[2].length/4*3-(match[2].endsWith('==')?2:match[2].endsWith('=')?1:0);validateSource({name:out.name,mime,size},ctx.cfg);if(out.mime&&out.mime!==mime||out.size!=null&&Number(out.size)!==size)throw error('نوع المرفق أو حجمه لا يطابق المحتوى.','ATTACHMENT_DATA');const chunks=[];for(let at=0;at<match[2].length;at+=32768){ctx.check();const binary=atob(match[2].slice(at,at+32768)),bytes=new Uint8Array(binary.length);for(let i=0;i<binary.length;i++)bytes[i]=binary.charCodeAt(i);chunks.push(bytes);if(chunks.length%16===0)await yieldUi();}return new Blob(chunks,{type:mime});}
+async function toDataUrl(blob,ctx){
+ if(typeof FileReader==='undefined'&&typeof Buffer!=='undefined')return'data:'+blob.type+';base64,'+Buffer.from(await bounded(blob.arrayBuffer(),ctx)).toString('base64');
+ let reader;const result=new Promise((resolve,reject)=>{reader=new FileReader();reader.onload=()=>resolve(String(reader.result));reader.onerror=()=>reject(error('تعذر قراءة المرفق.','ATTACHMENT_READ'));reader.onabort=()=>reject(error('أُلغي تجهيز المرفق.','ATTACHMENT_CANCELLED'));reader.readAsDataURL(blob);});
+ try{return await bounded(result,ctx);}finally{if(reader?.readyState===1)reader.abort();}
+}
+async function decodeImage(blob,dimensions,ctx){
+ if(typeof root.createImageBitmap==='function'&&dimensions){const scale=Math.min(1,ctx.cfg.maxDimension/Math.max(dimensions.width,dimensions.height));try{return await bounded(root.createImageBitmap(blob,{resizeWidth:Math.max(1,Math.round(dimensions.width*scale)),resizeHeight:Math.max(1,Math.round(dimensions.height*scale)),resizeQuality:'high'}),ctx,bitmap=>bitmap?.close?.());}catch(e){if(e.code==='ATTACHMENT_TIMEOUT'||e.code==='ATTACHMENT_CANCELLED')throw e;}}
+ if(typeof root.Image!=='function'||!root.URL?.createObjectURL)throw error('تعذر فك الصورة على هذا الجهاز. حدّث عارض النظام أو اختر صورة أصغر.','ATTACHMENT_IMAGE');
+ const image=new root.Image(),url=root.URL.createObjectURL(blob);image.decoding='async';
+ try{await bounded(new Promise((resolve,reject)=>{image.onload=resolve;image.onerror=()=>reject(error('الصورة تالفة أو غير قابلة للقراءة.','ATTACHMENT_IMAGE'));image.src=url;}),ctx);return image;}finally{root.URL.revokeObjectURL(url);image.onload=image.onerror=null;}
+}
+async function canvasBlob(canvas,mime,quality,ctx){return await bounded(typeof canvas.convertToBlob==='function'?canvas.convertToBlob({type:mime,quality}):new Promise((resolve,reject)=>{canvas.toBlob(blob=>blob?resolve(blob):reject(error('تعذر ضغط الصورة.','ATTACHMENT_IMAGE')),mime,quality);}),ctx);}
+async function prepare(blob,name,ctx,original){
+ progress(ctx,'جارٍ فحص المرفق…');const info=validateSource({type:blob.type,size:blob.size,name},ctx.cfg),head=new Uint8Array(await bounded(blob.slice(0,262144).arrayBuffer(),ctx));if(headerMime(head)!==info.mime)throw error('امتداد المرفق أو نوعه لا يطابق محتواه.','ATTACHMENT_TYPE');
+ let selected=blob,width=0,height=0;
+ if(imageTypes.has(info.mime)&&ctx.cfg.compressImages){
+  const dimensions=imageDimensions(head,info.mime);if(dimensions&&dimensions.width*dimensions.height>PIXEL_LIMIT)throw error('أبعاد الصورة كبيرة جداً للمعالجة الآمنة؛ اختر صورة لا تتجاوز 48 مليون بكسل.','ATTACHMENT_PIXELS');
+  progress(ctx,'جارٍ تصغير الصورة وضغطها…');await yieldUi();const image=await decodeImage(blob,dimensions,ctx);
+  try{const iw=image.naturalWidth||image.width,ih=image.naturalHeight||image.height;if(!(iw>0&&ih>0)||iw*ih>PIXEL_LIMIT)throw error('أبعاد الصورة غير صالحة أو كبيرة جداً.','ATTACHMENT_PIXELS');const factor=Math.min(1,ctx.cfg.maxDimension/Math.max(iw,ih));width=Math.max(1,Math.round(iw*factor));height=Math.max(1,Math.round(ih*factor));
+   const mime=ctx.cfg.preferredMime==='image/jpeg'&&(!ctx.cfg.allowedMimes||ctx.cfg.allowedMimes.includes('image/jpeg'))?'image/jpeg':info.mime==='image/png'?'image/png':(ctx.cfg.allowedMimes&&!ctx.cfg.allowedMimes.includes('image/jpeg')?info.mime:'image/jpeg');
+   for(let attempt=0;attempt<5;attempt++){ctx.check();const canvas=typeof root.OffscreenCanvas==='function'?new root.OffscreenCanvas(width,height):root.document?.createElement('canvas');if(!canvas)throw error('تعذر تجهيز أداة ضغط الصور.','ATTACHMENT_IMAGE');canvas.width=width;canvas.height=height;const context=canvas.getContext('2d');if(!context)throw error('تعذر تجهيز أداة ضغط الصور.','ATTACHMENT_IMAGE');await yieldUi();context.drawImage(image,0,0,width,height);const candidate=await canvasBlob(canvas,mime,Math.max(.60,ctx.cfg.quality-attempt*.05),ctx);canvas.width=canvas.height=1;if(candidate.size<selected.size||ctx.cfg.preferredMime===mime&&selected===blob)selected=candidate;if(selected.size<=ctx.cfg.maxFileBytes)break;width=Math.max(1,Math.round(width*.8));height=Math.max(1,Math.round(height*.8));}
+  }finally{image.close?.();}
+ }
+ if(selected.size>ctx.cfg.maxFileBytes)throw error('تعذر تجهيز نسخة ضمن حد المدرسة. اختر صورة أصغر أو مستنداً أقل حجماً.','ATTACHMENT_OUTPUT_SIZE');
+ progress(ctx,'جارٍ تجهيز النسخة للحفظ…');const unchanged=selected===blob,mime=selected.type,extension=mime==='image/jpeg'?'.jpg':mime==='image/png'?'.png':mime==='image/webp'?'.webp':'',fileName=!unchanged&&extension?String(name||'attachment').replace(/\.[^.]+$/,'')+extension:String(name||'attachment');
+ const data=unchanged&&original?.data?original.data:await toDataUrl(selected,ctx);ctx.check();return {...original,name:fileName,mime,size:selected.size,data,originalSize:blob.size,compressed:!unchanged};
+}
+function enqueue(work){queued++;const result=tail.then(work);tail=result.catch(()=>{}).finally(()=>{queued--;});return result;}
+function prepareFile(file,options={}){return enqueue(async()=>{const cfg=limits(options),ctx=taskContext(cfg),{mime}=validateSource(file,cfg);const blob=file.type===mime?file:new Blob([file],{type:mime});return await prepare(blob,file.name,ctx);});}
+function prepareData(out,options={}){return enqueue(async()=>{const cfg=limits(options),ctx=taskContext(cfg);ctx.check();const blob=await dataBlob(out,ctx);return await prepare(blob,out.name,ctx,out);});}
+return{prepareFile,prepareData,validateSource,sourceLimit,imageDimensions,headerMime,limits,state:()=>({queued}),IMAGE_SOURCE_LIMIT,PIXEL_LIMIT};
+});

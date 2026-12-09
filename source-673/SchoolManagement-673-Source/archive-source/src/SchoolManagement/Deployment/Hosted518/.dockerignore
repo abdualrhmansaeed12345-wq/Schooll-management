@@ -1,0 +1,6 @@
+.git
+**/__pycache__
+**/*.connection
+**/*.pgpass
+**/*.dump
+**/*.private

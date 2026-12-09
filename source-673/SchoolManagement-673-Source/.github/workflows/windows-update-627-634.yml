@@ -1,0 +1,85 @@
+name: Build and test compact update 627 to 634
+on:
+  push:
+    branches: [fix/634-missing-recovery-startup]
+    paths: ['.github/workflows/windows-update-627-634.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  patch:
+    runs-on: windows-latest
+    timeout-minutes: 60
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Download and authenticate exact published installers
+        shell: pwsh
+        run: |
+          if((gh repo view "$env:GITHUB_REPOSITORY" --json visibility --jq .visibility) -ne 'PRIVATE'){throw 'Private QA only'}
+          $assets=@(
+            @{id='806828458';name='627.exe';hash='6e5e55fc3c233161cacf7b4c7fd32fa923c80487d85cd7c05eb626abb7868ebf'},
+            @{id='809642251';name='634.exe';hash='7ea59919b63a05c88dc4244870b51319ee7fb77b04bc5814e28c637ac8f1d88c'}
+          )
+          foreach($a in $assets){
+            curl.exe --fail --silent --show-error --location --retry 3 --header "Authorization: Bearer $env:GH_TOKEN" --header 'Accept: application/octet-stream' --output $a.name "$env:GITHUB_API_URL/repos/$env:GITHUB_REPOSITORY/releases/assets/$($a.id)"
+            if($LASTEXITCODE -or (Get-FileHash $a.name).Hash.ToLowerInvariant() -ne $a.hash){throw "Original hash mismatch: $($a.name)"}
+          }
+      - name: Compare exact payloads and generate changed files only
+        shell: pwsh
+        run: |
+          python tools/windows634update/build_patch.py 627.exe 634.exe patch
+          if($LASTEXITCODE){throw 'Patch generation failed'}
+          Compress-Archive -Path patch/* -DestinationPath SchoolUpdate-627-to-634.zip -CompressionLevel Optimal
+          $size=(Get-Item SchoolUpdate-627-to-634.zip).Length
+          Write-Host "PATCH_BYTES=$size"
+          if($size -ge 400MB){throw 'Patch not meaningfully smaller than full installer; do not publish'}
+      - name: Execute exact 627 to 634 update on Windows and check data preservation
+        shell: pwsh
+        run: |
+          $root=Join-Path $env:RUNNER_TEMP ('SchoolUpdate627-'+[guid]::NewGuid().ToString('N'))
+          $p=Start-Process (Resolve-Path 627.exe).Path -ArgumentList @('--extract-test',('"'+$root+'"')) -Wait -PassThru
+          if($p.ExitCode){throw 'Original 627 extraction failed'}
+          $data=Join-Path $root 'Client/SchoolData'
+          $identity=Join-Path $root 'artifacts/LocalHost435/QA-Synthetic'
+          New-Item -ItemType Directory -Force $data,$identity | Out-Null
+          Set-Content (Join-Path $data 'qa-school.db3') 'Synthetic school data 627'
+          Set-Content (Join-Path $identity 'qa-device.key') 'Synthetic device authorization 627'
+          $before=(Get-FileHash (Join-Path $data 'qa-school.db3')).Hash
+          $beforeKey=(Get-FileHash (Join-Path $identity 'qa-device.key')).Hash
+          $manifest=Join-Path $root 'payload-manifest.json'
+          $originalHash=(Get-FileHash $manifest).Hash
+          Copy-Item $manifest "$manifest.qa-copy"
+          Add-Content $manifest ' '
+          Expand-Archive -LiteralPath SchoolUpdate-627-to-634.zip -DestinationPath delivery-test
+          $patchScript=(Resolve-Path 'delivery-test/Update-627-to-634.ps1').Path
+          & powershell.exe -NoProfile -ExecutionPolicy Bypass -File $patchScript -InstallRoot $root -NoPrompt
+          if($LASTEXITCODE -eq 0){throw 'Modified base was accepted'}
+          Move-Item -Force "$manifest.qa-copy" $manifest
+          if((Get-FileHash $manifest).Hash -ne $originalHash){throw 'Original manifest not restored in fixture'}
+          & powershell.exe -NoProfile -ExecutionPolicy Bypass -File $patchScript -InstallRoot $root -NoPrompt
+          if($LASTEXITCODE){throw 'Actual incremental update failed'}
+          if((Get-FileHash (Join-Path $data 'qa-school.db3')).Hash -ne $before){throw 'School data modified'}
+          if((Get-FileHash (Join-Path $identity 'qa-device.key')).Hash -ne $beforeKey){throw 'Device key modified'}
+          $release=Get-Content (Join-Path $root 'school-release.json') -Raw | ConvertFrom-Json
+          foreach($c in $release.Components.PSObject.Properties){if($c.Value.Number -ne 634){throw 'Wrong installed release'}}
+          $p=Start-Process (Join-Path $root 'SchoolSetup.exe') -ArgumentList @('--verify-package',('"'+$root+'"')) -Wait -PassThru
+          if($p.ExitCode){throw 'Installed runtime failed verification'}
+          & powershell.exe -NoProfile -ExecutionPolicy Bypass -File $patchScript -InstallRoot $root -NoPrompt
+          if($LASTEXITCODE -eq 0){throw 'Wrong base after update was accepted'}
+          if(Test-Path (Join-Path $root 'application-update.pending')){throw 'Incomplete update journal'}
+          Write-Host 'EXACT_627_TO_634_INSTALLED_UPDATE_VERIFIED_DATA_AND_KEY_PRESERVED'
+          # The last native process intentionally rejected the already-updated base.
+          # All assertions above passed; do not let the expected exit 1 fail the step.
+          exit 0
+      - name: Publish tested patch only
+        shell: pwsh
+        run: |
+          $hash=(Get-FileHash SchoolUpdate-627-to-634.zip).Hash.ToLowerInvariant()
+          Set-Content SchoolUpdate-627-to-634.sha256 "$hash  SchoolUpdate-627-to-634.zip" -Encoding ascii
+          gh release create windows-update-627-634-qa --target "$env:GITHUB_SHA" --prerelease --latest=false --title 'Windows 627 to 634 compact update QA' --notes 'Exact original 627 only. Tested on Windows with an extracted 627 installation, synthetic database and device key preservation, wrong-base rejection and complete runtime verification. Existing transactional installer backs up and rolls back program files. No real school or live service/VPN tested. Not Authenticode signed.' SchoolUpdate-627-to-634.zip SchoolUpdate-627-to-634.sha256 patch/UPDATE-REPORT.json
+          if($LASTEXITCODE){throw 'Release publication failed'}

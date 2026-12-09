@@ -1,0 +1,2 @@
+namespace Microsoft.Maui.Storage { internal static class SecureStorage { internal static SecureStorageTest Default { get; } = new(); } internal sealed class SecureStorageTest { internal Task<string?> GetAsync(string key) => throw new InvalidOperationException("Real native credential access is forbidden in synthetic tests."); } }
+namespace SchoolManagement.Mobile { internal static class SchoolStorage { internal static string AppDataDirectory => throw new InvalidOperationException("Real school storage access is forbidden in synthetic tests."); } }

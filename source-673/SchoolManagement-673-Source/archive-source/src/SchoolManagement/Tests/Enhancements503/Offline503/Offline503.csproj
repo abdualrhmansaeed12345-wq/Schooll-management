@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup><OutputType>Exe</OutputType><TargetFramework>net10.0-windows</TargetFramework><UseWindowsForms>true</UseWindowsForms><SelfContained>true</SelfContained><RuntimeIdentifier>win-x64</RuntimeIdentifier><ImplicitUsings>enable</ImplicitUsings><Nullable>enable</Nullable><EnableDefaultCompileItems>false</EnableDefaultCompileItems></PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../../Tools/SchoolSetup/SchoolSetup.csproj" />
+    <Compile Include="Program.cs" />
+    <Compile Include="../../../HybridProfile435.cs" Link="HybridProfile435.cs" />
+    <Compile Include="../../../SchoolProvisioning449.cs" Link="SchoolProvisioning449.cs" />
+    <Compile Include="../../../SchoolLoginCard462.cs" Link="SchoolLoginCard462.cs" />
+  </ItemGroup>
+</Project>

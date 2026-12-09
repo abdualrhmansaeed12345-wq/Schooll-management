@@ -1,0 +1,65 @@
+name: Android 563 APK and AAB build for local owner-key signing
+on:
+  push:
+    branches: [release/563-tested-candidate]
+    paths:
+      - .github/workflows/android-unsigned-build.yml
+      - archive-source/src/SchoolManagement/SchoolManagement.Mobile.csproj
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      - name: Install Android 36 platform, build tools and MAUI Android workload
+        run: |
+          echo "ANDROID_HOME=$ANDROID_HOME"
+          SDKMANAGER=$(find "$ANDROID_HOME/cmdline-tools" -type f -path "*/bin/sdkmanager" | sort -V | tail -n 1)
+          test -n "$SDKMANAGER"
+          "$SDKMANAGER" --install "platforms;android-36" "build-tools;36.0.0"
+          dotnet workload install maui-android --skip-manifest-update
+      - name: Build Android APK without private signing material
+        run: |
+          dotnet publish archive-source/src/SchoolManagement/SchoolManagement.Mobile.csproj -f net10.0-android36.0 -c Release -p:AndroidPackageFormats=apk -p:AndroidKeyStore=false -p:UseCurrentRuntimeIdentifier=false -p:UseDefaultPublishRuntimeIdentifier=false
+      - name: Preserve APK before building AAB
+        run: |
+          mkdir -p unsigned
+          find archive-source/src/SchoolManagement/bin/Release -type f -name '*.apk' -print
+          APK=$(find archive-source/src/SchoolManagement/bin/Release -type f -name '*-Signed.apk' | head -n 1)
+          if [ -z "$APK" ]; then APK=$(find archive-source/src/SchoolManagement/bin/Release -type f -name '*.apk' | head -n 1); fi
+          test -n "$APK"
+          cp "$APK" unsigned/SchoolManagement-563-UNVERIFIED.apk
+      - name: Build Android AAB without private signing material
+        run: |
+          dotnet publish archive-source/src/SchoolManagement/SchoolManagement.Mobile.csproj -f net10.0-android36.0 -c Release -p:AndroidPackageFormats=aab -p:AndroidKeyStore=false -p:UseCurrentRuntimeIdentifier=false -p:UseDefaultPublishRuntimeIdentifier=false
+      - name: Collect actual packages and local signing tools
+        shell: bash
+        run: |
+          test -s unsigned/SchoolManagement-563-UNVERIFIED.apk
+          AAB=$(find archive-source/src/SchoolManagement/bin/Release -type f -name 'com.alhumairi.schoolmanagement.aab' | head -n 1)
+          test -n "$AAB"
+          cp "$AAB" unsigned/SchoolManagement-563-UNSIGNED.aab
+          find unsigned -type f -maxdepth 1 -printf '%f %s bytes\n'
+          test "$(find unsigned -name '*.apk' | wc -l)" -ge 1
+          test "$(find unsigned -name '*.aab' | wc -l)" -ge 1
+          sha256sum unsigned/* > unsigned/SHA256SUMS.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Android-563-unsigned-NOT-FOR-DISTRIBUTION
+          path: unsigned/
+          if-no-files-found: error
+      - name: Package Android SDK sign/align utilities for offline signer
+        run: |
+          mkdir -p signer-tools
+          cp -a "$ANDROID_HOME/build-tools/36.0.0/apksigner" "$ANDROID_HOME/build-tools/36.0.0/lib" signer-tools/
+          cp "$ANDROID_HOME/build-tools/36.0.0/zipalign" signer-tools/
+      - uses: actions/upload-artifact@v4
+        with:
+          name: android-build-tools-for-offline-signing
+          path: signer-tools/

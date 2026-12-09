@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AssemblyName>SchoolDirectory449.Publisher</AssemblyName>
+    <RootNamespace>SchoolManagement.SyncApi</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Npgsql" Version="10.0.0" />
+    <Compile Include="../../../ServerV2/SchoolManagement.SyncApi/Services/SchoolDirectory449Protocol.cs" Link="Services/SchoolDirectory449Protocol.cs" />
+    <Compile Include="../../../ServerV2/SchoolManagement.SyncApi/Services/SchoolDirectory449Store.cs" Link="Services/SchoolDirectory449Store.cs" />
+    <Compile Include="../../../ServerV2/SchoolManagement.SyncApi/Services/SchoolDirectory449Service.cs" Link="Services/SchoolDirectory449Service.cs" />
+    <Compile Include="../../../ServerV2/SchoolManagement.SyncApi/Services/SchoolDirectory449Signer.cs" Link="Services/SchoolDirectory449Signer.cs" />
+    <Compile Include="../../../ServerV2/SchoolManagement.SyncApi/Services/SchoolDirectory449Routes.cs" Link="Services/SchoolDirectory449Routes.cs" />
+    <Compile Include="../../../ServerV2/SchoolManagement.SyncApi/Infrastructure/ApiErrors.cs" Link="Infrastructure/ApiErrors.cs" />
+    <Compile Include="../../../ServerV2/SchoolManagement.SyncApi/Infrastructure/SecretConfiguration.cs" Link="Infrastructure/SecretConfiguration.cs" />
+    <Compile Include="../../../SchoolRouteAttestation449.cs" Link="Shared/SchoolRouteAttestation449.cs" />
+    <Compile Include="../../../SchoolDirectoryAuthority449.cs" Link="Shared/SchoolDirectoryAuthority449.cs" />
+    <Compile Include="../../../SchoolHostRoute492.cs" Link="Shared/SchoolHostRoute492.cs" />
+    <Compile Include="../../../SchoolDeviceGrant476.cs" Link="Shared/SchoolDeviceGrant476.cs" />
+  </ItemGroup>
+</Project>

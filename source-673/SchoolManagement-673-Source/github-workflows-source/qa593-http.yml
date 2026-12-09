@@ -1,0 +1,35 @@
+name: 593 real tailor invoice and notification acceptance
+on:
+  push:
+    branches: [fix/593-debit-credit-tailor-sync]
+    paths: ['.github/workflows/qa593-http.yml','archive-source/src/SchoolManagement/Tests/Update591/**','archive-source/src/SchoolManagement/Resources/Raw/operation-batch305.js','archive-source/src/SchoolManagement/ServerV2/SchoolManagement.SyncApi/**']
+permissions:
+  contents: read
+jobs:
+  http:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      - name: Prepare real invoice and authenticated synthetic users
+        working-directory: archive-source/src/SchoolManagement
+        run: |
+          node Tools/LocalValidation512/generate.cjs
+          node Tools/LocalValidation512/generate.cjs --check
+          node Tests/Update591/http-fixture.cjs "$RUNNER_TEMP/tailor591.json"
+          node Tools/Release535/wire_cases535.cjs "$PWD" "$RUNNER_TEMP/tailor591.json"
+          python3 Tests/Update591/prepare-http591.py
+      - name: Publish real server
+        working-directory: archive-source/src/SchoolManagement
+        run: dotnet publish ServerV2/SchoolManagement.SyncApi/SchoolManagement.SyncApi.csproj -c Release -r linux-x64 --self-contained true -p:IncludeHostedProvisioning489=true -o "$RUNNER_TEMP/sync591"
+      - name: Exercise real PostgreSQL and authenticated portal commands
+        working-directory: archive-source/src/SchoolManagement
+        run: |
+          mkdir -p "$RUNNER_TEMP/http591"
+          python3 Tools/Historical566/http566.py --pg-bin "$(pg_config --bindir)" --pg-lib "$(pg_config --libdir)" --server "$RUNNER_TEMP/sync591/SchoolManagement.SyncApi" --source "$PWD/ServerV2/SchoolManagement.SyncApi" --cases "$RUNNER_TEMP/tailor591.json" --output "$RUNNER_TEMP/http591"

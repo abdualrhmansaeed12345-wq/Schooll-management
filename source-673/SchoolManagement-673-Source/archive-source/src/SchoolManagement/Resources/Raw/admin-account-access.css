@@ -1,0 +1,35 @@
+/* Account-only home is separate from the school workspace and does not expose its controls. */
+html.admin-account-only body{overflow:hidden!important}
+html.admin-account-only :is(#loginView,#shellView,#schoolPortal,#v12TopTabs,#entryDemoBar){visibility:hidden!important;pointer-events:none!important}
+#adminAccountHome{position:fixed;inset:0;z-index:2147483000;overflow:auto;touch-action:pan-x pan-y pinch-zoom;background:linear-gradient(145deg,#e9f3fb,#f1faf8);color:#153f60;padding:max(12px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(18px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));font:14px/1.75 Tahoma,'Segoe UI',Arial,sans-serif;box-sizing:border-box;scrollbar-width:none}
+#adminAccountHome *{box-sizing:border-box}
+#adminAccountHome :is(header,section){max-width:800px;margin:0 auto 14px}
+#adminAccountHome .aal-header{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:16px 20px;border-radius:18px;color:white;background:linear-gradient(115deg,#0b4579,#087e87)}
+#adminAccountHome h1{font-size:23px;margin:0;color:inherit}
+#adminAccountHome h2{font-size:18px;margin:0 0 6px}
+#adminAccountHome .aal-header small{font-size:12px}
+#adminAccountHome :is(.aal-welcome,.aal-sync){border:1px solid #bfd8e4;border-radius:18px;background:white;padding:18px;box-shadow:0 5px 16px #153f5910}
+#adminAccountHome .aal-welcome{display:flex;gap:14px;align-items:center}
+#adminAccountHome .aal-check{flex:0 0 44px;width:44px;height:44px;display:grid;place-items:center;background:#dbf3eb;color:#096c58;border-radius:14px;font-size:25px;font-weight:700}
+#adminAccountHome p{margin:4px 0 12px}
+#adminAccountHome button,.sync-identity-dialog button{min-height:44px;padding:8px 13px;border:1px solid #9ac7d5;border-radius:10px;background:#f4fafc;color:#134c69;font:600 13px/1.5 Tahoma,Arial;cursor:pointer}
+#adminAccountHome [data-account-exit]{background:white;color:#164d70}
+#adminAccountHome :is([data-account-open],.aal-primary){background:#086d8b;color:white;border-color:#086d8b}
+#adminAccountHome form[hidden]{display:none!important}
+#adminAccountHome form{display:grid;gap:8px;margin-top:16px}
+#adminAccountHome label{font-weight:700;margin-top:4px}
+#adminAccountHome .aal-field{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:6px}
+#adminAccountHome input,.sync-identity-dialog input{width:100%;min-width:0;min-height:44px;padding:9px 10px;border:1px solid #afcbdc;border-radius:10px;background:#f1f7fb;color:#123f5e;font:16px/1.4 Tahoma,Arial}
+#adminAccountHome :is(input,button):focus-visible,.sync-identity-dialog :is(input,button):focus-visible{outline:3px solid #31a5b7;outline-offset:2px}
+#adminAccountHome #aalStatus{padding:10px;background:#fff5df;color:#755713;border-radius:10px;margin-top:14px}
+.ssc-identity-actions{display:flex!important;flex-wrap:wrap;gap:6px;margin-top:6px}
+#schoolSyncCenter .ssc-identity-actions button{flex:0 1 auto;min-height:40px;padding:6px 12px;border:1px solid #a9cbd7;border-radius:9px;background:#eaf5f8;color:#104f69;font:600 12px Tahoma,Arial}
+.sync-identity-dialog .sid-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.sync-identity-dialog .rs-body form{display:grid;gap:12px}.sync-identity-dialog label{display:grid;gap:6px}.sync-identity-dialog .sid-warning{padding:10px;background:#fff4df;border-radius:10px}
+@media(max-width:420px){#adminAccountHome{padding:9px}#adminAccountHome .aal-header{padding:13px}#adminAccountHome h1{font-size:20px}#adminAccountHome .aal-field{grid-template-columns:minmax(0,1fr) auto auto}#adminAccountHome .aal-field button{padding:6px 8px;font-size:12px}#adminAccountHome :is(.aal-welcome,.aal-sync){padding:13px}}
+
+#aalDashboard609{border:1px solid #bfd8e4;border-radius:18px;background:white;padding:18px;box-shadow:0 5px 16px #153f5910}
+#aalDashboard609 .aal-grid609{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0}
+#aalDashboard609 button:disabled{opacity:.58;cursor:not-allowed}
+#aalDashboard609 #aalPreview609{min-height:60px;padding:12px;background:#eef6f9;border-radius:10px;overflow-wrap:anywhere}
+#aalProgress609{width:100%;height:10px;margin-top:14px;accent-color:#087e87}

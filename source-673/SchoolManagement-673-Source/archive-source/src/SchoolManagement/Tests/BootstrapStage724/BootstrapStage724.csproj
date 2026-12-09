@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup><OutputType>Exe</OutputType><TargetFramework>net10.0</TargetFramework><ImplicitUsings>enable</ImplicitUsings><Nullable>enable</Nullable><NuGetAudit>false</NuGetAudit></PropertyGroup>
+  <ItemGroup>
+    <Compile Remove="Android/**/*.cs" />
+    <PackageReference Include="Microsoft.Data.Sqlite" Version="10.0.4" />
+    <Compile Include="../../SchoolSqliteWorkspaceStore.cs" />
+    <Compile Include="../../SchoolSqliteWorkspaceStore.History725.cs" />
+    <Compile Include="../../SchoolSqliteWorkspaceStore.Parts403.cs" />
+    <Compile Include="../../SchoolSqliteWorkspaceStore.Backup403.cs" />
+    <Compile Include="../../SchoolSqliteWorkspaceStore.Restore512.cs" />
+    <Compile Include="../../SchoolSqliteWorkspaceStore.Startup447.cs" />
+    <Compile Include="../../SchoolSqliteWorkspaceStore.Bootstrap724.cs" />
+    <Compile Include="../../SchoolSqliteSyncOutbox.cs" />
+    <Compile Include="../../UiLazyBlobSession723.cs" />
+    <Compile Include="../../WorkspacePolicy.cs" />
+    <Compile Include="../../NativeLoginProof.cs" />
+    <Compile Include="../../NativeBootstrapStage724.cs" />
+    <Compile Include="../../NativeWorkspaceResource725.cs" />
+  </ItemGroup>
+</Project>

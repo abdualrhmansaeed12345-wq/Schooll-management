@@ -1,0 +1,104 @@
+name: Verify and publish exact signed Android 564 APK
+on:
+  push:
+    branches: [release/564-android-compat]
+    paths: [tools/release564/public-proof.b64]
+  workflow_dispatch:
+permissions:
+  contents: write
+  actions: read
+concurrency:
+  group: android564-verified-release
+  cancel-in-progress: false
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: Android-564-unsigned-compatibility
+          run-id: 45298240084
+          github-token: ${{ github.token }}
+          path: unsigned/
+      - uses: actions/download-artifact@v4
+        with:
+          name: android-build-tools-for-offline-signing
+          run-id: 45263116507
+          github-token: ${{ github.token }}
+          path: tools-sdk/
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Reassemble previously signed APK and verify original certificate
+        run: |
+          set -euo pipefail
+          mkdir -p verified
+          python3 tools/release564/reconstruct.py unsigned/SchoolManagement-564-UNSIGNED.apk tools/release564/public-proof.b64 verified/SchoolManagement-13.10.372-564-SIGNED.apk
+          java -jar tools-sdk/lib/apksigner.jar verify --verbose --print-certs verified/*.apk | tee cert.txt
+          grep -iF '99e0116fbd587dff38008c65fa9a52c388319980169e3e107fecb2b8f47264dc' cert.txt
+          cd verified
+          sha256sum *.apk > SHA256SUMS.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: exact-signed-564
+          path: verified/
+          if-no-files-found: error
+  installation-test:
+    needs: verify
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        api: [28, 35]
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: exact-signed-564
+          path: verified/
+      - name: Verify hash and enable emulator KVM
+        run: |
+          cd verified
+          sha256sum -c SHA256SUMS.txt
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Actual install and launch on Android emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: ${{ matrix.api }}
+          arch: x86_64
+          target: google_apis
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot
+          script: |
+            adb install verified/SchoolManagement-13.10.372-564-SIGNED.apk
+            adb shell pm path com.alhumairi.schoolmanagement
+            adb shell dumpsys package com.alhumairi.schoolmanagement | grep 'versionCode=564'
+            adb shell monkey -p com.alhumairi.schoolmanagement -c android.intent.category.LAUNCHER 1
+            sleep 10
+            adb shell pidof com.alhumairi.schoolmanagement
+            echo ANDROID564_INSTALL_LAUNCH_PASSED
+  publish:
+    needs: [verify, installation-test]
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: exact-signed-564
+          path: verified/
+      - name: Publish only the exact verified APK after both installation tests
+        run: |
+          set -euo pipefail
+          (cd verified && sha256sum -c SHA256SUMS.txt)
+          TAG=v13.10.372-564-android
+          if gh release view "$TAG" --repo "${{ github.repository }}" >/dev/null 2>&1; then
+            echo 'Existing release found; refusing overwrite'; exit 2
+          fi
+          gh release create "$TAG" verified/*.apk verified/SHA256SUMS.txt --repo "${{ github.repository }}" --target "${{ github.sha }}" --title 'SchoolManagement 564 Android compatibility update' --notes 'Android APK 564 / 13.10.372. Includes ARMv7, ARM64 and x86_64; original certificate verified. Installation and launch tested on Android 9 and 15 x86_64 emulators. Physical ARM phone and school synchronization not tested.' --prerelease
+          gh release view "$TAG" --repo "${{ github.repository }}" --json assets,url

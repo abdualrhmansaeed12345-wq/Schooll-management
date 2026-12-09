@@ -1,0 +1,1 @@
+These tests use the exact production save guard, merge and ACK coordinator. Set SCHOOL_SOURCE515 to the full source root. Run reproduce.cjs and coordinator.test.cjs with node --test. real-http-client.cjs is invoked by the isolated Python/PostgreSQL harness, not by a live school. No signing key or school data is included.

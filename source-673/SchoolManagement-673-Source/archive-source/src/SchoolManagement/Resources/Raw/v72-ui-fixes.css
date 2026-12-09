@@ -1,0 +1,18 @@
+/* Compact reports and readable teacher grade filters. */
+#content .v55-reports .v1393t-report-role,
+#content .v55-reports .v55-report-welcome p {display:none!important}
+#content .v55-reports .v55-report-builder {margin-top:0!important;padding-top:10px!important}
+#content .v55-reports .v55-primary-filters {margin-top:0!important;align-items:end}
+#content .v55-reports .v55-primary-filters [data-v55-field="type"] {min-height:44px;font-size:1rem;font-weight:650}
+.sv8-grade-controls {display:flex!important;flex-wrap:wrap;align-items:stretch;gap:9px!important}
+.sv8-grade-controls > .sv8-input {flex:2 1 230px;min-width:0}
+.sv8-grade-controls > .sv8-select {flex:1 1 150px;min-width:0;min-height:44px;font-size:1rem}
+.sv8-grade-controls > .sv8-select:nth-of-type(3),
+.sv8-grade-controls > .sv8-select:nth-of-type(4) {flex:1.2 1 190px;min-width:170px}
+#gradeTerm,#maTerm {min-width:180px;min-height:44px;font-size:1rem}
+@media(max-width:520px){
+ .sv8-grade-controls > .sv8-input {flex-basis:100%}
+ .sv8-grade-controls > .sv8-select {flex:1 1 calc(50% - 9px)}
+ .sv8-grade-controls > .sv8-select:nth-of-type(3),
+ .sv8-grade-controls > .sv8-select:nth-of-type(4) {min-width:0}
+}

@@ -1,0 +1,50 @@
+name: Verify 620 expanded performance and regression audit
+on:
+  push:
+    branches: [fix/620-performance-audit]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    defaults:
+      run:
+        working-directory: archive-source/src/SchoolManagement
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      - name: Compile and exercise real SQLite startup and large attachment page saves
+        run: dotnet run --project Tests/StartupManifest447/StartupManifest447.csproj
+      - name: Verify UI controls and previous sync and financial regressions
+        run: |
+          node --check Resources/Raw/school-card-designer554.js
+          node --check Resources/Raw/local-save-parts403.js
+          node Tools/LocalValidation512/generate.cjs
+          node --test Tests/Update617/*.test.cjs Tests/YearCycle518/cycle.test.cjs Tests/Registration489/preview-cache.test.cjs Tests/Design554/*.test.cjs Tests/Sync447/{worker-startup,worker-admission,startup-storage}.test.cjs Tests/Update615/*.test.cjs Tests/RolePermissions453/{navigation-academic453,roles-permissions453}.test.cjs Tests/SyncMedia454/attachments454.test.cjs Tests/AttachmentSave453/*.test.cjs
+
+      - name: Actual server Jint attachment review with 6000 documents
+        run: |
+          node Tests/Update618/fixture.cjs "$RUNNER_TEMP/review618.json"
+          dotnet run --project Tests/Update618/Review618.csproj -- "$RUNNER_TEMP/review618.json"
+
+      - name: Verify academic reports, grade input and cooperative sync diagnostics
+        run: |
+          node --check Resources/Raw/academic-history292-core.js
+          node --check Resources/Raw/academic-history292.js
+          node --check Resources/Raw/school-sync-center.js
+          node --check Resources/Raw/sync-issue415-core.js
+          node --test Tests/Reports489/academic-record.test.cjs Tests/SyncSelfService472/*.test.cjs Tests/Update582/parent-history.test.cjs Tests/Update619/*.test.cjs
+
+      - name: Deep regression audit of sync, year lifecycle, financial operations and historical records
+        run: |
+          node --check Resources/Raw/admin-auto-sync.js
+          node Tests/AcademicSync510/year-ui-extract.cjs
+          node --test Tests/Update620/*.test.cjs Tests/AutoSync493/recovery.test.cjs Tests/Sync445/{client-drain,financial-account-scope,financial-management,financial-transfer,financial-wire-clock,manual-adjustments,reconciliation-close,year-creation-witness,year-performance,year-recovery}.test.cjs Tests/Sync447/{queue-graph,office-local-baseline}.test.cjs Tests/UI495/*.test.cjs Tests/Update533/year-history.test.cjs Tests/Update561/historical-year-academic-id.test.cjs Tests/Update568/*.test.cjs
+      - name: Verify transport does not retain completed payloads in memory
+        run: node --expose-gc --test Tests/UnexpectedExit501/transport-memory.test.cjs

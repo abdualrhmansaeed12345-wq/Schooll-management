@@ -1,0 +1,29 @@
+/* Mobile school-settings tabs remain reachable by finger and show their scroll track. */
+@media (max-width: 720px) {
+  #cfgPage > .cfg-tabs {
+    display: flex !important;
+    flex-wrap: nowrap !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    overflow-x: auto !important;
+    overflow-y: hidden !important;
+    -webkit-overflow-scrolling: touch;
+    touch-action: pan-x pan-y !important;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x proximity;
+    scrollbar-width: auto;
+    scrollbar-color: #1976d2 #eaf3ff;
+    box-sizing: border-box;
+    padding: 6px 8px 13px !important;
+    margin-inline: 0 !important;
+  }
+  #cfgPage > .cfg-tabs > button {
+    flex: 0 0 auto !important;
+    min-width: max-content !important;
+    white-space: nowrap !important;
+    scroll-snap-align: center;
+  }
+  #cfgPage > .cfg-tabs::-webkit-scrollbar { height: 8px; display: block; }
+  #cfgPage > .cfg-tabs::-webkit-scrollbar-track { background: #eaf3ff; border-radius: 8px; }
+  #cfgPage > .cfg-tabs::-webkit-scrollbar-thumb { background: #1976d2; border: 2px solid #eaf3ff; border-radius: 8px; }
+}

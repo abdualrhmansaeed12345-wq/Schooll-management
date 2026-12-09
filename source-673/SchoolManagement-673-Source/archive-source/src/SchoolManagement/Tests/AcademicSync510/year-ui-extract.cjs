@@ -1,0 +1,16 @@
+'use strict';
+// Exact function excerpts only; the historical private index is not a CI input.
+const fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypto'),root=path.resolve(__dirname,'../..');
+const ranges=[
+ ['function D()','function U()'],['function U()','function setUser('],['function arr(','function nextId('],['function nextId(','function norm('],['function norm(','function compactNorm('],['function compactNorm(','function words('],['function roleKey(','function isAdmin('],['function isAdmin(','function toastMsg('],['function toastMsg(','function persist('],['function persist(','function auditEvent('],['function confirmDo(','function classRow('],['function yearRow(','function activeYear('],['function activeYear(','function yearName('],['function getStudentClassForYear(','function entityClassForUser('],['function can(','API.can = can;'],['let yearAccountRead432=null;','function linkedStudentIds('],['function transitionAnnualResult(','function transitionDefault('],['function validateYearAndTerms(','function nextYearLabel('],['function nextClass(','API.renderNextClassLinks406 ='],['function targetYearClassId(','function stampOperations('],['function stampOperations(','function saveYearSnapshot('],['function saveYearSnapshot(','function showYears('],['API.commitNewYear = async function ()','function comprehensiveSearch()']
+];
+function between(source,start,end){const a=source.indexOf(start),b=source.indexOf(end,a+start.length);if(a<0||b<0)throw Error('Missing production year fragment: '+start);return source.slice(a,b).trim();}
+function extract(source){
+ source=source.replace(/\r\n/g,'\n');const script=source.match(/<script id="school-v1393-targeted-23-script">([\s\S]*?)<\/script>/)?.[1];if(!script)throw Error('Year wizard script missing');
+ const declarations=['const V =','const byId =','const esc =','const num =','const now =','const today =','const clone ='].map(prefix=>{const line=script.split('\n').find(line=>line.trimStart().startsWith(prefix));if(!line)throw Error('Missing declaration '+prefix);return line.trim();});
+ return{wizard:[...declarations,...ranges.map(([a,b])=>between(script,a,b))].join('\n'),sha:between(source,'function v11Sha256(text){','function v11VerifyPassword('),rollback:source.split('\n').find(line=>line.startsWith('function yearCreationRollback326('))};
+}
+const digest=value=>crypto.createHash('sha256').update(JSON.stringify(value)).digest('hex');
+function readVerified(){const fixture=JSON.parse(fs.readFileSync(path.join(__dirname,'year-ui.fixture.json'),'utf8'));if(fixture.format!=='production-year-boundary510'||digest(fixture.fragments)!==fixture.sha256)throw Error('Year UI fixture hash differs');const index=path.join(root,'Resources/Raw/index.html');if(fs.existsSync(index)&&JSON.stringify(extract(fs.readFileSync(index,'utf8')))!==JSON.stringify(fixture.fragments))throw Error('Production year wizard differs from reviewed exact fixture');return fixture.fragments;}
+if(require.main===module){const fragments=extract(fs.readFileSync(path.join(root,'Resources/Raw/index.html'),'utf8'));fs.writeFileSync(path.join(__dirname,'year-ui.fixture.json'),JSON.stringify({format:'production-year-boundary510',origin:'Resources/Raw/index.html',sha256:digest(fragments),fragments},null,2)+'\n');}
+module.exports={extract,digest,readVerified};

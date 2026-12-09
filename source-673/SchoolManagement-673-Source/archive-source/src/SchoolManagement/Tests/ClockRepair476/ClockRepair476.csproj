@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup><TargetFramework>net10.0-windows</TargetFramework><OutputType>Exe</OutputType><ImplicitUsings>enable</ImplicitUsings><Nullable>enable</Nullable><EnableDefaultCompileItems>false</EnableDefaultCompileItems></PropertyGroup>
+  <ItemGroup>
+    <Compile Include="ClockRepairProgram.cs" /><Compile Include="ClockRepairStubs.cs" />
+    <Compile Include="../../MainPage.SchoolLicense417.cs" Link="MainPage.SchoolLicense417.cs" />
+    <Compile Include="../../SchoolSignedGrant417.cs" Link="SchoolSignedGrant417.cs" />
+    <Compile Include="../../SchoolLicenseClock476.cs" Link="SchoolLicenseClock476.cs" />
+    <Compile Include="../../SchoolLicenseClockRepair476.cs" Link="SchoolLicenseClockRepair476.cs" />
+    <Compile Include="../../SchoolDeviceGrant476.cs" Link="SchoolDeviceGrant476.cs" />
+    <Compile Include="../../Tools/SchoolDeviceAuthorizer476/ReadOnlyOwnerKey476.cs" Link="ReadOnlyOwnerKey476.cs" />
+  </ItemGroup>
+</Project>

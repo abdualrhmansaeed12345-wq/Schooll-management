@@ -1,0 +1,111 @@
+name: Verify attachment expiry rules
+on:
+  push:
+    branches: [fix/613-document-expiration]
+    paths: ['.github/workflows/verify-document-expiry.yml']
+permissions:
+  contents: write
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Apply the tested attachment expiry change
+        run: |
+          git apply --ignore-space-change <<'PATCH'
+          diff --git a/archive-source/src/SchoolManagement/Resources/Raw/student-attachments292-core.js b/archive-source/src/SchoolManagement/Resources/Raw/student-attachments292-core.js
+          index 14536c1..28b326a 100644
+          --- a/archive-source/src/SchoolManagement/Resources/Raw/student-attachments292-core.js
+          +++ b/archive-source/src/SchoolManagement/Resources/Raw/student-attachments292-core.js
+          @@ -288,7 +288,9 @@
+               const action = decision === 'approved' ? 'approve' : 'reject'; requireCan(db, actor, action, row);
+               if (!['approved', 'rejected', 'needs_update'].includes(decision)) throw Error('قرار المراجعة غير صالح.');
+               if (decision !== 'approved' && text(reason).length < 5) throw Error('اكتب سبب الرفض أو طلب التحديث.');
+          -    const before = metadata(row), stamp = nowIso(at); row.status = decision; row.reviewReason = text(reason); row.reviewedAt = stamp; row.reviewedBy = actor && (actor.id || actor.username) || ''; row.reviewedByName = actorName(actor); row.updatedAt = stamp;
+          +    const stamp = nowIso(at);
+          +    if (decision === 'approved' && approvalExpired(row, stamp)) throw Error('انتهت صلاحية المرفق. اطلب تحديثه قبل الاعتماد.');
+          +    const before = metadata(row); row.status = decision; row.reviewReason = text(reason); row.reviewedAt = stamp; row.reviewedBy = actor && (actor.id || actor.username) || ''; row.reviewedByName = actorName(actor); row.updatedAt = stamp;
+               audit(db, actor, action, row.id, before, row, reason, stamp); return row;
+             }
+             function remove(db, actor, id, reason, at) {
+          @@ -297,10 +299,13 @@
+               const before = metadata(row), stamp = nowIso(at); row.deletedAt = stamp; row.deletedBy = actor && (actor.id || actor.username) || ''; row.deletedByName = actorName(actor); row.deleteReason = text(reason); row.current = false; row.active = false; row.updatedAt = stamp;
+               audit(db, actor, 'delete', row.id, before, row, reason, stamp); return row;
+             }
+          +  function approvalExpired(row, at) {
+          +    return !!(row && row.expires && row.expirationDate && row.expirationDate < at.slice(0, 10));
+          +  }
+             function effectiveStatus(row, today) {
+               if (!row) return '';
+               const day = text(today || new Date().toISOString().slice(0, 10));
+          -    if (row.expires && row.expirationDate && row.expirationDate < day && !['rejected', 'needs_update'].includes(row.status)) return 'expired';
+          +    if (approvalExpired(row, day) && !['rejected', 'needs_update'].includes(row.status)) return 'expired';
+               return STATUS_LABELS[row.status] ? row.status : 'new';
+             }
+             function visible(db, user, studentId, options) {
+          @@ -504,5 +509,5 @@
+               return create(db,actor,{studentId:p.id,typeId:item.typeId,slot:item.slot},file);
+             }
+           
+          -  return { profilePhotoState599, displayPhoto599, photoIndex599, bulkPlan597, bulkCreate597, MIME_EXTENSIONS, STATUS_LABELS, DEFAULT_TYPES, DEFAULT_SETTINGS, settings, saveSettings, typeOf, init, migrate, replayLegacyMigration, can, createReadPermissionChecker495, owns, validateFile, totalBytes, create, replace, review, remove, find, visible, effectiveStatus, missingRequired, completeness, stateRecords, metadata };
+          +  return { profilePhotoState599, displayPhoto599, photoIndex599, bulkPlan597, bulkCreate597, MIME_EXTENSIONS, STATUS_LABELS, DEFAULT_TYPES, DEFAULT_SETTINGS, settings, saveSettings, typeOf, init, migrate, replayLegacyMigration, can, createReadPermissionChecker495, owns, validateFile, totalBytes, create, replace, review, remove, find, visible, effectiveStatus, approvalExpired, missingRequired, completeness, stateRecords, metadata };
+           });
+          diff --git a/archive-source/src/SchoolManagement/ServerV2/SchoolManagement.SyncApi/BusinessRules/native-api337-attachments454.js b/archive-source/src/SchoolManagement/ServerV2/SchoolManagement.SyncApi/BusinessRules/native-api337-attachments454.js
+          index 3ee9887..3e213e9 100644
+          --- a/archive-source/src/SchoolManagement/ServerV2/SchoolManagement.SyncApi/BusinessRules/native-api337-attachments454.js
+          +++ b/archive-source/src/SchoolManagement/ServerV2/SchoolManagement.SyncApi/BusinessRules/native-api337-attachments454.js
+          @@ -132,6 +132,7 @@ function validate(x){
+             }else if(action==='approve'||action==='reject'){
+              if(!prior||prior.deletedAt||prior.current===false)fail('لا تراجع نسخة قديمة أو محذوفة.');authority(db,u,action,prior);
+              const decision=a.after?.status;if(action==='approve'?decision!=='approved':!['rejected','needs_update'].includes(decision))fail('قرار المراجعة غير مطابق.');
+          +   if(decision==='approved'&&A.approvalExpired(prior,at))fail('انتهت صلاحية المرفق. اطلب تحديثه قبل الاعتماد.');
+              beforeAudit=copy(prior);result={...prior,status:decision,reviewReason:why,reviewedAt:at,reviewedBy:u.id||u.username||'',reviewedByName:actorName(u),updatedAt:at};expected.set(target,result);
+             }else if(action==='delete'){
+              if(!prior||prior.deletedAt||prior.current===false)fail('لا تحذف نسخة قديمة أو محذوفة.');authority(db,u,'delete',prior);
+          diff --git a/archive-source/src/SchoolManagement/Tests/SyncMedia454/attachments454.test.cjs b/archive-source/src/SchoolManagement/Tests/SyncMedia454/attachments454.test.cjs
+          index 6e0ca93..7a37e7d 100644
+          --- a/archive-source/src/SchoolManagement/Tests/SyncMedia454/attachments454.test.cjs
+          +++ b/archive-source/src/SchoolManagement/Tests/SyncMedia454/attachments454.test.cjs
+          @@ -59,3 +59,25 @@ test('unrelated legacy ledger defects do not activate attachment validation',()=
+           test('managed audit kind tamper activates immutable history validation',()=>{const x=added(),before=clone(x.after),after=clone(before);after.v12.operationLedger[0].kind='unrelated';reject(before,after,/التدقيق السابق/);});
+           test('whole ledger replacement cannot hide a removed managed audit',()=>{const x=added(),before=clone(x.after),after=clone(before);after.v12.operationLedger=[{legacy:'not keyed'}];const payload={before,after,actor:user,changes:[{path:['v12','operationLedger'],beforeExists:true,before:clone(before.v12.operationLedger),afterExists:true,after:clone(after.v12.operationLedger)}]};assert.throws(()=>G.validate(payload),/معرف|التدقيق السابق/);});
+           module.exports={fixture,file,user,time,later,input,added,context};
+          +
+          +test('expired guardian identification cannot be approved and remains unchanged',()=>{
+          + const x=added('guardianId',{expirationDate:'2026-10-29'});
+          + const before=clone(x.after),after=clone(before);
+          + const expiredAt='2026-10-30T00:00:00.000Z';
+          + assert.throws(()=>A.review(after,after.users[0],x.row.id,'approved','',expiredAt),/انتهت صلاحية/);
+          + assert.deepEqual(after,before);
+          + A.review(after,after.users[0],x.row.id,'needs_update','document has expired',expiredAt);
+          + accept(before,after);
+          +});
+          +
+          +test('server rejects a delayed approval made after the expiry day while accepting an approval on that day',()=>{
+          + const x=added('guardianId',{expirationDate:'2026-10-29'});
+          + const before=clone(x.after),after=clone(before);
+          + A.review(after,after.users[0],x.row.id,'approved','',later);
+          + accept(before,after);
+          + const expiredAt='2026-10-30T00:00:00.000Z';
+          + const row=after.studentAttachments292[0];
+          + row.reviewedAt=row.updatedAt=expiredAt;
+          + rewriteAudit(after,a=>{a.at=expiredAt;a.after.reviewedAt=a.after.updatedAt=expiredAt;});
+          + reject(before,after,/انتهت صلاحية/);
+          +});
+          PATCH
+      - name: Verify attachment lifecycle and sync
+        working-directory: archive-source/src/SchoolManagement
+        run: |
+          node Tools/LocalValidation512/generate.cjs
+          node Tools/LocalValidation512/generate.cjs --check
+          node --test --test-reporter=tap Tests/SyncMedia454/attachments454.test.cjs Tests/Sync461/{rejected-workflow,repair-commit}.test.cjs Tests/Update597/*.test.cjs Tests/Update598/*.test.cjs
+      - name: Commit the verified source to the development branch
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -u archive-source/src/SchoolManagement
+          git commit -m 'Prevent approval of expired student attachments on client and server'
+          git push origin HEAD:refs/heads/fix/613-document-expiration

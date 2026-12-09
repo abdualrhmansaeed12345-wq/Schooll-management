@@ -1,0 +1,127 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0-android36.0</TargetFramework>
+    <TargetFramework Condition="'$(SchoolDesktop)' == 'true'">net10.0-windows10.0.19041.0</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <RootNamespace>SchoolManagement.Mobile</RootNamespace>
+    <AssemblyName>SchoolManagement.Mobile</AssemblyName>
+    <UseMaui>true</UseMaui>
+    <SingleProject>true</SingleProject>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <LangVersion>latest</LangVersion>
+    <ApplicationId>com.alhumairi.schoolmanagement</ApplicationId>
+    <ApplicationTitle>نظام إدارة المدارس المتكامل</ApplicationTitle>
+    <ApplicationVersion>734</ApplicationVersion>
+    <ApplicationDisplayVersion>13.10.542</ApplicationDisplayVersion>
+    <SupportedOSPlatformVersion>24.0</SupportedOSPlatformVersion>
+    <SupportedOSPlatformVersion Condition="'$(SchoolDesktop)' == 'true'">10.0.17763.0</SupportedOSPlatformVersion>
+    <TrimMode>partial</TrimMode>
+    <PublishTrimmed Condition="'$(Configuration)' == 'Release' and '$(SchoolDesktop)' != 'true'">true</PublishTrimmed>
+    <RunAOTCompilation>false</RunAOTCompilation>
+    <!-- Use dynamic JNI registration; avoids Release MauiApplication.n_onCreate link failure. -->
+    <AndroidEnableMarshalMethods Condition="'$(SchoolDesktop)' != 'true'">false</AndroidEnableMarshalMethods>
+    <EmbedAssembliesIntoApk Condition="'$(SchoolDesktop)' != 'true'">true</EmbedAssembliesIntoApk>
+    <TreatWarningsAsErrors>false</TreatWarningsAsErrors>
+    <JsonSerializerIsReflectionEnabledByDefault>true</JsonSerializerIsReflectionEnabledByDefault>
+    <DefaultItemExcludes>$(DefaultItemExcludes);obj\**;bin\**;obj358\**;bin358\**</DefaultItemExcludes>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)' == 'Release' and '$(SchoolDesktop)' != 'true'">
+    <!-- Explicitly include 32-bit ARM phones as well as 64-bit ARM phones and x64 emulators. -->
+    <RuntimeIdentifiers>android-arm;android-arm64;android-x64</RuntimeIdentifiers>
+    <AndroidPackageFormats>aab</AndroidPackageFormats>
+    <!-- The application exceeds one DEX file. App Bundles require explicit
+         multidex metadata so bundletool accepts classes.dex + classes2.dex. -->
+    <AndroidEnableMultiDex>true</AndroidEnableMultiDex>
+    <AndroidLinkTool>r8</AndroidLinkTool>
+    <AndroidCreateProguardMappingFile>true</AndroidCreateProguardMappingFile>
+    <!-- bundletool formats multidex indices through the process locale. On an
+         Arabic Windows profile that can make it expect Arabic-Indic filenames
+         instead of the ASCII classes2.dex emitted by D8. Force stable ASCII. -->
+    <JavaOptions>-Duser.language=en -Duser.country=US</JavaOptions>
+  </PropertyGroup>
+  <ItemGroup>
+    <AssemblyMetadata Include="SchoolClientBuild" Value="$(ApplicationVersion)" />
+    <AssemblyMetadata Include="SchoolClientVersion" Value="$(ApplicationDisplayVersion)" />
+  </ItemGroup>
+  <Target Name="SchoolR8Optimization358" AfterTargets="_CalculateProguardConfigurationFiles" Condition="'$(Configuration)' == 'Release' and '$(SchoolDesktop)' != 'true' and '$(AndroidLinkTool)' == 'r8'">
+    <!-- Replace only the SDK's non-optimizing defaults; retain every generated JNI rule. -->
+    <ItemGroup>
+      <_ProguardConfiguration Remove="@(_ProguardConfiguration)" Condition="'%(_ProguardConfiguration.Filename)%(_ProguardConfiguration.Extension)' == 'proguard-android.txt'" />
+      <_ProguardConfiguration Include="$(MSBuildProjectDirectory)\Platforms\Android\proguard-r8-optimized.cfg" />
+    </ItemGroup>
+  </Target>
+  <PropertyGroup Condition="'$(SchoolDesktop)' == 'true'">
+    <WindowsPackageType>None</WindowsPackageType>
+    <JsonSerializerIsReflectionEnabledByDefault>true</JsonSerializerIsReflectionEnabledByDefault>
+    <WindowsAppSDKSelfContained>true</WindowsAppSDKSelfContained>
+    <SelfContained>true</SelfContained>
+    <RuntimeIdentifier Condition="'$(RuntimeIdentifier)' == ''">win-x64</RuntimeIdentifier>
+    <ApplicationManifest>Platforms\Windows\app.manifest</ApplicationManifest>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(SchoolDesktop)' == 'true' and '$(RuntimeIdentifierOverride)' != ''">
+    <RuntimeIdentifier>$(RuntimeIdentifierOverride)</RuntimeIdentifier>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(SchoolDesktopQA)' == 'true'">
+    <DefineConstants>$(DefineConstants);DESKTOP_QA</DefineConstants>
+    <!-- QA must not share MAUI Preferences/SecureStorage with the real school app. -->
+    <ApplicationId Condition="'$(SchoolDesktop)' == 'true'">com.alhumairi.schoolmanagement.qa326</ApplicationId>
+    <ApplicationId Condition="'$(SchoolDesktop)' != 'true'">com.alhumairi.schoolmanagement.qa326native</ApplicationId>
+    <AssemblyName>SchoolManagement.DesktopQA326</AssemblyName>
+    <ApplicationTitle>School isolated QA 326</ApplicationTitle>
+    <AndroidManifest Condition="'$(SchoolDesktop)' != 'true'">Tests/NativeRecovery387/AndroidManifest.qa.xml</AndroidManifest>
+  </PropertyGroup>
+  <!-- Optional PUBLIC per-school routing; never package the private host configuration. -->
+  <!-- Generic by default. A per-school descriptor requires an explicit SchoolLocalProfile435 argument.
+       Merely retaining a previous school's public file beside the sources must never bind a new build. -->
+  <ItemGroup Condition="'$(SchoolGenericBuild)' != 'true' and '$(SchoolLocalProfile435)' != ''">
+    <EmbeddedResource Include="$(SchoolLocalProfile435)" LogicalName="SchoolPackaged/school-connection.public.json" />
+  </ItemGroup>
+  <ItemGroup>
+    <MauiIcon Include="Resources\AppIcon\appicon.svg" ForegroundFile="Resources\AppIcon\appiconfg.svg" Color="#082E55" />
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Remove="Tests\**\*.cs" />
+    <Compile Remove="artifacts\**\*.cs" />
+    <Compile Remove="ActivationIssuer\**\*.cs" />
+    <Compile Remove="Tools\**\*.cs" />
+    <!-- Deployable server/source deliveries must never become MAUI client sources. -->
+    <Compile Remove="Deliveries\**\*.cs" />
+    <!-- The ASP.NET server is a separate project, including its generated obj sources. -->
+    <Compile Remove="ServerV2\**\*.cs" />
+    <MauiXaml Remove="artifacts\**\*.xaml" />
+    <MauiAsset Include="Resources\Raw\**" Exclude="Resources\Raw\layouts\*.png;Resources\Raw\**\*.php;Resources\Raw\**\*.bak;Resources\Raw\**\*.log;Resources\Raw\**\test-safe.txt" LogicalName="%(RecursiveDir)%(Filename)%(Extension)" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(SchoolDesktop)' == 'true'">
+    <MauiAsset Remove="Resources\Raw\**\*.js;Resources\Raw\**\*.html;Resources\Raw\**\*.css" />
+    <EmbeddedResource Include="Resources\Raw\**\*.js;Resources\Raw\**\*.html;Resources\Raw\**\*.css" LogicalName="SchoolEmbedded/%(RecursiveDir)%(Filename)%(Extension)" />
+    <MauiAsset Remove="Resources\Raw\fonts\**" />
+    <EmbeddedResource Include="Resources\Raw\fonts\**" LogicalName="SchoolEmbedded/fonts/%(Filename)%(Extension)" />
+  </ItemGroup>
+  <ItemGroup>
+    <AndroidResource Include="Resources\xml\network_security_config.xml" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(SchoolServerConfig)' != ''">
+    <MauiAsset Remove="Resources\Raw\school-server.js" />
+    <EmbeddedResource Remove="Resources\Raw\school-server.js" />
+    <MauiAsset Include="$(SchoolServerConfig)" LogicalName="school-server.js" Condition="'$(SchoolDesktop)' != 'true'" />
+    <EmbeddedResource Include="$(SchoolServerConfig)" LogicalName="SchoolEmbedded/school-server.js" Condition="'$(SchoolDesktop)' == 'true'" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Maui.Controls" Version="10.0.20" />
+  </ItemGroup>
+  <Target Name="CopyDesktopPriResource" AfterTargets="Publish" Condition="'$(SchoolDesktop)' == 'true' and Exists('Platforms\Windows\resources.pri')">
+<Copy SourceFiles="$(MSBuildProjectDirectory)\Platforms\Windows\resources.pri" DestinationFolder="$(PublishDir)" />
+    <ItemGroup>
+      <DesktopLauncherFiles Include="$(MSBuildProjectDirectory)\Assets\Start-School.cmd" />
+      <DesktopLauncherFiles Include="$(MSBuildProjectDirectory)\Assets\Start-School.ps1" />
+      <DesktopLauncherFiles Include="$(MSBuildProjectDirectory)\Assets\Install-Windows.cmd" />
+      <DesktopLauncherFiles Include="$(MSBuildProjectDirectory)\Assets\Install-Windows.ps1" />
+    </ItemGroup>
+    <Copy SourceFiles="@(DesktopLauncherFiles)" DestinationFolder="$(PublishDir)" />
+  </Target>  <ItemGroup>
+    <PackageReference Include="Microsoft.Data.Sqlite.Core" Version="10.0.12" />
+    <PackageReference Include="SQLitePCLRaw.bundle_e_sqlite3" Version="3.0.5" />
+  </ItemGroup>
+</Project>
+

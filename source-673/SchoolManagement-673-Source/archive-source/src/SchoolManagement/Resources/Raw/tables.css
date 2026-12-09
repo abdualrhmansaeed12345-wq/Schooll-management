@@ -1,0 +1,39 @@
+/* Shared record tables. Column sizing is left to the browser's content-based layout. */
+.sg-scroll{display:block;max-width:100%;min-width:0;overflow:auto;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;border-radius:12px;isolation:isolate}
+.sg-scroll:focus-visible{outline:2px solid var(--app-accent,#087e84);outline-offset:2px}
+body table.sg-table{width:100%!important;min-width:0!important;max-width:none!important;table-layout:auto!important;border-collapse:collapse!important;border-spacing:0!important;border:1px solid #9aacbd!important;background:#fff;font-variant-numeric:tabular-nums}
+body table.sg-table col,body table.sg-table colgroup{width:auto!important;min-width:0!important}
+body table.sg-table>thead>tr>th,body table.sg-table>tbody>tr>td,body table.sg-table>tbody>tr>th,body table.sg-table>tfoot>tr>td,body table.sg-table>tr>td,body table.sg-table>tr>th{border:1px solid #9aacbd!important;width:auto!important;min-width:4ch;max-width:32rem;white-space:normal!important;overflow-wrap:break-word;word-break:normal;vertical-align:middle;padding:9px 10px;line-height:1.65}
+body table.sg-table>thead>tr>th{background:#edf4f9;color:var(--app-primary,#123453);font-weight:700;text-align:start}
+body table.sg-table>tbody>tr:nth-child(even)>td{background-color:#f7fafc}
+body table.sg-table>tbody>tr:hover>td,body table.sg-table>tbody>tr.is-selected>td{background-color:#eaf4f6}
+body table.sg-table .sg-name{min-width:15ch;max-width:26rem;font-weight:700;text-align:start}
+body table.sg-table .sg-number{min-width:5ch;white-space:nowrap!important;direction:ltr;text-align:center}
+body table.sg-table .sg-check{min-width:0;width:2.5rem!important;text-align:center}
+body table.sg-table .sg-actions{min-width:5rem;text-align:center}
+body table.sg-table .sg-secondary{display:block;font-weight:400;font-size:.9em;color:#63758a}
+body table.sg-table .sg-name a,body table.sg-table td p,body table.sg-table td small{white-space:normal;overflow-wrap:break-word}
+body table.sg-table input:not([type=checkbox]):not([type=radio]),body table.sg-table select,body table.sg-table textarea{box-sizing:border-box;min-width:7ch;max-width:100%}
+body table.sg-table .sw-person{display:table-row!important}
+body table.sg-table .sw-person h3{margin:0;font-size:inherit}
+body table.sg-table .sw-open-file,body table.sg-table .sw-more{white-space:nowrap;min-height:40px}
+body table.sg-table .at-student,body table.sg-table .at-history-row{display:table-row!important;border-radius:0;box-shadow:none}
+body table.sg-table .at-student[hidden]{display:none!important}
+body table.sg-table .at-person{display:flex;gap:8px;align-items:center;min-width:15ch}
+body table.sg-table .at-person small{display:block}
+body table.sg-table .at-status{display:inline-block;white-space:normal}
+body table.sg-table .at-student select{width:100%;min-width:8rem!important}
+body table.sg-table .at-student input{width:100%;min-width:10rem!important}
+.sw-directory .sg-scroll{border-radius:0;margin:0}
+@media(max-width:600px){body table.sg-table{font-size:12px}body table.sg-table>thead>tr>th,body table.sg-table>tbody>tr>td{padding:8px;line-height:1.6}body table.sg-table .sg-name{min-width:13ch}body table.sg-table .sg-actions button{font-size:11px;padding:7px 9px}}
+/* Official multi-level result sheets retain their compact type and merged headings. */
+body table.sg-table.sv10-official-table td,body table.sg-table.sv10-official-table th{min-width:0;padding:3px 2px}
+@media print{
+ .sg-scroll,.table-wrap,.sw-table,.sp-table-wrap,.v12-table-wrap,.v1393t-table-wrap{overflow:visible!important;max-height:none!important;width:auto!important;max-width:none!important;border-radius:0!important}
+ body table.sg-table{width:100%!important;min-width:0!important;table-layout:auto!important;font-size:9px}
+ body table.sg-table th,body table.sg-table td{min-width:0!important;max-width:none!important;border:1px solid #687b8d!important;padding:4px 5px!important;overflow-wrap:break-word;white-space:normal!important;color:#162b3e}
+ body table.sg-table th{background:#e9eff4!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+ body table.sg-table thead{display:table-header-group}body table.sg-table tfoot{display:table-footer-group}body table.sg-table tr{break-inside:avoid}
+ [data-sg-control],.sg-scroll-hint{display:none!important}
+ .sw-directory-body,.sw-card:has(table),.sp-card:has(table){break-inside:auto!important;box-shadow:none!important;overflow:visible!important}
+}

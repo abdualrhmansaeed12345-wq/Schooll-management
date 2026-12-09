@@ -1,0 +1,228 @@
+
+/* Shared Arabic portal design, fully local: no fonts, images or icon CDN. */
+:root{--sp-navy:#083975;--sp-deep:#072c60;--sp-teal:#079ba5;--sp-blue:#0964e9;--sp-ink:#102f63;--sp-muted:#71819f;--sp-line:#e3ebf7;--sp-bg:#f4f8fe;--sp-gold:#f5b51b}
+#schoolPortal,#spLoginPanel{font-family:Tahoma,"Segoe UI",Arial,sans-serif;direction:rtl;color:var(--sp-ink);line-height:1.65;box-sizing:border-box;font-size:15px}
+#schoolPortal *,#spLoginPanel *{box-sizing:border-box}
+#schoolPortal{display:none;background:linear-gradient(135deg,#f0f6ff,#fbfdff 65%);min-height:100vh;padding-bottom:100px}
+body.sp-role-active #shellView{display:none!important}
+body.sp-role-active #schoolPortal{display:block}
+body.sp-role-active{background:var(--sp-bg)!important;overflow:auto!important}
+body.sp-role-active #schoolPortal .sp-sync{display:none!important}
+#schoolPortal h1,#schoolPortal h2,#schoolPortal h3,#spLoginPanel h1,#spLoginPanel h2,#spLoginPanel p{margin:0}
+#schoolPortal button,#spLoginPanel button{font:inherit;cursor:pointer;min-height:44px;letter-spacing:0}
+#schoolPortal button:disabled,#spLoginPanel button:disabled{opacity:.55;cursor:default}
+#schoolPortal input,#schoolPortal select,#schoolPortal textarea,#spLoginPanel input,#spLoginPanel select{font:inherit;width:100%;min-height:47px;border:1px solid #dce5f4;border-radius:12px;background:#fff;color:var(--sp-ink);padding:11px 13px;outline:none}
+#schoolPortal input:focus,#schoolPortal select:focus,#schoolPortal textarea:focus,#spLoginPanel input:focus,#spLoginPanel select:focus{border-color:#3988ed;box-shadow:0 0 0 3px #2679e515}
+#schoolPortal button:focus-visible,#spLoginPanel button:focus-visible{outline:3px solid #5c9ef5;outline-offset:3px}
+.sp-icon{width:25px;height:25px;display:inline-block;vertical-align:middle;fill:none;stroke:currentColor;stroke-width:1.85;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
+.sp-header{background:linear-gradient(115deg,#06458a,#062b60);color:white;padding:20px max(24px,calc((100% - 1100px)/2));display:flex;align-items:center;justify-content:space-between;gap:18px;min-height:106px}
+.sp-brand{display:flex;align-items:center;gap:15px}.sp-brand strong{display:block;font-size:23px;font-weight:700}.sp-brand small{color:#d7e5ff;font-size:13px}
+.sp-crest{width:70px;height:77px;flex-shrink:0}.sp-school-logo{width:70px;height:70px;object-fit:contain;border-radius:15px}
+.sp-header-actions{display:flex;gap:10px}.sp-icon-button{border:1px solid #ffffff40;background:#ffffff08;border-radius:50%;color:inherit;width:44px;display:grid;place-items:center;position:relative}
+.sp-unread{position:absolute;top:0;right:0;background:var(--sp-gold);width:11px;height:11px;border-radius:50%}
+.sp-main{max-width:1100px;margin:auto;padding:25px}
+.sp-hero{display:flex;justify-content:space-between;align-items:center;gap:20px;margin:5px 0 26px}.sp-hero h1{font-size:32px!important;font-weight:800;color:var(--sp-deep)}.sp-hero p{color:#637596;margin:6px 0 0}.sp-hero-school{width:210px;height:130px;flex-shrink:0}.sp-wave{font-size:32px}
+.sp-date-label{color:var(--sp-teal);font-size:12px;display:block;margin-bottom:8px}
+.sp-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}.sp-wide{grid-column:1/-1}
+.sp-card{min-width:0;background:white;border:1px solid var(--sp-line);border-radius:20px;padding:21px;box-shadow:0 3px 14px #153e7910;margin-bottom:18px}
+.sp-grid>.sp-card{margin-bottom:0}
+.sp-card-head{display:flex;align-items:center;gap:11px;margin-bottom:19px}.sp-card-head h2{font-size:19px!important;flex:1;font-weight:700}.sp-bubble{width:47px;height:47px;display:grid;place-items:center;flex-shrink:0;border-radius:50%;color:#1267e7;background:#eaf2ff}
+.sp-teal{color:#008e98!important;background:#e8f8f7!important}.sp-green{color:#098b55!important;background:#edf8f0!important}.sp-violet{color:#7f43da!important;background:#f2ebff!important}.sp-orange{color:#e18b08!important;background:#fff5e5!important}.sp-red{color:#cf4057!important;background:#fff0f1!important}
+.sp-profile{display:flex;align-items:center;gap:18px}.sp-avatar{width:78px;height:78px;flex-shrink:0;border-radius:50%;background:#edf3ff;border:1px solid #dfE7f7;overflow:hidden}.sp-profile h2{font-size:27px!important}.sp-profile p{margin:4px 0;color:var(--sp-muted)}.sp-profile-meta{flex:1}.sp-year{font-size:12px;padding:6px 12px;border-radius:20px;background:#edf7ff;color:#0753b3}
+.sp-children{display:flex;gap:12px;overflow-x:auto;padding:4px 2px 22px;scroll-snap-type:x proximity}.sp-child{display:flex;align-items:center;gap:12px;text-align:right;min-width:205px;border:1px solid #d8e2f3;border-radius:18px;background:#fff;padding:16px;scroll-snap-align:center;flex:1}.sp-child .sp-avatar{width:59px;height:59px}.sp-child strong{display:block;font-size:18px}.sp-child small{color:var(--sp-muted)}.sp-child.is-active{border:2px solid var(--sp-gold);background:var(--sp-deep);color:#fff;box-shadow:0 0 0 3px #fff}.sp-child.is-active small{color:#dceaff}
+.sp-list{display:grid;gap:8px}.sp-list-row{display:flex;gap:12px;align-items:flex-start;padding:12px;border:1px solid var(--sp-line);border-radius:12px;background:white}.sp-list-row>div{min-width:0;flex:1}.sp-list-row strong{font-size:14px;display:block;font-weight:500}.sp-list-row small{display:block;color:var(--sp-muted);font-size:12px;margin-top:3px}.sp-dot{width:9px;height:9px;background:var(--sp-blue);border-radius:50%;margin-top:9px;flex-shrink:0}
+.sp-due{color:#b4444f!important}.sp-empty{text-align:center;padding:24px 12px;color:var(--sp-muted);font-size:14px;background:#f9fbfe;border:1px dashed #dce6f4;border-radius:13px;line-height:1.9}.sp-empty .sp-icon{display:block;margin:0 auto 10px;color:#9bacC6}
+.sp-link{display:flex;align-items:center;justify-content:space-between;width:100%;padding:9px 13px;margin-top:12px;border:1px solid var(--sp-line);border-radius:11px;background:#fff;color:#1262d1;font-size:14px!important;min-height:43px!important}.sp-link:hover{background:#f3f8ff}
+.sp-scores{display:flex;justify-content:space-around;gap:12px;overflow-x:auto;margin:23px 0 16px;min-height:125px}.sp-score{text-align:center;min-width:67px;flex:1}.sp-score-label{font-size:12px;display:block;min-height:39px}.sp-ring{width:57px;height:57px;border-radius:50%;display:grid;place-items:center;border:1.5px solid #108850;margin:8px auto;color:#183b38;font-size:22px;background:#fcfffc}.sp-score small{font-size:11px;color:#098047}.sp-ring.blue{border-color:#2675e7;color:#1247a1}.sp-score small.blue{color:#2675e7}
+.sp-stats{display:flex;gap:12px;justify-content:space-around;text-align:center}.sp-stat{flex:1;padding:7px 4px;min-width:0}.sp-stat+.sp-stat{border-right:1px solid var(--sp-line)}.sp-stat b{display:block;font-size:28px;margin:6px 0 2px;line-height:1.3}.sp-stat small{display:block;font-size:12px;color:var(--sp-muted)}.sp-stat .sp-label{font-size:12px}.sp-stat.good{color:#09804e}.sp-stat.bad{color:#d13647}.sp-stat.wait{color:#e28b09}
+.sp-certificate{display:flex;gap:12px;padding:17px;border:1px solid var(--sp-line);border-radius:13px;align-items:center;background:#fff;text-align:right;color:var(--sp-ink);width:100%}.sp-certificate>div{flex:1}.sp-certificate small{display:block;color:var(--sp-muted);font-size:12px}
+.sp-note{border-radius:13px;background:#eff8f5;padding:12px 16px;color:#30775d;font-size:13px;margin-bottom:12px}.sp-note.warn{color:#935e12;background:#fff6e7}.sp-sync{border:1px solid #cde9e7;background:#f2fbfa;color:#24746e;display:flex;align-items:center;gap:15px;border-radius:15px;padding:15px 18px;margin:19px 0 5px}.sp-sync>div{flex:1}.sp-sync strong{display:block;font-size:14px}.sp-sync small{font-size:12px;color:#6b9095}.sp-sync button{border:0;background:none;color:#007f89}
+.sp-nav{position:fixed;bottom:12px;left:50%;transform:translateX(-50%);width:calc(100% - 30px);max-width:1050px;display:flex;z-index:30;background:#fff;border:1px solid var(--sp-line);border-radius:18px;box-shadow:0 2px 26px #103d7520;padding:8px 6px calc(6px + env(safe-area-inset-bottom,0px))}.sp-nav button{flex:1;min-width:0;color:#7d8aa4;border:0;background:none;border-radius:8px;position:relative;padding:6px 2px}.sp-nav .sp-icon{display:block;margin:0 auto 4px}.sp-nav small{display:block;white-space:normal;font-size:11px}.sp-nav button.is-active{color:#008e98;background:#f0fbfa}.sp-nav button.is-active:after{content:"";position:absolute;bottom:-7px;left:25%;right:25%;height:3px;border-radius:3px;background:#029aa2}
+.sp-kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:13px;margin-bottom:18px}.sp-kpi{display:flex;align-items:center;gap:12px;background:#fff;border:1px solid var(--sp-line);border-radius:18px;padding:18px;box-shadow:0 3px 12px #153e790c}.sp-kpi>div{flex:1}.sp-kpi b{font-size:27px;display:block}.sp-kpi small{font-size:12px;color:var(--sp-muted)}.sp-kpi span:not(.sp-bubble){font-size:13px}
+.sp-actions{display:grid;grid-template-columns:repeat(6,1fr);gap:12px}.sp-action{border:0;background:transparent;color:var(--sp-ink);text-align:center;padding:4px}.sp-action .sp-bubble{margin:0 auto 8px;width:56px;height:56px}.sp-action small{display:block;font-size:12px;color:var(--sp-muted);margin-top:4px}
+.sp-filters{display:flex;gap:10px;flex-wrap:wrap;align-items:end;margin-bottom:16px}.sp-filters label{flex:1;min-width:130px;font-size:12px;color:var(--sp-muted)}.sp-filters input,.sp-filters select{margin-top:5px}
+.sp-table-wrap{overflow-x:auto;border:1px solid var(--sp-line);border-radius:13px}.sp-table{border-collapse:collapse;width:100%;min-width:600px;background:white;font-size:13px}.sp-table th{background:#f7faff;padding:13px;color:#6f81a0;font-size:12px;white-space:nowrap}.sp-table td{padding:11px 9px;border-top:1px solid var(--sp-line);text-align:center}.sp-table td:first-child{text-align:right;min-width:145px}.sp-grade-value{padding:8px 12px!important;border:1px solid #d2e5ff;color:#1763c9;background:#f8fbff;border-radius:10px;min-width:65px}.sp-table .sp-avatar{width:34px;height:34px;display:inline-block;vertical-align:middle;margin-left:7px}
+.sp-att-date{display:flex;align-items:center;gap:14px}.sp-att-date strong{flex:1;font-size:18px}.sp-pill{display:inline-block;white-space:nowrap;padding:5px 11px;border-radius:20px;background:#edf5ff;color:#2370c8;font-size:12px}
+.sp-att-row{display:grid;grid-template-columns:minmax(155px,1.2fr) minmax(140px,1fr) minmax(100px,1fr);align-items:center;gap:12px;padding:12px;border:1px solid var(--sp-line);border-radius:15px;margin:8px 0}.sp-att-person{display:flex;gap:10px;align-items:center}.sp-att-person .sp-avatar{width:46px;height:46px}.sp-att-person b{font-size:14px}.sp-att-person small{display:block;color:var(--sp-muted);font-size:12px}.sp-status-select{padding:7px!important;min-height:40px!important;border-radius:25px!important}.sp-status-select.present{color:#118456!important;background:#f0f9f3!important}.sp-status-select.absent{color:#d3485f!important;background:#fff0f2!important}.sp-status-select.pending{color:#c87d07!important;background:#fff8eb!important}
+.sp-primary{border:0;background:linear-gradient(100deg,#028f9c,#10a9b1);color:white;border-radius:12px;padding:11px 22px;min-height:48px;font-weight:700!important}.sp-secondary{border:1px solid var(--sp-line);background:#fff;color:#245483;border-radius:12px;padding:10px 18px}.sp-form{display:grid;gap:15px}.sp-form label{display:block;color:#506685;font-size:13px}.sp-form input,.sp-form select,.sp-form textarea{margin-top:6px}.sp-form textarea{min-height:110px;resize:vertical}.sp-form-error{color:#c5354d;font-size:13px;min-height:0}.sp-form-error:empty{display:none}.sp-section-title{display:flex;align-items:center;gap:12px;margin:3px 0 20px}.sp-section-title h1{font-size:25px!important;flex:1}
+/* Student attachment cards remain reachable within narrow RTL request forms. */
+#spRequestForm>*,#spRequestExistingAttachments525{min-width:0}
+#spRequestAttachments525{min-inline-size:0;margin:0;border:1px solid var(--sp-line);border-radius:12px;padding:12px}
+#spRequestAttachments525 label+label{margin-top:10px}
+#spRequestExistingAttachments525 .sp-request-document525{align-items:center;flex-wrap:wrap}
+#spRequestExistingAttachments525 .sp-request-document525>div{flex:1 1 130px;overflow-wrap:anywhere}
+#spRequestExistingAttachments525 .sp-request-document525>button{flex:0 0 auto;max-width:100%;white-space:normal}
+.sp-dialog-mask{position:fixed;inset:0;background:#06245470;z-index:12000;display:flex;justify-content:center;align-items:center;padding:18px;direction:rtl}.sp-dialog{font-family:Tahoma,"Segoe UI",sans-serif;background:white;border-radius:22px;width:100%;max-width:540px;max-height:90vh;overflow-y:auto;padding:23px;color:var(--sp-ink);box-shadow:0 20px 100px #06214c40}.sp-dialog-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px}.sp-dialog-head h2{font-size:20px;margin:0}.sp-dialog-head button{border:0;background:#f1f5fa;border-radius:50%;width:37px;height:37px;cursor:pointer}.sp-dialog input,.sp-dialog select,.sp-dialog textarea{font:inherit;width:100%;padding:11px;border:1px solid #dce5f4;border-radius:10px;box-sizing:border-box}
+.sp-toast{position:fixed;bottom:105px;left:50%;transform:translateX(-50%);padding:13px 20px;border-radius:12px;background:#102d55;color:white;z-index:13000;max-width:90%;font:14px Tahoma;text-align:center;box-shadow:0 5px 25px #173e6f30;pointer-events:none}
+/* Present from first paint; login never depends on loading a role script. */
+body.sp-login-modern #loginView{display:flex;background:#073570;background:linear-gradient(145deg,#052958,#084282)!important;padding:32px 20px!important;min-height:100vh!important;overflow:auto!important;height:auto!important;align-items:center!important;justify-content:center!important;box-sizing:border-box}
+body.sp-login-modern #loginView.hidden{display:none!important;visibility:hidden!important;pointer-events:none!important}
+#spAuthBridge,#spAuthBridge *,#spConnectionPanel[hidden]{display:none!important}
+#spConnectionPanel{margin-top:14px;border:1px solid #d0e9ed;border-radius:12px;padding:13px;background:#f5fbfc}
+#spConnectionPanel p{font-size:12px;color:#61748e;margin:0 0 9px}
+#spConnectionPanel textarea{direction:ltr;text-align:left;min-height:88px;resize:vertical}
+#spSaveConnection{width:100%;margin-top:10px}
+#spLoginPanel{width:100%;max-width:1020px;margin:auto;display:grid;grid-template-columns:1fr 1fr;border:1px solid #ffffff25;border-radius:27px;overflow:hidden;box-shadow:0 25px 100px #00132e60;background:#fff}
+.sp-login-brand-panel{background:radial-gradient(circle at 80% 20%,#105399,transparent 60%),#073570;color:white;padding:50px 35px;display:flex;flex-direction:column;justify-content:space-between;gap:28px;position:relative}
+.sp-login-brand-panel .sp-crest{width:88px;height:99px}.sp-login-brand-panel h1{font-size:27px!important;color:#fff!important;line-height:1.55}.sp-login-brand-panel p{color:#cadbf3;line-height:1.95;font-size:14px}.sp-login-illustration{width:100%;max-width:275px;height:155px;align-self:center}
+.sp-login-roles{display:grid;grid-template-columns:1fr 1fr;gap:9px}.sp-login-role{border:1px solid #ffffff25;border-radius:10px;display:flex;align-items:center;gap:8px;padding:10px 12px;font-size:12px;color:#eaf2ff}.sp-login-role .sp-icon{color:#f4c555;width:20px;height:20px}
+.sp-login-form-panel{padding:44px 34px;background:#fff}.sp-login-kicker{color:#008f9d;font-size:12px;letter-spacing:1px;margin-bottom:7px}.sp-login-form-panel h2{font-size:25px!important;color:#123766!important}.sp-login-intro{font-size:13px;color:#8895aa;margin:7px 0 25px!important}.sp-login-form-panel label{font-size:13px;color:#455e82}.sp-login-form-panel .sp-form{gap:17px}.sp-password-wrap{position:relative}.sp-password-wrap input{padding-left:48px!important;direction:ltr;text-align:right}.sp-password-wrap button{position:absolute;left:3px;top:7px;width:43px;border:0;background:transparent;color:#778ba9}.sp-enroll{display:flex!important;align-items:center;gap:9px;font-size:12px!important;color:#6b7e99!important}.sp-enroll input{width:17px!important;min-height:17px!important;margin:0!important;accent-color:#078f9e}.sp-login-submit{background:linear-gradient(100deg,#064078,#0960a8)!important}
+.sp-login-divider{display:flex;gap:12px;align-items:center;color:#9ca9bb;font-size:11px;margin:17px 0}.sp-login-divider:before,.sp-login-divider:after{content:"";height:1px;flex:1;background:#e6edf6}.sp-biometric{width:100%;display:flex;gap:10px;align-items:center;justify-content:center;color:#057e90;background:#f0fafb;border:1px solid #d0e9ed;border-radius:12px;padding:10px}.sp-biometric .sp-icon{width:30px;height:30px}.sp-bio-hint{font-size:11px;color:#8696ad;text-align:center;margin:8px 0 17px!important}
+.sp-login-links{display:flex;justify-content:space-between;gap:10px}.sp-login-links button{font-size:12px!important;min-height:34px!important;border:0;background:none;color:#2e689f}.sp-login-footer{border-top:1px solid #edf1f7;margin-top:22px;padding-top:15px;text-align:center;color:#99a6b8;font-size:10px;line-height:1.9}.sp-login-footer a{color:#577799;text-decoration:none}
+@media(min-width:850px){.sp-main{padding-top:29px}.sp-grid>.sp-card{display:flex;flex-direction:column}.sp-grid>.sp-card>.sp-link{margin-top:auto}.sp-grid>.sp-card>.sp-list{margin-bottom:12px}}
+@media(max-width:680px){#schoolPortal{font-size:14px}.sp-header{padding:15px 18px;min-height:90px}.sp-brand{gap:10px}.sp-brand strong{font-size:17px}.sp-brand small{font-size:10px}.sp-crest{width:52px;height:59px}.sp-school-logo{width:52px;height:52px}.sp-header-actions{gap:7px}.sp-icon-button{width:38px;min-height:38px!important}.sp-main{padding:18px 13px}.sp-hero{gap:8px;margin:3px 0 19px}.sp-hero h1{font-size:22px!important}.sp-hero p{font-size:12px;line-height:1.9}.sp-hero-school{width:112px;height:86px}.sp-wave{font-size:23px}.sp-date-label{font-size:10px;margin-bottom:4px}.sp-card{padding:16px;border-radius:17px;margin-bottom:13px}.sp-grid{gap:13px;grid-template-columns:1fr}.sp-profile .sp-avatar{width:65px;height:65px}.sp-profile h2{font-size:22px!important}.sp-profile p{font-size:12px}.sp-card-head{margin-bottom:13px}.sp-card-head h2{font-size:17px!important}.sp-bubble{width:41px;height:41px}.sp-child{min-width:175px;padding:12px}.sp-child strong{font-size:15px}.sp-child .sp-avatar{width:48px;height:48px}.sp-kpis{grid-template-columns:repeat(2,1fr);gap:10px}.sp-kpi{padding:12px;gap:9px}.sp-kpi b{font-size:23px}.sp-kpi span:not(.sp-bubble){font-size:12px}.sp-actions{grid-template-columns:repeat(3,1fr);gap:15px 9px}.sp-action{font-size:12px!important}.sp-action small{font-size:10px}.sp-action .sp-bubble{width:48px;height:48px}.sp-att-row{grid-template-columns:minmax(0,1fr) 125px;gap:10px;padding:10px}.sp-att-row>input{grid-column:1/-1;min-height:37px!important;padding:7px 12px!important;font-size:12px!important}.sp-att-person .sp-avatar{width:39px;height:39px}.sp-att-person b{font-size:13px}.sp-att-date{flex-wrap:wrap;gap:9px}.sp-att-date strong{font-size:15px}.sp-att-date .sp-pill{margin-right:auto;font-size:10px}.sp-stat b{font-size:25px}.sp-stat .sp-label{font-size:11px}.sp-stats{gap:3px}.sp-nav{bottom:8px;width:calc(100% - 18px);border-radius:16px;padding:7px 3px calc(5px + env(safe-area-inset-bottom,0px))}.sp-nav small{font-size:9px}.sp-nav .sp-icon{width:23px;height:23px}.sp-section-title h1{font-size:22px!important}.sp-login-brand-panel{padding:25px;gap:12px}.sp-login-brand-panel h1{font-size:23px!important}.sp-login-brand-panel .sp-crest{width:56px;height:64px}.sp-login-brand-panel .sp-brand{display:flex;align-items:center;gap:13px}.sp-login-brand-panel p{font-size:12px}.sp-login-illustration,.sp-login-roles{display:none}#spLoginPanel{display:block;max-width:430px;border-radius:23px}body.sp-login-modern #loginView{padding:20px 13px!important}.sp-login-form-panel{padding:26px 23px}.sp-login-form-panel h2{font-size:23px!important}.sp-login-intro{margin-bottom:21px!important}.sp-login-footer{margin-top:15px}}
+@media(max-width:360px){.sp-hero-school{width:82px}.sp-hero h1{font-size:20px!important}.sp-main{padding:13px 10px}.sp-brand strong{font-size:15px}.sp-header-actions{gap:4px}.sp-nav small{font-size:8px}.sp-profile{gap:10px}.sp-year{font-size:10px;padding:5px 8px}.sp-card{padding:13px}}
+@media(prefers-reduced-motion:reduce){#schoolPortal *,#spLoginPanel *{scroll-behavior:auto!important;transition:none!important}}
+/* Keep the login within the usable WebView height; preserve scrolling when a
+   keyboard or larger accessibility text leaves less room than the controls. */
+body.sp-login-modern #loginView{min-height:100vh!important;min-height:100dvh!important;padding:16px!important;padding:max(12px,env(safe-area-inset-top,0px)) max(12px,env(safe-area-inset-right,0px)) max(12px,env(safe-area-inset-bottom,0px)) max(12px,env(safe-area-inset-left,0px))!important}
+#spLoginPanel{line-height:1.5;position:relative}
+#spLoginPanel .sp-login-form-panel{padding:26px}
+#spLoginPanel .sp-login-form-panel h2{line-height:1.3}
+#spLoginPanel .sp-login-intro{color:#657991;line-height:1.5;margin:6px 0 16px!important}
+#spLoginPanel .sp-form{gap:10px}
+#spLoginPanel .sp-form label{line-height:1.5;margin:0}
+#spLoginPanel .sp-form input:not([type=checkbox]){min-height:44px;height:44px;padding:8px 11px;margin-top:4px;font-size:14px;line-height:1.4}
+#spLoginPanel .sp-password-wrap button{top:4px;left:0;width:44px;height:44px;min-height:44px;padding:0;display:grid;place-items:center}
+#spLoginPanel .sp-enroll{min-height:32px;gap:8px;line-height:1.5}
+#spLoginPanel .sp-login-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;min-width:0}
+#spLoginPanel .sp-login-actions button{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;min-width:0;min-height:44px;padding:8px;border-radius:10px;font-size:13px;line-height:1.4}
+#spLoginPanel .sp-login-actions .sp-icon{width:21px;height:21px}
+@media(max-width:360px){#spLoginPanel .sp-login-actions button{font-size:12px;gap:4px;white-space:nowrap}#spLoginPanel .sp-login-actions .sp-icon{width:18px;height:18px}}
+#spLoginPanel .sp-bio-hint{color:#657991;line-height:1.5;margin:8px 0 4px!important}
+#spLoginPanel .sp-login-links button{padding:6px 0;min-height:36px!important}
+#spLoginPanel .sp-login-footer{color:#687b92;display:flex;flex-wrap:wrap;justify-content:center;gap:2px 10px;line-height:1.5;margin-top:8px;padding-top:8px}
+@media(max-width:680px){
+ #spLoginPanel{max-width:430px;border-radius:18px}
+ #spLoginPanel .sp-login-brand-panel{padding:16px 18px;gap:0}
+ #spLoginPanel .sp-login-brand-panel .sp-brand{gap:12px}
+ #spLoginPanel .sp-login-brand-panel .sp-crest{width:44px;height:50px}
+ #spLoginPanel .sp-login-brand-panel h1{font-size:19px!important;line-height:1.4;overflow-wrap:break-word}
+ #spLoginPanel .sp-login-brand-panel p{font-size:11px;line-height:1.5;margin-top:8px!important}
+ #spLoginPanel .sp-login-form-panel{padding:18px}
+ #spLoginPanel .sp-login-form-panel h2{font-size:22px!important}
+ #spLoginPanel .sp-login-kicker{font-size:11px;margin-bottom:4px;letter-spacing:0}
+ #spLoginPanel .sp-login-intro{font-size:12px;margin:4px 0 12px!important}
+}
+@media(max-width:680px) and (max-height:740px){
+ #spLoginPanel .sp-login-brand-panel p{display:none}
+ #spLoginPanel .sp-login-kicker{display:none}
+ #spLoginPanel .sp-login-form-panel{padding:16px}
+}
+@media(max-width:680px) and (max-height:600px){
+ #spLoginPanel .sp-login-brand-panel{padding:12px 16px}
+ #spLoginPanel .sp-login-brand-panel h1{font-size:18px!important}
+ #spLoginPanel .sp-login-brand-panel .sp-crest{width:38px;height:43px}
+ #spLoginPanel .sp-login-form-panel{padding:12px 16px}
+ #spLoginPanel .sp-login-intro{display:none}
+ #spLoginPanel .sp-login-form-panel h2{font-size:20px!important;margin-bottom:10px}
+ #spLoginPanel .sp-form{gap:8px}
+ #spLoginPanel .sp-bio-hint{font-size:10px;margin-top:6px!important}
+}
+@media(max-width:680px) and (max-height:520px){
+ body.sp-login-modern #loginView{padding:8px!important;padding:max(8px,env(safe-area-inset-top,0px)) max(8px,env(safe-area-inset-right,0px)) max(8px,env(safe-area-inset-bottom,0px)) max(8px,env(safe-area-inset-left,0px))!important}
+ #spLoginPanel .sp-login-brand-panel{padding:8px 14px}
+ #spLoginPanel .sp-login-brand-panel h1{font-size:17px!important;line-height:1.3}
+ #spLoginPanel .sp-login-brand-panel .sp-crest{width:32px;height:37px}
+ #spLoginPanel .sp-login-form-panel{padding:10px 14px}
+ #spLoginPanel .sp-login-form-panel h2{font-size:18px!important;margin-bottom:6px}
+ #spLoginPanel .sp-form{gap:6px}
+ #spLoginPanel .sp-enroll{min-height:28px}
+}
+@media(orientation:landscape) and (min-width:541px) and (max-height:540px){
+ #spLoginPanel{display:grid;grid-template-columns:minmax(0,.7fr) minmax(0,1fr);max-width:900px}
+ #spLoginPanel .sp-login-brand-panel{padding:18px;justify-content:center}
+ #spLoginPanel .sp-login-brand-panel .sp-brand{flex-direction:column;text-align:center;gap:12px}
+ #spLoginPanel .sp-login-brand-panel h1{font-size:19px!important;line-height:1.4}
+ #spLoginPanel .sp-login-brand-panel .sp-crest{width:48px;height:54px}
+ #spLoginPanel .sp-login-brand-panel p,#spLoginPanel .sp-login-illustration,#spLoginPanel .sp-login-roles,#spLoginPanel .sp-login-kicker,#spLoginPanel .sp-login-intro{display:none}
+ #spLoginPanel .sp-login-form-panel{padding:12px 16px}
+ #spLoginPanel .sp-login-form-panel h2{font-size:20px!important;margin-bottom:8px}
+ #spLoginPanel .sp-form{gap:6px}
+ #spLoginPanel .sp-enroll{min-height:28px}
+ #spLoginPanel .sp-bio-hint{font-size:10px;margin-top:5px!important}
+ #spLoginPanel .sp-login-footer{position:absolute;right:16px;bottom:14px;width:calc(41.176% - 32px);margin:0;padding-top:8px;border-color:#ffffff30;color:#d0e2f5}
+ #spLoginPanel .sp-login-footer a{color:#d0e2f5}
+}
+@media(max-height:420px) and (max-width:540px){
+ #spLoginPanel{display:block;max-width:430px}
+ #spLoginPanel .sp-login-brand-panel{display:none}
+}
+@media print{.sp-header-actions,.sp-nav,.sp-sync,.sp-section-title button,.sp-link{display:none!important}#schoolPortal{padding:0}.sp-card{box-shadow:none;break-inside:avoid}.sp-main{max-width:none;padding:0}}
+
+/* Collapse the legacy application shell while a role portal is active. */
+body.sp-role-active #app{display:none!important}
+
+/* Compact account controls and a distinct colour for every portal destination. */
+#spLoginPanel .sp-login-options{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+#spLoginPanel .sp-login-options .sp-enroll{flex:0 1 auto;margin:0;font-size:12px}
+.sp-nav button{--sp-tab:#087c8a;color:var(--sp-tab)!important;min-width:0}
+.sp-nav [data-sp="home"]{--sp-tab:#078456}
+#schoolPortal[data-role="parent"] .sp-nav [data-sp="home"],#schoolPortal[data-role="classHead"] .sp-nav [data-sp="home"],#schoolPortal[data-role="teacher"] .sp-nav [data-sp="home"]{--sp-tab:#098b99}
+.sp-nav [data-sp="homework"]{--sp-tab:#1261d5}
+.sp-nav [data-sp="attendance"],.sp-nav [data-sp="timetable"]{--sp-tab:#098b99}
+.sp-nav [data-sp="leave"]{--sp-tab:#1670d7}
+.sp-nav [data-sp="request"]{--sp-tab:#8544df}
+.sp-nav [data-sp="password"]{--sp-tab:#d18a00}
+.sp-nav [data-sp="notifications"]{--sp-tab:#d92e78}
+.sp-nav [data-sp="grades"]{--sp-tab:#286dd3}
+.sp-nav button.is-active{color:var(--sp-tab)!important;background:#f1f9fa}
+.sp-nav button.is-active:after{background:var(--sp-tab)!important}
+.sp-nav button small{line-height:1.4;white-space:normal}
+#schoolPortal[data-role="teacher"] .sp-action{font-size:12px;padding:8px 3px;gap:6px;min-width:0}
+#schoolPortal[data-role="teacher"] .sp-actions{gap:8px}
+#schoolPortal[data-role="teacher"] .sp-action .sp-bubble{width:42px;height:42px}
+#schoolPortal[data-role="teacher"] .sp-action .sp-icon{width:24px;height:24px}
+#schoolPortal[data-role="teacher"] .sp-kpi{padding:12px;min-height:92px;gap:8px}
+#schoolPortal[data-role="teacher"] .sp-kpi .sp-bubble{width:40px;height:40px}
+#schoolPortal[data-role="teacher"] .sp-kpi .sp-icon{width:24px;height:24px}
+@media(max-width:600px){#schoolPortal[data-role="teacher"] .sp-actions{grid-template-columns:repeat(3,minmax(0,1fr))}#schoolPortal[data-role="teacher"] .sp-kpi b{font-size:23px}.sp-nav{gap:0;padding-right:4px;padding-left:4px}.sp-nav button{padding:8px 2px;min-height:58px}.sp-nav .sp-icon{width:23px;height:23px}.sp-nav small{font-size:10px}}
+
+.sp-programmer-whatsapp{display:inline-flex;align-items:center;justify-content:center;gap:8px;color:#128c52!important;background:#ecfbf2;padding:5px 12px;border-radius:24px;font-weight:700;text-decoration:none}.sp-programmer-whatsapp svg{height:25px;width:25px;flex:none}.desktop-host #spBiometricLogin,.desktop-host #spBioHint,.desktop-host .sp-enroll:has(#spEnrollCheckbox){display:none!important}.desktop-host .sp-login-roles{display:none}.desktop-host .sp-login-actions{grid-template-columns:1fr}.desktop-host #spLoginPanel{max-width:1060px}
+
+#spDesktopConnect{background:#f2f8fb;border:1px solid #d7e8ef;border-radius:12px;padding:8px 12px;font-size:12px}#spDesktopConnect[hidden]{display:none}#spDesktopConnect summary{cursor:pointer;color:#167b88}#spDesktopConnect details>label{margin-top:8px}
+
+.sp-year-filter{display:flex;align-items:center;gap:12px;width:max-content;max-width:100%;margin:0 0 14px;padding:10px 14px;border:1px solid var(--sp-line);border-radius:12px;background:#fff;color:#17395f;font-weight:700}
+.sp-year-filter select{width:auto;min-width:145px;max-width:100%;margin:0;padding:8px 12px;border:1px solid var(--sp-line);border-radius:8px;background:#fff;color:#17395f;font:inherit}
+@media(max-width:480px){.sp-year-filter{width:100%;justify-content:space-between}.sp-year-filter select{min-width:0;width:55%}}
+
+#schoolPortal .sp-teacher-day{margin:8px 0;border:1px solid var(--sp-line);border-radius:10px;background:#fff;overflow:hidden}
+#schoolPortal .sp-teacher-day summary{cursor:pointer;padding:11px 14px;font-weight:700;color:#17395f;background:#f2f8fb;touch-action:manipulation}
+#schoolPortal .sp-teacher-day[open] summary{border-bottom:1px solid var(--sp-line)}
+#schoolPortal .sp-teacher-day .sp-table{margin:0}
+
+
+.pt-homework-date{display:flex;align-items:end;gap:8px;flex-wrap:wrap;margin:0 0 12px}.pt-homework-date label{font-weight:700}.pt-homework-date input{display:block;min-height:38px}.pt-homework-date button{min-width:42px;min-height:38px;border:1px solid var(--sp-line);border-radius:8px;background:#f4f8fe;color:var(--sp-ink)}
+
+.sp-academic-grade{margin:8px 0;border:1px solid #d9e6ed;border-radius:12px;background:#fff;overflow:hidden}.sp-academic-grade>summary{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 13px;cursor:pointer;color:#173e60;font-weight:800}.sp-academic-grade[open]>summary{background:#edf6fa;border-bottom:1px solid #d9e6ed}.sp-academic-grade>h4{margin:10px 12px 5px;color:#173e60}.sp-academic-grade .sp-table-wrap{margin:0 9px 12px}
+
+.sp-academic-term{margin:8px 12px;border:1px solid var(--sp-line,#c7d7e4);border-radius:10px;overflow:hidden}.sp-academic-term>summary{padding:12px;cursor:pointer;font-weight:800;background:var(--sp-soft,#f1f7fb)}#spRequestAddress{min-width:0;border:1px solid #c7d7e4;border-radius:10px;padding:10px}
+
+/* Android teacher portal controls and tables. */
+#schoolPortal[data-role="teacher"] .sp-teacher-grade-filters{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+#schoolPortal[data-role="teacher"] .sp-teacher-grade-filters label{min-width:0;width:auto}
+#schoolPortal[data-role="teacher"] .sp-teacher-grade-filters select{width:100%;min-width:0;min-height:46px;font-size:14px;padding-inline:8px}
+#schoolPortal[data-role="teacher"] .sp-teacher-grade-filters #spTerm,#schoolPortal[data-role="teacher"] .sp-teacher-grade-filters #spGradeMode{min-width:calc(10ch + 32px)}
+#schoolPortal[data-role="teacher"] .sp-teacher-homework-filters{display:flex;flex-wrap:wrap;align-items:end;gap:9px;margin:0 0 12px}
+#schoolPortal[data-role="teacher"] .sp-teacher-homework-filters label{display:flex;flex-direction:column;gap:4px;min-width:130px;font-size:12px;font-weight:700}
+#schoolPortal[data-role="teacher"] .sp-teacher-homework-filters select,#schoolPortal[data-role="teacher"] .sp-teacher-homework-filters input{min-height:44px}
+#schoolPortal[data-role="teacher"] .sp-teacher-homework-day{margin:9px 0;border:1px solid var(--sp-line);border-radius:12px;overflow:hidden}
+#schoolPortal[data-role="teacher"] .sp-teacher-homework-day>summary{display:flex;align-items:center;gap:9px;padding:13px;background:#f4f9fc;cursor:pointer}
+#schoolPortal[data-role="teacher"] .sp-teacher-homework-day>summary small{margin-inline-start:auto}
+#schoolPortal[data-role="teacher"] .sp-teacher-homework-day .sp-table{min-width:520px}
+#schoolPortal[data-role="teacher"] .sp-teacher-schedule .sp-table{table-layout:auto;min-width:490px}
+#schoolPortal[data-role="teacher"] .sp-teacher-schedule .sp-period-col{width:1%}
+#schoolPortal[data-role="teacher"] .sp-teacher-schedule .sp-time-col{width:7rem}
+#schoolPortal[data-role="teacher"] .sp-teacher-schedule th:first-child,.sp-teacher-schedule td:first-child{width:1%;min-width:2.8rem;padding-inline:5px;text-align:center;white-space:nowrap}
+@media(max-width:420px){#schoolPortal[data-role="teacher"] .sp-teacher-grade-filters #spTerm,#schoolPortal[data-role="teacher"] .sp-teacher-grade-filters #spGradeMode{font-size:13px;padding-inline:7px}}
+
+#schoolPortal[data-role="teacher"] .tt-score-day{border:1px solid var(--sp-line);border-radius:10px;margin:8px 0;overflow:hidden}
+#schoolPortal[data-role="teacher"] .tt-score-day>summary{padding:12px;background:#f4f9fc;font-weight:800;cursor:pointer}
+#ttDialog .tt-score-row{display:grid;grid-template-columns:minmax(0,1fr) 74px auto;gap:7px;align-items:center}
+#ttDialog .tt-score-row label{display:flex;align-items:center;gap:7px;min-width:0}
+#ttDialog .tt-score-row input[type=number]{width:74px;min-height:42px}
+#ttDialog [data-tt-search]{width:100%;min-height:44px;margin:8px 0}
+.sp-grade-period315{min-width:0;display:grid;gap:5px;font-size:13px;font-weight:700}
+.sp-grade-period315>div{display:flex;gap:3px}
+.sp-grade-period315 button{flex:1;min-height:44px;padding:7px 9px;white-space:normal}
+#ttDialog [data-tt-select-all],#ttDialog [data-tt-clear-all]{min-height:42px;padding:8px 13px;border:1px solid #caddec;border-radius:10px;color:#111;background:#f1f7fc;font:inherit;cursor:pointer}

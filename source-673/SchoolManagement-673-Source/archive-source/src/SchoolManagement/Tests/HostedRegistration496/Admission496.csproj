@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <DefineConstants>$(DefineConstants);WINDOWS;DESKTOP_QA</DefineConstants>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Data.Sqlite.Core" Version="10.0.12" />
+    <PackageReference Include="SQLitePCLRaw.bundle_e_sqlite3" Version="3.0.5" />
+    <Compile Include="../../SchoolDataBinding476.cs" Link="SchoolDataBinding476.cs" />
+    <Compile Include="../../HostedSchoolProfile489.cs" Link="HostedSchoolProfile489.cs" />
+    <Compile Include="../../WorkspacePolicy.cs" Link="WorkspacePolicy.cs" />
+    <Compile Include="AdmissionProgram496.cs" />
+    <Compile Include="AdmissionStubs496.cs" />
+  </ItemGroup>
+</Project>

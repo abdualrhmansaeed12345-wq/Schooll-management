@@ -1,0 +1,1011 @@
+سياسة الفصل مكررة.');const termPolicies=input.termPolicies===undefined?(period(d,input.yearId)?.termPolicies||{first:true,second:true}):input.termPolicies;if(!termPolicies||typeof termPolicies!=='object'||Array.isArray(termPolicies)||typeof termPolicies.first!=='boolean'||typeof termPolicies.second!=='boolean')throw Error('حدد فتح أو إغلاق الفصلين الدراسيين.');const old=period(d,input.yearId),wasOpen=old?.open===true,previous=old?{...old}:null,record={id:old?.id||'REG-PERIOD-'+input.yearId,yearId:input.yearId,previousYearId:input.previousYearId,start,end,open:input.open===true,minimumPayment,allowedClassIds:Array.isArray(input.allowedClassIds)?input.allowedClassIds:[],allowedBranchIds:Array.isArray(input.allowedBranchIds)?input.allowedBranchIds:[],promotionClassMap:input.promotionClassMap&&typeof input.promotionClassMap==='object'?input.promotionClassMap:{},classPolicies:classPolicies??period(d,input.yearId)?.classPolicies,termPolicies:{first:termPolicies.first,second:termPolicies.second},reviewerUserIds:Array.isArray(input.reviewerUserIds)?input.reviewerUserIds.filter(id=>rows(d,'users').some(u=>same(u.id,id)&&u.active!==false&&(manager(u)||reviewer(u)))):period(d,input.yearId)?.reviewerUserIds||[],fees,updatedAt:new Date().toISOString(),updatedBy:u.id};for(const id of record.reviewerUserIds){const member=rows(d,'users').find(a=>same(a.id,id));if(!member||manager(member))continue;const actions={view:true,approvePayment:true,approveRegistration:true,reject:true};member.officePermissions={...(member.officePermissions||{}),onlineRegistration:{...(member.officePermissions?.onlineRegistration||{}),...actions}};if(member.roleTemplateActive===true)member.roleTemplatePermissions={...(member.roleTemplatePermissions||{}),onlineRegistration:{...(member.roleTemplatePermissions?.onlineRegistration||{}),...actions}};member.updatedAt=record.updatedAt;member.updatedBy=u.id;}
+ if(old)Object.assign(old,record);else d.v12.registrationPeriods.push(record);if(!wasOpen&&record.open){const ids=rows(d,'users').filter(a=>a.active!==false).map(a=>a.id);const notice=notify(d,u,ids,'فتح التسجيل للعام الجديد','بدأ التسجيل للسنة '+(rows(d,'years').find(y=>same(y.id,record.yearId))?.name||'الجديدة'),record.id+'-'+record.updatedAt,'onlineRegistration','');if(notice)Object.assign(notice,{sourceId:record.id,sourceType:'registrationPeriod',type:'registration_period',periodOpened:true,periodUpdatedAt:record.updatedAt});}v60().auditOperation(d,u,'settings','v12.registrationPeriods',old||record,'update',previous);return old||record;}
+function openTerms(p){const rules=p?.termPolicies;if(!rules)return ['first','second'];return ['first','second'].filter(key=>rules[key]===true);}
+function assertTermOpen(p,entryTerm){const available=openTerms(p),term=entryTerm||available[0];if(!term||!['first','second'].includes(term)||!available.includes(term))throw Error('التسجيل مغلق لهذا الفصل الدراسي.');return term;}
+function classYear(c){return c?.yearId??c?.academicYearId??'';}
+function classOrder(d,c){if(!c)return 0;const grade=rows(d,'gradeLevels292').find(x=>same(x.id,c.gradeLevelId));return Number(c.gradeOrder??c.order??c.grade??grade?.order??0);}
+function targetYearClass(d,reference,yearId){const classes=rows(d,'classes').filter(c=>c.active!==false),source=typeof reference==='object'?reference:classes.find(c=>same(c.id,reference));if(!source)return null;const targetScoped=classes.filter(c=>same(classYear(c),yearId));let target=targetScoped.find(c=>same(c.copiedFromClassId,source.id));if(target)return target;const order=classOrder(d,source),section=String(source.section||'').trim(),matches=targetScoped.filter(c=>(!order||classOrder(d,c)===order)&&(!source.branchId||same(c.branchId,source.branchId))&&(!source.gender||source.gender==='mixed'||!c.gender||c.gender==='mixed'||same(c.gender,source.gender))&&(!section||String(c.section||'').trim()===section));if(matches.length===1)return matches[0];if(same(classYear(source),yearId)||!classYear(source)&&!targetScoped.length)return source;return null;}
+function classAliases(value){const c=value&&typeof value==='object'?value:null;return [c?.id??value,c?.copiedFromClassId].filter(x=>x!=null&&String(x)!=='').map(String);}
+function classPolicy(p,classValue){const ids=classAliases(classValue);return Array.isArray(p?.classPolicies)?p.classPolicies.find(x=>ids.includes(String(x.classId))):null;}
+function occupiedSeats(d,p,classId,excludeRequestId=''){const projected=d.v12?.registrationSeatCounts?.[String(p.yearId)]?.[String(classId)];if(!excludeRequestId&&Number.isSafeInteger(projected)&&projected>=0)return projected;const students=new Set(rows(d,'enrollments').filter(e=>activeEnrollment(e)&&same(e.yearId,p.yearId)&&same(e.classId,classId)).map(e=>String(e.studentId)));for(const r of rows(d.v12,'registrationRequests'))if(r.status==='pending'&&same(r.yearId,p.yearId)&&same(r.classId,classId)&&!same(r.id,excludeRequestId))students.add(String(r.studentId));return students.size;}
+// Explicitly linking capacity in admission settings makes the section the
+// source. Existing unlinked periods retain their original limits.
+function registrationCapacity403(d,p,classValue){
+ const projected=d.settings?.portalScoped===true?d.v12?.registrationCapacities403?.[String(p?.yearId)]?.[String(classValue?.id??classValue)]:null;if(Number.isSafeInteger(projected)&&projected>=0)return projected;
+ const c=classValue&&typeof classValue==='object'?classValue:rows(d,'classes').find(c=>same(c.id,classValue)),rule=classPolicy(p,c||classValue),branch=rows(d.v12,'branches250').find(b=>b.active!==false&&!b.deletedAt&&same(b.id,c?.branchId));
+ const limits=[c?.capacity,d.settings?.registrationCapacitySource403==='class'&&Number(c?.capacity)>0?0:rule?.capacity,d.settings?.classCapacity,branch?.classCapacity].map(Number).filter(n=>Number.isSafeInteger(n)&&n>0);
+ return limits.length?Math.min(...limits):0;
+}
+function siblingSection403(d,a,b){
+ if(!a||!b||!same(a.yearId||a.academicYearId||'',b.yearId||b.academicYearId||'')||String(a.branchId||'')!==String(b.branchId||'')||String(a.studyTypeId||'')!==String(b.studyTypeId||'')||String(a.gender||'mixed')!==String(b.gender||'mixed'))return false;
+ if(a.gradeLevelId&&b.gradeLevelId)return same(a.gradeLevelId,b.gradeLevelId);
+ const order=c=>c.gradeOrder??c.order??c.grade??rows(d,'gradeLevels292').find(g=>same(g.id,c.gradeLevelId))?.order,aa=order(a),bb=order(b);
+ return aa!=null&&aa!==''&&bb!=null&&bb!==''&&Number.isFinite(Number(aa))&&Number(aa)>=0&&Number(aa)===Number(bb);
+}
+function registrationClassAllowed404(p,c){return (!Array.isArray(p?.classPolicies)||classPolicy(p,c)?.open===true)&&(!p?.allowedClassIds?.length||p.allowedClassIds.some(id=>classAliases(c).includes(String(id))))&&(!p?.allowedBranchIds?.length||p.allowedBranchIds.some(id=>same(id,c.branchId)));}
+function allocateClass403(d,p,requested,{management=false,excludeRequestId='',actor=null,gender='',genderScope404=null}={}){
+ if(!requested)throw Error('الفصل المطلوب غير موجود.');
+ const context=p||{yearId:d.settings?.academicYearId},G=genderPolicy404(),genderOptions={actor,yearId:context.yearId,scope:genderScope404,...(!management?{eligibleClass:c=>registrationClassAllowed404(p,c)}:{})},count=c=>occupiedSeats(d,context,c.id,excludeRequestId),hasSeat=c=>!registrationCapacity403(d,context,c)||count(c)<registrationCapacity403(d,context,c);
+ if(gender&&G){const targetId=G.resolve(d,requested.id,gender,genderOptions);requested=rows(d,'classes').find(c=>same(c.id,targetId));if(!requested)throw Error('الشعبة المناسبة غير موجودة.');}
+ const checked=c=>{if(gender&&G&&!same(G.resolve(d,c.id,gender,genderOptions),c.id))throw Error('الشعبة المتاحة لا تطابق سياسة الطلاب.');return c;};
+ if(hasSeat(requested))return checked(requested);
+ const candidates=(structure()?.classesForYear?.(d,context.yearId)||rows(d,'classes')).filter(c=>c.active!==false&&!c.deletedAt&&!['stopped','archived','deleted','مؤرشف','موقوف'].includes(String(c.status||''))&&!same(c.id,requested.id)&&siblingSection403(d,requested,c)&&(!actor||branchAllowed(d,actor,c.branchId||''))&&(management||(!Array.isArray(p?.classPolicies)||classPolicy(p,c)?.open===true)&&(!p?.allowedClassIds?.length||p.allowedClassIds.some(id=>classAliases(c).includes(String(id))))&&(!p?.allowedBranchIds?.length||p.allowedBranchIds.some(id=>same(id,c.branchId))))).sort((a,b)=>String(a.section||'').localeCompare(String(b.section||''),'ar')||String(a.id).localeCompare(String(b.id),'en'));
+ const target=candidates.find(hasSeat);if(!target)throw Error('الفصل ممتلئ ولا توجد شعبة موجودة من الصف والسنة والفرع نفسه بسعة متاحة.');return checked(target);
+}
+function assertClassOpen(d,p,classValue,excludeRequestId=''){const clazz=classValue&&typeof classValue==='object'?classValue:rows(d,'classes').find(c=>same(c.id,classValue)),classId=clazz?.id??classValue,rule=classPolicy(p,clazz||classId);if(Array.isArray(p.classPolicies)&&(!rule||rule.open!==true))throw Error('التسجيل غير مفتوح لهذا الصف.');const capacity=registrationCapacity403(d,p,clazz||classId);if(capacity>0&&occupiedSeats(d,p,classId,excludeRequestId)>=capacity)throw Error('الفصل ممتلئ؛ لا توجد مقاعد متاحة للتسجيل.');}
+function aggregateBookFee(f){if(!f||f.bookId)return false;const code=String(f.serviceCode||'').trim().toUpperCase(),name=String(f.name||'').normalize('NFKC').replace(/[\u064b-\u065f\u0670]/g,'').replace(/\s+/g,' ').trim();return ['BOOK','BOOKS','TEXTBOOK','TEXTBOOKS'].includes(code)||/(^|\s)(رسوم\s+)?(ال)?كتب(?=\s|$)|(^|\s)رسوم\s+كتاب(?=\s|$)/.test(name);}
+function requestFeesSnapshot(r){const fees=Array.isArray(r?.fees)?r.fees:[],books=fees.some(f=>f.bookId);return fees.filter(f=>!books||!aggregateBookFee(f)).map(f=>({...f}));}
+function registrationFees(d,p,classId){const projected=d.v12?.registrationFeeCatalog?.[String(p.yearId)]?.[String(classId)];if(Array.isArray(projected))return projected.filter(f=>!projected.some(x=>x.bookId)||!aggregateBookFee(f)).map(f=>({...f}));const order=id=>erp()?.classOrder?.(d,id)||0,target=order(classId),all=[];for(const f of rows(d,'feePlans'))if(f.active!==false&&!f.deletedAt&&same(f.classId,classId)&&(!f.yearId||same(f.yearId,p.yearId)))all.push(f);for(const f of rows(d,'feeRangePlans'))if(f.active!==false&&!f.deletedAt&&(!f.yearId||same(f.yearId,p.yearId))&&target&&order(f.fromClassId)&&order(f.toClassId)&&target>=Math.min(order(f.fromClassId),order(f.toClassId))&&target<=Math.max(order(f.fromClassId),order(f.toClassId)))all.push(f);const hasBooks=rows(d,'schoolBooks').some(b=>b.active!==false&&!b.deletedAt&&same(b.classId,classId)),configured=all.filter(f=>String(f.name||'').trim()&&(!hasBooks||!aggregateBookFee(f))).sort((a,b)=>{const annualA=String(a.term)==='السنة كاملة',annualB=String(b.term)==='السنة كاملة';return annualA===annualB?0:annualA?-1:1;}),fees=[],keys=new Set(),annual=new Set();for(const f of configured){const label=String(f.name).trim(),key=label.toLocaleLowerCase('ar'),term=String(f.term||'الفصل الأول');if(annual.has(key)||keys.has(key+'|'+term))continue;const amount=positive(f.amount??0,true);fees.push({id:'PLAN-'+String(f.id),name:label+(term==='السنة كاملة'?'':' · '+term),amount,classId,optional:f.optional===true,serviceCode:String(f.serviceCode||'').slice(0,40),feePlanId:f.id,term});keys.add(key+'|'+term);if(term==='السنة كاملة')annual.add(key);}for(const f of p.fees||[]){const label=String(f.name||'').trim().toLocaleLowerCase('ar');if(hasBooks&&aggregateBookFee(f)||!label||configured.some(x=>String(x.name||'').trim().toLocaleLowerCase('ar')===label)||f.classId&&!same(f.classId,classId))continue;fees.push({...f});}const warehouses=rows(d,'schoolWarehouses').filter(x=>x.active!==false&&!x.deletedAt);for(const b of rows(d,'schoolBooks').filter(x=>x.active!==false&&!x.deletedAt&&same(x.classId,classId))){let warehouse=warehouses.find(w=>same(w.id,b.warehouseId));if(!warehouse&&erp()?.stock)warehouse=warehouses.find(w=>erp().stock(d,b.id,w.id)>0);if(!warehouse)warehouse=warehouses[0];const price=Number(erp()?.bookPrice?.(d,b)??b.salePrice??b.price??0);if(warehouse&&Number.isFinite(price)&&price>0)fees.push({id:'BOOK-'+String(b.id),name:'كتاب: '+String(b.name||b.title||b.id),amount:money(price),classId,optional:true,serviceCode:'BOOK',bookId:b.id,warehouseId:warehouse.id});}const buses=rows(d,'buses').filter(x=>x.active!==false&&!x.deletedAt),routes=rows(d,'routes').filter(x=>x.active!==false&&!x.deletedAt);for(const route of routes){const linked=erp().transportVehicles(d,route,true);for(const bus of linked){const price=Number(route.fee??route.amount??route.monthlyFee??route.price??bus.fee??0);if(Number.isFinite(price)&&price>0)fees.push({id:'TRANSPORT-'+String(route.id)+'-'+String(bus.id),name:'نقل: '+String(route.name||route.title||route.id)+' · '+String(bus.name||bus.plate||bus.number||bus.id),amount:money(price),classId,optional:true,serviceCode:'TRANSPORT',busId:bus.id,routeId:route.id});}}return fees;}
+function owns(d,u,s){if(!u||!s||u.active===false)return false;const r=portal()?.profileRole?.(u)||portal()?.role?.(u);if(r==='student')return same(u.studentId,s.id);return r==='parent'&&portal().students(d,u).some(x=>same(x.id,s.id));}
+function resultValue(record){for(const field of ['resultStatus','annualResult','finalResult','result']){const value=String(record?.[field]||'').trim().toLowerCase();if(/^(غير\s*ناجح|لم\s*ينجح|راسب|failed|fail|repeat)$/.test(value))return 'failed';if(/^(ناجح|passed|pass|promoted)$/.test(value))return 'passed';}return '';}
+function annualScope(x,e){return same(x.studentId,e.studentId)&&same(x.yearId,e.yearId)&&(!x.classId||same(x.classId,e.classId));}
+function annualDocument(x){return !x.term||['السنة كاملة','annual','year','full'].includes(String(x.term));}
+function gradeApproved(d,g){
+ const P=typeof module==='object'&&module.exports?require('./grade-policy-core.js'):root.SchoolGradePolicyCore;if(P?.policy(d,g.yearId,g)?.strictWorkflow)return P.approved(d,g,'term');
+ if(rows(d.v12,'gradeReopenGrants').some(x=>x.active===true&&same(x.yearId,g.yearId)&&same(x.classId,g.classId)&&(!x.subjectId||same(x.subjectId,g.subjectId))&&(!x.studentId||same(x.studentId,g.studentId))&&x.term===g.term&&x.mode!=='monthly'&&!x.month))return false;
+ if(g.approved===true||g.published===true||g.finalized===true||g.locked===true||g.submitted===true||['approved','معتمد'].includes(g.status))return true;
+ return rows(d,'termStates').concat(rows(d.v12,'gradeSubmissions')).some(x=>same(x.yearId,g.yearId)&&(!x.classId||same(x.classId,g.classId))&&(!x.subjectId||same(x.subjectId,g.subjectId))&&(!x.studentId||same(x.studentId,g.studentId))&&x.term===g.term&&x.mode!=='monthly'&&!x.month&&(['closed','approved','submitted','معتمد','مرحل','مغلق'].includes(x.status)||x.closed===true||x.finalized===true||x.locked===true));
+}
+function annualResult(d,e){const P=typeof module==='object'&&module.exports?require('./grade-policy-core.js'):root.SchoolGradePolicyCore;return P?.withReadScope377?P.withReadScope377(d,()=>annualResult377(d,e)):annualResult377(d,e);}
+function annualResult377(d,e){
+ const projected=d.settings?.portalScoped===true&&rows(d.v12,'registrationAnnualResults').find(x=>annualScope(x,e));
+ if(projected){if(projected.approved===true&&resultValue(projected))return resultValue(projected);if(projected.error)throw Error(projected.error);}
+ const certificates=rows(d,'certificates').filter(x=>annualScope(x,e)&&annualDocument(x)&&x.withdrawn!==true&&(x.approved===true||x.published===true||['approved','published','معتمد'].includes(x.status))).sort((a,b)=>String(b.updatedAt||b.publishedAt||'').localeCompare(String(a.updatedAt||a.publishedAt||'')));
+ for(const c of certificates)if(c.complete!==false&&c.document?.complete!==false&&resultValue(c))return resultValue(c);
+ if(resultValue(e))return resultValue(e);
+ const C=typeof module==='object'&&module.exports?require('./certificate-core.js'):root.SchoolCertificateCore;
+ const history=rows(d,'academicHistory').filter(x=>annualScope(x,e)&&annualDocument(x)&&x.withdrawn!==true&&(x.approved===true||x.published===true||x.imported===true||['approved','published','معتمد'].includes(x.status))).sort((a,b)=>String(b.updatedAt||b.savedAt||'').localeCompare(String(a.updatedAt||a.savedAt||'')));
+ const configured=C.subjectList(d,e.classId,e.yearId).map(x=>String(x.id));
+ for(const h of history){const subjects=Array.isArray(h.subjects)?h.subjects:[];if(subjects.length&&subjects.every(x=>C.number(x.t1)!==null&&C.number(x.t1)>=0&&C.number(x.t1)<=50&&C.number(x.t2)!==null&&C.number(x.t2)>=0&&C.number(x.t2)<=50)&&configured.every(id=>subjects.some(x=>same(x.subjectId||x.id,id)))){const policy=structure()?.gradePolicy?.(d,e.classId,e.yearId)||{},pass=C.number(policy.passMark??C.gradePolicy(d,e.yearId).passMark)??50,failed=subjects.filter(x=>Number(x.t1)+Number(x.t2)<pass).length,average=subjects.reduce((n,x)=>n+Number(x.t1)+Number(x.t2),0)/subjects.length;return policy.passRule==='average'&&average>=pass&&failed<=Number(policy.maxFailedSubjects||0)||policy.passRule!=='average'&&failed===0?'passed':'failed';}}
+ const model=C.model(d,e.studentId,e.yearId,{excludeHistoryScope:e}),yearName=rows(d,'years').find(y=>same(y.id,e.yearId))?.name||e.yearId;
+ if(!model.complete){const P=typeof module==='object'&&module.exports?require('./grade-policy-core.js'):root.SchoolGradePolicyCore,grades=P?.readRows377?.(d,'grades',{studentId:e.studentId,yearId:e.yearId})||rows(d,'grades'),pending=model.subjects.some(subject=>['الفصل الأول','الفصل الثاني'].some(term=>{const g=grades.filter(g=>annualScope(g,e)&&same(g.subjectId,subject.id)&&g.term===term&&g.active!==false&&!g.deletedAt).sort((a,b)=>String(b.updatedAt||'').localeCompare(String(a.updatedAt||'')))[0];return g&&P?.policy(d,e.yearId,g)?.strictWorkflow&&P.termParts(d,g).complete&&!P.approved(d,g,'term');}));if(pending)throw Error('توجد درجات مكتملة بانتظار اعتماد الإدارة لسنة '+yearName+'؛ راجع الاعتماد والمواد الناقصة قبل احتساب النتيجة السنوية.');throw Error('نتيجة السنة السابقة '+yearName+' غير مكتملة؛ أكمل درجات الفصلين الأول والثاني لكل المواد قبل التسجيل.');}
+ const P=typeof module==='object'&&module.exports?require('./grade-policy-core.js'):root.SchoolGradePolicyCore;const grades=(P?.readRows377?.(d,'grades',{studentId:e.studentId,yearId:e.yearId})||rows(d,'grades')).filter(g=>annualScope(g,e)&&g.active!==false&&!g.deletedAt).sort((a,b)=>String(b.updatedAt||'').localeCompare(String(a.updatedAt||'')));
+ const approved=model.subjects.every(subject=>['الفصل الأول','الفصل الثاني'].every(term=>{const g=grades.find(g=>same(g.subjectId,subject.id)&&g.term===term);return g&&gradeApproved(d,{...g,classId:g.classId||e.classId});}));
+ if(!approved)throw Error('النتيجة السنوية السابقة غير معتمدة لسنة '+yearName+'؛ اعتمد أو رحّل درجات الفصلين لكل المواد، أو انشر الشهادة السنوية من الإدارة.');
+ return model.result==='راسب'?'failed':'passed';
+}
+// Academic read helpers may normalize legacy definitions. Isolate those small
+// tables once per quote; student, enrollment, grade and financial rows stay
+// shared for reading and cannot become incidental registration changes.
+function quoteRead404(d){
+ const view={...d,settings:{...d.settings},v12:{...d.v12}};
+ for(const key of ['classes','gradeLevels292','academicStages292','terms','classSubjects'])view[key]=rows(d,key).map(row=>row&&typeof row==='object'?{...row}:row);
+ return view;
+}
+function quote(d,u,studentId,yearId,selectedFeeIds=[],onDate=portal()?.today?.(d)||new Date().toISOString().slice(0,10),entryTerm='',excludeRequestId=''){
+ d=quoteRead404(d);init(d);
+ const p=period(d,yearId),student=rows(d,'students').find(s=>same(s.id,studentId));
+ if(!owns(d,u,student))throw Error('الطالب خارج نطاق ولي الأمر.');
+ const requestDate=date(onDate);
+ if(!p||p.open!==true||!yearOpen(d,yearId)||requestDate<p.start||requestDate>p.end)throw Error('التسجيل الإلكتروني مغلق لهذا العام.');
+ const acceptedTerm=assertTermOpen(p,entryTerm);
+ if(rows(d,'enrollments').some(e=>activeEnrollment(e)&&same(e.studentId,studentId)&&same(e.yearId,yearId)))throw Error('الطالب مسجل في السنة الجديدة بالفعل.');
+ const prior=rows(d,'enrollments').find(e=>activeEnrollment(e)&&same(e.studentId,studentId)&&same(e.yearId,p.previousYearId));
+ if(!prior)throw Error('التسجيل الإلكتروني متاح فقط لطالب سبق أن درس في هذه المدرسة.');
+ const result=annualResult(d,prior),classes=rows(d,'classes').filter(c=>c.active!==false),previous=classes.find(c=>same(c.id,prior.classId));
+ const gender404=student.gender||student.sex||previous?.gender||'',genderOptions404={gender:gender404,eligibleClass:c=>registrationClassAllowed404(p,c)};
+ if(!previous)throw Error('الصف السابق غير معرف؛ راجع إدارة المدرسة.');
+ let target=null;
+ if(result==='passed'){
+  const explicit=p.promotionClassMap?.[String(previous.id)]||previous.nextClassId;
+  if(explicit)target=targetYearClass(d,classes.find(c=>same(c.id,explicit)),yearId);
+  else if(structure()?.nextClass)target=targetYearClass(d,structure().nextClass(d,previous.id,yearId,genderOptions404),yearId);
+  else{const nextOrder=classOrder(d,previous)+1,candidates=classes.filter(c=>same(classYear(c),yearId)&&classOrder(d,c)===nextOrder&&(!previous.branchId||same(c.branchId,previous.branchId))&&(!previous.gender||!c.gender||previous.gender==='mixed'||c.gender==='mixed'||same(c.gender,previous.gender)));if(candidates.length!==1)throw Error('حدد ربط الصف التالي بوضوح في إعدادات التسجيل؛ يوجد أكثر من خيار أو لا يوجد صف تالٍ.');target=candidates[0];}
+ }else{target=targetYearClass(d,previous,yearId);if(!target&&genderPolicy404()?.classesForStudent){const choices=genderPolicy404().classesForStudent(d,previous,gender404,{yearId,gradeOrder:classOrder(d,previous),studyTypeId:previous.studyTypeId,eligibleClass:genderOptions404.eligibleClass});const matching=choices.filter(c=>String(c.section||'')===String(previous.section||''));if(matching.length===1)target=matching[0];else if(choices.length===1)target=choices[0];}}
+ if(!target)throw Error(result==='passed'?'لا يوجد صف تالٍ في السنة الجديدة؛ انسخ الصفوف ثم حدد ربط الترقية.':'صف الإعادة غير موجود في السنة الجديدة؛ انسخ الصفوف من السنة السابقة.');
+ if(genderPolicy404()){const id404=genderPolicy404().resolve(d,target.id,gender404,{yearId,eligibleClass:genderOptions404.eligibleClass});target=classes.find(c=>same(c.id,id404));}
+ const aliases=classAliases(target);
+ if(p.allowedClassIds.length&&!p.allowedClassIds.some(id=>aliases.includes(String(id))))throw Error('التسجيل غير مفتوح لهذا الصف.');
+ if(Array.isArray(p.classPolicies)&&classPolicy(p,target)?.open!==true)throw Error('التسجيل غير مفتوح لهذا الصف.');
+ const requestedClassId403=target.id;target=allocateClass403(d,p,target,{excludeRequestId,gender:gender404});assertClassOpen(d,p,target,excludeRequestId);
+ const branchId=target.branchId||student.branchId||'',branchAllowed=!p.allowedBranchIds.length||p.allowedBranchIds.some(id=>same(id,branchId));
+ if(!branchAllowed)throw Error('التسجيل غير مفتوح لهذا الفرع.');
+ const picked=new Set((selectedFeeIds||[]).map(String)),available=registrationFees(d,p,target.id),fees=available.filter(f=>!f.optional||picked.has(String(f.id)));
+ if(picked.size&&[...picked].some(id=>!available.some(f=>f.optional&&String(f.id)===id)))throw Error('الخدمات المختارة غير متاحة لهذا الصف.');
+ if(fees.filter(f=>f.routeId).length>1)throw Error('اختر مسار نقل واحداً فقط للطالب.');
+ const total=money(fees.reduce((n,f)=>n+f.amount,0)),schoolType=String(d.settings?.schoolType||'');
+ if(total===0&&!/حكومي|government|public/i.test(schoolType))throw Error('لم تُعرّف رسوم التسجيل لهذا الصف.');
+ const limit403=registrationCapacity403(d,p,target);
+ return {studentId:student.id,guardianId:u.guardianId,yearId,entryTerm:acceptedTerm,availableTerms:openTerms(p),previousYearId:p.previousYearId,previousClassId:prior.classId,classId:target.id,...(!same(requestedClassId403,target.id)?{requestedClassId403}:{}),branchId,result,fees:fees.map(f=>({...f})),availableFees:available.map(f=>({...f})),seatsRemaining:limit403?Math.max(0,limit403-occupiedSeats(d,p,target.id)):null,total,minimumPayment:Math.min(total,p.minimumPayment),periodId:p.id};
+}
+function fingerprint(values){return JSON.stringify(values);}
+function requestId(value){const id=String(value||'');if(!/^[A-Za-z0-9_-]{12,120}$/.test(id))throw Error('معرف الطلب غير صالح.');return id;}
+function transferUnique(d,accountId,proofId,reference){for(const row of [...rows(d.v12,'registrationRequests'),...rows(d.v12,'onlinePaymentRequests')])if(!['rejected','cancelled'].includes(row.status)&&same(row.bankAccountId,accountId)&&(same(row.proofId,proofId)||reference&&same(row.transferReference,reference)))throw Error('إثبات التحويل أو رقم العملية مستخدم في طلب آخر؛ راجع الدفعة السابقة.');}
+function publicBank(d,id,branchId){return rows(d,'financialAccounts').find(a=>same(a.id,id)&&a.type==='bank'&&a.active!==false&&!a.deletedAt&&!a.cancelled&&a.showToParents!==false&&a.showInParentPortal!==false&&(!a.branchId||same(a.branchId,branchId)));}
+function paymentExtra(input){const amount=positive(input?.additionalAmount||0,true);if(!amount)return {additionalType:'',additionalDescription:'',additionalLabel:'',additionalAmount:0};const labels={books:'رسوم كتب إضافية',activities:'رسوم نشاط مدرسي',transport:'رسوم نقل إضافية',supplies:'مستلزمات مدرسية',other:'خدمة إضافية'},type=String(input?.additionalType||'').trim(),description=String(input?.additionalDescription||'').trim().replace(/\s+/g,' ');if(!labels[type])throw Error('اختر نوع البند الإضافي.');if(description.length<2||description.length>150)throw Error('اكتب وصف البند الإضافي من حرفين إلى 150 حرفاً.');return {additionalType:type,additionalDescription:description,additionalLabel:labels[type]+' · '+description,additionalAmount:amount};}
+function notify(d,actor,recipients,title,message,sourceId,route,studentId){const ids=[...new Set(recipients.map(String))].filter(id=>id&&id!==String(actor?.id||''));if(!ids.length)return;const notice={id:'NTF-'+sourceId+'-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,8),type:'طلب إلكتروني',title,message,sourceId,route,studentId,recipients:ids,createdBy:actor?.id||'',createdAt:new Date().toISOString(),active:true};d.v12.notifications.push(notice);return notice;}
+function branchAllowed(d,u,branchId){if(d?.settings?.branchScoped===true){const own=d.settings.activeBranchId||u?.branchId;return !!own&&same(own,branchId);}if(u?.isFullAdmin===true)return true;const allowed=Array.isArray(u?.allowedBranchIds)?u.allowedBranchIds:[];if(!branchId)return !u?.branchId&&!allowed.length;return !u?.branchId&&!allowed.length||same(u.branchId,branchId)||allowed.some(id=>same(id,branchId));}
+function paymentBranch(d,r){const invoice=rows(d,'invoices').find(i=>same(i.id,r.invoiceId)),student=rows(d,'students').find(s=>same(s.id,r.studentId));return r.branchId||invoice?.branchId||rows(d,'classes').find(c=>same(c.id,invoice?.classId||student?.classId))?.branchId||student?.branchId||'';}
+function managementRecipients(d,action,branchId,yearId){const selected=period(d,yearId)?.reviewerUserIds||[];return rows(d,'users').filter(u=>accountant(u,action)&&branchAllowed(d,u,branchId)&&(!selected.length||selected.some(id=>same(id,u.id)))).map(u=>u.id);}
+function familyRecipients(d,s){if(!s)return [];if(portal()?.familyRecipients402)return portal().familyRecipients402(d,s);return rows(d,'users').filter(u=>u.active!==false&&(same(u.studentId,s.id)||portal()?.role?.(u)==='parent'&&portal().students(d,u).some(x=>same(x.id,s.id)))).map(u=>u.id);}
+function submitRegistration(d,u,input){init(d);const id=requestId(input.requestId),old=d.v12.registrationRequests.find(r=>r.id===id);if(old){if(same(old.userId,u?.id)&&old.requestFingerprint===fingerprint([input.studentId,input.yearId,(input.selectedFeeIds||[]).map(String).sort(),Number(input.paidAmount||0),input.bankAccountId||'',input.proofId||'',input.transferDate||'',input.transferReference||'',input.entryTerm||'']))return old;throw Error('معرف الطلب مستخدم لعملية أخرى.');}const q=quote(d,u,input.studentId,input.yearId,input.selectedFeeIds,input.onDate,input.entryTerm),paid=positive(input.paidAmount||0,true),account=publicBank(d,input.bankAccountId,q.branchId);if((input.expectedClassId403!=null&&!same(input.expectedClassId403,q.classId))||(q.requestedClassId403!=null&&input.expectedClassId403==null))throw Error('تغيرت الشعبة المتاحة؛ أعد فتح نموذج التسجيل وراجع الشعبة والرسوم قبل الإرسال.');if(paid<q.minimumPayment)throw Error('الدفعة أقل من الحد الأدنى المحدد للتسجيل.');if(paid>q.total)throw Error('الدفعة أكبر من رسوم التسجيل.');if(paid>0&&(!account||!String(input.proofId||'').trim()||!String(input.transferDate||'').trim()))throw Error('اختر البنك وأرفق إثبات التحويل وتاريخه.');if(paid>0){date(input.transferDate);transferUnique(d,account.id,String(input.proofId),String(input.transferReference||''));}if(d.v12.registrationRequests.some(r=>same(r.studentId,q.studentId)&&same(r.yearId,q.yearId)&&!['rejected','مرفوض','cancelled'].includes(r.status)))throw Error('يوجد طلب تسجيل لهذا الطالب قيد المراجعة.');const row={id,requestFingerprint:fingerprint([input.studentId,input.yearId,(input.selectedFeeIds||[]).map(String).sort(),Number(input.paidAmount||0),input.bankAccountId||'',input.proofId||'',input.transferDate||'',input.transferReference||'',input.entryTerm||'']),userId:u.id,guardianId:u.guardianId,studentId:q.studentId,yearId:q.yearId,entryTerm:q.entryTerm,previousYearId:q.previousYearId,previousClassId:q.previousClassId,classId:q.classId,branchId:q.branchId,priorResult:q.result,fees:q.fees,total:q.total,minimumPayment:q.minimumPayment,paidAmount:paid,bankAccountId:paid>0?account.id:'',proofId:paid>0?String(input.proofId):'',transferDate:paid>0?input.transferDate:'',transferReference:String(input.transferReference||'').slice(0,150),status:'pending',createdAt:new Date().toISOString(),createdBy:u.id};d.v12.registrationRequests.push(row);notify(d,u,managementRecipients(d,'approveRegistration',q.branchId,q.yearId),'طلب تسجيل إلكتروني','طلب تسجيل الطالب '+(rows(d,'students').find(s=>same(s.id,q.studentId))?.name||q.studentId),id,'registrationRequests',q.studentId);return row;}
+function settlementCore326(){return typeof module==='object'&&module.exports?require('./financial-year326-core.js'):root.SchoolFinancialYear326;}
+function submitBalancePayment326(d,u,input){
+ const S=settlementCore326(),id=requestId(input.requestId),value=positive(input.invoiceAmount??input.amount),yearId=String(input.yearId||d.settings?.academicYearId||''),student=rows(d,'students').find(x=>same(x.id,input.studentId));
+ if(!student||!owns(d,u,student))throw Error('الرصيد خارج نطاق الطالب أو ولي الأمر.');
+ const requestedKey=fingerprint([String(student.id),yearId,value,S.allocationKey(input.allocations),input.bankAccountId||'',input.proofId||'',input.transferDate||'',input.transferReference||'']);
+ const old=rows(d.v12,'onlinePaymentRequests').find(x=>same(x.id,id));if(old){if(same(old.userId,u.id)&&old.requestFingerprint===requestedKey)return old;throw Error('معرف الطلب مستخدم بتوزيع أو بيانات مختلفة.');}
+ if(!same(yearId,d.settings?.academicYearId)||!yearOpen(d,yearId))throw Error('اختر السنة الحالية المفتوحة لسداد الرصيد السابق.');
+ if(Number(input.additionalAmount||0)!==0)throw Error('سجل البنود الإضافية في طلب فاتورة مستقل.');
+ const plan=finance().allocationPlan(d,student.id,value,{...input,yearId}),branchId=student.branchId||rows(d,'classes').find(x=>same(x.id,student.classId))?.branchId||'',bank=publicBank(d,input.bankAccountId,branchId);
+ if(!bank||!String(input.proofId||'').trim())throw Error('اختر البنك وأرفق إثبات التحويل.');const transferDate=date(input.transferDate);transferUnique(d,bank.id,String(input.proofId),String(input.transferReference||''));
+ const row={id,requestFingerprint:requestedKey,settlement326:true,userId:u.id,guardianId:u.guardianId||'',studentId:student.id,invoiceId:'',yearId,branchId,currency:plan.currency,amount:value,invoiceAmount:value,allocations:plan.allocations,allocationPolicy:plan.allocationPolicy,additionalType:'',additionalDescription:'',additionalLabel:'',additionalAmount:0,bankAccountId:bank.id,proofId:String(input.proofId),transferDate,transferReference:String(input.transferReference||'').slice(0,150),status:'pending',createdAt:new Date().toISOString(),createdBy:u.id};
+ init(d);d.v12.onlinePaymentRequests.push(row);notify(d,u,managementRecipients(d,'approvePayment',branchId,yearId),'دفعة بنكية بانتظار المراجعة','سداد الرصيد السابق وفواتير الطالب '+(student.name||student.id),id,'onlinePaymentRequests',student.id);return row;
+}
+function approveBalancePayment326(d,u,r,options={}){
+ if(!accountant(u,'approvePayment'))throw Error('اعتماد الدفعة يحتاج صلاحية مالية.');if(!branchAllowed(d,u,paymentBranch(d,r)))throw Error('الطلب خارج صلاحية فرع المستخدم.');
+ if(r.status==='approved'){const voucher=rows(d,'financialVouchers').find(x=>same(x.id,r.voucherId));if(!voucher||voucher.allocationRequest326!==settlementCore326().allocationKey(r.allocations))throw Error('دفعة معتمدة بسند أو توزيع غير مطابق؛ تحتاج مراجعة الإدارة.');return {request:r,voucher,additionalInvoice:null,additionalVoucher:null};}
+ if(r.status!=='pending')throw Error('الدفعة غير متاحة للاعتماد.');if(options.transferVerified!==true)throw Error('تحقق من وصول التحويل البنكي قبل الاعتماد.');if(!same(r.yearId,d.settings?.academicYearId)||!yearOpen(d,r.yearId))throw Error('اختر سنة الطلب المفتوحة قبل اعتماد السداد.');
+ const value=positive(r.invoiceAmount??r.amount),plan=finance().allocationPlan(d,r.studentId,value,{yearId:r.yearId,currency:r.currency,allocations:r.allocations}),bank=rows(d,'financialAccounts').find(x=>same(x.id,r.bankAccountId)&&x.type==='bank'&&x.active!==false&&!x.deletedAt);if(!bank)throw Error('الحساب البنكي لم يعد فعالاً.');
+ const before=snapshot(d),prior=structuredClone(r),invoiceSnapshots=plan.allocations.filter(x=>x.targetType==='invoice').map(x=>{const i=rows(d,'invoices').find(i=>same(i.id,x.targetId));return [i,structuredClone(i)];});
+ try{const voucher=finance().post(d,workflowActor(u),{id:'RV-'+r.id,number:v60().nextNumber(d,'receipt'),type:'receipt',studentId:r.studentId,yearId:r.yearId,accountId:r.bankAccountId,method:'bank',amount:value,date:r.transferDate,currency:plan.currency,exchangeRate:plan.currency===String(d.settings?.baseCurrency||'YER').toUpperCase()?1:options.exchangeRate,accountExchangeRate:options.accountExchangeRate,reference:r.transferReference||r.id,description:'سداد الرصيد السابق وفواتير السنة الحالية',allocations:plan.allocations});Object.assign(r,{status:'approved',approvedAt:new Date().toISOString(),approvedBy:u.id,voucherId:voucher.id,additionalInvoiceId:'',additionalVoucherId:''});v60().auditOperation(d,u,'onlinePayment','v12.onlinePaymentRequests',r,'approve',prior);notify(d,u,familyRecipients(d,rows(d,'students').find(s=>same(s.id,r.studentId))),'اعتماد دفعة','تم اعتماد سداد الرصيد السابق والفواتير حسب التوزيع المحدد.',r.id,'onlinePaymentRequests',r.studentId);return {request:r,voucher,additionalInvoice:null,additionalVoucher:null};}
+ catch(error){restore(d,before);for(const [i,old]of invoiceSnapshots)restoreRow(i,old);restoreRow(r,prior);throw error;}
+}
+function submitPayment(d,u,input){if(input?.allocations)return submitBalancePayment326(d,u,input);init(d);const id=requestId(input.requestId),invoiceAmount=positive(input.invoiceAmount??input.amount),extra=paymentExtra(input),requestFingerprint=fingerprint([input.invoiceId,invoiceAmount,extra.additionalType,extra.additionalDescription,extra.additionalAmount,input.bankAccountId||'',input.proofId||'',input.transferDate||'',input.transferReference||'']),legacyFingerprint=fingerprint([input.invoiceId,Number(input.amount),input.bankAccountId||'',input.proofId||'',input.transferDate||'',input.transferReference||'']),old=d.v12.onlinePaymentRequests.find(r=>r.id===id);if(old){if(same(old.userId,u?.id)&&(old.requestFingerprint===requestFingerprint||extra.additionalAmount===0&&old.requestFingerprint===legacyFingerprint))return old;throw Error('معرف الطلب مستخدم لعملية أخرى.');}const invoice=rows(d,'invoices').find(i=>same(i.id,input.invoiceId)&&i.active!==false&&!i.cancelled),student=rows(d,'students').find(s=>same(s.id,invoice?.studentId));if(!invoice||!owns(d,u,student))throw Error('الفاتورة خارج نطاق الحساب.');if(!yearOpen(d,invoice.yearId))throw Error('السنة الدراسية مقفلة؛ لا يمكن تقديم دفعة جديدة.');if(extra.additionalAmount>0&&!same(invoice.yearId,d.settings?.academicYearId))throw Error('البند الإضافي متاح لفاتورة السنة الدراسية الحالية فقط.');const remaining=finance().remaining(invoice),branchId=invoice.branchId||rows(d,'classes').find(c=>same(c.id,invoice.classId||student.classId))?.branchId||student.branchId||'',account=publicBank(d,input.bankAccountId,branchId);if(invoiceAmount>remaining)throw Error('دفعة الفاتورة أكبر من المتبقي عليها.');if(!account||!String(input.proofId||'').trim())throw Error('اختر البنك وأرفق إثبات التحويل.');const transferDate=date(input.transferDate),amount=money(invoiceAmount+extra.additionalAmount);transferUnique(d,account.id,String(input.proofId),String(input.transferReference||''));const row={id,requestFingerprint,userId:u.id,guardianId:u.guardianId,studentId:student.id,invoiceId:invoice.id,yearId:invoice.yearId,branchId,amount,invoiceAmount,...extra,bankAccountId:account.id,proofId:String(input.proofId),transferDate,transferReference:String(input.transferReference||'').slice(0,150),status:'pending',createdAt:new Date().toISOString(),createdBy:u.id};d.v12.onlinePaymentRequests.push(row);notify(d,u,managementRecipients(d,'approvePayment',branchId,invoice.yearId),'دفعة بنكية بانتظار المراجعة','دفعة للفاتورة '+(invoice.number||invoice.id)+(extra.additionalAmount?' مع '+extra.additionalLabel:''),id,'onlinePaymentRequests',student.id);return row;}
+function requestFeeTotal(r){const fees=requestFeesSnapshot(r);if(!fees.length)return 0;let total=0;for(const f of fees){const amount=Number(f?.amount);if(!Number.isFinite(amount)||amount<0)throw Error('طلب التسجيل يحتوي بند رسوم غير صالح؛ حدّث الطلب أو أعد إرساله.');total+=amount;}return money(total);}
+function snapshot(d){return {enrollments:d.enrollments.slice(),invoices:rows(d,'invoices').slice(),financialVouchers:rows(d,'financialVouchers').slice(),payments:rows(d,'payments').slice(),expenses:rows(d,'expenses').slice(),salaryTransactions:rows(d,'salaryTransactions').slice(),journalEntries:rows(d.v12,'journalEntries').slice(),journalLines:rows(d.v12,'journalLines').slice(),notifications:d.v12.notifications.slice(),operationLedger:d.v12.operationLedger.slice(),installmentPlans:Object.hasOwn(d.v12,'installmentPlans')?{value:structuredClone(d.v12.installmentPlans)}:null,transportAssignments:rows(d,'transportAssignments').map(x=>({...x}))};}
+function restore(d,s){for(const key of ['enrollments','invoices','financialVouchers','payments','expenses','salaryTransactions'])d[key]=s[key];d.transportAssignments=s.transportAssignments;for(const key of ['journalEntries','journalLines','notifications','operationLedger'])d.v12[key]=s[key];if(s.installmentPlans)d.v12.installmentPlans=s.installmentPlans.value;else delete d.v12.installmentPlans;}
+function restoreRow(row,old){for(const key of Object.keys(row))if(!Object.prototype.hasOwnProperty.call(old,key))delete row[key];Object.assign(row,old);}
+function workflowActor(u){return manager(u)?u:{...u,role:'employee',officePermissions:{...(u.officePermissions||{}),finance:{view:true,add:true}}};}
+function receipt(d,u,request,invoice,amount,options={}){const account=rows(d,'financialAccounts').find(a=>same(a.id,request.bankAccountId)&&a.type==='bank'&&a.active!==false);if(!account)throw Error('الحساب البنكي لم يعد فعالاً.');const base=d.settings?.baseCurrency||'YER',currency=invoice.currency||base,rate=currency===base?1:Number(options.exchangeRate);if(!Number.isFinite(rate)||rate<=0)throw Error('حدد سعر صرف معتمداً قبل اعتماد التحويل.');return finance().post(d,workflowActor(u),{id:options.voucherId||'RV-'+request.id,number:v60().nextNumber(d,'receipt'),type:'receipt',studentId:request.studentId,invoiceId:invoice.id,accountId:account.id,method:'bank',amount,date:request.transferDate,currency,exchangeRate:rate,invoiceExchangeRate:options.invoiceExchangeRate,accountExchangeRate:options.accountExchangeRate,reference:request.transferReference||request.id,category:options.category||'',description:options.description||'تحويل بنكي معتمد للطالب'});}
+function createAdditionalInvoice(d,u,request,invoice){const extra=paymentExtra(request);if(!extra.additionalAmount)return null;const classId=invoice.classId||rows(d,'enrollments').filter(e=>activeEnrollment(e)&&same(e.studentId,request.studentId)&&same(e.yearId,request.yearId)).at(-1)?.classId||rows(d,'students').find(s=>same(s.id,request.studentId))?.classId,term=['الفصل الأول','الفصل الثاني','السنة كاملة'].includes(String(invoice.term||''))?invoice.term:'السنة كاملة';const created=erp().invoice(d,workflowActor(u),{id:'INV-PAY-EXTRA-'+request.id,studentId:request.studentId,classId,branchId:request.branchId||invoice.branchId||'',yearId:request.yearId,term,items:[{type:'fee',name:extra.additionalLabel,definitionName:extra.additionalLabel,quantity:1,unitPrice:extra.additionalAmount,term}],discount:0,sourcePaymentRequestId:request.id});finance().postInvoiceJournal(d,workflowActor(u),created);return created;}
+function assertRegistrationGender404(d,u,r,p){
+ const G=genderPolicy404();if(!G)return;
+ const student=rows(d,'students').find(s=>same(s.id,r.studentId)&&s.deleted!==true&&!s.deletedAt),clazz=rows(d,'classes').find(c=>same(c.id,r.classId));
+ if(!student||!clazz)throw Error('ملف الطالب أو الفصل غير متاح لاعتماد التسجيل.');
+ if(clazz.branchId!=null&&String(clazz.branchId)!==''&&!same(clazz.branchId,r.branchId)||!branchAllowed(d,u,clazz.branchId||r.branchId||''))throw Error('فرع الفصل لا يطابق طلب التسجيل أو صلاحية الحساب.');
+ const previous=rows(d,'classes').find(c=>same(c.id,r.previousClassId)),gender=student.gender||student.sex||previous?.gender||'';
+ const targetId=G.resolve(d,clazz.id,gender,{yearId:r.yearId,...(r.source!=='management'?{eligibleClass:c=>registrationClassAllowed404(p,c)}:{})});
+ if(!same(targetId,clazz.id))throw Error('تغيرت الشعبة المناسبة حسب سياسة الطلاب؛ راجع طلب التسجيل ورسومه قبل الاعتماد.');
+}
+function approveRegistration(d,u,id,options={}){init(d);if(!accountant(u,'approveRegistration'))throw Error('اعتماد التسجيل يحتاج صلاحية المدير أو المحاسب.');const r=d.v12.registrationRequests.find(x=>same(x.id,id));if(!r)throw Error('طلب التسجيل غير موجود.');if(!branchAllowed(d,u,r.branchId))throw Error('الطلب خارج صلاحية فرع المستخدم.');if(r.status==='approved'){const enrollment=rows(d,'enrollments').find(x=>same(x.id,r.enrollmentId)),invoice=rows(d,'invoices').find(x=>same(x.id,r.invoiceId)),voucher=r.voucherId?rows(d,'financialVouchers').find(x=>same(x.id,r.voucherId)):null;if(!enrollment||!invoice||r.voucherId&&!voucher)throw Error('طلب معتمد بسجلات ناقصة؛ يحتاج مراجعة الإدارة.');return {request:r,enrollment,invoice,voucher};}if(r.status!=='pending')throw Error('الطلب غير متاح للاعتماد.');if(r.paidAmount>0&&options.transferVerified!==true)throw Error('تحقق من وصول التحويل البنكي قبل الاعتماد.');if(!same(d.settings?.academicYearId,r.yearId))throw Error('اختر سنة التسجيل الجديدة قبل الاعتماد.');if(!yearOpen(d,r.yearId))throw Error('السنة الدراسية مقفلة؛ لا يمكن اعتماد التسجيل.');if(rows(d,'enrollments').some(e=>activeEnrollment(e)&&same(e.studentId,r.studentId)&&same(e.yearId,r.yearId)))throw Error('الطالب مسجل في السنة الجديدة بالفعل.');const currentPeriod=period(d,r.yearId);assertRegistrationGender404(d,u,r,currentPeriod);if(currentPeriod&&r.source!=='management'){assertTermOpen(currentPeriod,r.entryTerm);assertClassOpen(d,currentPeriod,r.classId,r.id);}if(r.source==='management'){const scope=currentPeriod||{yearId:r.yearId},limit=registrationCapacity403(d,scope,r.classId);if(limit>0&&occupiedSeats(d,scope,r.classId,r.id)>=limit&&r.capacityOverride!==true)throw Error('الفصل ممتلئ حسب السعة المحددة.');}const registrationDate=managementRegistrationDate331(d,r.yearId,r.source==='management'?r.registrationDate:undefined),approvedFees=requestFeesSnapshot(r),requestTotalBeforeApproval=requestFeeTotal(r),before=snapshot(d),oldStatus={...r};try{const enrollment={id:'EN-'+r.id,studentId:r.studentId,classId:r.classId,yearId:r.yearId,branchId:r.branchId,status:'active',sourceRequestId:r.id,registrationType:r.registrationType||'returning',entryTerm:r.entryTerm||'first',source:r.source||'electronic',overrideReason:r.overrideReason||'',createdAt:new Date().toISOString(),createdBy:u.id};d.enrollments.push(enrollment);const items=approvedFees.length?approvedFees.map(f=>f.bookId?({type:'book',bookId:f.bookId,warehouseId:f.warehouseId,quantity:1,unitPrice:f.amount}):({type:'fee',name:f.name,quantity:1,unitPrice:f.amount,term:'السنة كاملة',busId:f.busId||'',routeId:f.routeId||''})):[{type:'fee',name:'تسجيل دون رسوم',quantity:1,unitPrice:0,term:'السنة كاملة'}];const invoice=registrationInvoice465(d,workflowActor(u),{id:'INV-'+r.id,studentId:r.studentId,classId:r.classId,term:'السنة كاملة',items,freeTuition:requestTotalBeforeApproval===0,registrationRequestId:r.id,...(registrationDate?{date:registrationDate}:{})});const invoiceTotal=money(Number(invoice.total));if(!Number.isFinite(invoiceTotal)||invoiceTotal<0)throw Error('تعذر تكوين فاتورة التسجيل.');if(Number(r.paidAmount||0)>invoiceTotal+.01)throw Error('المبلغ المحول أكبر من إجمالي فاتورة التسجيل الفعلية؛ راجع الدفعة قبل الاعتماد.');finance().postInvoiceJournal(d,workflowActor(u),invoice);const voucher=r.paidAmount>0?receipt(d,u,r,invoice,r.paidAmount,options):null;Object.assign(r,{fees:approvedFees,total:invoiceTotal,status:'approved',approvedAt:new Date().toISOString(),approvedBy:u.id,enrollmentId:enrollment.id,invoiceId:invoice.id,voucherId:voucher?.id||''});v60().auditOperation(d,u,'onlineRegistration','v12.registrationRequests',r,'approve',oldStatus);notify(d,u,familyRecipients(d,rows(d,'students').find(s=>same(s.id,r.studentId))),'اعتماد التسجيل','تم اعتماد تسجيل الطالب للعام الجديد'+(voucher?' وتأكيد الدفعة البنكية.':'.'),r.id,'registrationRequests',r.studentId);return {request:r,enrollment,invoice,voucher};}catch(error){restore(d,before);restoreRow(r,oldStatus);throw error;}}
+function approvePayment(d,u,id,options={}){const allocated=rows(d.v12,'onlinePaymentRequests').find(x=>same(x.id,id)&&x.settlement326===true);if(allocated){init(d);return approveBalancePayment326(d,u,allocated,options);}init(d);if(!accountant(u,'approvePayment'))throw Error('اعتماد الدفعة يحتاج صلاحية مالية.');const r=d.v12.onlinePaymentRequests.find(x=>same(x.id,id));if(!r)throw Error('طلب الدفعة غير موجود.');if(!branchAllowed(d,u,paymentBranch(d,r)))throw Error('الطلب خارج صلاحية فرع المستخدم.');const extra=paymentExtra(r);if(r.status==='approved'){const voucher=rows(d,'financialVouchers').find(x=>same(x.id,r.voucherId)),additionalInvoice=extra.additionalAmount?rows(d,'invoices').find(x=>same(x.id,r.additionalInvoiceId)):null,additionalVoucher=extra.additionalAmount?rows(d,'financialVouchers').find(x=>same(x.id,r.additionalVoucherId)):null;if(!voucher||extra.additionalAmount&&(!additionalInvoice||!additionalVoucher))throw Error('دفعة معتمدة بسجلات ناقصة؛ تحتاج مراجعة الإدارة.');return {request:r,voucher,additionalInvoice,additionalVoucher};}if(r.status!=='pending')throw Error('الدفعة غير متاحة للاعتماد.');if(options.transferVerified!==true)throw Error('تحقق من وصول التحويل البنكي قبل الاعتماد.');if(!yearOpen(d,r.yearId))throw Error('السنة الدراسية مقفلة؛ لا يمكن اعتماد الدفعة.');const invoice=rows(d,'invoices').find(x=>same(x.id,r.invoiceId)&&x.active!==false&&!x.cancelled);if(!invoice)throw Error('فاتورة الطالب غير متاحة.');const invoiceAmount=positive(r.invoiceAmount??r.amount);if(invoiceAmount>finance().remaining(invoice))throw Error('دفعة الفاتورة أكبر من الرصيد الحالي بعد اعتماد دفعة أخرى؛ راجع الطلب.');const before=snapshot(d),oldInvoice={...invoice},oldStatus={...r};try{const voucher=receipt(d,u,r,invoice,invoiceAmount,{...options,description:'سداد الفاتورة '+(invoice.number||invoice.id)}),additionalInvoice=createAdditionalInvoice(d,u,r,invoice),additionalVoucher=additionalInvoice?receipt(d,u,r,additionalInvoice,extra.additionalAmount,{...options,voucherId:'RV-'+r.id+'-EXTRA',category:extra.additionalLabel,description:'سداد '+extra.additionalLabel}):null;Object.assign(r,{amount:money(invoiceAmount+extra.additionalAmount),invoiceAmount,status:'approved',approvedAt:new Date().toISOString(),approvedBy:u.id,voucherId:voucher.id,additionalInvoiceId:additionalInvoice?.id||'',additionalVoucherId:additionalVoucher?.id||''});v60().auditOperation(d,u,'onlinePayment','v12.onlinePaymentRequests',r,'approve',oldStatus);notify(d,u,familyRecipients(d,rows(d,'students').find(s=>same(s.id,r.studentId))),'اعتماد دفعة','تم اعتماد سداد الفاتورة '+(invoice.number||invoice.id)+(additionalInvoice?' وإصدار فاتورة '+extra.additionalLabel+'.':'.'),r.id,'onlinePaymentRequests',r.studentId);return {request:r,voucher,additionalInvoice,additionalVoucher};}catch(error){restore(d,before);restoreRow(invoice,oldInvoice);restoreRow(r,oldStatus);throw error;}}
+function reject(d,u,kind,id,reason){init(d);if(!accountant(u,'reject'))throw Error('رفض الطلب يحتاج صلاحية الإدارة.');const table=kind==='registration'?'registrationRequests':kind==='payment'?'onlinePaymentRequests':null;if(!table)throw Error('نوع الطلب غير صالح.');const r=d.v12[table].find(x=>same(x.id,id));if(!r||r.status!=='pending')throw Error('الطلب غير متاح للرفض.');if(!branchAllowed(d,u,table==='registrationRequests'?r.branchId:paymentBranch(d,r)))throw Error('الطلب خارج صلاحية فرع المستخدم.');if(String(reason||'').trim().length<5)throw Error('اكتب سبب الرفض.');const oldStatus={...r};Object.assign(r,{status:'rejected',rejectedAt:new Date().toISOString(),rejectedBy:u.id,rejectionReason:String(reason).trim()});v60().auditOperation(d,u,kind==='registration'?'onlineRegistration':'onlinePayment','v12.'+table,r,'reject',oldStatus);notify(d,u,familyRecipients(d,rows(d,'students').find(s=>same(s.id,r.studentId))),'رفض الطلب',r.rejectionReason,r.id,table,r.studentId);return r;}
+function managementRegistrationDate331(d,yearId,value){const year=rows(d,'years').find(y=>same(y.id,yearId)),today=portal().today(d),text=String(value||((year?.start&&today<year.start)?year.start:(year?.end&&today>year.end)?year.end:today));if(!/^\d{4}-\d{2}-\d{2}$/.test(text)||!Number.isFinite(Date.parse(text+'T12:00:00Z'))||new Date(text+'T12:00:00Z').toISOString().slice(0,10)!==text)throw Error('اختر تاريخ تسجيل صحيحاً.');if(year?.start&&text<year.start||year?.end&&text>year.end)throw Error('تاريخ التسجيل يجب أن يكون داخل السنة الدراسية المفتوحة.');return text;}
+return {targetYearClass,registrationCapacity403,siblingSection403,allocateClass403,registrationClassAllowed404,init,period,availablePeriods,savePeriod,annualResult,quote,occupiedSeats,registrationFees,paymentExtra,submitRegistration,submitPayment,approveRegistration,approvePayment,reject,manager,accountant,reviewer,managementRegistrationDate331};
+});
+
+}).call(realm,realm,realm,realm,undefined,undefined,undefined,undefined);
+// SOURCE: Resources/Raw/year-registration292.js SHA256: 7b110c11fac23286ce252816a0599d6d9ad3988ddb12e198b59f042d725790b4
+(function(window,globalThis,self,module,exports,require,document){
+(function(w,d){
+'use strict';
+if(w.SchoolYearRegistration292)return;
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const rows=(db,key)=>Array.isArray(db?.[key])?db[key]:[];
+const same=(a,b)=>a!=null&&b!=null&&String(a)===String(b);
+const D=()=>w.db||{},U=()=>w.currentUser||{},R=()=>w.SchoolOnlineRegistration,S=()=>w.SchoolAcademicStructure292Core;
+const activeEnrollment=e=>!!e&&e.active!==false&&!e.deletedAt&&!e.cancelledAt&&!['cancelled','deleted','excluded','notCopied','ملغى','محذوف','غير منسوخ'].includes(String(e.status||''));
+const roleKey=u=>String(u?.role||'').replace(/[\s_-]/g,'').toLowerCase();
+const manager=()=>!!R()?.manager?.(U());
+const canRegister=()=>manager()||!!R()?.accountant?.(U(),'approveRegistration');
+const currentYearId=db=>db?.settings?.academicYearId||'';
+let structureRead401=null;
+// Private indexes last only for one synchronous read. A save, sync or year
+// switch always starts from the current arrays; no permission result is cached.
+function enrollmentsForStudent465(db,list,studentId){
+ if(structureRead401?.db!==db||list.length<64)return list;
+ if(studentId==null)return [];
+ const cache=structureRead401.enrollmentIndexes465||(structureRead401.enrollmentIndexes465=new WeakMap());
+ let index=cache.get(list);if(!index||index.length!==list.length){const values=new Map();for(const row of list){if(row?.studentId==null)continue;const key=String(row.studentId);if(!values.has(key))values.set(key,[]);values.get(key).push(row);}index={length:list.length,values};cache.set(list,index);}
+ return index.values.get(String(studentId))||[];
+}
+function firstEnrollment465(db,list,studentId){return enrollmentsForStudent465(db,list,studentId).find(e=>same(e.studentId,studentId));}
+const currentClasses=db=>{if(structureRead401?.db===db&&structureRead401.classes)return structureRead401.classes;const classes=S()?.classesForYear?.(db,currentYearId(db))||rows(db,'classes').filter(c=>c.active!==false&&!c.deletedAt&&(!(c.yearId||c.academicYearId)||same(c.yearId||c.academicYearId,currentYearId(db))));if(structureRead401?.db===db)structureRead401.classes=classes;return classes;};
+function currentCopy(db,source){if(!source)return null;const classes=currentClasses(db);return classes.find(c=>same(c.id,source.id))||classes.find(c=>same(c.copiedFromClassId,source.id))||null;}
+const yearName=(db,id)=>rows(db,'years').find(y=>same(y.id,id))?.name||String(id||'—');
+const className=(db,id)=>rows(db,'classes').find(c=>same(c.id,id))?.name||'—';
+const personName=s=>String(s?.fullName||s?.name||s?.studentName||'').trim()||'طالب';
+const statusText=s=>String(s?.status||'').toLowerCase();
+const transferOut=s=>/منقول|transferred|transfer-out|outbound/.test(statusText(s))&&!/منقول\s*إلى\s*المدرسة/.test(statusText(s));
+const graduated=s=>/متخرج|graduated|graduate/.test(statusText(s));
+const withdrawn=s=>/منسحب|withdrawn|متوقف|stopped|historical|تاريخي/.test(statusText(s));
+function previousYearId(db,yearId=currentYearId(db)){
+ if(structureRead401?.db!==db)return previousYearRead465(db,yearId);
+ const cache=structureRead401.previousYears465||(structureRead401.previousYears465=new Map()),key=String(yearId);if(!cache.has(key))cache.set(key,previousYearRead465(db,yearId));return cache.get(key);
+}
+function previousYearRead465(db,yearId){
+ const close=(db.v12?.yearClosings||[]).filter(x=>x.active!==false&&!x.deletedAt&&same(x.toYearId,yearId)).sort((a,b)=>String(b.closedAt||'').localeCompare(String(a.closedAt||'')))[0];
+ if(close?.fromYearId)return close.fromYearId;
+ const period=R()?.period?.(db,yearId);if(period?.previousYearId)return period.previousYearId;
+ const ys=rows(db,'years').slice().sort((a,b)=>String(a.start||a.name||a.id).localeCompare(String(b.start||b.name||b.id)));
+ const i=ys.findIndex(y=>same(y.id,yearId));return i>0?ys[i-1].id:'';
+}
+function yearOpen(db,id=currentYearId(db)){const y=rows(db,'years').find(x=>same(x.id,id));return !(db.settings?.closedYearIds||[]).some(x=>same(x,id))&&!['closed','archived','مقفلة','مغلقة','مؤرشفة'].includes(String(y?.status||'').toLowerCase());}
+function lastEnrollment(db,studentId,beforeYearId=currentYearId(db)){
+ const list=enrollmentsForStudent465(db,rows(db,'enrollments'),studentId),core=w.SchoolStudentIdentityCore;if(core?.latestEnrollment)return core.latestEnrollment(list===db.enrollments?db:{...db,enrollments:list},studentId,beforeYearId);
+ const order=new Map(rows(db,'years').slice().sort((a,b)=>String(a.start||a.name||a.id).localeCompare(String(b.start||b.name||b.id))).map((year,index)=>[String(year.id),index])),before=order.get(String(beforeYearId));
+ return list.filter(e=>activeEnrollment(e)&&same(e.studentId,studentId)&&!same(e.yearId,beforeYearId)&&(before==null||order.get(String(e.yearId))==null||order.get(String(e.yearId))<before)).sort((a,b)=>(order.get(String(b.yearId))??-1)-(order.get(String(a.yearId))??-1))[0]||null;
+}
+function studentScope(db){return w.SchoolGradePolicyCore?.withReadScope377?w.SchoolGradePolicyCore.withReadScope377(db,()=>studentScopeRead403(db)):studentScopeRead403(db);}
+function studentScopeRead403(db,terminalResults=null,terminalPending=null){
+ const yearId=currentYearId(db),previousId=previousYearId(db,yearId),current=rows(db,'enrollments').filter(e=>activeEnrollment(e)&&same(e.yearId,yearId));
+ const currentIds=new Set(current.map(e=>String(e.studentId))),prior=rows(db,'enrollments').filter(e=>activeEnrollment(e)&&same(e.yearId,previousId));
+ const priorIds=new Set(prior.map(e=>String(e.studentId))),historicalIds=new Set(rows(db,'enrollments').filter(e=>activeEnrollment(e)&&!same(e.yearId,yearId)).map(e=>String(e.studentId))),eligibleStudents=rows(db,'students').filter(s=>!s.deletedAt&&(s.active!==false||transferOut(s)||/transfer|منقول/.test(String(s.registrationType||'').toLowerCase()))),studentMap=new Map(eligibleStudents.map(s=>[String(s.id),s]));
+ const extra=rows(db,'students').filter(s=>!currentIds.has(String(s.id))&&(same(s.targetYearId,yearId)||same(s.registrationYearId,yearId)||/مستجد|new|transfer/.test(String(s.registrationType||s.status||'').toLowerCase())));
+ const candidates=[...new Set([...priorIds,...historicalIds,...extra.map(s=>String(s.id))])].map(id=>studentMap.get(id)).filter(Boolean);
+ const classes=rows(db,'classes').filter(c=>c.active!==false&&!c.deletedAt),period=R()?.period?.(db,yearId),promotion=period?.promotionClassMap||db.settings?.promotionClassMap||{};const priorFirst457=new Map(),classFirst457=new Map(); for(const e of prior)if(e?.studentId!=null&&!priorFirst457.has(String(e.studentId)))priorFirst457.set(String(e.studentId),e); for(const c of classes)if(c?.id!=null&&!classFirst457.has(String(c.id)))classFirst457.set(String(c.id),c); const terminalPassed=new Set(candidates.filter(st=>{const pe=st.id!=null?priorFirst457.get(String(st.id)):null;if(!pe)return false;const pc=pe.classId!=null?classFirst457.get(String(pe.classId)):null;if(!pc)return false;if(promotion[String(pc.id)]||pc.nextClassId)return false;const order=gradeOrder(pc);if(order==null||classes.some(c=>gradeOrder(c)===order+1&&(!pc.branchId||same(c.branchId,pc.branchId))))return false;if(terminalResults){if(terminalPending)terminalPending.push(pe);return terminalResults.get(String(st.id))===true;}try{return R()?.annualResult?.(db,pe)==='passed';}catch(_){return false;}}).map(st=>String(st.id)));const out=candidates.filter(s=>transferOut(s)),grad=candidates.filter(s=>graduated(s)||terminalPassed.has(String(s.id))),withdraw=candidates.filter(s=>withdrawn(s));
+ const excluded=new Set([...grad,...withdraw].map(s=>String(s.id)));
+ const unregistered=candidates.filter(s=>!currentIds.has(String(s.id))&&!excluded.has(String(s.id)));
+ const returningTransfer=out.filter(s=>!currentIds.has(String(s.id))&&historicalIds.has(String(s.id)));
+ const transferInIds=new Set(current.filter(e=>String(e.registrationType||'').toLowerCase().includes('transfer')||String(e.source||'').toLowerCase().includes('transfer')).map(e=>String(e.studentId)));
+ for(const s of rows(db,'students'))if(currentIds.has(String(s.id))&&String(s.registrationType||'').toLowerCase().includes('transfer'))transferInIds.add(String(s.id));
+ return {yearId,previousId,current,currentIds,prior,studentMap,candidates,unregistered,transferOut:out,returningTransfer,graduated:grad,withdrawn:withdraw,transferInIds};
+}
+function summary(db=D()){return summaryFromScope403(db,studentScope(db));}
+function summaryFromScope403(db,s){
+ const registeredIds=new Set(s.current.map(e=>String(e.studentId)));
+ return {yearId:s.yearId,yearName:yearName(db,s.yearId),previousYearId:s.previousId,previousYearName:yearName(db,s.previousId),registered:registeredIds.size,unregistered:s.unregistered.length,transferred:new Set([...s.transferOut.map(x=>String(x.id)),...s.transferInIds]).size,transferredOut:s.transferOut.length,transferredIn:s.transferInIds.size,scope:s};
+}
+// Display-only summary: no grade index survives a yield and no business save
+// uses these partial results. The host/context guard cancels an obsolete view.
+async function summaryAsync403(db=D(),current=()=>D()===db){
+ const results=new Map(),pending=[];studentScopeRead403(db,results,pending);
+ for(let offset=0;offset<pending.length;offset+=24){await registrationYield401();if(!current())return null;const read=()=>{for(const enrollment of pending.slice(offset,offset+24)){try{results.set(String(enrollment.studentId),R().annualResult(db,enrollment)==='passed');}catch(error){results.set(String(enrollment.studentId),false);}}};if(w.SchoolGradePolicyCore?.withReadScope377)w.SchoolGradePolicyCore.withReadScope377(db,read);else read();}
+ if(!current())return null;return summaryFromScope403(db,studentScopeRead403(db,results));
+}
+function gradeOrder(c){const n=Number(c?.gradeOrder??c?.order??c?.grade);return Number.isFinite(n)?n:null;}
+function genderReadScope404(db){const G=w.SchoolGenderClasses257;if(!G)return null;if(structureRead401?.db===db)return structureRead401.genderScope404||(structureRead401.genderScope404=G.readScope(db,{yearId:currentYearId(db)}));return G.readScope(db,{yearId:currentYearId(db)});}
+function genderTarget404(db,student,target,reference=null){
+ const G=w.SchoolGenderClasses257;if(!G||!target)return target;
+ const id=G.resolve(db,target.id,student.gender||student.sex||reference?.gender||'',{yearId:currentYearId(db),scope:genderReadScope404(db)});
+ return currentClasses(db).find(c=>same(c.id,id))||null;
+}
+function targetInfo(db,student,forcedClassId='',annualResults403=null){
+ const yearId=currentYearId(db),previousId=previousYearId(db,yearId),classes=currentClasses(db);
+ const immediate=enrollmentsForStudent465(db,rows(db,'enrollments'),student.id).find(e=>activeEnrollment(e)&&same(e.studentId,student.id)&&same(e.yearId,previousId)),prior=immediate||lastEnrollment(db,student.id,yearId);
+ if(!prior){const source=rows(db,'classes').find(c=>same(c.id,student.classId)),direct=genderTarget404(db,student,forcedClassId?classes.find(c=>same(c.id,forcedClassId)):currentCopy(db,source),source);return {prior:null,result:'new',suggested:direct||null,target:direct||null,previousClass:null,lastEnrollmentYearId:'',gapYears:0,returnAfterTransfer:false};}
+ const previousClass=classes.find(c=>same(c.id,prior.classId))||rows(db,'classes').find(c=>same(c.id,prior.classId));
+ if(!previousClass)throw Error('الصف السابق للطالب غير موجود في هيكل المدرسة.');
+ const cachedResult403=annualResults403?.get(prior);if(cachedResult403?.error)throw cachedResult403.error;
+ const result=cachedResult403?cachedResult403.value:R().annualResult(db,prior),period=R()?.period?.(db,yearId),map=period?.promotionClassMap||db.settings?.promotionClassMap||{};
+ let suggested=currentCopy(db,previousClass),manualTarget489=false;
+ if(result==='passed'){
+  try{
+  const explicit=map[String(previousClass.id)]||previousClass.nextClassId;
+  if(explicit){if(!S()?.nextClass)throw Error('خدمة التحقق من الصف التالي غير متاحة؛ أعد فتح النظام قبل الترحيل.');const resolved=currentCopy(db,rows(db,'classes').find(c=>same(c.id,explicit)));suggested=S().nextClass(db,previousClass.id,yearId,{gender:student.gender||student.sex||previousClass.gender||'',scope:genderReadScope404(db),explicitClassId489:resolved?.id||explicit});}
+  else if(S()?.nextClass)suggested=S().nextClass(db,previousClass.id,yearId,{gender:student.gender||student.sex||previousClass.gender||'',scope:genderReadScope404(db)});
+  else{const order=gradeOrder(previousClass),next=classes.filter(c=>gradeOrder(c)===order+1&&(!previousClass.branchId||same(c.branchId,previousClass.branchId)));if(next.length===1)suggested=next[0];else if(!next.length)suggested=null;else throw Error('يوجد أكثر من صف تالٍ؛ حدد ربط الصف التالي في إعدادات التسجيل.');}
+
+  }catch(error){if(!forcedClassId||!S()?.nextClass)throw error;suggested=S().nextClass(db,previousClass.id,yearId,{gender:student.gender||student.sex||previousClass.gender||'',scope:genderReadScope404(db),explicitClassId489:forcedClassId});manualTarget489=true;}
+ }
+ if(!suggested&&result!=='passed'&&w.SchoolGenderClasses257?.classesForStudent){const choices=w.SchoolGenderClasses257.classesForStudent(db,previousClass,student.gender||student.sex||previousClass.gender||'',{yearId,gradeOrder:gradeOrder(previousClass),studyTypeId:previousClass.studyTypeId,scope:genderReadScope404(db)}),matching=choices.filter(c=>String(c.section||'')===String(previousClass.section||''));if(matching.length===1)suggested=matching[0];else if(choices.length===1)suggested=choices[0];}
+ suggested=genderTarget404(db,student,suggested,previousClass);
+ const target=forcedClassId?genderTarget404(db,student,classes.find(c=>same(c.id,forcedClassId)),previousClass):suggested;
+ const gapYears=w.SchoolStudentIdentityCore?.gapYears?.(db,prior.yearId,yearId)??(immediate?0:null),returnAfterTransfer=!immediate||transferOut(student);
+ return {prior,result,suggested,target,previousClass,lastEnrollmentYearId:prior.yearId,gapYears,returnAfterTransfer,manualTarget489};
+}
+function feeCatalog(db,classId){
+ const yearId=currentYearId(db),p=R()?.period?.(db,yearId)||{yearId,fees:[]};
+ return R()?.registrationFees?.(db,p,classId)||[];
+}
+function availableTerms(db){
+ const p=R()?.period?.(db,currentYearId(db)),rules=p?.termPolicies;
+ const out=[];if(!rules||rules.first!==false)out.push('first');if(!rules||rules.second!==false)out.push('second');return out;
+}
+function capacity(db,classId){
+ const y=currentYearId(db),p=R()?.period?.(db,y)||{yearId:y},limit=R().registrationCapacity403(db,p,classId),used=R().occupiedSeats(db,p,classId);return {capacity:limit,used,remaining:limit?Math.max(0,limit-used):null};
+}
+function registrationType(student,info){if(info.prior)return 'returning';const raw=String(student.registrationType||'').toLowerCase();return raw.includes('transfer')?'transfer':'new';}
+function buildRequest(db,student,input,actor=U(),annualResults403=null){
+ const info=targetInfo(db,student,input.requestedClassId403||input.classId,annualResults403),yearId=currentYearId(db);
+ if(!info.target)throw Error(info.result==='passed'?'لا يوجد صف تالٍ معرف؛ راجع حالة التخرج أو اربط الصف التالي.':'حدد الصف المطلوب للتسجيل.');
+ if(info.manualTarget489&&(!R().manager(actor)||String(input.overrideReason||'').trim().length<5))throw Error('تحديد شعبة بدل الربط الملتبس يحتاج مديرًا وسببًا موثقًا.');
+ if(info.prior&&info.result==='passed'&&!info.suggested){if(!R().manager(actor)||String(input.overrideReason||'').trim().length<5)throw Error('الطالب ناجح في آخر صف معرف؛ تسجيله في صف آخر يحتاج مديراً وسبباً موثقاً.');}if(info.suggested&&!same(info.target.id,info.suggested.id)){if(!R().manager(actor))throw Error('تغيير الصف المقترح متاح لمدير المدرسة فقط.');if(String(input.overrideReason||'').trim().length<5)throw Error('اكتب سبب تغيير الصف المقترح.');}
+ const requested=info.target,gender404=student.gender||student.sex||info.previousClass?.gender||'';if(!input.capacityOverride)info.target=R().allocateClass403(db,R().period(db,yearId),requested,{management:true,actor,gender:gender404,genderScope404:genderReadScope404(db)});else if(w.SchoolGenderClasses257){const id404=w.SchoolGenderClasses257.resolve(db,requested.id,gender404,{actor,yearId,scope:genderReadScope404(db)});info.target=currentClasses(db).find(c=>same(c.id,id404));}
+ if(input.expectedClassId403&&!same(input.expectedClassId403,info.target.id))throw Error('تغيرت سعة الشعبة منذ فتح النموذج؛ أعد فتحه لمراجعة الشعبة والرسوم قبل الحفظ.');
+ const cap=capacity(db,info.target.id);if(cap.remaining===0&&!input.capacityOverride)throw Error('الفصل ممتلئ حسب السعة المحددة.');if(cap.remaining===0&&(!R().manager(actor)||String(input.overrideReason||'').trim().length<5))throw Error('تجاوز السعة يحتاج مديراً وسبباً إدارياً.');
+ const available=feeCatalog(db,info.target.id),picked=new Set((input.selectedFeeIds||[]).map(String));
+ if(!same(requested.id,info.target.id)&&[...picked].some(id=>!available.some(f=>String(f.id)===id)))throw Error('تغيرت الشعبة؛ افتح النموذج واختر خدماتها قبل التسجيل.');
+ const fees=available.filter(f=>!f.optional||picked.has(String(f.id))),total=Math.round((fees.reduce((n,f)=>n+Number(f.amount||0),0)+Number.EPSILON)*100)/100,schoolType=String(db.settings?.schoolType||'');if(total===0&&!/حكومي|government|public/i.test(schoolType))throw Error('لم تُعرّف رسوم التسجيل لهذا الصف؛ عرّف الرسوم أولاً قبل التسجيل الإداري.');
+ const terms=availableTerms(db),type=input.registrationType||registrationType(student,info),term=input.entryTerm||terms[0];if(!term||!terms.includes(term))throw Error('الفصل الدراسي مغلق للتسجيل؛ افتحه من إعدادات التسجيل أولاً.');
+ return {info,request:{id:'MREG-'+yearId+'-'+student.id+'-'+Date.now().toString(36),source:'management',registrationType:type,userId:actor.id,guardianId:student.guardianId||'',studentId:student.id,yearId,entryTerm:term,previousYearId:info.lastEnrollmentYearId||previousYearId(db,yearId),previousClassId:info.prior?.classId||'',lastEnrollmentYearId:info.lastEnrollmentYearId||'',gapYears:info.gapYears,returnAfterTransfer:info.returnAfterTransfer,classId:info.target.id,...(!same(requested.id,info.target.id)?{requestedClassId403:requested.id}:{}),branchId:info.target.branchId??'',priorResult:info.result,fees,total,minimumPayment:0,paidAmount:0,status:'pending',overrideReason:String(input.overrideReason||'').trim(),capacityOverride:!!input.capacityOverride,createdAt:new Date().toISOString(),createdBy:actor.id}};
+}
+function registerStudent(studentId,input={}){return registerStudent401(studentId,input);}
+function registrationCheckpoint403(db,lease432=null){return lease432&&w.SchoolLocalCheckpoint403?.captureShared432?w.SchoolLocalCheckpoint403.captureShared432(db,lease432):w.SchoolLocalCheckpoint403?w.SchoolLocalCheckpoint403.capture(db):JSON.stringify(db);}
+function restoreRegistration401(db,snapshot){if(w.SchoolLocalCheckpoint403?.isCheckpoint(snapshot))return w.SchoolLocalCheckpoint403.restore(db,snapshot);const restored=JSON.parse(snapshot);for(const key of Object.keys(db))delete db[key];Object.assign(db,restored);}
+function saveRegistration403(db,snapshot,label){const save=()=>{if(typeof w.saveDb!=='function'||w.saveDb(label)===false)throw Error('تعذر حفظ التسجيل على الجهاز. لم تُنشأ فاتورة أو تسجيل؛ أعد المحاولة.');};try{return w.SchoolLocalCheckpoint403?.isCheckpoint(snapshot)?w.SchoolLocalCheckpoint403.run(db,snapshot,save):save();}catch(error){restoreRegistration401(db,snapshot);throw error;}}
+function registerStudent401(studentId,input={},batch401=null){
+ const db=D();if(!canRegister())throw Error('تسجيل الطلاب لهذا العام متاح للمدير أو مدير المدرسة أو المحاسب المخول.');
+ const yearId=currentYearId(db);if(!yearId||!yearOpen(db,yearId))throw Error('السنة الحالية غير مفتوحة للتسجيل.');
+ if(rows(db,'enrollments').some(e=>activeEnrollment(e)&&same(e.yearId,yearId)&&same(e.studentId,studentId)))throw Error('الطالب مسجل لهذا العام بالفعل.');
+ const student=rows(db,'students').find(s=>same(s.id,studentId)&&!s.deletedAt);if(!student)throw Error('ملف الطالب غير موجود.');
+ const oldStatus=student.status||'',oldActive=student.active;
+ const registrationDate=R().managementRegistrationDate331(db,yearId,input.registrationDate),built=batch401?.built||buildRequest(db,student,input),committed=batch401?null:registrationCheckpoint403(db);built.request.registrationDate=registrationDate;db.v12=db.v12||{};db.v12.registrationRequests=Array.isArray(db.v12.registrationRequests)?db.v12.registrationRequests:[];
+ db.v12.registrationRequests.push(built.request);
+ const studentBefore={...student};Object.assign(student,{classId:built.request.classId,branchId:built.request.branchId,status:'نشط',active:true,registrationType:built.request.registrationType});
+ let result;try{const rollback403=batch401?.checkpoint||committed,approve=()=>R().approveRegistration(db,U(),built.request.id,{transferVerified:true});result=w.SchoolLocalCheckpoint403?.isCheckpoint(rollback403)?w.SchoolLocalCheckpoint403.run(db,rollback403,approve):approve();}catch(error){if(committed)restoreRegistration401(db,committed);throw error;}
+ Object.assign(result.enrollment,{registrationType:built.request.registrationType,entryTerm:built.request.entryTerm,source:'management',overrideReason:built.request.overrideReason,previousYearId:built.request.previousYearId,lastEnrollmentYearId:built.request.lastEnrollmentYearId,returnAfterTransfer:built.request.returnAfterTransfer});
+ Object.assign(student,{classId:built.request.classId,branchId:built.request.branchId,status:'نشط',active:true,registrationType:built.request.registrationType,returnAfterTransfer:built.request.returnAfterTransfer,lastEnrollmentYearId:built.request.lastEnrollmentYearId,updatedAt:new Date().toISOString()});
+ if(built.request.returnAfterTransfer){db.v12.studentStatusHistory=Array.isArray(db.v12.studentStatusHistory)?db.v12.studentStatusHistory:[];db.v12.studentStatusHistory.push({id:'RETURN-'+built.request.id,studentId:student.id,studentNo:student.studentNo||student.code||'',fromStatus:oldStatus,fromActive:oldActive!==false,fromYearId:built.request.lastEnrollmentYearId,toStatus:'نشط',toYearId:yearId,classId:built.request.classId,action:'return-after-transfer',at:student.updatedAt,userId:U().id});}
+ if(result.invoice)Object.assign(result.invoice,{registrationSource:'management',registrationRequestId:built.request.id});
+ if(!batch401)saveRegistration403(db,committed,'تسجيل الطالب '+personName(student)+' للعام '+yearName(db,yearId));
+ return result;
+}
+if(!d){w.SchoolManagementRegistration392={buildRequest};return;}
+// One synchronous read scope shares grade indexes only while no mutation can run.
+function registrationRead401(callback,database=D()){const previous=structureRead401;if(previous?.db===database)return callback();structureRead401={db:database};try{return w.SchoolGradePolicyCore?.withReadScope377?w.SchoolGradePolicyCore.withReadScope377(database,callback):callback();}finally{structureRead401=previous;}}
+function registrationYield401(){return new Promise(resolve=>{if(typeof w.requestAnimationFrame==='function'&&!d.hidden)w.requestAnimationFrame(()=>setTimeout(resolve,0));else setTimeout(resolve,0);});}
+// A display query gets its own detached academic image. Its grade indexes can
+// then survive yields without caching a mutable school or copying its journal,
+// invoices, attachments and old grade bodies unrelated to the last enrollments.
+async function registrationSnapshot455(database,current){
+ const stamp=()=>{const values=['students','enrollments','years','classes','subjects','classSubjects','classCurricula','gradeLevels292','academicStages292','terms','termStates','schoolRooms','grades','monthlyAssessments','certificates','annualResults','examResults','results','savedResults','resultSummaries','registrationAnnualResults','academicHistory'].flatMap(key=>[database[key],Array.isArray(database[key])?database[key].length:0]);for(const key of ['gradeSubmissions','gradeReopenGrants','gradePublicationEvents','unlockRequests','yearClosings','registrationPeriods','branches250','schoolProfile','annualResults','academicHistory']){const value=database.v12?.[key];values.push(value,Array.isArray(value)?value.length:0);}return[database.settings,currentYearId(database),...values,database.v12?.operationCount,database.v12?.tenant?.revision,w.__schoolNativeSaveGeneration,bulkPreviewEpoch489];},initial=stamp();
+ const unchanged=()=>current()&&stamp().every((value,i)=>value===initial[i]),clone=value=>JSON.parse(JSON.stringify(value)),snapshot={settings:{},v12:{}};
+ const local=new Set(['offlineAccount','officeBaseline','managerCredential375','localWorkspace435','hybridLink435','syncV6']);
+ for(const[key,value]of Object.entries(database.settings||{}))if(!local.has(key)&&value!==undefined)snapshot.settings[key]=clone(value);
+ const ordered=new Map(rows(database,'years').slice().sort((a,b)=>String(a.start||a.name||a.id).localeCompare(String(b.start||b.name||b.id))).map((year,i)=>[String(year.id),i])),yearId=currentYearId(database),last=new Map();
+ for(const enrollment of rows(database,'enrollments'))if(activeEnrollment(enrollment)&&!same(enrollment.yearId,yearId)&&(ordered.get(String(yearId))==null||ordered.get(String(enrollment.yearId))==null||ordered.get(String(enrollment.yearId))<ordered.get(String(yearId)))){const key=String(enrollment.studentId),old=last.get(key);if(!old||(ordered.get(String(enrollment.yearId))??-1)>(ordered.get(String(old.yearId))??-1))last.set(key,enrollment);}
+ const pairs=new Set([...last.values()].map(e=>String(e.studentId)+'|'+String(e.yearId))),years=new Set([...last.values()].map(e=>String(e.yearId)));
+ const previous455=previousYearId(database,yearId);for(const enrollment of rows(database,'enrollments'))if(activeEnrollment(enrollment)&&same(enrollment.yearId,previous455)){pairs.add(String(enrollment.studentId)+'|'+String(enrollment.yearId));years.add(String(enrollment.yearId));}
+ const selected=row=>!row?.yearId&&!row?.academicYearId||!row?.studentId?(!row?.yearId&&!row?.academicYearId||years.has(String(row.yearId||row.academicYearId))):pairs.has(String(row.studentId)+'|'+String(row.yearId||row.academicYearId));
+ const academic=['grades','monthlyAssessments','gradeSubmissions','gradeReopenGrants','gradePublicationEvents','certificates','annualResults','examResults','results','savedResults','resultSummaries','registrationAnnualResults','academicHistory'];
+ const definitions=['years','classes','subjects','classSubjects','classCurricula','gradeLevels292','academicStages292','terms','termStates','schoolRooms','enrollments'];
+ const studentKeys=['id','name','fullName','studentName','classId','classroomId','studentNo','code','phone','guardianPhone','status','active','deletedAt','registrationType','targetYearId','registrationYearId','gender','sex'];
+ for(const key of [...definitions,'students',...academic]){
+  const input=rows(database,key),out=[];let scanned=0;
+  for(const row of input){if(!academic.includes(key)||selected(row))out.push(clone(key==='students'?Object.fromEntries(studentKeys.filter(k=>Object.hasOwn(row,k)).map(k=>[k,row[k]])):row));if(++scanned%250===0){await registrationYield401();if(!unchanged())return null;}}
+  if(Object.hasOwn(database,key)||out.length)snapshot[key]=out;
+ }
+ for(const key of [...academic,'unlockRequests','yearClosings','registrationPeriods','branches250','schoolProfile']){
+  const input=database.v12?.[key];if(input===undefined)continue;
+  if(!Array.isArray(input)){snapshot.v12[key]=clone(input);continue;}
+  const out=[];let scanned=0;for(const row of input){if(!academic.includes(key)||selected(row))out.push(clone(row));if(++scanned%250===0){await registrationYield401();if(!unchanged())return null;}}snapshot.v12[key]=out;
+ }
+ return unchanged()?{database:snapshot,current:unchanged}:null;
+}
+let registrationJob458=null;
+function registrationStatus458(){
+ const host=d.getElementById("yr392Job458");if(!host)return;
+ const j=registrationJob458;host.textContent=j?.message||"";host.hidden=!j;
+}
+function registrationReport458(message,running,total){
+ registrationJob458={running:!!running,total:Number(total||0),message};registrationStatus458();
+}
+let batchRegistrationBusy392=false;
+let bulkPreviewCache489=new WeakMap(),bulkPreviewEpoch489=0;
+function clearBulkPreview489(){bulkPreviewEpoch489++;bulkPreviewCache489=new WeakMap();}
+d.addEventListener('school-sync-applied',event=>{if(event.detail?.businessChanged!==false)clearBulkPreview489();});
+d.addEventListener('school:session',clearBulkPreview489);
+async function bulkCandidates401(database,classId='',selected=null,current=()=>D()===database,index489=null){
+ const view455=await registrationSnapshot455(database,current);if(!view455)throw Error('تغيرت بيانات التسجيل أثناء تجهيز القائمة؛ اختر الفصل مجددًا.');const snapshot=view455.database;
+ const reader=w.SchoolGradePolicyCore?.createReadSnapshotScope377?.(snapshot),structural489={db:snapshot};
+ const scoped489=callback=>{const previous=structureRead401;structureRead401=structural489;try{return callback();}finally{structureRead401=previous;}};
+ const read=callback=>reader?reader.read(()=>scoped489(callback)):w.SchoolGradePolicyCore?.withReadScope377?w.SchoolGradePolicyCore.withReadScope377(snapshot,()=>scoped489(callback)):scoped489(callback);
+ if(index489){index489.byClass=new Map();index489.current=view455.current;}
+ try{
+ const wanted=selected==null?null:new Set(selected.map(String)),scope=read(()=>studentScope(snapshot)),source=scope.unregistered.filter(student=>!wanted||wanted.has(String(student.id))),result=[];
+ for(let offset=0;offset<source.length;offset+=24){
+  await registrationYield401();if(!view455.current())throw Error('تغيرت الشاشة أو الحساب أثناء تجهيز الطلاب؛ حدّث القائمة.');
+  result.push(...read(()=>source.slice(offset,offset+24).filter(student=>{const target=classId||index489?String(intendedClassId(snapshot,student,scope)):'';if(index489){if(!index489.byClass.has(target))index489.byClass.set(target,[]);index489.byClass.get(target).push(student);}return!classId||same(target,classId);})));
+ }
+ return result;
+ }finally{reader?.dispose();}
+}
+// The reusable result is display-only, tied to one native modal and save generation.
+// Admissions always call bulkCandidates401 again and validate live fees/capacity.
+async function bulkPreview489(database,classId,form,current=()=>D()===database){
+ if(w.__schoolNativeHost!==true||!Number.isSafeInteger(w.__schoolNativeSaveGeneration))return bulkCandidates401(database,classId,null,current);
+ const actor=U(),yearId=currentYearId(database),epoch=bulkPreviewEpoch489;
+ let cached=bulkPreviewCache489.get(form);
+ if(!cached||cached.database!==database||cached.actor!==actor||cached.epoch!==epoch||!cached.alive()||cached.ready&&!cached.ready.current()){
+  const alive=()=>D()===database&&U()===actor&&same(currentYearId(database),yearId)&&d.getElementById('yr392AllForm')===form&&bulkPreviewEpoch489===epoch&&manager()&&!actor.deletedAt;
+  cached={database,actor,epoch,alive,ready:null,promise:null};
+  const item=cached;item.promise=(async()=>{const index={};await bulkCandidates401(database,'',null,alive,index);if(!alive()||!index.current())throw Error('تغيرت بيانات التسجيل أثناء تجهيز القائمة؛ اختر الفصل مجددًا.');item.ready=index;return index;})().catch(error=>{if(bulkPreviewCache489.get(form)===item)bulkPreviewCache489.delete(form);throw error;});
+  bulkPreviewCache489.set(form,item);
+ }
+ const index=await cached.promise;if(!current()||!cached.alive()||!index.current())throw Error('تغيرت الشاشة أو الحساب أثناء تجهيز الطلاب؛ حدّث القائمة.');
+ return(index.byClass.get(String(classId))||[]).slice();
+}
+async function registrationCommit401(){
+ if(!w.__schoolNativeHost)return;
+ if(typeof w.SchoolAutoSync?.flushLocal400==='function'){if(await w.SchoolAutoSync.flushLocal400()===false)throw Error('لم يتأكد حفظ التسجيل محليًا.');return;}
+ if(typeof w.SchoolOfflineData?.committed!=='function')throw Error('خدمة تأكيد الحفظ المحلي غير متاحة.');
+ if(await w.SchoolOfflineData.committed()===false)throw Error('لم يصل تأكيد الحفظ المحلي للتسجيل.');
+}
+// Only previous results are read ahead. Release the read scope before any
+// approval changes the database; allocation, fees and permissions remain live.
+// The group runs without yielding, and the next ACK creates a fresh result map.
+function registrationResults403(database,ids){
+ const results=new WeakMap(),yearId=currentYearId(database),previousId=previousYearId(database,yearId);
+ return registrationRead401(()=>{for(const id of ids){
+  const prior=enrollmentsForStudent465(database,rows(database,'enrollments'),id).find(e=>activeEnrollment(e)&&same(e.studentId,id)&&same(e.yearId,previousId))||lastEnrollment(database,id,yearId);
+  if(!prior||results.has(prior))continue;
+  try{results.set(prior,{value:R().annualResult(database,prior)});}catch(error){results.set(prior,{error});}
+ }return results;});
+}
+async function registerAll392(input={},progress=()=>{}){
+ if(!manager()||U().deletedAt)throw Error('التسجيل الجماعي متاح للمدير فقط.');
+ if(batchRegistrationBusy392)throw Error('التسجيل الجماعي جارٍ بالفعل.');
+ const database=D(),actor=U(),yearId=currentYearId(database),classId=String(input.classId||''),result={registered:[],skipped:[],unconfirmed:[],stopped:false};
+ R().managementRegistrationDate331(database,yearId,input.registrationDate);
+ if(!yearOpen(database,yearId))throw Error('السنة الحالية غير مفتوحة للتسجيل.');
+ if(classId&&!currentClasses(database).some(c=>same(c.id,classId)))throw Error('اختر فصلًا متاحًا في السنة الحالية.');
+ const sameContext=()=>D()===database&&U()===actor&&same(currentYearId(database),yearId)&&manager()&&!actor.deletedAt&&yearOpen(database,yearId);
+ batchRegistrationBusy392=true;
+ let releaseSync402=null,snapshotLease432=null;
+ try{
+ if(typeof w.SchoolAutoSync?.holdLocalWrites402==='function')releaseSync402=await w.SchoolAutoSync.holdLocalWrites402();
+ const candidates=await bulkCandidates401(database,classId,input.studentIds,sameContext),eligible=new Map(candidates.map(s=>[String(s.id),s]));
+ if(!sameContext())throw Error('تغير الحساب أو السنة أثناء تجهيز التسجيل.');
+ const selected=input.studentIds==null?[...eligible.keys()]:[...new Set(input.studentIds.map(String))];
+ if(selected.some(id=>!eligible.has(id)))throw Error('تغيرت أهلية أحد الطلاب أو أنه خارج الفصل المختار؛ حدّث القائمة ثم حدد الطلاب.');
+ const ids=selected.map(id=>eligible.get(id).id);
+ // Sharing repays its comparison overhead across three or more save groups.
+ // Small selections keep the original independent checkpoint for each group.
+ if(ids.length>16)snapshotLease432=w.SchoolLocalCheckpoint403?.beginShared432?.(database)||null;
+ const chunkSize455=24;
+ for(let offset=0;offset<ids.length;offset+=chunkSize455){
+  await registrationYield401();
+  if(!sameContext()){result.stopped=true;break;}
+  // One local checkpoint covers at most24 individually guarded admissions.
+  // A synchronous failure restores this whole chunk; previously ACKed chunks stay.
+  const group403=ids.slice(offset,offset+chunkSize455),annualResults403=registrationResults403(database,group403);
+  let checkpoint=null,chunk=[];
+  try{for(const id of group403){
+   const student=rows(database,'students').find(s=>same(s.id,id)&&!s.deletedAt),choice489=input.promotionChoices489?.[String(id)],itemInput489=choice489?{...input,classId:choice489,requestedClassId403:choice489,expectedClassId403:choice489,overrideReason:'تحديد شعبة ضمن الصف الرسمي في معاينة الترفيع المعتمدة'}:input;let built;
+   try{if(!student)throw Error('ملف الطالب غير موجود.');if(rows(database,'enrollments').some(e=>activeEnrollment(e)&&same(e.yearId,yearId)&&same(e.studentId,id)))throw Error('الطالب مسجل لهذا العام بالفعل.');built=registrationRead401(()=>buildRequest(database,student,itemInput489,U(),annualResults403));const reviewed489=input.promotionReview489?.[String(id)];if(reviewed489&&(built.info.result!==reviewed489.result||S()?.classOfficialGrade489?.(database,built.info.target)?.code!==reviewed489.officialGradeCode489))throw Error('تغيرت نتيجة الطالب أو الصف الرسمي منذ المعاينة.');}
+   catch(error){result.skipped.push({id,name:personName(student),reason:error.message});continue;}
+   checkpoint??=registrationCheckpoint403(database,snapshotLease432);
+   const out=registerStudent401(id,itemInput489,{built,checkpoint});chunk.push({id,name:personName(student),invoiceId:out.invoice?.id});
+  }
+  if(chunk.length)saveRegistration403(database,checkpoint,'تسجيل '+chunk.length+' طلاب للعام '+yearName(database,yearId));
+  }catch(error){if(checkpoint)restoreRegistration401(database,checkpoint);result.skipped.push({reason:error.message,name:'مجموعة التسجيل'});result.stopped=true;break;}
+  if(chunk.length){try{await registrationCommit401();result.registered.push(...chunk);}catch(error){result.unconfirmed.push(...chunk.map(x=>({...x,reason:error.message})));result.stopped=true;break;}}
+  progress(result,ids.length);
+ }}finally{if(snapshotLease432)w.SchoolLocalCheckpoint403?.releaseShared432?.(snapshotLease432);releaseSync402?.();batchRegistrationBusy392=false;}
+ return result;
+}
+
+async function previewPromotion489(yearId=currentYearId(D()),current=()=>true){
+ const database=D(),actor=U(),originalYear=currentYearId(database);if(!manager())throw Error('معاينة الترفيع متاحة لمدير المدرسة المخول.');
+ if(!rows(database,'years').some(y=>same(y.id,yearId)))throw Error('اختر السنة المستهدفة.');
+ const context=()=>current()&&D()===database&&U()===actor&&same(currentYearId(database),originalYear)&&manager();
+ const targetDatabase={...database,settings:{...database.settings,academicYearId:yearId}};
+ const view=await registrationSnapshot455(targetDatabase,context);if(!view)throw Error('تغيرت بيانات السنة؛ أعد المعاينة.');
+ const snapshot=view.database,reader=w.SchoolGradePolicyCore?.createReadSnapshotScope377?.(snapshot),structure={db:snapshot};
+ const read=callback=>{const previous=structureRead401;structureRead401=structure;try{return reader?reader.read(callback):callback();}finally{structureRead401=previous;}};
+ try{
+  const sourceYearId=previousYearId(snapshot,yearId),students=new Map(rows(snapshot,'students').map(s=>[String(s.id),s])),existing=new Map(rows(snapshot,'enrollments').filter(e=>activeEnrollment(e)&&same(e.yearId,yearId)).map(e=>[String(e.studentId),e])),prior=new Map();
+  for(const e of rows(snapshot,'enrollments'))if(activeEnrollment(e)&&same(e.yearId,sourceYearId)&&!prior.has(String(e.studentId)))prior.set(String(e.studentId),e);
+  const values=[...prior.values()],items=[],counts={passed:0,failed:0,ready:0,missingClass:0,chooseClass:0,missingResult:0,graduated:0,registered:0,excluded:0};
+  for(let offset=0;offset<values.length;offset+=24){
+   await registrationYield401();if(!context()||!view.current())throw Error('تغيرت البيانات أثناء المعاينة؛ أعد الفحص.');
+   read(()=>{for(const enrollment of values.slice(offset,offset+24)){
+    const student=students.get(String(enrollment.studentId));if(!student||student.deletedAt)continue;
+    const previousClass=rows(snapshot,'classes').find(c=>same(c.id,enrollment.classId)),sourceGrade=S()?.classOfficialGrade489?.(snapshot,previousClass),row={studentId:student.id,name:personName(student),studentNo:student.studentNo||student.code||'',previousClassId:enrollment.classId,previousClassName:className(snapshot,enrollment.classId),sourceYearId,result:'',status:'',message:'',choices:[],targetId:'',officialGradeCode489:''};
+    if(existing.has(String(student.id))){row.status='registered';row.targetId=existing.get(String(student.id)).classId;row.message='مسجل في السنة المستهدفة';counts.registered++;items.push(row);continue;}
+    if(student.active===false||withdrawn(student)||transferOut(student)||graduated(student)){row.status='excluded';row.message='ملف غير مرشح للترحيل التلقائي';counts.excluded++;items.push(row);continue;}
+    try{
+     row.result=R().annualResult(snapshot,enrollment);if(!['passed','failed'].includes(row.result))throw Error('النتيجة السنوية غير مكتملة أو غير معتمدة.');counts[row.result]++;
+     if(!sourceGrade)throw Error('اربط الصف السابق بالدليل الرسمي قبل الترفيع.');
+     const next=S().officialGrade489(sourceGrade.order+(row.result==='passed'?1:0));
+     if(!next&&row.result==='passed'&&sourceGrade.order===12){row.status='graduated';row.message='ناجح في الثالث الثانوي — نهاية الهيكل';counts.graduated++;items.push(row);continue;}
+     if(!next)throw Error('تعذر تحديد الصف الرسمي المستهدف.');row.officialGradeCode489=next.code;
+     const gender=student.gender||student.sex||previousClass?.gender||'',G=w.SchoolGenderClasses257;
+     const choices=G?.classesForStudent?G.classesForStudent(snapshot,previousClass,gender,{yearId,gradeOrder:next.order,scope:genderReadScope404(snapshot)}):currentClasses(snapshot).filter(c=>S().classOfficialGrade489(snapshot,c)?.code===next.code&&(!previousClass?.branchId||same(c.branchId,previousClass.branchId))&&(!gender||gender==='mixed'||!c.gender||c.gender==='mixed'||same(c.gender,gender)));
+     row.choices=choices.filter(c=>S().classOfficialGrade489(snapshot,c)?.code===next.code).map(c=>({id:c.id,name:c.name||c.id,section:c.section||'',gender:c.gender||'mixed',capacity:Number(c.capacity)||0}));
+     if(!row.choices.length){row.status='missingClass';row.message='أنشئ شعبة مناسبة في '+next.name+' والجنس والفرع الصحيحين.';counts.missingClass++;items.push(row);continue;}
+     try{const info=targetInfo(snapshot,student);row.targetId=row.choices.some(c=>same(c.id,info.target?.id))?info.target.id:'';if(info.target&&!row.targetId)row.message='الربط السابق لا يطابق الصف الرسمي التالي؛ اختر الشعبة الصحيحة.';}
+     catch(error){row.message=error.message;}
+     if(!row.targetId&&row.choices.length===1)row.targetId=row.choices[0].id;
+     row.status=row.targetId?'ready':'chooseClass';if(row.status==='ready'){row.message=row.message||'جاهز لمراجعة التسجيل والسعة والرسوم';counts.ready++;}else{row.message=row.message||'اختر شعبة من الصف الرسمي الصحيح.';counts.chooseClass++;}
+    }catch(error){row.status='missingResult';row.message=error.message;counts.missingResult++;}
+    items.push(row);
+   }});
+  }
+  return {database,actor,yearId,sourceYearId,items,counts,current:()=>context()&&view.current()};
+ }finally{reader?.dispose();}
+}
+let promotionView489=null,promotionPage489=0,promotionBusy489=false;
+function promotionSelected489(){return promotionView489?[...promotionView489.selected].filter(id=>promotionView489.choices.has(id)):[];}
+function renderPromotion489(){
+ const form=d.getElementById('yr489PromotionForm'),view=promotionView489;if(!form||!view)return;
+ const count=view.items.length,pages=Math.max(1,Math.ceil(count/60));promotionPage489=Math.max(0,Math.min(promotionPage489,pages-1));
+ const body=view.items.slice(promotionPage489*60,promotionPage489*60+60).map(row=>{
+  const key=String(row.studentId),choice=view.choices.get(key)||'',selectable=['ready','chooseClass'].includes(row.status),label={passed:'ناجح',failed:'راسب'}[row.result]||'—';
+  return '<tr><td><input type="checkbox" data-yr489-pick="'+esc(key)+'" '+(view.selected.has(key)?'checked':'')+' '+(!selectable||!choice?'disabled':'')+' aria-label="اختيار '+esc(row.name)+'"></td><td><b>'+esc(row.name)+'</b><small>'+esc(row.studentNo)+'</small></td><td>'+esc(row.previousClassName)+'</td><td>'+label+'</td><td>'+(selectable?'<select data-yr489-target="'+esc(key)+'"><option value="">حدد الشعبة</option>'+row.choices.map(c=>'<option value="'+esc(c.id)+'" '+(same(c.id,choice)?'selected':'')+'>'+esc(c.name)+'</option>').join('')+'</select>':esc(className(view.database,row.targetId)))+'</td><td>'+esc(row.message)+'</td></tr>';
+ }).join('');
+ d.getElementById('yr489PromotionRows').innerHTML=body||'<tr><td colspan="6">لا يوجد طلاب مقيدون في السنة السابقة ضمن هذه المعاينة.</td></tr>';
+ const c=view.counts;d.getElementById('yr489PromotionSummary').textContent='ناجحون '+c.passed+' · راسبون '+c.failed+' · مسجلون سابقًا '+c.registered+' · بلا شعبة '+c.missingClass+' · يحتاجون اختيار شعبة '+c.chooseClass+' · نتيجة/تعريف يحتاج مراجعة '+c.missingResult+' · نهاية الهيكل '+c.graduated+' · مستبعدون '+c.excluded;
+ d.getElementById('yr489PromotionSelection').textContent='المحددون: '+promotionSelected489().length+' · صفحة '+(promotionPage489+1)+' من '+pages+' · إجمالي '+count;
+ form.querySelector('[type="submit"]').disabled=promotionBusy489||!promotionSelected489().length||!same(currentYearId(D()),view.yearId)||!yearOpen(D(),view.yearId);
+}
+async function refreshPromotion489(yearId){
+ const form=d.getElementById('yr489PromotionForm'),database=D(),actor=U();if(!form||promotionBusy489)return;
+ const generation=String(Number(form.dataset.generation||0)+1);form.dataset.generation=generation;form.querySelector('[type="submit"]').disabled=true;
+ d.getElementById('yr489PromotionStatus').textContent='جارٍ فحص النتائج والشعب دون تغيير السجلات…';
+ const current=()=>D()===database&&U()===actor&&d.getElementById('yr489PromotionForm')===form&&form.dataset.generation===generation;
+ try{
+  const view=await previewPromotion489(yearId,current);if(!current())return;
+  view.choices=new Map(view.items.filter(r=>r.targetId&&r.status==='ready').map(r=>[String(r.studentId),String(r.targetId)]));view.selected=new Set();promotionView489=view;promotionPage489=0;renderPromotion489();
+  d.getElementById('yr489PromotionStatus').textContent='المصدر: '+yearName(D(),view.sourceYearId)+' · الهدف: '+yearName(D(),view.yearId)+(same(currentYearId(D()),view.yearId)?' · راجع الشعب ثم حدد الطلاب.':' · للاعتماد: أقفل السنة السابقة وفعّل السنة المستهدفة، ثم أعد المعاينة.');
+ }catch(error){if(current())d.getElementById('yr489PromotionStatus').textContent=error.message;}
+}
+function openPromotion489(yearId=currentYearId(D())){
+ if(!manager())return showActionError('معاينة واعتماد الترفيع متاحان لمدير المدرسة.');
+ if(promotionBusy489||batchRegistrationBusy392)return showActionError('انتظر اكتمال تأكيد مجموعة التسجيل الحالية.');
+ promotionView489=null;promotionPage489=0;
+ const year=rows(D(),'years').find(y=>same(y.id,yearId));if(!year)return showActionError('السنة المستهدفة غير موجودة.');
+ const date=R().managementRegistrationDate331({...D(),settings:{...D().settings,academicYearId:yearId}},yearId);
+ w.showModal('معاينة ترفيع الطلاب وتسجيل السنة','<form id="yr489PromotionForm" data-year="'+esc(yearId)+'"><p>الناجح إلى الصف الرسمي التالي والراسب في صفه نفسه. اختر الشعب المناسبة قبل الاعتماد. يُحفظ التسجيل والفاتورة لكل مجموعة مع التحقق من السعة والرسوم. إعادة المعاينة تستبعد الطلاب الذين سُجلوا بالفعل، فتستكمل الباقي دون تكرارهم.</p><p id="yr489PromotionSummary" role="status"></p><p id="yr489PromotionStatus" role="status" aria-live="polite"></p><label>تاريخ التسجيل<input type="date" name="registrationDate" required min="'+esc(year.start||'')+'" max="'+esc(year.end||'')+'" value="'+esc(date)+'"></label><div class="yr292-actions"><button type="button" data-yr489-refresh>إعادة معاينة المتبقي</button><button type="button" data-yr489-all>تحديد الجاهزين</button><button type="button" data-yr489-none>إلغاء التحديد</button><button type="button" data-yr489-prepare>تهيئة صفوف السنة</button><button type="button" data-yr489-close-year>إقفال السنة والترحيل المالي</button><button type="button" data-yr489-confirm-local>تأكيد الحفظ المعلق</button></div><p id="yr489PromotionSelection"></p><div class="yr489-table"><table><thead><tr><th>اختيار</th><th>الطالب</th><th>الصف السابق</th><th>النتيجة</th><th>شعبة السنة الجديدة</th><th>المراجعة</th></tr></thead><tbody id="yr489PromotionRows"></tbody></table></div><div class="yr292-actions"><button type="button" data-yr489-page="-1">السابق</button><button type="button" data-yr489-page="1">التالي</button><button type="submit" class="yr292-primary" disabled>اعتماد تسجيل المحددين واستكمال الترحيل</button></div><div id="yr489PromotionResult"></div></form>');
+ void refreshPromotion489(yearId);return true;
+}
+async function commitPromotion489(form){
+ if(promotionBusy489||batchRegistrationBusy392||!promotionView489)return;
+ const view=promotionView489,database=D(),actor=U(),ids=promotionSelected489(),output=d.getElementById('yr489PromotionResult');
+ try{
+  if(!manager()||view.database!==database||view.actor!==actor||!same(currentYearId(database),view.yearId)||!yearOpen(database,view.yearId))throw Error('فعّل السنة المستهدفة المفتوحة ثم أعد المعاينة.');
+  if(!ids.length)throw Error('حدد الطلاب الجاهزين أولاً.');
+  const expected=new Map(view.items.map(r=>[String(r.studentId),r])),choices=Object.fromEntries(ids.map(id=>[id,view.choices.get(id)])),registrationDate=form.elements.registrationDate.value;
+  promotionBusy489=true;for(const el of form.querySelectorAll('button,input,select'))el.disabled=true;output.textContent='جارٍ تأكيد آخر حفظ ثم إعادة فحص النتائج والشعب…';
+  await registrationCommit401();
+  const latest=await previewPromotion489(view.yearId,()=>D()===database&&U()===actor&&d.getElementById('yr489PromotionForm')===form),latestById=new Map(latest.items.map(r=>[String(r.studentId),r])),review={};
+  for(const id of ids){const before=expected.get(id),now=latestById.get(id),classId=choices[id];if(!now||!['ready','chooseClass'].includes(now.status)||now.result!==before.result||now.officialGradeCode489!==before.officialGradeCode489||!now.choices.some(c=>same(c.id,classId)))throw Error('تغيرت نتيجة أو شعبة أحد المحددين؛ أعد المعاينة.');
+   review[id]={result:now.result,officialGradeCode489:now.officialGradeCode489};
+  }
+  const result=await registerAll392({studentIds:ids,registrationDate,promotionChoices489:choices,promotionReview489:review},(r,total)=>{if(D()===database&&U()===actor&&output.isConnected)output.textContent='حُفظ محليًا '+r.registered.length+' / '+total+' · يحتاج مراجعة '+r.skipped.length+' · غير مؤكد '+r.unconfirmed.length;});
+  if(D()===database&&U()===actor&&output.isConnected)output.innerHTML='<p>حُفظ محليًا '+result.registered.length+' تسجيلًا · يحتاج مراجعة '+result.skipped.length+' · غير مؤكد '+result.unconfirmed.length+(result.stopped?' · توقفت المجموعة.':' · اكتملت المجموعة.')+' راجع حالة اعتماد المزامنة، ثم أعد معاينة المتبقي للاستكمال.</p>'+((result.skipped.length||result.unconfirmed.length)?'<ul>'+[...result.skipped,...result.unconfirmed].slice(0,100).map(r=>'<li>'+esc(r.name||r.id||'المجموعة')+': '+esc(r.reason)+'</li>').join('')+'</ul>':'');
+  view.selected.clear();return result;
+ }catch(error){if(output?.isConnected)output.textContent=error.message;return false;}
+ finally{promotionBusy489=false;if(form.isConnected){for(const el of form.querySelectorAll('button,input,select'))el.disabled=false;renderPromotion489();}}
+}
+d.addEventListener('click',event=>{
+ const button=event.target.closest?.('[data-yr489-open],[data-yr489-refresh],[data-yr489-all],[data-yr489-none],[data-yr489-page],[data-yr489-prepare],[data-yr489-close-year],[data-yr489-confirm-local]');if(!button)return;event.preventDefault();if(promotionBusy489)return;
+ if(button.hasAttribute('data-yr489-open'))return openPromotion489(currentYearId(D()));
+ const form=d.getElementById('yr489PromotionForm');if(!form)return;
+ if(button.hasAttribute('data-yr489-refresh'))return refreshPromotion489(form.dataset.year);
+ if(button.hasAttribute('data-yr489-prepare')){w.closeModal?.();return w.SchoolAcademicStructure292?.prepareYear489?.(form.dataset.year);}
+ if(button.hasAttribute('data-yr489-close-year')){w.closeModal?.();return w.SchoolYearClosing292?.open?.();}
+ if(button.hasAttribute('data-yr489-confirm-local'))return registrationCommit401().then(()=>{w.toast?.('تأكد الحفظ المحلي. أعد معاينة المتبقي.');},error=>showActionError(error.message));
+ if(!promotionView489)return;
+ if(button.hasAttribute('data-yr489-all'))promotionView489.selected=new Set(promotionView489.items.filter(r=>['ready','chooseClass'].includes(r.status)&&promotionView489.choices.has(String(r.studentId))).map(r=>String(r.studentId)));
+ if(button.hasAttribute('data-yr489-none'))promotionView489.selected.clear();
+ if(button.hasAttribute('data-yr489-page'))promotionPage489+=Number(button.dataset.yr489Page)||0;
+ renderPromotion489();
+},true);
+d.addEventListener('change',event=>{
+ if(promotionBusy489||!promotionView489)return;
+ const target=event.target;if(target.matches?.('[data-yr489-target]')){const key=target.dataset.yr489Target,row=promotionView489.items.find(r=>same(r.studentId,key));if(row?.choices.some(c=>same(c.id,target.value)))promotionView489.choices.set(key,target.value);else{promotionView489.choices.delete(key);promotionView489.selected.delete(key);}renderPromotion489();}
+ else if(target.matches?.('[data-yr489-pick]')){target.checked?promotionView489.selected.add(target.dataset.yr489Pick):promotionView489.selected.delete(target.dataset.yr489Pick);renderPromotion489();}
+},true);
+d.addEventListener('submit',event=>{if(event.target.id!=='yr489PromotionForm')return;event.preventDefault();void commitPromotion489(event.target);},true);
+
+function updateBulkSelection401(){const form=d.getElementById('yr392AllForm');if(!form)return;const checks=[...form.querySelectorAll('[data-yr401-student]')],count=checks.filter(x=>x.checked).length;form.querySelector('[type="submit"]').disabled=!count;d.getElementById('yr401SelectionCount').textContent='المحددون: '+count+' من '+checks.length;const all=d.getElementById('yr401SelectAll');all.disabled=!checks.length;all.checked=!!checks.length&&count===checks.length;all.indeterminate=count>0&&count<checks.length;}
+async function refreshBulkCandidates401(){
+ const form=d.getElementById('yr392AllForm'),db=D(),actor=U(),yearId=currentYearId(db),classId=d.getElementById('yr401Class').value,box=d.getElementById('yr401Students'),generation=String(Number(form.dataset.query401||0)+1);
+ form.dataset.query401=generation;form.dataset.loading401='1';box.innerHTML=classId?'<p role="status">جارٍ تجهيز طلاب الفصل…</p>':'<p>اختر الفصل أولًا لعرض طلابه.</p>';updateBulkSelection401();
+ const current=()=>D()===db&&U()===actor&&same(currentYearId(db),yearId)&&d.getElementById('yr392AllForm')===form&&form.dataset.query401===generation;
+ try{const candidates=classId?await bulkPreview489(db,classId,form,current):[];if(!current())return;
+  if(classId)box.innerHTML=candidates.map(student=>'<label class="yr292-check"><input type="checkbox" data-yr401-student="'+esc(student.id)+'">'+esc(personName(student))+' <small>'+esc(student.studentNo||student.code||'')+'</small></label>').join('')||'<p>لا يوجد طلاب غير مسجلين لهذا الفصل.</p>';
+ }catch(error){if(current())box.textContent=error.message;}
+ finally{if(current()){form.dataset.loading401='0';updateBulkSelection401();}}
+}
+function openRegisterAll392(){
+ if(!manager())return showActionError('التسجيل الجماعي متاح للمدير فقط.');
+ const date=R().managementRegistrationDate331(D(),currentYearId(D())),options=currentClasses(D()).map(c=>'<option value="'+esc(c.id)+'">'+esc(c.name||c.id)+'</option>').join('');
+ w.showModal('تسجيل الكل لهذا العام','<form id="yr392AllForm"><p>اختر الفصل المراد التسجيل فيه لهذا العام، ثم حدد طلابه. تُراجع النتيجة والسعة والرسوم والصلاحيات لكل طالب قبل إنشاء تسجيله وفاتورته.</p><label>الفصل<select id="yr401Class" required><option value="">اختر الفصل أولًا</option>'+options+'</select></label><label>تاريخ التسجيل<input id="yr392AllDate" type="date" required value="'+esc(date)+'"></label><label class="yr292-check"><input id="yr401SelectAll" type="checkbox" disabled> تحديد كل طلاب الفصل</label><p id="yr401SelectionCount" role="status">المحددون: 0</p><div id="yr401Students" style="max-height:40vh;overflow:auto;display:grid;gap:8px"><p>اختر الفصل أولًا لعرض طلابه.</p></div><p>تُسجل الرسوم الإلزامية. الكتب والنقل الاختيارية تبقى في التسجيل الفردي، ولا يُتجاوز نقص النتيجة أو السعة تلقائيًا.</p><button type="submit" class="yr292-primary" disabled>تسجيل الطلاب المحددين</button><p id="yr392AllProgress" role="status" aria-live="polite"></p><div id="yr392AllResult"></div></form>');
+}
+d.addEventListener('change',event=>{const form=d.getElementById('yr392AllForm');if(!form||form.dataset.busy==='1')return;if(event.target.id==='yr401Class')refreshBulkCandidates401();else if(event.target.id==='yr401SelectAll'){form.querySelectorAll('[data-yr401-student]').forEach(x=>x.checked=event.target.checked);updateBulkSelection401();}else if(event.target.matches?.('[data-yr401-student]'))updateBulkSelection401();},true);
+d.addEventListener('submit',async event=>{
+ if(event.target.id!=='yr392AllForm')return;event.preventDefault();
+ const form=event.target,progress=d.getElementById('yr392AllProgress');
+ if(form.dataset.busy==='1'||form.dataset.loading401==='1'||batchRegistrationBusy392)return;
+ const classId=d.getElementById('yr401Class').value,studentIds=[...form.querySelectorAll('[data-yr401-student]:checked')].map(x=>x.dataset.yr401Student),registrationDate=d.getElementById('yr392AllDate').value;
+ if(!classId||!studentIds.length){if(progress)progress.textContent='اختر الفصل وحدد الطلاب أولًا.';return;}
+ const db=D(),actor=U();form.dataset.busy='1';
+ for(const el of form.querySelectorAll('button,input,select'))el.disabled=true;
+ registrationReport458('بدأ تجهيز '+studentIds.length+' تسجيلًا؛ سيُثبّت كل جزء محليًا قبل احتسابه. يمكنك متابعة العمل داخل البرنامج.',true,studentIds.length);
+ // The original registerAll392 retains its immutable saved chunks and session guards.
+ // Leaving the modal does not claim a successful registration or server ACK.
+ const job=registerAll392({classId,studentIds,registrationDate},(r,n)=>{
+  registrationReport458('تسجيل الطلاب في الخلفية: حُفظ محليًا '+r.registered.length+' / '+n+' · يحتاج مراجعة '+r.skipped.length+(r.unconfirmed.length?' · غير مؤكد '+r.unconfirmed.length:''),true,n);
+ });
+ if(typeof w.closeModal==='function')w.closeModal();
+ else{const shell=form.closest('[role="dialog"]');if(shell?.parentElement&&shell.parentElement!==d.body)shell.parentElement.remove();else shell?.remove();}
+ w.toast?.('بدأ تسجيل المحددين محليًا في الخلفية. راجع إشعار التقدم والنتيجة.');
+ try{
+  const r=await job,valid=D()===db&&U()===actor;
+  const message='حُفظ تسجيل '+r.registered.length+' طالبًا محليًا'+(r.skipped.length?'، وتحتاج مراجعة '+r.skipped.length:'')+(r.unconfirmed.length?'، وغير مؤكد '+r.unconfirmed.length:'')+(r.stopped?' · توقف قبل انتهاء الاختيار.':' · اكتملت الدفعة.')+' المزامنة تُرسل الأصول المحفوظة تلقائيًا.';
+  registrationReport458(message,false,studentIds.length);
+  if(valid){if(d.getElementById('yr292Body'))refreshListOnly();w.toast?.(message);}
+ }catch(error){
+  const message='تعذر إكمال التسجيل الجماعي: '+String(error.message||error)+'؛ راجع عدد المسجلين فعليًا قبل أي إعادة.';
+  registrationReport458(message,false,studentIds.length);w.toast?.(message);
+ }finally{form.dataset.busy='0';}
+},true);
+let selectedClassId='',query='',selectedStudentId='',searchIndex=null,lastSummary=null,searchTimer=0,searchGeneration=0,listGeneration401=0;
+function studentRow(db,student,kind,scope,displayClassId=''){
+ const prior=firstEnrollment465(db,scope.prior,student.id),current=scope.current.find(e=>same(e.studentId,student.id));
+ const cls=displayClassId||current?.classId||prior?.classId||lastEnrollment(db,student.id)?.classId||student.classId||'',label=kind==='registered'?'مسجل لهذا العام':kind==='returning'?'عائد بعد نقل':kind==='transferOut'?'منقول خارج المدرسة':kind==='transferIn'?'منقول إلى المدرسة':'غير مسجل';
+ const action=kind==='unregistered'||kind==='returning'?'<button type="button" class="yr292-primary" data-yr292-register="'+esc(student.id)+'">'+(kind==='returning'?'إعادة تسجيل':'تسجيل')+'</button>':kind==='registered'||kind==='transferIn'?'<button type="button" data-yr292-profile="'+esc(student.id)+'">فتح الملف</button>':'';
+ return '<article class="yr292-row" data-search="'+esc([personName(student),student.studentNo,student.code,className(db,cls),student.phone,label].join(' ').toLowerCase())+'"><div><b>'+esc(personName(student))+'</b><small>'+esc(student.studentNo||student.code||'')+' · '+esc(className(db,cls))+' · '+esc(label)+'</small></div><div class="yr292-actions">'+action+'</div></article>';
+}
+function policyHtml(s){
+ return '<section class="yr292-policy"><h3>سياسة إقفال السنة الدراسية والترحيل للسنة الجديدة</h3><ol>'+
+ '<li><b>إقفال السنة لا يسجل الطلاب تلقائياً في السنة الجديدة.</b> يبقى ملف الطالب الدائم كما هو، وتبقى كل سنواته محفوظة.</li>'+
+ '<li>تُرحّل الأرصدة المالية المفتوحة فقط وفق قيود الافتتاح، ولا تُنسخ الفواتير أو السندات القديمة كسجلات جديدة.</li>'+
+ '<li>الطالب الناجح يُقترح له الصف التالي عند التسجيل، والراسب يبقى في نفس الصف. النتيجة السنوية يجب أن تكون مكتملة ومعتمدة.</li>'+
+ '<li>التسجيل للسنة الجديدة يتم بطريقتين: التسجيل الإلكتروني لولي الأمر، أو <b>تسجيل لهذا العام</b> من المدير/مدير المدرسة/المحاسب المخول.</li>'+
+ '<li>لا يسمح النظام بأكثر من Enrollment فعال لنفس الطالب في نفس السنة.</li>'+
+ '<li>الطالب العائد بعد النقل يُستدعى من ملفه الدائم ورقمه السابق، ويُنشأ له قيد السنة الحالية فقط مع بقاء سنواته السابقة وفجوة النقل في السجل.</li>'+
+ '<li>التسجيل الإداري ينشئ الفاتورة من تعريفات رسوم الصف، والكتب والنقل المختارة، ثم تُسجل الدفعات من الإدارة المالية.</li>'+
+ '<li>المتخرجون والمنسحبون لا يدخلون ضمن عدد غير المسجلين، أما المنقول العائد فيظهر مستقلًا وقابلًا لإعادة التسجيل على ملفه السابق.</li>'+
+ '<li>عدادات الرئيسية تعتمد على تسجيلات السنة الحالية، وليس على عدد ملفات الطلاب التاريخية.</li></ol>'+
+ '<div class="yr292-note">السنة الحالية: <b>'+esc(s.yearName)+'</b> · السنة السابقة: <b>'+esc(s.previousYearName)+'</b></div></section>';
+}
+function classFilterOptions(db){
+ const scope=(lastSummary||summary(db)).scope,pending=new Set([...scope.unregistered,...scope.returningTransfer].map(student=>String(intendedClassId(db,student,scope))));
+ const classes=currentClasses(db).filter(c=>pending.has(String(c.id))).sort((a,b)=>(Number(a.gradeOrder??999)-Number(b.gradeOrder??999))||String(a.name||'').localeCompare(String(b.name||''),'ar'));
+ if(selectedClassId&&!classes.some(c=>same(c.id,selectedClassId)))selectedClassId='';
+ return '<option value="">صفوف بانتظار التسجيل</option>'+classes.map(c=>'<option value="'+esc(c.id)+'" '+(same(c.id,selectedClassId)?'selected':'')+'>'+esc(c.name||c.id)+'</option>').join('');
+}
+function intendedClassId(db,student,scope){
+ const current=firstEnrollment465(db,scope.current,student.id);if(current)return current.classId;
+ const prior=firstEnrollment465(db,scope.prior,student.id)||lastEnrollment(db,student.id,currentYearId(db));
+ try{const info=targetInfo(db,student);return info.target?.id||info.suggested?.id||prior?.classId||student.classId||'';}catch(_){return prior?.classId||student.classId||'';}
+}
+function searchItems(db,s,onlyIds401=null){
+ const allIds=new Set([...s.scope.current.map(e=>String(e.studentId)),...s.scope.unregistered.map(x=>String(x.id)),...s.scope.transferOut.map(x=>String(x.id)),...s.scope.transferInIds]);
+ const items=(onlyIds401||[...allIds]).map(id=>s.scope.studentMap.get(id)||rows(db,'students').find(x=>same(x.id,id))).filter(Boolean).map(student=>{
+  const current=firstEnrollment465(db,s.scope.current,student.id),classId=intendedClassId(db,student,s.scope);
+  const transferIn=s.scope.transferInIds.has(String(student.id)),transferOut=s.scope.transferOut.some(x=>same(x.id,student.id)),returning=s.scope.returningTransfer.some(x=>same(x.id,student.id));
+  const kind=current?(transferIn?'transferIn':'registered'):returning?'returning':transferOut?'transferOut':'unregistered';
+  return {student,studentId:student.id,name:personName(student),studentNo:student.studentNo||'',code:student.code||'',phone:student.phone||student.guardianPhone||'',classId,className:className(db,classId),kind,label:kind==='registered'?'مسجل لهذا العام':kind==='returning'?'عائد بعد نقل':kind==='transferIn'?'منقول إلى المدرسة':kind==='transferOut'?'منقول خارج المدرسة':'غير مسجل'};
+ });
+ const order={returning:0,unregistered:1,transferIn:2,registered:3,transferOut:4};items.sort((a,b)=>(order[a.kind]-order[b.kind])||personName(a.student).localeCompare(personName(b.student),'ar'));
+ return items;
+}
+function rebuildSearchIndex(db,s,prepared401=null){lastSummary=s;const items=prepared401||searchItems(db,s),core=w.SchoolStudentRegistrationSearchCore;searchIndex=core?.create?core.create(items):{size:items.length,find:(value,options={})=>items.filter(item=>(!options.classId||same(item.classId,options.classId))&&(!options.studentId||same(item.student.id,options.studentId))&&(!value||[item.name,item.studentNo,item.code,item.phone,item.className,item.label].join(' ').toLowerCase().includes(String(value).toLowerCase()))).slice(0,Number(options.limit)||100),suggest:value=>items.filter(item=>[item.name,item.studentNo,item.code,item.phone].join(' ').toLowerCase().includes(String(value).toLowerCase())).slice(0,12)};return searchIndex;}
+function combinedSearch401(parts){
+ const order={returning:0,unregistered:1,transferIn:2,registered:3,transferOut:4};
+ const find=(value,options={})=>parts.flatMap(index=>index.find(value,{...options,limit:200})).sort((a,b)=>(order[a.kind]-order[b.kind])||personName(a.student).localeCompare(personName(b.student),'ar')).slice(0,Math.max(1,Math.min(200,Number(options.limit)||50)));
+ return {get size(){return parts.reduce((count,index)=>count+index.size,0);},find,suggest:value=>find(value,{limit:12})};
+}
+async function buildScreenIndex401(db,s,body,actor){
+ const generation=++listGeneration401,ids=[...new Set([...s.scope.current.map(e=>String(e.studentId)),...s.scope.unregistered.map(x=>String(x.id)),...s.scope.transferOut.map(x=>String(x.id)),...s.scope.transferInIds])],parts=[];
+ if(body)body.dataset.loading401='1';lastSummary=s;searchIndex=combinedSearch401(parts);
+ const current=()=>generation===listGeneration401&&!!body&&D()===db&&U()===actor&&same(currentYearId(db),s.yearId)&&d.getElementById('yr292Body')===body;
+ const chunkSize403=w.matchMedia?.('(max-width:700px)')?.matches?8:16;
+ try{for(let offset=0;offset<ids.length;offset+=chunkSize403){
+  await registrationYield401();if(!current())return;
+  const items=registrationRead401(()=>searchItems(db,s,ids.slice(offset,offset+chunkSize403)));parts.push(rebuildSearchIndex(db,s,items));
+  searchIndex=combinedSearch401(parts);if(selectedClassId||query||selectedStudentId){refreshSearchResults();renderSuggestions(query);}
+  const status=d.getElementById('yr292SearchStatus');if(status)status.textContent='تجهيز قائمة الطلاب '+Math.min(offset+chunkSize403,ids.length)+' / '+ids.length;
+ }
+ if(!current())return;refreshSearchResults();renderSuggestions(query);
+ }catch(error){if(current()){body.textContent=error.message;showActionError(error.message);}}
+ finally{if(current())body.dataset.loading401='0';}
+}
+function listFor(db,s){
+ if(!searchIndex)rebuildSearchIndex(db,s);
+ if(!selectedClassId&&!String(query||'').trim()&&!selectedStudentId)return '<div class="yr292-empty yr292-pick-first"><b>اختر الصف أو ابدأ البحث</b><span>البحث يعمل في جميع ملفات الطلاب بالاسم أو الرقم أو الهاتف دون اختيار صف.</span></div>';
+ const items=searchIndex.find(query,{classId:String(query||'').trim()?'':selectedClassId,studentId:selectedStudentId,limit:String(query||'').trim()?100:200});
+ return '<div class="yr292-list">'+items.map(x=>studentRow(db,x.student,x.kind,s.scope,x.classId)).join('')+(items.length?'':'<div class="yr292-empty">لا توجد سجلات لهذا الصف.</div>')+'</div>';
+}
+function showActionError(message){const text=String(message||'تعذر تنفيذ العملية.');if(typeof w.toast==='function')w.toast(text);else if(typeof w.alert==='function')w.alert(text);else console.error(text);}
+function bindRegistrationButtons(root=d){const scope=root&&typeof root.querySelectorAll==='function'?root:d;scope.querySelectorAll('[data-yr292-register]').forEach(btn=>{if(btn.dataset.yr292Bound==='1')return;btn.dataset.yr292Bound='1';btn.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();const id=btn.dataset.yr292Register;if(!id)return showActionError('تعذر تحديد الطالب المطلوب تسجيله.');try{if(openForm(id)===false)showActionError('تعذر فتح نموذج تسجيل الطالب.');}catch(ex){showActionError(ex?.message||ex);}});});}
+function refreshSearchResults(){const body=d.getElementById('yr292Body'),s=lastSummary||summary(D());if(body){body.innerHTML=listFor(D(),s);bindRegistrationButtons(body);}const status=d.getElementById('yr292SearchStatus');if(status){const count=body?.querySelectorAll?.('.yr292-row')?.length||0;status.textContent=String(query||'').trim()?(count+(count===100?' أو أكثر':'')+' نتيجة'):(selectedClassId?count+' طالب':'');}}
+function refreshListOnly(){return registrationRead401(refreshList401);}
+function refreshList401(){const db=D(),s=summary(db),body=d.getElementById('yr292Body');lastSummary=s;const filter=d.getElementById('yr292ClassFilter');if(filter)filter.innerHTML=classFilterOptions(db);if(s.scope.studentMap.size>80&&body){searchIndex=null;lastSummary=s;body.innerHTML='<p role="status">جارٍ تجهيز قائمة الطلاب…</p>';void buildScreenIndex401(db,s,body,U());}else{rebuildSearchIndex(db,s);refreshSearchResults();}const a=d.getElementById('yr292RegisteredCount'),b=d.getElementById('yr292UnregisteredCount'),c=d.getElementById('yr292TransferCount'),detail=d.getElementById('yr292TransferDetail');if(a)a.textContent=s.registered;if(b)b.textContent=s.unregistered;if(c)c.textContent=s.transferred;if(detail)detail.textContent='إلى المدرسة '+s.transferredIn+' · خارجها '+s.transferredOut;}
+function renderSuggestions(value){const box=d.getElementById('yr292Suggestions');if(!box||!searchIndex)return;const text=String(value||'').trim();if(!text){box.hidden=true;box.innerHTML='';return;}const items=searchIndex.suggest(text);box.innerHTML=items.map(item=>'<button type="button" data-yr292-suggest="'+esc(item.student.id)+'"><b>'+esc(item.name)+'</b><small>'+esc(item.studentNo||item.code||'بدون رقم')+' · '+esc(item.className)+' · '+esc(item.label)+'</small></button>').join('')+(items.length?'':'<div>لا توجد مطابقة.</div>');box.hidden=false;}
+function scheduleSearch(value){query=value;selectedStudentId='';const generation=++searchGeneration;if(searchTimer)clearTimeout(searchTimer);const status=d.getElementById('yr292SearchStatus');if(status)status.textContent='جاري البحث…';searchTimer=setTimeout(()=>{if(generation!==searchGeneration)return;renderSuggestions(query);refreshSearchResults();},140);}
+function show(){return registrationRead401(show401);}
+function show401(){
+ selectedClassId='';query='';selectedStudentId='';searchGeneration++;if(searchTimer)clearTimeout(searchTimer);if(!canRegister())return w.toast?.('هذه الشاشة متاحة للمدير أو مدير المدرسة أو المحاسب المخول.');
+ const db=D(),s=summary(db),year=rows(db,'years').find(y=>same(y.id,s.yearId)),deferred401=s.scope.studentMap.size>80;searchIndex=null;lastSummary=s;
+ if(!deferred401)rebuildSearchIndex(db,s);w.closeDrawer?.();w.setContent?.('تسجيل الطلاب لهذا العام','<section class="yr292-page"><header class="yr292-hero"><div><small>السنة الدراسية الحالية</small><h2>تسجيل الطلاب لهذا العام</h2><p>'+esc(year?.name||s.yearName)+' · اختر صفًا أو ابحث مباشرة في جميع الطلاب.</p></div><div class="yr292-actions">'+(manager()?'<button type="button" data-yr392-all>تسجيل الكل لهذا العام</button><button type="button" data-yr489-open>معاينة الترفيع واستكمال التسجيل</button>':'')+'<button type="button" data-yr292-policy>سياسة الإقفال</button><button type="button" data-yr292-refresh>تحديث</button></div></header>'+
+ '<div class="yr292-kpis"><article><small>المسجلون لهذا العام</small><strong id="yr292RegisteredCount">'+s.registered+'</strong></article><article><small>غير المسجلين</small><strong id="yr292UnregisteredCount">'+s.unregistered+'</strong></article><article><small>المنقولون</small><strong id="yr292TransferCount">'+s.transferred+'</strong><em id="yr292TransferDetail">إلى المدرسة '+s.transferredIn+' · خارجها '+s.transferredOut+'</em></article></div>'+
+ '<div class="yr292-filter yr292-class-filter"><label>الصف<select id="yr292ClassFilter" class="select">'+classFilterOptions(db)+'</select></label><label class="yr292-search-wrap">بحث في جميع الطلاب<input id="yr292Search" role="combobox" aria-autocomplete="list" aria-controls="yr292Suggestions" autocomplete="off" placeholder="اكتب الاسم أو الرقم أو الهاتف" value="'+esc(query)+'"><small id="yr292SearchStatus" aria-live="polite"></small><div id="yr292Suggestions" class="yr292-suggestions" role="listbox" hidden></div></label></div><div id="yr292Body">'+(deferred401?'<p role="status">جارٍ تجهيز قائمة الطلاب…</p>':listFor(db,s))+'</div></section>');
+ if(registrationJob458){const hero=d.querySelector('.yr292-hero');if(hero){const banner=d.createElement('p');banner.id='yr392Job458';banner.setAttribute('role','status');banner.setAttribute('aria-live','polite');hero.insertAdjacentElement('afterend',banner);registrationStatus458();}}
+ w.SchoolBack?.enter?.('yearRegistration292');w.SchoolAppearance?.apply?.();bindRegistrationButtons(d.getElementById('yr292Body')||d);
+ if(deferred401){void buildScreenIndex401(db,s,d.getElementById('yr292Body'),U());}
+}
+function targetClassOptions(db,info,selected){
+ const classes=currentClasses(db),allowed=manager()||!info.suggested?classes:classes.filter(c=>same(c.id,info.suggested.id)||same(c.id,selected)&&R().siblingSection403(db,info.suggested,c));
+ return '<option value="" '+(!selected?'selected':'')+'>اختر الصف</option>'+allowed.map(c=>'<option value="'+esc(c.id)+'" '+(same(c.id,selected)?'selected':'')+'>'+esc(c.name)+(same(c.id,info.suggested?.id)?' — المقترح':'')+'</option>').join('');
+}
+function formFees(db,classId){
+ const fees=feeCatalog(db,classId);return {fees,html:fees.map(f=>'<label class="yr292-fee"><input type="checkbox" data-yr292-fee="'+esc(f.id)+'" data-amount="'+Number(f.amount||0)+'" '+(f.optional?'':'checked disabled')+'><span>'+esc(f.name)+'</span><b>'+esc(Number(f.amount||0).toLocaleString('en-US'))+'</b></label>').join('')||'<div class="yr292-empty">لا توجد رسوم معرفة لهذا الصف. يمكن التسجيل المجاني فقط إذا كانت سياسة المدرسة تسمح بذلك.</div>'};
+}
+function openForm(studentId,forcedClassId=''){
+ const db=D(),student=rows(db,'students').find(s=>same(s.id,studentId));if(!student)return w.toast?.('ملف الطالب غير موجود.');
+ let info;try{info=targetInfo(db,student,forcedClassId);}catch(error){return w.toast?.(error.message);}
+ const requested=forcedClassId||info.suggested?.id||(!info.prior?info.target?.id||student.classId:'')||'';let selected=requested,allocationNote='';
+ if(selected){try{const target=R().allocateClass403(db,R().period(db,currentYearId(db)),currentClasses(db).find(c=>same(c.id,selected)),{management:true,actor:U()});selected=target.id;if(!same(selected,requested))allocationNote='الشعبة المطلوبة ممتلئة؛ التسجيل سيكون في '+className(db,selected)+' من الصف نفسه، بالرسوم المعروضة أدناه.';}catch(error){allocationNote=error.message;}}
+ const fees=formFees(db,selected),cap=selected?capacity(db,selected):{remaining:null},terms=availableTerms(db);
+ const resultLabel=info.returnAfterTransfer?'عائد بعد نقل':info.result==='passed'?'ناجح':info.result==='failed'?'راسب':'مستجد/منقول';
+ const html='<form id="yr292RegistrationForm" data-student="'+esc(student.id)+'" data-requested403="'+esc(requested)+'" data-suggested="'+esc(info.suggested?.id||'')+'"><div class="yr292-form-head"><b>'+esc(personName(student))+'</b><span>'+esc(resultLabel)+'</span></div>'+
+ '<div class="form-grid"><label>السنة الحالية<input class="input" readonly value="'+esc(yearName(db,currentYearId(db)))+'"></label><label>الصف السابق<input class="input" readonly value="'+esc(className(db,info.prior?.classId||student.classId))+'"></label>'+
+ '<label>تاريخ التسجيل والفاتورة<input id="yr292Date" type="date" class="input" required min="'+esc(rows(db,'years').find(y=>same(y.id,currentYearId(db)))?.start||'')+'" max="'+esc(rows(db,'years').find(y=>same(y.id,currentYearId(db)))?.end||'')+'" value="'+esc(R().managementRegistrationDate331(db,currentYearId(db)))+'"></label><label>الصف المطلوب<select id="yr292TargetClass" class="select">'+targetClassOptions(db,info,selected)+'</select></label><label>الفصل الدراسي<select id="yr292EntryTerm" class="select">'+terms.map(t=>'<option value="'+t+'">'+(t==='first'?'الفصل الأول':'الفصل الثاني')+'</option>').join('')+'</select></label>'+
+ '<label>نوع التسجيل<select id="yr292Type" class="select"><option value="returning" '+(registrationType(student,info)==='returning'?'selected':'')+'>'+(info.returnAfterTransfer?'عائد بعد نقل — نفس الملف والرقم':'مستمر من السنة السابقة')+'</option><option value="new" '+(registrationType(student,info)==='new'?'selected':'')+'>مستجد</option><option value="transfer" '+(registrationType(student,info)==='transfer'?'selected':'')+'>منقول إلى المدرسة</option></select></label><label>سبب تغيير الصف/تجاوز السعة<input id="yr292Reason" class="input" placeholder="يطلب عند تغيير الصف أو تجاوز السعة"></label></div>'+
+ (allocationNote?'<p role="status">'+esc(allocationNote)+'</p>':'')+'<h4>الرسوم والخدمات</h4><div class="yr292-fees">'+fees.html+'</div><label class="yr292-check"><input id="yr292CapacityOverride" type="checkbox" '+(manager()?'':'disabled')+'> تجاوز السعة بإذن المدير عند الضرورة</label>'+
+ '<div class="yr292-total">إجمالي الفاتورة: <b id="yr292Total">0</b></div><div class="toolbar"><button id="yr292Submit" class="yr292-primary" type="submit">تسجيل وإنشاء الفاتورة</button><button type="button" onclick="closeModal()">إلغاء</button></div><div id="yr292Progress" class="alert info" hidden></div><div id="yr292Error" class="alert danger" hidden></div></form>';
+ try{if(typeof w.showModal!=='function')throw Error('خدمة النوافذ غير جاهزة.');w.showModal('تسجيل الطالب لهذا العام',html,()=>{const form=d.getElementById('yr292RegistrationForm');if(!form)return showActionError('لم يتم إنشاء نموذج التسجيل داخل الواجهة.');updateTotal();if(cap.remaining===0)w.toast?.('تنبيه: الفصل المحدد بلغ السعة القصوى.');});return true;}catch(error){showActionError('تعذر فتح نموذج التسجيل: '+(error?.message||error));return false;}
+}
+function updateTotal(){
+ const total=[...d.querySelectorAll('[data-yr292-fee]:checked')].reduce((n,x)=>n+Number(x.dataset.amount||0),0),box=d.getElementById('yr292Total');
+ if(box)box.textContent=total.toLocaleString('en-US');
+}
+function decorateStudents(){
+ if(!canRegister())return;const roster=d.getElementById('swRoster');if(!roster||d.getElementById('yr292StudentsShortcut'))return;
+ const host=roster.closest('.sw-card')||roster.parentElement;if(!host)return;
+ const bar=d.createElement('div');bar.id='yr292StudentsShortcut';bar.className='yr292-shortcut';bar.innerHTML='<div><b>التسجيل السنوي</b><small>متابعة المسجلين وغير المسجلين بعد فتح السنة الجديدة</small></div><button type="button" data-yr292-open>تسجيل لهذا العام</button>';
+ host.insertAdjacentElement('beforebegin',bar);
+}
+function patchExperience(){
+ const x=w.SchoolExperience;if(!x||x.__yr292)return false;const oldHandles=x.handles,oldShow=x.show;
+ x.handles=function(route){return route==='yearRegistration292'||oldHandles?.call(this,route);};
+ x.show=function(route){if(route==='yearRegistration292')return show();return oldShow?.apply(this,arguments);};
+ x.__yr292=true;return true;
+}
+d.addEventListener('click',e=>{
+ const target=e.target&&typeof e.target.closest==='function'?e.target:e.target?.parentElement;if(!target)return;
+ const policy=target.closest('[data-yr292-policy]');if(policy){e.preventDefault();const s=summary(D());return typeof w.showModal==='function'?w.showModal('سياسة الإقفال والترحيل',policyHtml(s)):showActionError('تعذر فتح سياسة الإقفال.');}
+ if(target.closest('[data-yr392-all]')){e.preventDefault();try{return openRegisterAll392();}catch(error){showActionError(error.message);}return;}
+ if(target.closest('[data-yr292-refresh]')){e.preventDefault();return refreshListOnly();}
+ if(target.closest('[data-yr292-open]')){e.preventDefault();return (w.SchoolV1393Revision?.go||w.go)?.('yearRegistration292');}
+ const suggestion=target.closest('[data-yr292-suggest]');if(suggestion){e.preventDefault();const item=searchIndex?.find('',{studentId:suggestion.dataset.yr292Suggest,limit:1})?.[0];if(!item)return;selectedStudentId=String(item.student.id);query=item.name;const input=d.getElementById('yr292Search'),box=d.getElementById('yr292Suggestions');if(input)input.value=item.name;if(box)box.hidden=true;return refreshSearchResults();}
+ const reg=target.closest('[data-yr292-register]');if(reg){e.preventDefault();if(reg.dataset.yr292Bound==='1')return;return openForm(reg.dataset.yr292Register);}
+ const profile=target.closest('[data-yr292-profile]');if(profile){e.preventDefault();return w.openStudentProfile?.(profile.dataset.yr292Profile);}
+},true);
+d.addEventListener('input',e=>{if(e.target.id==='yr292Search'){if(!e.isComposing)scheduleSearch(e.target.value);}if(e.target.matches('[data-yr292-fee]'))updateTotal();},true);
+d.addEventListener('compositionend',e=>{if(e.target.id==='yr292Search')scheduleSearch(e.target.value);},true);
+d.addEventListener('change',e=>{if(e.target.id==='yr292ClassFilter'){selectedClassId=e.target.value;query='';selectedStudentId='';searchGeneration++;if(searchTimer)clearTimeout(searchTimer);const search=d.getElementById('yr292Search'),box=d.getElementById('yr292Suggestions');if(search)search.value='';if(box)box.hidden=true;return refreshSearchResults();}if(e.target.id==='yr292TargetClass'){const form=e.target.closest('form');return openForm(form?.dataset.student,e.target.value);}},true);
+d.addEventListener('submit',async e=>{
+ if(e.target.id!=='yr292RegistrationForm')return;e.preventDefault();const f=e.target,error=d.getElementById('yr292Error'),progress=d.getElementById('yr292Progress'),button=d.getElementById('yr292Submit');if(f.dataset.busy==='1')return;f.dataset.busy='1';if(button){button.disabled=true;button.textContent='جاري التسجيل…';}if(error){error.hidden=true;error.textContent='';}if(progress){progress.hidden=false;progress.textContent='جاري إنشاء التسجيل والفاتورة وحفظهما محلياً…';}
+ await new Promise(resolve=>setTimeout(resolve,25));
+ try{const result=registerStudent(f.dataset.student,{classId:d.getElementById('yr292TargetClass').value,requestedClassId403:f.dataset.requested403,expectedClassId403:d.getElementById('yr292TargetClass').value,entryTerm:d.getElementById('yr292EntryTerm').value,registrationDate:d.getElementById('yr292Date').value,registrationType:d.getElementById('yr292Type').value,overrideReason:d.getElementById('yr292Reason').value,capacityOverride:d.getElementById('yr292CapacityOverride').checked,selectedFeeIds:[...f.querySelectorAll('[data-yr292-fee]:checked:not(:disabled)')].map(x=>x.dataset.yr292Fee)});if(progress)progress.textContent='تم الحفظ على الجهاز. ستتم المزامنة بهدوء عند توفر الإنترنت.';await new Promise(resolve=>setTimeout(resolve,40));w.closeModal?.();refreshListOnly();w.toast?.('تم تسجيل الطالب وإنشاء الفاتورة رقم '+(result.invoice?.number||result.invoice?.id||''));}
+ catch(ex){if(error){error.hidden=false;error.textContent=ex.message;}else w.toast?.(ex.message);if(progress)progress.hidden=true;}
+ finally{f.dataset.busy='0';if(button){button.disabled=false;button.textContent='تسجيل وإنشاء الفاتورة';}}
+},true);
+function installStyle(){
+ if(d.getElementById('yr292Style'))return;const s=d.createElement('style');s.id='yr292Style';s.textContent='#yr489PromotionForm{display:grid;gap:12px;min-width:0}#yr489PromotionForm>p{margin:0}#yr489PromotionForm .yr292-actions{flex-wrap:wrap}#yr489PromotionForm select{max-width:260px;min-width:160px}.yr489-table{max-width:100%;max-height:52vh;overflow:auto}.yr489-table table{min-width:640px;width:100%;border-collapse:collapse}.yr489-table th,.yr489-table td{padding:8px;border:1px solid #dce6ef;text-align:right}.yr489-table small{display:block}.yr292-page{display:grid;gap:14px}.yr292-hero,.yr292-shortcut{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:16px;border:1px solid #d9e4ee;border-radius:18px;background:#fff}.yr292-hero h2{margin:2px 0}.yr292-hero p,.yr292-shortcut small{display:block;margin:4px 0 0;color:#64748b}.yr292-kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.yr292-kpis article{padding:14px;border:1px solid #dbe6ef;border-radius:16px;background:#fff;text-align:right}.yr292-kpis strong{display:block;font-size:28px;margin-top:4px}.yr292-kpis em{display:block;font-size:12px;color:#64748b;font-style:normal}.yr292-tabs{display:flex;gap:8px;flex-wrap:wrap}.yr292-tabs button,.yr292-shortcut button,.yr292-primary{border:0;border-radius:12px;padding:10px 14px}.yr292-tabs .active,.yr292-primary,.yr292-shortcut button{background:#087d8b;color:#fff}.yr292-filter{display:grid;grid-template-columns:minmax(180px,320px) 1fr;gap:10px}.yr292-filter label{display:grid;gap:5px}.yr292-filter input,.yr292-filter select{width:100%;padding:12px;border:1px solid #ccd9e5;border-radius:12px}.yr292-search-wrap{position:relative}.yr292-search-wrap>small{min-height:18px;color:#64748b}.yr292-suggestions{position:absolute;z-index:20;top:74px;inset-inline:0;max-height:340px;overflow:auto;padding:6px;background:#fff;border:1px solid #cbd9e5;border-radius:12px;box-shadow:0 14px 30px #18384f22}.yr292-suggestions button{display:grid;width:100%;gap:3px;padding:10px;text-align:right;border:0;border-bottom:1px solid #edf2f6;background:#fff}.yr292-suggestions button:hover,.yr292-suggestions button:focus{background:#eef8f8}.yr292-suggestions small{color:#64748b}.yr292-pick-first{display:grid;gap:5px;background:#fff;border:1px dashed #b9cbd8;border-radius:14px}.yr292-list{display:grid;gap:8px}.yr292-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 15px;background:#fff;border:1px solid #e0e8ef;border-radius:14px}.yr292-row small{display:block;color:#64748b;margin-top:4px}.yr292-actions{display:flex;gap:8px}.yr292-policy{background:#fff;border:1px solid #dce6ef;border-radius:16px;padding:18px}.yr292-policy li{margin:9px 0;line-height:1.8}.yr292-note{padding:12px;border-radius:12px;background:#eef8f8}.yr292-form-head{display:flex;justify-content:space-between;gap:12px;padding:10px 0}.yr292-fees{display:grid;gap:7px}.yr292-fee{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;padding:10px;border:1px solid #e2e8f0;border-radius:10px}.yr292-total{font-size:18px;padding:12px;background:#f5fafb;border-radius:12px;margin:12px 0}.yr292-empty{padding:18px;text-align:center;color:#64748b}#yr392AllForm{display:grid;gap:12px;min-width:0}#yr392AllForm>label:not(.yr292-check){display:grid;gap:6px}#yr392AllForm .yr292-check{display:flex;align-items:center;gap:8px}#yr392AllForm input[type=checkbox]{flex:0 0 auto}#yr392AllForm select,#yr392AllForm input[type=date]{width:100%;min-width:0;box-sizing:border-box}#yr392AllForm p{margin:0}@media(max-width:700px){.yr292-kpis,.yr292-filter{grid-template-columns:1fr}.yr292-row,.yr292-hero,.yr292-shortcut{align-items:stretch;flex-direction:column}.yr292-actions button{width:100%}.yr292-suggestions{top:92px}}';d.head.appendChild(s);
+}
+function install(){
+ installStyle();patchExperience();R()?.init?.(D());
+ if(D().settings){D().settings.yearRolloverPolicy292={autoEnrollOnClose:false,registrationSource:'electronic-or-management',oneEnrollmentPerStudentYear:true,invoiceOnRegistration:true,carryFinancialBalances:true,preserveStudentHistory:true};}
+ decorateStudents();
+ const observer=new MutationObserver(()=>{decorateStudents();patchExperience();});observer.observe(d.body,{childList:true,subtree:true});
+ setInterval(()=>{patchExperience();decorateStudents();},1500);
+}
+w.SchoolYearRegistration292={show,previewPromotion489,openPromotion489,openForm,summary,summaryAsync403,studentScope,previousYearId,lastEnrollment,targetInfo,feeCatalog,registerStudent,registerAll392,registrationJob:()=>registrationJob458,canRegister,policy:()=>D().settings?.yearRolloverPolicy292};
+if(d.readyState==='loading')d.addEventListener('DOMContentLoaded',install,{once:true});else install();
+})(typeof window==='undefined'?globalThis:window,typeof document==='undefined'?null:document);
+
+}).call(realm,realm,realm,realm,undefined,undefined,undefined,undefined);
+// SOURCE: ServerV2/SchoolManagement.SyncApi/BusinessRules/native-api337-registration.js SHA256: 5703b1f2a31067e03df6ec15a435064f2f3690a906bbd5cffc8598d56ab63684
+(function(window,globalThis,self,module,exports,require,document){
+(function(root){'use strict';
+const rows=(d,k)=>Array.isArray(d?.[k])?d[k]:[],same=(a,b)=>String(a??'')===String(b??''),copy=x=>JSON.parse(JSON.stringify(x)),D=root.SchoolDelta250,R=root.SchoolOnlineRegistration;
+const family399=u=>['parent','student'].includes(root.SchoolPortalCore.profileRole(u));
+// A gender policy may send an owned child's promotion to a different building.
+// Only a successful quote may add such a period/target to the family projection.
+function admissionTargets404(d,u,students){
+ const periods=new Set(),classIds=new Set(),gradeIds=new Set();
+ const available=R.availablePeriods(d);if(!students.length||!available.length)return {periods,classIds,gradeIds};
+ // nextClass initializes legacy structural definitions. Isolate those definitions
+ // once, while retaining the large read-only grade/history collections by reference.
+ const work={...d,settings:{...d.settings},v12:{...d.v12},...Object.fromEntries(
+  ['classes','gradeLevels292','academicStages292','terms','classSubjects'].map(k=>[k,copy(rows(d,k))]))};
+ const classes=new Map(rows(d,'classes').map(c=>[String(c.id),c])),grades=new Map(rows(d,'gradeLevels292').map(g=>[String(g.id),g]));
+ const add=id=>{if(id!=null&&classes.has(String(id)))classIds.add(String(id));};
+ for(const p of available)for(const student of students){
+  const pending=rows(d.v12,'registrationRequests').find(r=>r.status==='pending'&&same(r.userId,u.id)&&same(r.studentId,student.id)&&same(r.yearId,p.yearId));
+  let quote,view=work;
+  if(pending){
+   const remaining=rows(work.v12,'registrationRequests').filter(r=>!same(r.id,pending.id));
+   view={...work,v12:{...work.v12,registrationRequests:remaining}};
+   const year=String(p.yearId),id=String(pending.classId),counts=work.v12.registrationSeatCounts?.[year],count=counts?.[id];
+   if(Number.isSafeInteger(count)&&count>=0){
+    // Preserve the school's aggregate seats. Falling back to the family's
+    // partial enrollments here would make other pupils' reservations disappear.
+    // The internal SQL witness covers all accounts, including imported duplicate
+    // requests for the same pupil. Absence in this family's view is not proof.
+    const credit=work.v12.registrationSeatCredits404?.[String(pending.id)]===1?1:0;
+    view.v12.registrationSeatCounts={...work.v12.registrationSeatCounts,[year]:{...counts,[id]:Math.max(0,count-credit)}};
+   }
+  }
+  try{quote=R.quote(view,u,student.id,p.yearId);}
+  catch(error){continue;}// Ineligible children must not expand the visible scope.
+  const target=classes.get(String(quote.classId));
+  if(!same(quote.periodId,p.id)||!target||!R.registrationClassAllowed404(p,target)||
+   target.yearId&&!same(target.yearId,p.yearId)||target.academicYearId&&!same(target.academicYearId,p.yearId))continue;
+  periods.add(p);add(target.id);add(quote.requestedClassId403);
+  const previous=classes.get(String(quote.previousClassId)),reference=quote.result==='passed'?
+   p.promotionClassMap?.[String(previous?.id)]||previous?.nextClassId:previous?.id;
+  if(reference){
+   add(reference);const source=work.classes.find(c=>same(c.id,reference));
+   const current=source&&R.targetYearClass(work,source,p.yearId);if(current)add(current.id);
+  }
+  // A linked next grade can cross stages; keep its definition without exposing
+  // additional classes in that grade or branch.
+  const nextGrade=grades.get(String(previous?.gradeLevelId))?.nextGradeLevelId;
+  if(nextGrade!=null&&grades.has(String(nextGrade)))gradeIds.add(String(nextGrade));
+ }
+ return {periods,classIds,gradeIds};
+}
+function project399(d,u,out){
+ if(!family399(u))return;
+ const ids=new Set(out.students.map(s=>String(s.id))),enrollments=rows(d,'enrollments').filter(e=>ids.has(String(e.studentId))),ownClasses=new Set([...out.students.map(s=>String(s.classId)),...enrollments.map(e=>String(e.classId))]);
+ const branches=new Set([...out.students.map(s=>s.branchId),...rows(d,'classes').filter(c=>ownClasses.has(String(c.id))).map(c=>c.branchId)].filter(Boolean).map(String));
+ const legacyPeriods=rows(d.v12,'registrationPeriods').filter(p=>!p.allowedBranchIds?.length||p.allowedBranchIds.some(id=>branches.has(String(id)))||Object.entries(p.promotionClassMap||{}).some(([id,target])=>ownClasses.has(id)&&rows(d,'classes').some(c=>same(c.id,target)&&p.allowedBranchIds.some(b=>same(b,c.branchId)))));
+ const admissions=admissionTargets404(d,u,out.students),periods=rows(d.v12,'registrationPeriods').filter(p=>legacyPeriods.includes(p)||admissions.periods.has(p));
+ const explicit=new Set(legacyPeriods.flatMap(p=>[...Object.entries(p.promotionClassMap||{}).filter(([id])=>ownClasses.has(id)).map(([,id])=>String(id)),...rows(d,'classes').filter(c=>ownClasses.has(String(c.id))).map(c=>String(c.nextClassId||''))]));
+ out.classes=copy(rows(d,'classes').filter(c=>ownClasses.has(String(c.id))||admissions.classIds.has(String(c.id))||legacyPeriods.some(p=>(!c.yearId&&!c.academicYearId||same(c.yearId??c.academicYearId,p.yearId))&&(!c.branchId||branches.has(String(c.branchId))||explicit.has(String(c.id))||explicit.has(String(c.copiedFromClassId))))));
+ out.enrollments=copy(enrollments);
+ const fields=['id','yearId','previousYearId','start','end','open','active','deletedAt','minimumPayment','allowedClassIds','allowedBranchIds','promotionClassMap','classPolicies','termPolicies','fees','updatedAt'];
+ out.v12.registrationPeriods=periods.map(p=>Object.fromEntries(fields.filter(k=>Object.hasOwn(p,k)).map(k=>[k,copy(p[k])])));
+ out.v12.registrationRequests=copy(rows(d.v12,'registrationRequests').filter(r=>ids.has(String(r.studentId))&&same(r.userId,u.id)));
+ out.v12.registrationAnnualResults=[];const seen=new Set();
+ for(const e of enrollments.filter(e=>periods.some(p=>same(p.previousYearId,e.yearId)))){const key=JSON.stringify([e.studentId,e.yearId,e.classId]);if(seen.has(key))continue;seen.add(key);const result={studentId:e.studentId,yearId:e.yearId,classId:e.classId};try{result.result=R.annualResult(d,e);result.approved=true;}catch(error){result.approved=false;result.error=String(error.message);}out.v12.registrationAnnualResults.push(result);}
+ out.settings.portalScoped=true;if(d.settings?.schoolType!=null)out.settings.schoolType=d.settings.schoolType;
+ out.gradeLevels292=copy(rows(d,'gradeLevels292').filter(g=>admissions.gradeIds.has(String(g.id))||out.classes.some(c=>same(c.gradeLevelId,g.id))));
+ const stageIds=new Set(out.classes.concat(out.gradeLevels292).map(row=>String(row.studyTypeId||'')).filter(Boolean));
+ const stageFields=['id','name','minGrade','maxGrade','order','active','status'],stages=rows(d,'academicStages292').length?rows(d,'academicStages292'):rows(d.settings,'studyTypes250');
+ out.academicStages292=stages.filter(stage=>stageIds.has(String(stage.id))).map(stage=>Object.fromEntries(stageFields.filter(key=>Object.hasOwn(stage,key)).map(key=>[key,copy(stage[key])])));
+ root.SchoolNativeGender404?.project(d,out);
+ out.v12.registrationFeeCatalog={};out.v12.registrationSeatCounts={};out.v12.registrationCapacities403={};
+ for(const p of periods){const fees={},seats={},capacities={};for(const c of out.classes){capacities[String(c.id)]=R.registrationCapacity403(d,p,c);fees[String(c.id)]=R.registrationFees(d,p,c.id);seats[String(c.id)]=R.occupiedSeats(d,p,c.id);}out.v12.registrationFeeCatalog[String(p.yearId)]=fees;out.v12.registrationSeatCounts[String(p.yearId)]=seats;out.v12.registrationCapacities403[String(p.yearId)]=capacities;}
+ const bankFields=['id','name','type','active','currency','bankName','accountNo','accountNumber','iban','branchId','showToParents','showInParentPortal'];
+ out.financialAccounts=rows(d,'financialAccounts').filter(a=>a.type==='bank'&&a.active!==false&&!a.deletedAt&&!a.cancelled&&a.showToParents!==false&&a.showInParentPortal!==false&&(!a.branchId||out.classes.some(c=>same(c.branchId,a.branchId)))).map(a=>Object.fromEntries(bankFields.filter(k=>Object.hasOwn(a,k)).map(k=>[k,copy(a[k])])));
+}
+function apply399(d,u,op,proof){
+ if(!['registration_request','registration_edit','registration_cancel'].includes(op.type))return false;
+ if(!family399(u))throw Error('التسجيل الإلكتروني مخصص للطالب وولي الأمر.');
+ R.init(d);const p=op.payload||{},old=d.v12.registrationRequests.find(r=>same(r.id,p.requestId)),prior=old?copy(old):null,noticeIds=new Set(d.v12.notifications.map(n=>String(n.id)));
+ if(op.type==='registration_request'&&old)throw Error('معرف الطلب مستخدم؛ استعد إقرار العملية الأصلية.');
+ if(op.type!=='registration_request'&&(!old||!same(old.userId,u.id)||!root.SchoolPortalCore.personalStudents(d,u).some(s=>same(s.id,old.studentId))))throw Error('طلب التسجيل خارج نطاق الحساب.');
+ if(old&&(old.status!=='pending'||Number(p.expectedRevision)!==Number(old.operationRevision||0)))throw Error('تغير طلب التسجيل؛ حدّث البيانات قبل تعديله.');
+ let row;
+ if(op.type==='registration_cancel'){row=old;Object.assign(row,{status:'cancelled',cancelledAt:op.createdAt,cancelledBy:u.id});}
+ else{
+  const input=Object.fromEntries(['requestId','studentId','yearId','selectedFeeIds','paidAmount','bankAccountId','proofId','transferDate','transferReference','entryTerm','expectedClassId403'].filter(k=>Object.hasOwn(p,k)).map(k=>[k,p[k]]));
+  input.onDate=root.__nativeToday362||root.SchoolPortalCore.today(d);
+  if(old&&(!same(old.studentId,input.studentId)||!same(old.yearId,input.yearId)))throw Error('لا يمكن تغيير الطالب أو سنة طلب سابق.');
+  if(Number(input.paidAmount)>0&&(!proof||proof!==input.proofId))throw Error('إثبات التحويل لم يُتحقق منه.');
+  if(Number(input.paidAmount||0)===0)Object.assign(input,{proofId:'',bankAccountId:'',transferDate:'',transferReference:''});
+  if(old)d.v12.registrationRequests=d.v12.registrationRequests.filter(r=>r!==old);
+  row=R.submitRegistration(d,u,input);
+  if(old){const generated=row;row=Object.assign(old,generated,{createdAt:prior.createdAt,createdBy:prior.createdBy});d.v12.registrationRequests[d.v12.registrationRequests.indexOf(generated)]=row;}else row.createdAt=op.createdAt;
+ }
+ Object.assign(row,{clientOperationId:op.id,operationRevision:Number(prior?.operationRevision||0)+1,updatedAt:op.createdAt});
+ d.v12.operationLedger.push({id:'AUD-'+op.id,operationId:op.id,recordId:row.id,table:'v12.registrationRequests',kind:'online_registration_request',action:op.type,userId:u.id,at:op.createdAt,before:prior,after:copy(row)});
+ for(const n of d.v12.notifications.filter(n=>!noticeIds.has(String(n.id))&&same(n.sourceId,row.id)))Object.assign(n,{yearId:row.yearId,sourceType:'registrationRequests',targetRoute:'onlineRegistrationReview275'});
+ return true;
+}
+// Invoice replay creates installment plans. They belong to the detached replay,
+// never the authoritative preimage used by the following financial validator.
+function working399(before){return {...before,settings:{...before.settings},...Object.fromEntries(['students','enrollments','invoices','financialVouchers','financialAccounts','payments','expenses','salaryTransactions','transportAssignments'].map(k=>[k,copy(rows(before,k))])),v12:{...before.v12,...Object.fromEntries(['registrationRequests','onlinePaymentRequests','journalEntries','journalLines','installmentPlans','notifications','operationLedger','accounts','ledger250'].map(k=>[k,copy(rows(before.v12,k))]))}};}
+// An older offline client may seal approval and a later direct receipt in one
+// immutable operation. Rebuild those receipts on the private approval image;
+// the mandatory financial pass still verifies every voucher, mirror and journal.
+// This does not accept allocated settlements, reversals or edited old vouchers.
+function directReceipts510(x,image,out,stamp){
+ const prior=new Set(rows(x.before,'financialVouchers').map(v=>String(v.id))),invoice=out.invoice;
+ const receipts=rows(x.after,'financialVouchers').filter(v=>!prior.has(String(v.id))&&!same(v.id,out.voucher?.id)&&same(v.invoiceId,invoice.id)).sort((a,b)=>String(a.createdAt).localeCompare(String(b.createdAt))||String(a.id).localeCompare(String(b.id)));
+ for(const row of receipts){
+  const at=Date.parse(row.createdAt);
+  if(row.type!=='receipt'||row.status!=='posted'||row.active===false||row.cancelled||row.deletedAt||row.allocations!=null||!same(row.createdBy,x.actor.id)||!same(row.studentId,invoice.studentId)||!same(row.yearId,invoice.yearId)||!Number.isFinite(at)||new Date(at).toISOString()!==row.createdAt||at<stamp)throw Error('التحصيل اللاحق للتسجيل يحتاج سند قبض مباشرًا متحققًا.');
+  const PreviousDate=root.Date;class ReceiptDate510 extends PreviousDate{constructor(...args){super(...(args.length?args:[at]));}static now(){return at;}}
+  try{root.Date=ReceiptDate510;root.SchoolFinanceCore.post(image,x.actor,{...copy(row),amount:row.receivedAmount??row.amount,currency:row.receivedCurrency||row.currency});}
+  finally{root.Date=PreviousDate;}
+ }
+ return receipts.length>0;
+}
+function changed399(x,old,next){
+ const image=working399(x.before),id=next.id;
+ if(family399(x.actor)){
+  if(!same(next.clientOperationId,x.operationId))throw Error('التسجيل يحتاج عملية البوابة الأصلية.');
+  const type=!old?'registration_request':next.status==='cancelled'?'registration_cancel':'registration_edit';
+  const at=next.updatedAt,payload={...next,expectedClassId403:next.classId,requestId:id,expectedRevision:old?.operationRevision||0,selectedFeeIds:rows(next,'fees').filter(f=>f.optional).map(f=>f.id)};
+  apply399(image,x.actor,{id:x.operationId,type,createdAt:at,payload},next.proofId);
+  if(!D.equal(image.v12.registrationRequests.find(r=>same(r.id,id)),next))throw Error('طلب التسجيل لا يطابق الأهلية والرسوم والأثر المتحقق.');
+  return [];
+ }
+ if(!old||old.source==='management'||old.status!=='pending')throw Error('طلب التسجيل التاريخي لا يعدل أو يحذف بهذا المسار.');
+ const clock=next.status==='approved'?next.approvedAt:next.rejectedAt,stamp=Date.parse(clock);
+ if(!Number.isFinite(stamp))throw Error('توقيت قرار التسجيل غير صالح.');
+ let replayStamp=stamp;
+ if(!old.deviceOperationId&&next.deviceOperationId){const tail=String(next.operationId||next.id).slice(-12),template=root.SchoolV60Core.uid('DEVICE',x.actor.id,0,tail),prefix=template.slice(0,template.indexOf('-0-'+tail)+1),key=String(next.deviceOperationId),generated=Number.parseInt(key.slice(prefix.length,-('-'+tail).length),36);if(!Number.isFinite(generated)||Math.abs(generated-stamp)>60000||root.SchoolV60Core.uid('DEVICE',x.actor.id,generated,tail)!==key)throw Error('هوية قرار التسجيل لا تطابق المنفذ والتوقيت.');replayStamp=generated;}
+ const RealDate=root.Date;class ReplayDate extends RealDate{constructor(...args){super(...(args.length?args:[replayStamp]));}static now(){return replayStamp;}}
+ let expected,verified=[];
+ const compare=(wanted,actual,ignore=[])=>{if(!actual)throw Error('أثر التسجيل ناقص.');
+ // Only generated policy clocks inside the existing decision window may differ.
+ // All other request, policy, fee and item fields retain exact comparison.
+ if(wanted.request&&actual.request&&wanted.feePolicy250&&actual.feePolicy250){
+  wanted=copy(wanted);actual=copy(actual);
+  const a=actual.feePolicy250.appliedAt,b=actual.request.feePolicy250?.appliedAt;
+  if(a!==b||!Number.isFinite(Date.parse(a))||Math.abs(Date.parse(a)-stamp)>60000)throw Error('توقيت سياسة فاتورة التسجيل غير مطابق.');
+  actual.feePolicy250.appliedAt=wanted.feePolicy250.appliedAt;
+  actual.request.feePolicy250.appliedAt=wanted.request.feePolicy250.appliedAt;
+ }
+for(const k of new Set([...Object.keys(wanted),...Object.keys(actual)]))if(!ignore.includes(k)&&!D.equal(wanted[k]??null,actual[k]??null))throw Error('أثر التسجيل غير مطابق: '+k);for(const k of ['createdAt','updatedAt','feeSettingsSnapshotAt','stockCheckedAt'].filter(k=>ignore.includes(k)))if(actual[k]!=null&&(!Number.isFinite(Date.parse(actual[k]))||Math.abs(Date.parse(actual[k])-stamp)>60000))throw Error('توقيت أثر التسجيل غير مطابق.');};
+ try{root.Date=ReplayDate;
+  if(next.status==='approved'){
+   root.SchoolNativeFinancial346.registrationPolicies511(x,image,rows(x.after,'invoices').find(v=>same(v.id,next.invoiceId)),stamp);
+   const voucher=rows(x.after,'financialVouchers').find(v=>same(v.id,next.voucherId)),out=R.approveRegistration(image,x.actor,id,{transferVerified:true,exchangeRate:voucher?.exchangeRate,invoiceExchangeRate:voucher?.invoiceExchangeRate,accountExchangeRate:voucher?.accountExchangeRate});expected=out.request;
+   compare(out.enrollment,rows(x.after,'enrollments').find(r=>same(r.id,out.enrollment.id)),['createdAt']);
+   const followingReceipts510=directReceipts510(x,image,out,stamp);
+   compare(out.invoice,rows(x.after,'invoices').find(r=>same(r.id,out.invoice.id)),['number','createdAt',...(!followingReceipts510?['updatedAt']:[]),'feeSettingsSnapshotAt','stockCheckedAt']);
+   if(out.voucher){if(!voucher)throw Error('سند قبض التسجيل مفقود.');for(const k of ['id','studentId','invoiceId','accountId','amount','currency','date','type','allocations'])if(!D.equal(out.voucher[k]??null,voucher[k]??null))throw Error('سند التسجيل لا يطابق التحويل: '+k);}
+   verified.push(String(out.invoice.id));
+  }else if(next.status==='rejected')expected=R.reject(image,x.actor,'registration',id,next.rejectionReason);
+  else throw Error('تعديل الطلب يحتاج قرار اعتماد أو رفض.');
+ }finally{root.Date=RealDate;}
+ // The immutable wire delta omits updatedAt on an existing row. Preserve the
+ // exact previous clock only; any newly supplied clock must match this decision.
+ const expectedForCompare={...expected},nextForCompare={...next};delete expectedForCompare.updatedAt;delete nextForCompare.updatedAt;
+ if(!D.equal(next.updatedAt,old.updatedAt)&&next.updatedAt!=null&&(!Number.isFinite(Date.parse(next.updatedAt))||Math.abs(Date.parse(next.updatedAt)-stamp)>60000))throw Error('توقيت قرار التسجيل غير مطابق.');
+ compare(expectedForCompare,nextForCompare,['approvedAt','rejectedAt']);return verified;
+}
+function validate(x){const {before,after,actor,changes}=x;
+ if(!changes.some(c=>c.path?.[0]==='v12'&&['registrationRequests','studentStatusHistory'].includes(c.path[1])))return;
+ const old=new Map(rows(before.v12,'registrationRequests').map(r=>[String(r.id),r])),next=rows(after.v12,'registrationRequests');
+ if(new Set(next.map(r=>String(r.id))).size!==next.length)throw Error('معرف طلب التسجيل مكرر.');
+ const verified399=[];
+ for(const [id,row]of old){const value=next.find(r=>same(r.id,id));if(!value)throw Error('حذف طلب التسجيل التاريخي غير مسموح.');if(!D.equal(row,value))verified399.push(...changed399(x,row,value));}
+ if(family399(actor)){for(const record of next.filter(r=>!old.has(String(r.id))))changed399(x,null,record);if(!D.equal(before.v12?.studentStatusHistory,after.v12?.studentStatusHistory))throw Error('حالة الطالب تحتاج قرار الإدارة.');return [];}
+ const work={...before,settings:{...before.settings},students:copy(rows(before,'students')),enrollments:copy(rows(before,'enrollments')),invoices:copy(rows(before,'invoices')),v12:{...before.v12,registrationRequests:copy(rows(before.v12,'registrationRequests')),journalEntries:copy(rows(before.v12,'journalEntries')),journalLines:copy(rows(before.v12,'journalLines')),installmentPlans:copy(rows(before.v12,'installmentPlans')),operationLedger:[],notifications:[]}};
+ const compare=(expected,actual,ignore=[])=>{const strip=r=>Object.fromEntries(Object.entries(r||{}).filter(([key])=>!ignore.includes(key)));if(!D.equal(strip(expected),strip(actual)))throw Error('التسجيل لا يطابق النتيجة والرسوم والسعة والطالب والمستندات المرتبطة.');};
+ const histories=[],verified=[];
+ for(const record of next.filter(r=>!old.has(String(r.id))).sort((a,b)=>String(a.createdAt).localeCompare(String(b.createdAt)))){
+  if(record.source!=='management'||record.status!=='approved'||!same(record.createdBy,actor.id)||!same(record.approvedBy,actor.id)||!same(record.userId,actor.id)||!Number.isFinite(Date.parse(record.createdAt))||!Number.isFinite(Date.parse(record.approvedAt)))throw Error('هذا المسار يقبل التسجيل الإداري المعتمد فقط.');
+  const student=work.students.find(s=>same(s.id,record.studentId)&&!s.deletedAt);if(!student)throw Error('ملف الطالب غير موجود.');
+  if(!R.manager(actor)&&!R.accountant(actor,'approveRegistration'))throw Error('التسجيل يحتاج صلاحية الاعتماد.');
+  if(!same(record.yearId,work.settings.academicYearId))throw Error('اختر سنة التسجيل الحالية.');
+  const built=root.SchoolManagementRegistration392.buildRequest(work,student,{classId:record.requestedClassId403||record.classId,entryTerm:record.entryTerm,registrationType:record.registrationType,selectedFeeIds:rows(record,'fees').map(f=>f.id),overrideReason:record.overrideReason,capacityOverride:record.capacityOverride},actor),pending=built.request;
+  Object.assign(pending,{id:record.id,createdAt:record.createdAt,registrationDate:R.managementRegistrationDate331(work,record.yearId,record.registrationDate)});
+  const oldStatus=student.status||'',oldActive=student.active;
+  work.v12.registrationRequests.push(pending);Object.assign(student,{classId:pending.classId,status:'نشط',active:true,registrationType:pending.registrationType});
+  const out=R.approveRegistration(work,actor,pending.id,{transferVerified:true});
+  Object.assign(out.enrollment,{registrationType:pending.registrationType,entryTerm:pending.entryTerm,source:'management',overrideReason:pending.overrideReason,previousYearId:pending.previousYearId,lastEnrollmentYearId:pending.lastEnrollmentYearId,returnAfterTransfer:pending.returnAfterTransfer});
+  if(!Number.isFinite(Date.parse(record.updatedAt))||typeof record.deviceOperationId!=='string'||record.deviceOperationId.length>256)throw Error('بيانات تدقيق التسجيل غير صالحة.');
+  compare(out.request,record,['approvedAt','updatedAt','deviceOperationId']);
+  const enrollment=rows(after,'enrollments').find(e=>same(e.id,out.enrollment.id));compare(out.enrollment,enrollment,['createdAt']);
+  const invoice=rows(after,'invoices').find(i=>same(i.id,out.invoice.id));if(!invoice||invoice.registrationSource!=='management'||!same(invoice.registrationRequestId,pending.id)||!same(invoice.studentId,student.id)||Number(invoice.total)!==Number(out.invoice.total))throw Error('فاتورة التسجيل مفقودة أو لا تطابق الرسوم.');
+  compare(out.invoice.items,invoice.items);verified.push(String(invoice.id));
+  const saved=rows(after,'students').find(s=>same(s.id,student.id));for(const field of ['classId','status','active','registrationType'])if(!D.equal(saved?.[field],student[field]))throw Error('حالة الطالب لا تطابق تسجيله المعتمد.');
+  if(pending.returnAfterTransfer)histories.push({id:'RETURN-'+pending.id,studentId:student.id,studentNo:student.studentNo||student.code||'',fromStatus:oldStatus,fromActive:oldActive!==false,fromYearId:pending.lastEnrollmentYearId,toStatus:'نشط',toYearId:pending.yearId,classId:pending.classId,action:'return-after-transfer',at:saved.updatedAt,userId:actor.id});
+ }
+ const oldHistory=rows(before.v12,'studentStatusHistory'),added=rows(after.v12,'studentStatusHistory').filter(r=>!oldHistory.some(o=>same(o.id,r.id)));
+ for(const row of oldHistory)compare(row,rows(after.v12,'studentStatusHistory').find(r=>same(r.id,row.id)));
+ compare(histories,added);return verified.concat(verified399);
+}
+root.SchoolNativeRegistration392={validate,project399,apply399};
+})(globalThis);
+
+}).call(realm,realm,realm,realm,undefined,undefined,undefined,undefined);
+// SOURCE: Resources/Raw/data-requests.js SHA256: 0e5ff0053836058f723a0579be7029b3e99a7100c31d9bde7e798500c5feb36a
+(function(window,globalThis,self,module,exports,require,document){
+(function(root){
+'use strict';
+const same=(a,b)=>a!=null&&b!=null&&String(a)!==''&&String(a)===String(b), rows=(d,k)=>Array.isArray(d&&d[k])?d[k]:[];
+const role=u=>String(u.role||'').replace(/[أإآ]/g,'ا').replace(/[\s_-]/g,'').toLowerCase();
+const label={name:'الاسم',phone:'رقم الهاتف',address:'العنوان',country:'الدولة',governorate:'المحافظة',district:'المديرية',subdistrict:'العزلة',residence:'السكن الحالي',street:'الشارع',surname:'اللقب',fullAddress:'العنوان الكامل',attachments:'مرفقات الطالب فقط'};
+const addressKeys=['country','governorate','district','subdistrict','residence','street','address'];
+const geography=[['country','countries','countryId',null],['governorate','governorates','governorateId','countryId'],['district','directorates','directorateId','governorateId'],['subdistrict','uzlas','uzlaId','directorateId']];
+function addressValue(d,t){return Object.fromEntries(addressKeys.map(key=>{const geo=geography.find(x=>x[0]===key),record=t.record;return[key,String(geo?(rows(d,geo[1]).find(x=>same(x.id,record[geo[2]]))?.name||record[key]||record[key==='district'?'directorate':key==='subdistrict'?'uzla':key]||''):record[key]||'')];}));}
+function validateAddress(input){if(!input||typeof input!=='object'||Array.isArray(input)||Object.keys(input).some(k=>!addressKeys.includes(k)))throw Error('بيانات العنوان غير صالحة.');const out={};for(const key of addressKeys){out[key]=String(input[key]??'').trim();if(out[key].length>250)throw Error('كل حقل عنوان بحد أقصى 250 حرفاً.');}if(!Object.values(out).some(Boolean))throw Error('أدخل العنوان الجديد.');for(let i=1;i<4;i++)if(out[addressKeys[i]]&&!out[addressKeys[i-1]])throw Error('حدد الموقع الأعلى قبل الموقع التابع.');return out;}
+function applyAddress(d,record,values){for(const key of addressKeys)record[key]=values[key];for(const [key,table,idKey,parent]of geography){d[table]=rows(d,table);if(!values[key]){record[idKey]='';continue;}let place=d[table].find(x=>x.active!==false&&String(x.name||'').trim()===values[key]&&(!parent||same(x[parent],record[parent])));if(!place){place={id:'GEO-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,10),name:values[key],active:true};if(parent)place[parent]=record[parent];d[table].push(place);}record[idKey]=place.id;}record.directorate=values.district;record.uzla=values.subdistrict;record.districtId=record.directorateId;record.uzlahId=record.uzlaId;record.addressDetails=values.address;}
+function field(r){const key=r.fieldCode||r.field;return ({'الاسم':'name','اسم الطالب':'name','اسم ولي الأمر':'name','رقم الهاتف':'phone','الهاتف':'phone','الرقم':'phone','رقم الجوال':'phone','رقم الطالب':'studentNo','العنوان':'address','اللقب':'surname'})[key]||key;}
+function targets(d,u){
+ const r=role(u),out=[],add=(type,id,key)=>{const record=rows(d,key).find(x=>same(x.id,id));if(record)out.push({type,id:record.id,record,label:(type==='guardian'?'بياناتي كولي أمر':type==='student'?'الطالب':'بياناتي')+' — '+(record.fullName||record.name||u.name||u.username)});};
+ if(['parent','guardian','وليامر','وليالامر'].includes(r)){
+  add('guardian',u.guardianId,'guardians');
+  rows(d,'students').filter(s=>same(s.guardianId,u.guardianId)).forEach(s=>add('student',s.id,'students'));
+ }else if(u.studentId)add('student',u.studentId,'students');
+ else if(u.staffId||u.teacherId)add('staff',u.staffId||u.teacherId,'staff');
+ if(!out.length)add('user',u.id,'users');
+ return out;
+}
+function target(d,r){const u=rows(d,'users').find(u=>same(u.id,r.userId));if(!u)throw Error('صاحب الطلب غير موجود.');const type=r.targetType||(r.studentId?'student':u.guardianId?'guardian':u.staffId||u.teacherId?'staff':'user'),id=r.targetId||r.studentId||u.guardianId||u.staffId||u.teacherId||u.id;
+ const found=targets(d,u).find(t=>t.type===type&&same(t.id,id));if(!found)throw Error('السجل غير مرتبط بصاحب الطلب.');return found;
+}
+function phone(v){let x=String(v??'').trim().replace(/[٠-٩]/g,c=>String(c.charCodeAt(0)-1632)).replace(/[۰-۹]/g,c=>String(c.charCodeAt(0)-1776));x=x.replace(/\.0+$/,'').replace(/[,،٬\s()-]/g,'').replace(/[.٫]/g,'');return x.replace(/[^+\d]/g,'');}
+function value(t,key){const x=t.record;return String(key==='name'?x.fullName||x.name||'':key==='phone'?phone(x.phone||x.mobile||''):key==='studentNo'?x.studentNo||x.code||'':x[key]||'');}
+function validate(r,t){const key=field(r);if(key==='fullAddress')return{key,next:validateAddress(r.addressValues)};if(key==='attachments'){if(t.type!=='student'||!Array.isArray(r.attachments)||!r.attachments.length||r.attachments.length>5)throw Error('اختر الطالب وأرفق وثيقة واحدة على الأقل.');return{key,next:'إضافة مرفقات الطالب'};}const next=key==='phone'?phone(r.requestedValue??r.newValue??''):String(r.requestedValue??r.newValue??'').trim();if(!Object.prototype.hasOwnProperty.call(label,key))throw Error('حدد حقلاً صالحاً للتعديل.');if(!next||next.length>250)throw Error('القيمة الجديدة مطلوبة وبحد أقصى 250 حرفاً.');if(key==='phone'&&!/^[+\d٠-٩۰-۹\s()-]{5,30}$/.test(next))throw Error('رقم الهاتف غير صالح.');return {key,next};}
+function addressChildren(d,r,t){
+ if(r.addressStudentIds===undefined)return [];
+ if(field(r)!=='fullAddress'||t.type!=='guardian')throw Error('تحديد الأبناء لتحديث العنوان متاح لطلب ولي الأمر فقط.');
+ const ids=r.addressStude

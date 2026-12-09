@@ -1,0 +1,50 @@
+name: Integrated 663 regression gate
+on:
+  push:
+    branches: ['fix/654-voucher-carryover', 'fix/655-save-memory', 'fix/656-document-review', 'fix/657-bulk-resume', 'fix/658-save-ack-scope', 'fix/659-login-regression', 'fix/660-local-save-retry', 'fix/661-concurrent-save-waiters', 'fix/662-save-ack-feedback', 'fix/663-native-save-progress']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  business-rules:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: archive-source/src/SchoolManagement
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify exact client and server rule parity
+        run: node Tools/LocalValidation512/generate.cjs --check
+      - name: Payroll, registration and year closing
+        run: |
+          node --test Tests/Payroll654/voucher-carryover.test.cjs Tests/Update653/payroll-deduction.test.cjs Tests/Update651/opening-balances.test.cjs Tests/YearCycle518/*.test.cjs Tests/Update647/year-registration-policy.test.cjs Tests/LocalValidation512/*.test.cjs
+      - name: Student management, imports and offline journal planning
+        run: |
+          node --test Tests/Update643/student-management.test.cjs Tests/Update644/student-import.test.cjs Tests/Update648/local-journal-media.test.cjs Tests/Update650/journal-payload.test.cjs Tests/AttachmentSave453/attachments-save.test.cjs Tests/Update597/bulk-attachments.test.cjs Tests/Update658/save-ack-scope.test.cjs Tests/Sync442/offline-login.test.cjs Tests/Update642/sync-responsiveness.test.cjs
+  native-journal:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - name: Native save codec, memory limits and exact 96 MiB boundary
+        run: dotnet run --configuration Release --project archive-source/src/SchoolManagement/Tests/Update594/SaveBudget594.csproj
+      - name: Native SQLite journal capacity and recovery
+        run: dotnet run --configuration Release --project archive-source/src/SchoolManagement/Tests/JournalCapacity649/JournalCapacity649.csproj
+  document-storage:
+    runs-on: windows-2022
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - name: Save, reopen and restore five years of synthetic documents
+        working-directory: archive-source/src/SchoolManagement
+        run: dotnet run -c Release --project Tests/StorageCapacity453 -- "$env:RUNNER_TEMP/SchoolCapacity654" "$env:RUNNER_TEMP/images654.json" --five-year-documents

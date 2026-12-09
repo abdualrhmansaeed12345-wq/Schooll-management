@@ -1,0 +1,21 @@
+'use strict';
+// Semantic producer/recovery tests only. Real HTTP acceptance is a separate
+// required gate; these tests do not substitute for an authoritative receipt.
+const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm'),crypto=require('node:crypto'),assert=require('node:assert/strict'),test=require('node:test');
+const F=require('./attachments454-fixtures.cjs'),copy=x=>JSON.parse(JSON.stringify(x));
+// Keep this test process alive while cross-context WebCrypto jobs resolve;
+// release the handle as soon as all assertions have completed.
+const cryptoJobs=setInterval(()=>{},1000);test.after(()=>clearInterval(cryptoJobs));
+async function fixture(){
+ const before=F.fixture(),after=copy(before);F.A.create(after,after.users[0],{studentId:'S1',typeId:'birthCertificate'},F.file,F.time);
+ const saves=[],c=vm.createContext({console,crypto:crypto.webcrypto,TextEncoder,TextDecoder,structuredClone,navigator:{onLine:true},setTimeout,clearTimeout,localStorage:{setItem(key,json){saves.push(JSON.parse(json));}}});c.window=c;
+ for(const name of ['operation-delta250','operation-batch305','sync-ack317']){const file=path.join(process.env.SCHOOL_SYNC_MEDIA_SOURCE_ROOT||path.resolve(__dirname,'../..'),'Resources/Raw',name+'.js');vm.runInContext(fs.readFileSync(file,'utf8'),c,{filename:file});}
+ c.db=after;c.currentUser=before.users[0];const j=await c.SchoolSyncAck317.createJournal('http://synthetic.invalid/api/sync',{schoolId:'SYNTHETIC454',deviceId:'SYNTHETIC454-A'},{database:before,revision:0},after);c.db._localSyncAck317=j;assert.equal(j.operations.length,1);const op=j.operations[0],wire=JSON.stringify(c.SchoolSyncAck317.wireOperation(op));op.status='Rejected';op.lastError={code:'DOMAIN_GUARD_NOT_PORTED',message:'حارس هذا النوع من السجلات لم يكتمل بعد؛ العملية المحلية محفوظة: studentAttachments292.'};
+ const row={operationId:op.operationId,payloadHash:op.payloadHash,status:'Failed',phase:'Failed',revision:0,errorCode:op.lastError.code,message:op.lastError.message,retryable:true,guardRetryVersion346:1,attachmentGuard454Version:1};
+ const send=async packet=>packet.action==='health'?{runtime:'ASP.NET Core',financialContracts346Version:1}:{ok:true,schoolId:j.schoolId,operations:[copy(row)]};return{c,j,op,wire,row,send,saves};
+}
+test('unchanged453 recovery persists RetryWaiting with original bytes and no fabricated ACK',async()=>{const x=await fixture();assert.equal(await x.c.SchoolSyncAck317.recoverGuardRejections346(x.j,x.send),1);assert.equal(x.op.status,'RetryWaiting');assert.equal(JSON.stringify(x.c.SchoolSyncAck317.wireOperation(x.op)),x.wire);assert.equal(x.saves.at(-1)._localSyncAck317.operations[0].status,'RetryWaiting');assert.equal(x.op.acknowledgedAt,undefined);});
+test('Failed receipt without the narrow generic recovery capability remains Rejected',async()=>{const x=await fixture();delete x.row.guardRetryVersion346;assert.equal(await x.c.SchoolSyncAck317.recoverGuardRejections346(x.j,x.send),0);assert.equal(x.op.status,'Rejected');assert.equal(x.saves.length,0);});
+test('a changed receipt hash cannot authorize recovery of the saved operation',async()=>{const x=await fixture();x.row.payloadHash='0'.repeat(64);await assert.rejects(x.c.SchoolSyncAck317.recoverGuardRejections346(x.j,x.send),/تغير أصل/);assert.equal(x.op.status,'Rejected');assert.equal(JSON.stringify(x.c.SchoolSyncAck317.wireOperation(x.op)),x.wire);});
+test('Prepared does not masquerade as Failed recovery or a final ACK',async()=>{const x=await fixture();x.row.status='Applied';x.row.phase='Prepared';x.row.revision=1;assert.equal(await x.c.SchoolSyncAck317.recoverGuardRejections346(x.j,x.send),0);assert.equal(x.op.status,'Rejected');assert.equal(x.op.acknowledgedAt,undefined);});
+test('a failed local recovery save restores the original rejection and pending bytes',async()=>{const x=await fixture();x.c.localStorage.setItem=()=>{throw Error('Synthetic local save failure');};await assert.rejects(x.c.SchoolSyncAck317.recoverGuardRejections346(x.j,x.send),/Synthetic local save failure/);assert.equal(x.op.status,'Rejected');assert.equal(x.op.lastError.code,'DOMAIN_GUARD_NOT_PORTED');assert.equal(JSON.stringify(x.c.SchoolSyncAck317.wireOperation(x.op)),x.wire);});

@@ -1,0 +1,88 @@
+name: Build Android 667 startup candidate
+on:
+  push:
+    branches: [fix/667-android-view-attach]
+    paths: ['.github/workflows/android667.yml']
+permissions:
+  contents: write
+jobs:
+  run-link:
+    runs-on: ubuntu-24.04
+    permissions:
+      statuses: write
+    steps:
+      - name: Record private build link on this commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api "repos/$GITHUB_REPOSITORY/statuses/$GITHUB_SHA" -f state=pending -f context=school-android/667 -f target_url="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" -f description='Android startup candidate build started'
+  android:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 65
+    env:
+      SCHOOL_ANDROID_VERSION_CODE: '667'
+      SCHOOL_ANDROID_DISPLAY_VERSION: '13.10.475'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Generate verified local guard bundle
+        working-directory: archive-source/src/SchoolManagement
+        run: |
+          node Tools/LocalValidation512/generate.cjs
+          node Tools/LocalValidation512/generate.cjs --check
+      - name: Install Android and MAUI dependencies
+        run: |
+          set -euo pipefail
+          SDKMANAGER=$(find "$ANDROID_HOME/cmdline-tools" -type f -path '*/bin/sdkmanager' | sort -V | tail -n 1)
+          "$SDKMANAGER" --install "platforms;android-36" "build-tools;36.0.0"
+          dotnet workload install maui-android --skip-manifest-update
+      - name: Build Android APK and AAB from exact tested sources
+        run: |
+          set -euo pipefail
+          mkdir work667
+          dotnet publish archive-source/src/SchoolManagement/SchoolManagement.Mobile.csproj -f net10.0-android36.0 -c Release -p:ApplicationVersion=667 -p:ApplicationDisplayVersion=13.10.475 -p:AndroidPackageFormats=apk -p:AndroidKeyStore=false -p:AndroidCreatePackagePerAbi=false -p:SchoolGenericBuild=true -p:UseCurrentRuntimeIdentifier=false -p:UseDefaultPublishRuntimeIdentifier=false
+          APK=$(find archive-source/src/SchoolManagement/bin/Release -type f -name 'com.alhumairi.schoolmanagement.apk' | head -1)
+          test -n "$APK"
+          cp "$APK" work667/unsigned.apk
+          dotnet publish archive-source/src/SchoolManagement/SchoolManagement.Mobile.csproj -f net10.0-android36.0 -c Release -p:ApplicationVersion=667 -p:ApplicationDisplayVersion=13.10.475 -p:AndroidPackageFormats=aab -p:AndroidKeyStore=false -p:SchoolGenericBuild=true -p:UseCurrentRuntimeIdentifier=false -p:UseDefaultPublishRuntimeIdentifier=false
+          AAB=$(find archive-source/src/SchoolManagement/bin/Release -type f -name 'com.alhumairi.schoolmanagement.aab' | head -1)
+          test -n "$AAB"
+          cp "$AAB" work667/unsigned.aab
+          cd work667
+          python3 - <<'PY'
+          import zipfile
+          for ext,prefix in [('apk','lib/'),('aab','base/lib/')]:
+              with zipfile.ZipFile('unsigned.'+ext) as z:
+                  assert z.testzip() is None
+                  abis={n[len(prefix):].split('/')[0] for n in z.namelist() if n.startswith(prefix) and n.endswith('.so')}
+                  assert {'armeabi-v7a','arm64-v8a','x86_64'}<=abis
+                  print('ACTUAL_ABIS',ext,sorted(abis))
+          PY
+          "$ANDROID_HOME/build-tools/36.0.0/aapt" dump badging unsigned.apk | grep -F "package: name='com.alhumairi.schoolmanagement' versionCode='667' versionName='13.10.475'"
+          sha256sum unsigned.apk unsigned.aab > unsigned667.sha256
+          cat unsigned667.sha256
+      - name: Prepare detached signing inputs for the original Android key
+        working-directory: work667
+        run: |
+          set -euo pipefail
+          BT="$ANDROID_HOME/build-tools/36.0.0"
+          keytool -genkeypair -alias temporary -keyalg RSA -keysize 4096 -validity 2 -dname CN=detached-signing-placeholder -keystore temporary.p12 -storetype PKCS12 -storepass temporary123 >/dev/null 2>&1
+          "$BT/zipalign" -P 16 -f 4 unsigned.apk aligned.apk
+          "$BT/apksigner" sign --ks temporary.p12 --ks-pass pass:temporary123 --ks-key-alias temporary --v1-signing-enabled false --v2-signing-enabled true --v3-signing-enabled true --v4-signing-enabled false --out placeholder-667.apk.tmp aligned.apk
+          jarsigner -keystore temporary.p12 -storepass temporary123 -sigalg SHA256withRSA -digestalg SHA-256 -sigfile SCHOOL -signedjar placeholder-667.aab.tmp unsigned.aab temporary >/dev/null
+          python3 ../tools/update627/detached627.py request
+          git rev-parse HEAD > SOURCE_COMMIT.txt
+          sha256sum placeholder-667.*.tmp request667.json SOURCE_COMMIT.txt > SHA256SUMS.txt
+      - name: Stage signing input on the existing private repository
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          test "$(gh repo view "$GITHUB_REPOSITORY" --json visibility --jq .visibility)" = PRIVATE
+          (cd work667 && sha256sum -c SHA256SUMS.txt)
+          gh release create "android-667-signing-input-$GITHUB_RUN_ID" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --draft --prerelease --latest=false --title 'Android 667 private detached-signing inputs' --notes 'Temporary placeholder signing inputs. Do not install.' work667/placeholder-667.*.tmp work667/request667.json work667/SHA256SUMS.txt work667/SOURCE_COMMIT.txt

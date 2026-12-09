@@ -1,0 +1,53 @@
+name: 572 identity, login and restored cursor regression
+on:
+  push:
+    branches: [fix/572-identity-restore-license]
+    paths: ['tools/update572/**','archive-source/src/SchoolManagement/Tests/Update572/**','.github/workflows/qa572-identity-restore.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  acceptance:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      - name: Apply exact scoped changes
+        run: python3 tools/update572/apply_identity_restore.py
+      - name: Install pinned DOM test dependency
+        working-directory: archive-source/src/SchoolManagement
+        run: npm install --prefix "$RUNNER_TEMP/dom572" --no-package-lock --ignore-scripts linkedom@0.18.12 && echo "NODE_PATH=$RUNNER_TEMP/dom572/node_modules" >> "$GITHUB_ENV"
+      - name: Check identity and recovery with existing backup and password tests
+        working-directory: archive-source/src/SchoolManagement
+        run: |
+          set -euo pipefail
+          for f in sync-identity-actions.js admin-auto-sync.js school-sync-center.js entry-workspace.js; do node --check "Resources/Raw/$f"; done
+          node --test Tests/Update572/identity-restore.test.cjs Tests/Update570/restore-rebase.test.cjs Tests/Update568/restore-cursor.test.cjs Tests/ServerRestore512/restore.test.cjs Tests/Restore551/cursor-recurring.test.cjs Tests/Update535/password.test.cjs Tests/Regression452/Auth/password-lifecycle.test.cjs Tests/Update571/uniform-finance.test.cjs | tee "$RUNNER_TEMP/identity572.tap"
+      - name: Actual portable backup and SQLite restoration
+        working-directory: archive-source/src/SchoolManagement
+        run: |
+          set -euo pipefail
+          dotnet run --project Tests/LoginBackup461/BackupRestore461.csproj -- "$RUNNER_TEMP/portable572"
+          dotnet run --project Tests/ServerRestore512/ServerRestore512.csproj -- "$RUNNER_TEMP/native572"
+      - name: Compile exact server
+        working-directory: archive-source/src/SchoolManagement
+        run: dotnet build ServerV2/SchoolManagement.SyncApi/SchoolManagement.SyncApi.csproj -c Release
+      - name: Commit verified changes only
+        run: |
+          git add -u archive-source/src/SchoolManagement
+          git -c core.whitespace=cr-at-eol diff --cached --check
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "572 retain restored cursor, license identity and durable account session"
+          git push origin HEAD:fix/572-identity-restore-license
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: identity572-evidence
+          path: ${{ runner.temp }}/identity572.tap

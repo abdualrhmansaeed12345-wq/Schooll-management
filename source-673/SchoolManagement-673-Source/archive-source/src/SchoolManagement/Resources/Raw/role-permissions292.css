@@ -1,0 +1,29 @@
+.role253-scope-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:.8rem;margin:1rem 0}
+.role253-scope-grid label,.role253-description{display:grid;gap:.35rem}
+.role253-scope-grid select,.role253-description textarea{width:100%;min-height:2.65rem;border:1px solid var(--line,#cad5e2);border-radius:.7rem;padding:.6rem;background:#fff;color:inherit}
+.role253-description{margin:.9rem 0}
+.role253-scroll table{min-width:2100px}
+.role253-scroll thead th{position:sticky;top:0;background:#fff;z-index:1}
+.role253-scroll th:first-child{position:sticky;right:0;background:#fff;z-index:2}
+@media(max-width:720px){.role253-card{align-items:flex-start;flex-direction:column}.role253-card .school250-actions{width:100%}.role253-card .school250-actions button{flex:1}.role253-scope-grid{grid-template-columns:1fr}.role253-route-group{padding:.75rem}}
+
+/* Keep every permission available without a page wider than the phone. */
+.role253-modal section,.role253-panel,.role253-scroll{min-width:0;max-width:100%;box-sizing:border-box}
+@media(max-width:720px){
+ .v1393r-page{grid-template-columns:minmax(0,1fr);min-width:0;max-width:100%}
+ .v1393r-page>*{min-width:0;max-width:100%;box-sizing:border-box}
+ .v1393r-page .v1393r-permission-list{grid-template-columns:minmax(0,1fr);min-width:0}
+ .v1393r-page .v1393r-permission-actions{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+ .role253-scroll table{min-width:0;width:100%;display:block;border-spacing:0}
+ .role253-scroll thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+ .role253-scroll tbody{display:block}
+ .role253-scroll tr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border:1px solid var(--line,#cad5e2);border-radius:.7rem;margin:.7rem 0;padding:.5rem}
+ .role253-scroll th:first-child{position:static;grid-column:1/-1;text-align:right;padding:.6rem}
+ .role253-scroll td{display:flex;align-items:center;justify-content:space-between;gap:.4rem;min-width:0;padding:.6rem}
+ .role253-scroll td::before{content:attr(data-permission-label);overflow-wrap:anywhere}
+ .role253-scroll input[type=checkbox]{min-width:24px;min-height:24px;flex-shrink:0}
+ .v1393r-role-tabs,.v1393r-perm-toolbar{display:flex;flex-wrap:wrap;max-width:100%}
+ .v1393r-role-tab{flex:1 1 105px;min-width:0;white-space:normal}
+ .v1393r-permission-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+ .v1393r-perm-check{min-width:0;overflow-wrap:anywhere}
+}

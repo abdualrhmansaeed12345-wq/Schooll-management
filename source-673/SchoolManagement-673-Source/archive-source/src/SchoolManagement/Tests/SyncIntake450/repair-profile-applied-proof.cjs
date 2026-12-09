@@ -1,0 +1,6 @@
+const f=require('fs'),p='D:/SchoolManagement_435_Full_Source/Resources/Raw/sync-ack317.js';let s=f.readFileSync(p,'utf8');for(const [a,b]of [
+[" const policyPath=c=>profile(c)&&['educationGender','educationLayout306','genderPolicy404'].includes(c.path[2]);\n",""],
+["   if(group.changes.some(policyPath))return fail();\n",""],
+[" // Both mirrors of every changed policy field must be present. An old\n // acceptance, another intent or a missing sibling is never inferred away."," // Both original mirrors must be present. Applied siblings are retained as\n // exact-receipt witnesses; they are never included in the retirement request."],
+["for(const scope of ['settings','v12'])if(!selected.some(g=>g.changes.some(c=>c.path[0]===scope&&c.path[1]==='schoolProfile'&&c.path[2]===key)))return fail();","for(const scope of ['settings','v12'])if(!cohort.some(g=>g.changes.some(c=>c.path[0]===scope&&c.path[1]==='schoolProfile'&&c.path[2]===key)))return fail();"]
+]){if(s.split(a).length!==2)throw Error('anchor '+a);s=s.replace(a,b);}f.writeFileSync(p,s);

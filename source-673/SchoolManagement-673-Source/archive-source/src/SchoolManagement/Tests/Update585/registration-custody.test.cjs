@@ -1,0 +1,34 @@
+'use strict';
+const test=require('node:test'),assert=require('node:assert/strict'),path=require('node:path');
+const root=path.resolve(__dirname,'../..'),E=require('../EnrollmentSync477/http-cases.cjs'),A=require('../Sync445/history-actions.cjs'),S=require('../StaffSync509/fixture.cjs'),Q=require('../SyncMutations470/fixtures.cjs'),Y=require('../Sync445/year-fixture.cjs');
+const I=require('../../Resources/Raw/inventory-management292-core.js'),D=require('../../Resources/Raw/operation-delta250.js');
+const copy=structuredClone;
+test('historical pupil approved after fresh enrollment; school uniform selectable; pending request amounts preserved',()=>{
+ const {db,target,policy,R}=E.fixture(root),student=db.students.find(s=>s.id==='S1'),year=db.years.find(y=>y.id===1);
+ Object.assign(year,{historical:true,archived:true});for(const c of db.classes.filter(c=>c.yearId===1))Object.assign(c,{active:false,historicalOnly:true,status:'archived'});
+ Object.assign(student,{status:'historical',historicalOnly:true,excludedFromCurrentYear:true,classId:'',historicalClassId:'C1'});
+ const studentNo=student.studentNo;
+ R.savePeriod(db,db.users[0],{...policy,open:true,minimumPayment:0,fees:[{id:'TUITION',name:'رسوم دراسية',amount:100000},{id:'UNIFORM',name:'رسوم زي مدرسي',serviceCode:'uniform',amount:30000,optional:false}]});
+ const parent=db.users.find(u=>u.id==='PARENT-EN477'),c=S.nativeRules().context,server=c.SchoolNativeRegistration392;
+ const projected={students:copy(db.students.filter(s=>s.guardianId===parent.guardianId)),settings:copy(db.settings),years:copy(db.years),v12:{}};server.project399(db,parent,projected);
+ const q=R.quote(projected,parent,'S1',2,[],undefined,'first'),withUniform=R.quote(projected,parent,'S1',2,['UNIFORM'],undefined,'first');
+ assert.equal(q.total,100000);assert.equal(withUniform.total,130000);assert.equal(q.availableFees.find(f=>f.id==='UNIFORM').optional,true);
+ const id='REG-585-HISTORY',at=new Date().toISOString(),payload={requestId:id,studentId:'S1',yearId:2,entryTerm:'first',expectedClassId403:target.id,selectedFeeIds:[],paidAmount:0};
+ assert.equal(server.apply399(db,parent,{id:'P-585-HISTORY',type:'registration_request',userId:parent.id,createdAt:at,payload},null),true);
+ const before=copy(db),env=A.environment(db),actor=env.currentUser,approval=env.SchoolOnlineRegistration.approveRegistration(db,actor,id,{transferVerified:true});
+ assert.equal(approval.request.status,'approved');assert.equal(approval.invoice.total,100000);assert.equal(student.status,'نشط');assert.equal(student.studentNo,studentNo);assert.equal(student.classId,target.id);
+ assert.equal(db.enrollments.filter(e=>e.studentId==='S1'&&e.yearId===2).length,1);
+ c.SchoolNativeApi337.validate(Q.packet({c:env,u:actor},before,db));
+ assert.equal(env.SchoolOnlineRegistration.approveRegistration(db,actor,id,{transferVerified:true}).invoice.id,approval.invoice.id);
+});
+test('custody legacy receipt and issue replay exactly, retain prior balances and reject excess stock',()=>{
+ const db=Y.fixture({withTarget:false}),actor=db.users[0];actor.isFullAdmin=true;I.init(db);db.supplyMovements=[];const native=S.nativeRules().context;
+ const item=I.itemSave(db,actor,{id:'QA585-SUPPLY',name:'Synthetic custody',warehouseId:'W1',type:'supply',active:true});
+ db.supplyMovements.push({id:'OLD585',supplyId:item.id,quantity:2,active:true});
+ const op=qty=>{const before=copy(db),row=I.custodyMove585(db,actor,{supplyId:item.id,warehouseId:'W1',quantity:qty,notes:'QA custody'}),changes=D.diff(before,db),after=D.apply(before,changes),packet={before,after,changes,actor:copy(actor),compactValidation350:true,operationId:'OP-QA585'};native.SchoolNativeInventory463.validate(copy(packet));return{row,packet};};
+ op(5);assert.equal(I.balance(db,'supply',item.id,'W1'),7);
+ const issue=op(-3);assert.equal(I.balance(db,'supply',item.id,'W1'),4);
+ assert.throws(()=>I.custodyMove585(db,actor,{supplyId:item.id,warehouseId:'W1',quantity:-5}),/رصيد/);
+ const bad=copy(issue.packet);bad.after.supplyMovements.at(-1).quantity=-99;assert.throws(()=>native.SchoolNativeInventory463.validate(bad));
+ assert.equal(db.supplyMovements[0].id,'OLD585');
+});

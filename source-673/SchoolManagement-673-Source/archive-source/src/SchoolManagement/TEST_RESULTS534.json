@@ -1,0 +1,17 @@
+{
+  "release": 534,
+  "version": "13.10.342",
+  "productionReady": false,
+  "nodeTests": 1058,
+  "httpChecks": 1404,
+  "httpCases": 49,
+  "realPostgreSQL": true,
+  "nativeSqliteChecks": 49,
+  "physicalPhoneTested": false,
+  "fullBrowserSuitePassed": false,
+  "windowsInstallerBuilt": false,
+  "productionSchoolTouched": false,
+  "bankOriginalOperationReproduced": false,
+  "originalArchiveSha256": "768edacf5a84d28026fbd2fbb54421bc440663847b7ff3c8b11c0e6b2ac48833",
+  "ruleSourceDigest": "f2b9699f42512b13b14c4240b965775133dd0a38d767b0b6b3677e007beb2423"
+}

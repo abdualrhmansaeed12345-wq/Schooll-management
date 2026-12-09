@@ -1,0 +1,5 @@
+'use strict';
+const {test}=require('node:test'),assert=require('node:assert/strict'),F=require('./fixtures.cjs');
+function fixture(){const e=F.harness(),C=e.c.SchoolErpCore;e.d.radioSegments=Array.from({length:60},(_,i)=>({id:'BULK-SEG475-'+i,name:'Synthetic paragraph '+i,content:'Synthetic paragraph',active:true}));const before=F.clone(e.d),id='BULK-RADIO475';C.activitySave475(e.d,e.d.users[0],'radioPrograms',{id,date:'2026-11-02',time:'07:00',end:'07:30',classId:'C1',staffId:'TEACHER1',topics:'Synthetic sixty-part programme',yearId:'Y1',segmentIds:e.d.radioSegments.map(s=>s.id),participants:e.d.radioSegments.map(s=>({segmentId:s.id,studentId:e.student.id}))});return{...e,before,input:e.packet(before)};}
+test('sixty private assignment events retain independent identities in the existing multi-part delta',()=>{const e=fixture();assert.equal(e.d.v12.notifications.length,60);assert.equal(new Set(e.d.v12.notifications.map(n=>n.id)).size,60);assert(e.d.v12.notifications.every(n=>n.public===false&&n.recipients.length===2));assert(e.input.changes.length>50);assert.doesNotThrow(()=>F.validate(e));});
+module.exports={fixture};

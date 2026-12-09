@@ -1,0 +1,43 @@
+بناء وتسليم الإصدارات اللاحقة
+
+1. أكمل تعديل البرنامج أو المزامنة واختبارهما في المصدر الحالي، مع إبقاء ApplicationId وتواقيع Android وهويات المدارس.
+2. ابنِ Windows عامًا دون ملف مدرسة، وخادم Windows من المصدر نفسه:
+   Tools/SourceDelivery435/Build.ps1 -Target Windows -GenericClient -OutputRoot artifacts/Build435/Release6-Windows
+   Tools/SourceDelivery435/Build.ps1 -Target BackendWindows -OutputRoot artifacts/Build435/Release6-Backend
+3. ابنِ المثبت الكامل برقم حزمة أعلى من جميع الإصدارات المرسلة:
+   Tools/SchoolSetup/Build-Setup.ps1 -WindowsBuild artifacts/Build435/Release6-Windows/Windows -BackendBuild artifacts/Build435/Release6-Backend/Backend -PackageRoot artifacts/SchoolSetup/Release6 -ReleaseNumber 6
+   غيّر الرقم 6 والمسارات لكل إصدار لاحق؛ لا تستخدم الرقم نفسه لملفات مختلفة.
+4. اختبر التثبيت الجديد والتحديث من الإصدار المرسل للعملاء، وفشل التشغيل والرجوع، على مدرسة اصطناعية.
+5. أرسل ملف Delivery/SchoolSetup.exe وREADME_AR.txt. لا ترسل Payload أو Source أو بيانات المدرسة أو ملفات private/pem.
+
+الحزمة الحالية ترقى ملفات التشغيل ضمن توافق المزامنة وقاعدة البيانات القائم (Compatibility=1).
+تغيير SQL أو PostgreSQL أو متطلبات التشغيل يوقف التحديث تلقائيًا: يلزم تصميم واختبار ترقية خاصة متوافقة للخلف قبل شحنها.
+لا تجعل تغيير رقم Compatibility وسيلة لتجاوز هذا الحارس.
+يمكن للعميل اختيار البرنامج فقط أو المزامنة فقط، مع احتفاظ كل مكون برقم الحزمة المثبتة له.
+المعالج وخدمة Windows يشتركان في SchoolSetup.exe؛ أول ترقية له قد تستلزم إيقاف الخدمة حتى عند اختيار البرنامج فقط.
+بناء Android إنتاجي وتوقيع المتجر مسار منفصل، ولا يتضمنه ملف Windows هذا.
+الحزمة كاملة دون اتصال بالإنترنت؛ لا يوجد تنزيل تحديثات أو نشر تلقائي للعملاء.
+
+عند تغيير برنامج Windows وحده، يمكن الاحتفاظ بالخادم والمتطلبات والمعالج المتحقق منها في آخر حزمة كاملة:
+Tools/SchoolSetup/Build-ClientRefresh.ps1 -BaseInstaller artifacts/SchoolSetup/Release5/Delivery/SchoolSetup.exe -WindowsBuild artifacts/Build435/Release6-Windows/Windows -OutputInstaller artifacts/SchoolSetup/Release6/Delivery/SchoolSetup.exe -ReleaseNumber 6
+هذه الطريقة تنتج مثبتًا كاملًا جديدًا دون ZIP وسيط، وتزيد رقم مكون البرنامج فقط. لا تستخدمها لشحن تعديل في المزامنة أو المعالج.
+بعد كل بناء، تحقق من مطابقة موارد المصدر وملف العميل المضمّن وسلامة جميع محتويات الحزمة، ثم اختبر التحديث قبل إرسالها.
+
+المنشئ الكامل Native (الإصدار 462):
+يمكن بناء الحزمة الكاملة بأداة .NET مباشرة دون تعديل سياسة PowerShell. يظل Build-Setup.ps1 مسار البناء القياسي في بيئة تسمح بتشغيله.
+1. ابنِ Windows عامًا بـ SchoolGenericBuild=true. راجع موارده للتأكد من عدم تضمين school-connection.public.json.
+2. ابنِ backend من المصدر نفسه أو أثبت تطابق مصدره وبصماته مع مخرج سبق اختباره؛ لا تستخدم خادمًا قديمًا لإصلاح لم يضمّنه.
+3. انشر المعالج: dotnet publish Tools/SchoolSetup/SchoolSetup.csproj -c Release -o artifacts/Release462-20261028/SetupBuild/WizardReady -p:UseSharedCompilation=false -nr:false
+4. ابنِ Tools/SchoolSetup/BundleRefresh/BundleRefresh.csproj، ثم شغّل BundleRefresh.dll مع المعاملات التالية بالترتيب:
+   --full <جذر المشروع> <المثبت الكامل السابق> <مجلد Windows العام> <مجلد Backend> <مجلد المعالج المنشور> <SchoolSetup.exe الجديد> <رقم الإصدار> <ملف bridge>
+   مثال إصدار هذه الجلسة: المثبت السابق artifacts/SchoolSetup/Delivery/SchoolSetup.exe؛ رقم الحزمة الجديدة 9؛
+   العميل artifacts/Build435/Release462-Windows-20261028/Windows؛ المعالج artifacts/Release462-20261028/SetupBuild/WizardReady؛
+   المخرج artifacts/SchoolSetup/SyncRepair462-Release9/Delivery/SchoolSetup.exe. تستخدم المعاملات مسارات مطلقة داخل جذر المشروع.
+5. تتحقق الأداة من كل بصمات الحزمة السابقة، وتحفظ متطلبات التشغيل كما هي، وتستبدل العميل والخادم والمعالج وملفات التشغيل العامة فقط.
+   ترفض تضمين هوية مدرسة أو بياناتها، وترفض تغير SQL أو إعادة استعمال مخرج قائم أو رقم مكون غير أعلى.
+   تتحقق من الملف الناتج كاملًا قبل تسميته SchoolSetup.exe، وتنتج FULL_PACKAGE_BUILD462.json وSchoolSetup.sha256.
+6. افحص توقيعات Microsoft وTailscale وبصمات المتطلبات المحتفظ بها، واختبر --extract-test ثم --verify-package،
+   والتحديث إلى الحزمة الجديدة وحفظ Public وSchoolData وملفات الخدمة الخاصة وقاعدة البيانات، واختبارات الرجوع والاسترداد.
+   لا تعدل manifest مثبت عند العميل لتجاوز اختلاف ملف، ولا تتجاوز حارس الهوية أو SQL أو البيانات.
+7. حدّث خادم العميل بالحزمة الجديدة أولًا ثم وزع Android 13.10.255 / versionCode 447؛ ملف المتجر وتوقيعه مسار مستقل.
+   أي اختبار لم يشمل خدمة Windows الفعلية أو هاتفًا حقيقيًا أو VPN بعيدًا يوثّق بهذه الحدود ولا يوصف بأنه اختُبر.

@@ -1,0 +1,31 @@
+name: Sync API compile smoke (not deployment)
+on:
+  push:
+    branches: [fix/563-installer-sync-release-audit]
+  workflow_dispatch:
+jobs:
+  sync-compile:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - name: Extract source into isolated directory
+        run: |
+          python3 tools/audit_source_zip.py Schoolmanagement563.zip
+          python3 - <<'PY'
+          import zipfile
+          with zipfile.ZipFile("Schoolmanagement563.zip") as z:
+              z.extractall("unpacked")
+          PY
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      - name: Compile Linux hosted sync service
+        run: dotnet publish unpacked/src/SchoolManagement/ServerV2/SchoolManagement.SyncApi/SchoolManagement.SyncApi.csproj --configuration Release --runtime linux-x64 --self-contained true -p:IncludeHostedProvisioning489=false -o sync-smoke
+      - name: Verify app entrypoint
+        run: |
+          test -f sync-smoke/SchoolManagement.SyncApi
+          file sync-smoke/SchoolManagement.SyncApi
+          sha256sum sync-smoke/SchoolManagement.SyncApi

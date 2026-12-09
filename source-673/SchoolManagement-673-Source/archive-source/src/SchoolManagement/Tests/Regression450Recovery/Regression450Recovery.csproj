@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup><OutputType>Exe</OutputType><TargetFramework>net10.0-windows</TargetFramework><ImplicitUsings>enable</ImplicitUsings><Nullable>enable</Nullable></PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../../WindowsSchoolData450.cs" Link="WindowsSchoolData450.cs" />
+    <Compile Include="../../SchoolStorage.cs" Link="SchoolStorage.cs" />
+    <Compile Include="../../WorkspacePolicy.cs" Link="WorkspacePolicy.cs" />
+    <Compile Include="../../SchoolProvisioning449.cs" Link="SchoolProvisioning449.cs" />
+    <Compile Include="../../HybridProfile435.cs" Link="HybridProfile435.cs" />
+  </ItemGroup>
+</Project>

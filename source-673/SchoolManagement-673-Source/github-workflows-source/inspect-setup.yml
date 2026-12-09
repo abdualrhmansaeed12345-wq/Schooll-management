@@ -1,0 +1,42 @@
+name: Inspect setup pipeline diagnostics
+on:
+  workflow_dispatch:
+  push:
+    paths: [.github/workflows/inspect-setup.yml]
+    branches: [fix/563-installer-sync-release-audit]
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    permissions: {contents: read}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Show setup source around archive construction and extraction
+        run: |
+          python3 - <<'PY'
+          import re,zipfile
+          z=zipfile.ZipFile("Schoolmanagement563.zip")
+          root="src/SchoolManagement/Tools/SchoolSetup/"
+          names=[x for x in z.namelist() if x.startswith(root) and x.endswith((".cs",".ps1"))]
+          print("SETUP_FILE_COUNT",len(names))
+          for n in names: print("FILE_NAME",n)
+          key=re.compile(r'(?i)(zip|archive|payload|extract|header|corrupt|checksum|hash|manifest|step\s*1|step1|wizard)')
+          scored=[]
+          for name in names:
+              raw=z.read(name)
+              if len(raw)>2_000_000:continue
+              lines=raw.decode('utf-8-sig',errors='replace').splitlines()
+              hits=[i for i,line in enumerate(lines) if key.search(line)]
+              if hits: scored.append((len(hits),name,lines,hits))
+          print("MOST_RELEVANT_FILE_COUNTS", [(hits,name) for hits,name,_,_ in sorted(scored,reverse=True)[:30]])
+          for hits,name,lines,indices in sorted(scored,reverse=True):
+              if not any(s in name.lower() for s in ("wizard.cs","program.cs","backend","fullpackage","build-setup","bundlerefresh","packag","payload","updater")):
+                  continue
+              print("SOURCE_START",name,"LINES",len(lines))
+              emitted=set()
+              for i in indices[:48]:
+                  for j in range(max(0,i-4),min(len(lines),i+5)):
+                      if j not in emitted:
+                          print(str(j+1)+": "+lines[j][:250])
+                          emitted.add(j)
+              print("SOURCE_END",name)
+          PY

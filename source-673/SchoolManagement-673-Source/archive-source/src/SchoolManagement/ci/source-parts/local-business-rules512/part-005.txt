@@ -1,0 +1,984 @@
+ن حذف أثره. استخدم إيقاف الشريك.');l.partners=l.partners.filter(x=>!same(x.id,id));return true;}
+function partnerSetActive(d,u,id,value){admin(u);const p=init(d).partners.find(x=>same(x.id,id));if(!p)throw Error('الشريك غير موجود.');p.active=value===true;p.updatedAt=new Date().toISOString();p.updatedBy=u.id;return p;}
+function reversePostedJournal(d,u,journalId,dateValue,description,sourceType,sourceId){admin(u);assertOpen(d,dateValue);const j=d.v12.journalEntries.find(x=>same(x.id,journalId)),lines=d.v12.journalLines.filter(x=>same(x.journalId,journalId));if(!j||!lines.length)throw Error('القيد الأصلي غير موجود.');const r=post(d,u,{date:dateValue,description,number:'REV-'+String(j.number||j.id)+'-'+Date.now().toString(36),lines:lines.map(x=>({accountId:x.accountId,analyticAccountId:x.analyticAccountId||'',financialAccountId:x.financialAccountId||'',studentId:x.studentId||'',staffId:x.staffId||'',supplierId:x.supplierId||'',debit:x.credit||0,credit:x.debit||0,memo:'عكس: '+String(x.memo||'')}))});Object.assign(r,{sourceType,sourceId,reversesJournalId:j.id});return r;}
+function reverseContribution(d,u,id,dateValue,reason){const l=init(d),row=l.contributions.find(x=>same(x.id,id));if(!row||row.status!=='posted')throw Error('المساهمة غير متاحة للعكس.');if(String(reason||'').trim().length<5)throw Error('اكتب سبب عكس المساهمة.');const r=reversePostedJournal(d,u,row.journalId,date(dateValue),'عكس مساهمة شريك — '+String(reason),'contributionReversal250',row.id);Object.assign(row,{status:'reversed',reversedAt:new Date().toISOString(),reversedBy:u.id,reversalJournalId:r.id,reversalReason:String(reason)});return row;}
+function reverseDistribution(d,u,id,dateValue,reason){const l=init(d),row=l.distributions.find(x=>same(x.id,id));if(!row||row.status!=='posted')throw Error('توزيع الأرباح غير متاح للعكس.');if(String(reason||'').trim().length<5)throw Error('اكتب سبب عكس توزيع الأرباح.');const r=reversePostedJournal(d,u,row.journalId,date(dateValue),'عكس توزيع أرباح — '+String(reason),'distributionReversal250',row.id);Object.assign(row,{status:'reversed',reversedAt:new Date().toISOString(),reversedBy:u.id,reversalJournalId:r.id,reversalReason:String(reason)});return row;}
+return{init,cents,money,date,admin,active,accountSave,accountDelete,analyticSave,analyticDelete,assertOpen,validateLines,post,book,trial,ledger,closePeriod,reopenPeriod,partnerSave,partnerDelete,partnerSetActive,currencyValue,contribute,correctContribution,archiveContribution,reverseContribution,supplyAdmin,reverseAdminSupply,allocation,distributionPeriods392,distribute,reverseDistribution};});
+
+}).call(realm,realm,realm,realm,undefined,undefined,undefined,undefined);
+// SOURCE: Resources/Raw/financial-management292-core.js SHA256: f14c88c6d0873a2664f51f5ba2e9d56579d16b106ee47fe3caa8e22879f0404f
+(function(window,globalThis,self,module,exports,require,document){
+(function(root,factory){
+ const api=factory();
+ if(typeof module==='object'&&module.exports)module.exports=api;
+ else root.SchoolFinancialManagement292Core=api;
+})(typeof globalThis!=='undefined'?globalThis:this,function(){'use strict';
+const Y326=()=>typeof module==='object'&&module.exports?require('./financial-year326-core.js'):globalThis.SchoolFinancialYear326;
+const Finance=()=>typeof module==='object'&&module.exports?require('./finance-core.js'):globalThis.SchoolFinanceCore;
+const authorizeAccount=(user,accountId,financeCore)=>(financeCore||Finance()).authorizeAccount(user,accountId);
+const TABLES=['financialPolicies292','financialCostCenters292','financialApprovals292','cashSessions292','bankReconciliations292','financialTransfers292','financialAttachments292'];
+const APPROVAL_KINDS=['invoice','voucher','journal','discount','return','payment'];
+const DEFAULT_METHODS=[
+ {id:'cash',name:'نقدي',accountType:'cash',active:true},
+ {id:'bank',name:'تحويل بنكي',accountType:'bank',active:true},
+ {id:'card',name:'بطاقة',accountType:'bank',active:true},
+ {id:'wallet',name:'محفظة إلكترونية',accountType:'bank',active:true},
+ {id:'check',name:'شيك',accountType:'bank',active:true}
+];
+const clone=value=>JSON.parse(JSON.stringify(value));
+const same=(a,b)=>String(a??'')===String(b??'');
+const rows=(d,key)=>key.includes('.')?(d.v12?.[key.split('.')[1]]||[]):(d[key]||[]);
+const active=row=>!!row&&row.active!==false&&!row.deletedAt&&!row.cancelledAt&&!['cancelled','deleted','rejected','void'].includes(String(row.status||'').toLowerCase());
+const round=value=>Math.round((Number(value)||0)*100)/100;
+const day=value=>String(value||'').slice(0,10);
+const now=()=>new Date().toISOString();
+const today=()=>day(now());
+const random=()=>Math.random().toString(36).slice(2,9);
+const id=(prefix)=>prefix+'-'+Date.now().toString(36)+'-'+random();
+function role(user){return String(user?.role||user?.type||'').replace(/[\s_-]+/g,'').toLowerCase();}
+function admin(user){return user?.active!==false&&(user?.isFullAdmin===true||['admin','manager','schoolmanager','مدير','مديرالنظام','مديرالمدرسة','مديرالمدرسه'].includes(role(user)));}
+const authorizationClock453=Date;
+function activeActor453(user){const P=typeof module==='object'&&module.exports?require('./role-permissions292-core.js'):globalThis.SchoolRolePermissions292Core;return P?.activeUser?P.activeUser(user):!!user&&user.active!==false&&!user.deletedAt&&!['deleted','disabled'].includes(user.accountStatus)&&user.roleTemplateActive!==false&&!(authorizationClock453.parse(user.blockedUntil||'')>authorizationClock453.now());}
+function permission(user,action='view'){
+ if(!activeActor453(user))return false;
+ if(admin(user))return true;
+ // A saved template is the complete authority. Sparse legacy account rules
+ // keep their fallback only for actions that were never explicitly set.
+ const template=user.roleTemplatePermissions&&typeof user.roleTemplatePermissions==='object'&&!Array.isArray(user.roleTemplatePermissions)?user.roleTemplatePermissions:null;
+ const rule=template?template.finance||{}:user.officePermissions?.finance||user.permissions?.finance||{};
+ if(rule.view===false||action==='view'&&rule.viewFinance===false)return false;
+ if(typeof rule[action]==='boolean')return rule[action];
+ const aliases={approve:'finalize',finalize:'approve',configure:'manageSettings',manageSettings:'configure'};
+ if(typeof rule[aliases[action]]==='boolean')return rule[aliases[action]];
+ if(template)return false;
+ const E=typeof module==='object'&&module.exports?require('./erp-core.js'):globalThis.SchoolErpCore;
+ return !!E?.defaultAction495?.(user,'finance',action);
+}
+function requirePermission(user,action='view'){if(!permission(user,action))throw Error('العملية تحتاج صلاحية مالية: '+action+'.');}
+function init(d){
+ d.settings=d.settings||{};d.v12=d.v12||{};d.v12.operationLedger=Array.isArray(d.v12.operationLedger)?d.v12.operationLedger:[];
+ const cfg=d.settings.financeManagement292=d.settings.financeManagement292||{};
+ const defaults={version:292,mode:'simple',requireApproval:false,separationOfDuties:true,blockSensitiveOffline:true,requireDailyCashClose:false,numberDigits:6,invoicePrefix:'INV-',receiptPrefix:'RV-',paymentPrefix:'PV-',transferPrefix:'TR-',reconciliationTolerance:0.01};
+ for(const [key,value]of Object.entries(defaults))if(cfg[key]==null)cfg[key]=value;
+ if(!Array.isArray(cfg.paymentMethods)||!cfg.paymentMethods.length)cfg.paymentMethods=clone(DEFAULT_METHODS);
+ for(const table of TABLES.concat(['financialAccounts','financialVouchers','invoices','bookPurchases','financialYears']))if(!Array.isArray(d[table]))d[table]=[];for(const table of ['journalEntries','journalLines'])if(!Array.isArray(d.v12[table]))d.v12[table]=[];
+ const saved=d.financialPolicies292.find(row=>row?.id==='FIN-POLICY-292'&&row.active!==false);if(saved&&String(saved.updatedAt||'')>String(cfg.updatedAt||''))for(const key of Object.keys(defaults).concat(['paymentMethods']))if(saved[key]!=null)cfg[key]=clone(saved[key]);
+ return cfg;
+}
+function policy(d){return init(d);}
+function audit(d,user,action,table,recordId,before,after,reason=''){
+ init(d);const stamp=now(),entry={id:id('FIN-AUD'),operationId:id('FIN-OP'),kind:'financialManagement292',action,table,recordId:String(recordId||''),reason:String(reason||''),userId:String(user?.id||''),userName:String(user?.name||user?.username||''),at:stamp,before:before==null?null:clone(before),after:after==null?null:clone(after)};
+ if(table==='financialAttachments292'){if(entry.before)delete entry.before.data;if(entry.after)delete entry.after.data;}
+ d.v12.operationLedger.push(entry);return entry;
+}
+function assertOpenYear(d,yearId){
+ const closed=new Set((d.settings?.closedYearIds||[]).map(String));
+ for(const row of d.v12?.yearClosings||[])if(row?.status==='posted'&&row.active!==false&&!row.deletedAt)closed.add(String(row.fromYearId||''));
+ if(yearId&&closed.has(String(yearId)))throw Error('السنة مقفلة للقراءة فقط. أعد فتحها بسبب موثق أولاً.');
+}
+function normalize(value){return String(value??'').normalize('NFKD').replace(/[\u064b-\u065f\u0670\u0640]/g,'').replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').replace(/\s+/g,' ').trim().toLowerCase();}
+function validateMethods(methods){
+ if(!Array.isArray(methods)||!methods.length)throw Error('عرّف طريقة دفع واحدة على الأقل.');
+ const ids=new Set();return methods.map(item=>{const method={id:String(item?.id||'').trim(),name:String(item?.name||'').trim(),accountType:item?.accountType==='cash'?'cash':'bank',active:item?.active!==false};if(!/^[A-Za-z0-9_-]{2,30}$/.test(method.id)||!method.name||ids.has(method.id))throw Error('طريقة الدفع مفقودة أو مكررة.');ids.add(method.id);return method;});
+}
+function saveSettings(d,user,input){
+ requirePermission(user,'manageSettings');const cfg=init(d),before=clone(cfg),mode=input?.mode==='advanced'?'advanced':'simple',digits=Math.trunc(Number(input?.numberDigits??cfg.numberDigits));
+ if(digits<3||digits>12)throw Error('عدد خانات الترقيم يجب أن يكون بين 3 و12.');
+ const prefixes={invoicePrefix:input?.invoicePrefix??cfg.invoicePrefix,receiptPrefix:input?.receiptPrefix??cfg.receiptPrefix,paymentPrefix:input?.paymentPrefix??cfg.paymentPrefix,transferPrefix:input?.transferPrefix??cfg.transferPrefix};
+ for(const [key,value]of Object.entries(prefixes))if(!/^[A-Za-z0-9/_-]{1,15}$/.test(String(value)))throw Error('بادئة الترقيم غير صالحة: '+key);
+ Object.assign(cfg,{version:292,mode,numberDigits:digits,requireApproval:input?.requireApproval===true,separationOfDuties:input?.separationOfDuties!==false,blockSensitiveOffline:input?.blockSensitiveOffline!==false,requireDailyCashClose:input?.requireDailyCashClose===true,reconciliationTolerance:Math.max(0,round(input?.reconciliationTolerance??cfg.reconciliationTolerance)),paymentMethods:validateMethods(input?.paymentMethods||cfg.paymentMethods),updatedAt:now(),updatedBy:String(user?.id||'')},prefixes);
+ const oldPolicy=d.financialPolicies292.find(row=>row.id==='FIN-POLICY-292'),policyBefore=oldPolicy?clone(oldPolicy):null,record={...clone(cfg),id:'FIN-POLICY-292',active:true};if(oldPolicy)Object.assign(oldPolicy,record);else d.financialPolicies292.push(record);
+ audit(d,user,'configure','financialPolicies292',record.id,policyBefore,record,'تحديث سياسة المركز المالي');return cfg;
+}
+function assertSensitiveOnline(d,isOnline,operation='العملية'){
+ if(init(d).blockSensitiveOffline&&isOnline===false)throw Error(operation+' عملية حساسة وتتطلب اتصالاً بالخادم حسب سياسة المدير.');
+ return true;
+}
+function nextNumber(d,kind){
+ const cfg=init(d),map={invoice:['invoicePrefix','invoices'],receipt:['receiptPrefix','financialVouchers'],payment:['paymentPrefix','financialVouchers'],transfer:['transferPrefix','financialTransfers292']},spec=map[kind]||map.invoice,prefix=String(cfg[spec[0]]||''),numbers=rows(d,spec[1]).filter(row=>Y326().numberScope(d,row,d.settings?.academicYearId,kind)).map(row=>String(row.number||'')).filter(value=>value.startsWith(prefix)).map(value=>Number(value.slice(prefix.length))).filter(Number.isFinite),next=(numbers.length?Math.max(...numbers):0)+1;
+ return prefix+String(next).padStart(cfg.numberDigits,'0');
+}
+function costCenterSave(d,user,input){
+ requirePermission(user,input?.id?'edit':'add');init(d);const list=d.financialCostCenters292,old=list.find(row=>same(row.id,input?.id)),code=String(input?.code||'').trim().toUpperCase(),name=String(input?.name||'').trim();
+ if(!/^[A-Z0-9/_-]{1,30}$/.test(code)||!name)throw Error('رمز واسم مركز التكلفة مطلوبان.');
+ if(list.some(row=>!same(row.id,input?.id)&&active(row)&&(normalize(row.code)===normalize(code)||normalize(row.name)===normalize(name))))throw Error('رمز أو اسم مركز التكلفة مستخدم مسبقاً.');
+ const stamp=now(),record={...old,...input,id:old?.id||input?.id||id('CC'),code,name,branchId:String(input?.branchId||''),yearId:String(input?.yearId||d.settings.academicYearId||''),active:input?.active!==false,updatedAt:stamp,updatedBy:user.id,createdAt:old?.createdAt||stamp,createdBy:old?.createdBy||user.id};
+ if(old)Object.assign(old,record);else list.push(record);audit(d,user,old?'update':'create','financialCostCenters292',record.id,old,record,'حفظ مركز تكلفة');return record;
+}
+function costCenterArchive(d,user,costCenterId,reason){
+ requirePermission(user,'delete');init(d);const row=d.financialCostCenters292.find(item=>same(item.id,costCenterId));if(!row||!active(row))return false;const note=String(reason||'').trim();if(note.length<5)throw Error('اكتب سبب إيقاف مركز التكلفة.');
+ const used=[...rows(d,'financialVouchers'),...rows(d,'invoices'),...rows(d,'expenses'),...rows(d,'v12.journalLines')].some(item=>same(item.costCenterId,costCenterId));if(used)throw Error('مركز التكلفة مرتبط بحركات؛ أوقفه فقط مع إبقاء تاريخه.');const before=clone(row);Object.assign(row,{active:false,archivedAt:now(),archivedBy:user.id,archiveReason:note});audit(d,user,'archive','financialCostCenters292',row.id,before,row,note);return true;
+}
+function targetSpec(kind){return {invoice:['invoices'],voucher:['financialVouchers'],journal:['v12.journalEntries'],discount:['studentDiscounts292','discounts'],return:['studentInvoiceReturns','purchaseReturns'],payment:['financialVouchers']}[kind]||null;}
+function findTarget(d,kind,recordId){for(const table of targetSpec(kind)||[]) {const row=rows(d,table).find(item=>same(item.id,recordId));if(row)return {table,row};}return null;}
+function requestApproval(d,user,input){
+ requirePermission(user,'add');init(d);if(!APPROVAL_KINDS.includes(input?.kind))throw Error('نوع طلب الاعتماد غير صالح.');const target=findTarget(d,input.kind,input.recordId);if(!target)throw Error('المستند المطلوب اعتماده غير موجود.');assertOpenYear(d,target.row.yearId||d.settings.academicYearId);
+ const key=input.kind+'|'+String(input.recordId)+'|'+String(input.action||'approve'),existing=d.financialApprovals292.find(row=>row.naturalKey===key&&row.status==='pending');if(existing)return existing;
+ const stamp=now(),record={id:input.id||id('APR'),naturalKey:key,kind:input.kind,action:String(input.action||'approve'),table:target.table,recordId:String(input.recordId),number:String(target.row.number||''),amount:round(target.row.total??target.row.amount??0),yearId:String(target.row.yearId||d.settings.academicYearId||''),branchId:String(target.row.branchId||''),costCenterId:String(target.row.costCenterId||''),status:'pending',reason:String(input.reason||''),requestedBy:String(user.id||''),requestedByName:String(user.name||user.username||''),requestedAt:stamp,createdAt:stamp,updatedAt:stamp,active:true};
+ d.financialApprovals292.push(record);target.row.approvalStatus='pending';target.row.approvalRequestId=record.id;audit(d,user,'requestApproval','financialApprovals292',record.id,null,record,record.reason);return record;
+}
+function decideApproval(d,user,approvalId,decision,reason=''){
+ requirePermission(user,'approve');init(d);const record=d.financialApprovals292.find(row=>same(row.id,approvalId));if(!record)throw Error('طلب الاعتماد غير موجود.');if(record.status!=='pending')return record;const approved=decision==='approved'||decision===true,note=String(reason||'').trim();if(!approved&&note.length<5)throw Error('اكتب سبب رفض واضحاً.');if(init(d).separationOfDuties&&same(record.requestedBy,user.id))throw Error('لا يمكن لمنشئ العملية اعتمادها عند تفعيل الفصل بين المهام.');
+ assertOpenYear(d,record.yearId);const before=clone(record),stamp=now();Object.assign(record,{status:approved?'approved':'rejected',decisionReason:note,decidedBy:String(user.id||''),decidedByName:String(user.name||user.username||''),decidedAt:stamp,updatedAt:stamp});const target=findTarget(d,record.kind,record.recordId);if(target){target.row.approvalStatus=record.status;target.row.approvedBy=approved?String(user.id||''):'';target.row.approvedAt=approved?stamp:'';target.row.rejectedBy=approved?'':String(user.id||'');target.row.rejectedAt=approved?'':stamp;target.row.approvalReason=note;target.row.updatedAt=stamp;}
+ audit(d,user,approved?'approve':'reject','financialApprovals292',record.id,before,record,note);return record;
+}
+function account(d,accountId){const row=rows(d,'financialAccounts').find(item=>same(item.id,accountId));if(!active(row))throw Error('الحساب المالي غير موجود أو موقوف.');return row;}
+function accountBalance(d,accountId,financeCore){if(financeCore?.balance)return round(financeCore.balance(d,accountId));const opening=Number(account(d,accountId).openingBalance||0);return round(rows(d,'financialVouchers').filter(active).filter(row=>same(row.accountId||row.financialAccountId,accountId)).reduce((total,row)=>total+(row.type==='receipt'?1:-1)*Number(row.amount||0),opening));}
+function openCashSession(d,user,input,financeCore){
+ requirePermission(user,'add');init(d);const fund=account(d,input?.accountId);authorizeAccount(user,fund.id,financeCore);if(fund.type!=='cash')throw Error('جلسة الصندوق اليومية ترتبط بصندوق نقدي فقط.');const date=day(input?.date||today()),branchId=String(input?.branchId||fund.branchId||'');if(d.cashSessions292.some(row=>row.status==='open'&&same(row.accountId,fund.id)&&same(row.branchId,branchId)))throw Error('يوجد إقفال يومي مفتوح لهذا الصندوق.');assertOpenYear(d,input?.yearId||d.settings.academicYearId);
+ const stamp=now(),expected=accountBalance(d,fund.id,financeCore),opening=input?.openingCounted==null||input.openingCounted===''?expected:round(input.openingCounted),record={id:input?.id||id('CASH'),accountId:String(fund.id),accountName:String(fund.name||''),branchId,yearId:String(input?.yearId||d.settings.academicYearId||''),date,status:'open',openingExpected:expected,openingCounted:opening,openedBy:String(user.id||''),openedByName:String(user.name||user.username||''),openedAt:stamp,active:true};d.cashSessions292.push(record);audit(d,user,'openCashSession','cashSessions292',record.id,null,record,String(input?.note||''));return record;
+}
+function closeCashSession(d,user,sessionId,input,financeCore){
+ requirePermission(user,'approve');init(d);const record=d.cashSessions292.find(row=>same(row.id,sessionId));if(!record||record.status!=='open')throw Error('جلسة الصندوق غير مفتوحة.');authorizeAccount(user,record.accountId,financeCore);assertOpenYear(d,record.yearId);const before=clone(record),expected=accountBalance(d,record.accountId,financeCore),counted=round(input?.counted),difference=round(counted-expected),note=String(input?.reason||'').trim();if(Math.abs(difference)>.009&&note.length<5)throw Error('فرق الصندوق يحتاج سبباً موثقاً.');const stamp=now();Object.assign(record,{status:'closed',expectedClosing:expected,countedClosing:counted,difference,closeReason:note,closedBy:String(user.id||''),closedByName:String(user.name||user.username||''),closedAt:stamp,updatedAt:stamp});audit(d,user,'closeCashSession','cashSessions292',record.id,before,record,note);return record;
+}
+function journalAccount(financialAccount){return financialAccount.type==='bank'?'1102-BANK':'1101-CASH';}
+function transfer(d,user,input,financeCore){
+ requirePermission(user,'add');init(d);const transferId=String(input?.id||id('TRF')),existing=d.financialTransfers292.find(row=>same(row.id,transferId));if(existing)return existing;const from=account(d,input?.fromAccountId),to=account(d,input?.toAccountId),value=round(input?.amount),date=day(input?.date||today()),yearId=String(input?.yearId||d.settings.academicYearId||''),note=String(input?.description||'تحويل بين الحسابات').trim();if(same(from.id,to.id))throw Error('اختر حسابين مختلفين للتحويل.');if(!(value>0))throw Error('مبلغ التحويل يجب أن يكون أكبر من صفر.');if(from.currency&&to.currency&&!same(from.currency,to.currency)&&!(Number(input?.exchangeRate)>0))throw Error('حدد سعر الصرف للتحويل بين عملتين.');assertOpenYear(d,yearId);if(d.settings?.allowNegativeFinancialBalance!==true&&accountBalance(d,from.id,financeCore)+.001<value)throw Error('رصيد الحساب المحول منه غير كافٍ.');
+ // This transfer route posts both GL sides in the base currency. A foreign
+ // exchange transfer needs a separate valued contract before it can be posted.
+ const baseCurrency=String(d.settings.baseCurrency||'YER');if(String(from.currency||baseCurrency)!==baseCurrency||String(to.currency||from.currency||baseCurrency)!==baseCurrency||Number(input?.exchangeRate||1)!==1||input?.targetAmount!=null&&round(input.targetAmount)!==value)throw Error('تحويل العملات غير متاح بهذا المسار؛ اختر حسابين بعملة النظام وبالمبلغ نفسه.');
+ authorizeAccount(user,from.id,financeCore);authorizeAccount(user,to.id,financeCore);
+ const number=String(input?.number||nextNumber(d,'transfer'));if(d.financialTransfers292.some(row=>row.number===number&&Y326().numberScope(d,row,yearId)))throw Error('رقم التحويل مستخدم مسبقاً.');const stamp=now(),record={id:transferId,number,date,yearId,branchId:String(input?.branchId||from.branchId||to.branchId||''),fromAccountId:String(from.id),toAccountId:String(to.id),amount:value,currency:String(from.currency||d.settings.baseCurrency||'YER'),targetAmount:round(input?.targetAmount??value*Number(input?.exchangeRate||1)),targetCurrency:String(to.currency||from.currency||d.settings.baseCurrency||'YER'),exchangeRate:Number(input?.exchangeRate||1),description:note,costCenterId:String(input?.costCenterId||''),status:'posted',createdBy:String(user.id||''),createdAt:stamp,active:true};
+ const outVoucher={id:'TRF-OUT-'+transferId,number:number+'-OUT',date,yearId,branchId:record.branchId,type:'payment',method:from.type,accountId:from.id,financialAccountId:from.id,amount:value,baseAmount:value,currency:record.currency,partyName:String(to.name||''),description:note,reference:number,costCenterId:record.costCenterId,transferId,status:'posted',createdBy:user.id,createdAt:stamp,updatedAt:stamp};
+ const inVoucher={id:'TRF-IN-'+transferId,number:number+'-IN',date,yearId,branchId:record.branchId,type:'receipt',method:to.type,accountId:to.id,financialAccountId:to.id,amount:record.targetAmount,baseAmount:value,currency:record.targetCurrency,partyName:String(from.name||''),description:note,reference:number,costCenterId:record.costCenterId,transferId,status:'posted',createdBy:user.id,createdAt:stamp,updatedAt:stamp};
+ const journalId='J-TRF-'+transferId,journal={id:journalId,number:'J-'+number,date,yearId,branchId:record.branchId,sourceType:'financialTransfer292',sourceId:transferId,description:note,status:'posted',createdBy:user.id,createdAt:stamp},lines=[{id:journalId+'-1',journalId,accountId:journalAccount(to),financialAccountId:to.id,debit:value,credit:0,costCenterId:record.costCenterId},{id:journalId+'-2',journalId,accountId:journalAccount(from),financialAccountId:from.id,debit:0,credit:value,costCenterId:record.costCenterId}];
+ d.v12.journalEntries=d.v12.journalEntries||[];d.v12.journalLines=d.v12.journalLines||[];d.financialTransfers292.push(record);d.financialVouchers.push(outVoucher,inVoucher);d.v12.journalEntries.push(journal);d.v12.journalLines.push(...lines);audit(d,user,'transfer','financialTransfers292',record.id,null,record,note);return record;
+}
+function reconcileBank(d,user,input){
+ requirePermission(user,'add');init(d);const bank=account(d,input?.accountId);authorizeAccount(user,bank.id);if(bank.type!=='bank')throw Error('المطابقة البنكية ترتبط بحساب بنكي فقط.');const from=day(input?.from),to=day(input?.to);if(!from||!to||from>to)throw Error('فترة المطابقة البنكية غير صالحة.');if(d.bankReconciliations292.some(row=>active(row)&&same(row.accountId,bank.id)&&row.from===from&&row.to===to))throw Error('توجد مطابقة بنكية لهذه الفترة.');const bookClosing=round(input?.bookClosing),statementClosing=round(input?.statementClosing),difference=round(statementClosing-bookClosing),stamp=now(),record={id:input?.id||id('BANK-REC'),accountId:String(bank.id),accountName:String(bank.name||''),branchId:String(input?.branchId||bank.branchId||''),yearId:String(input?.yearId||d.settings.academicYearId||''),from,to,bookClosing,statementClosing,difference,items:clone(input?.items||[]),status:'draft',createdBy:String(user.id||''),createdAt:stamp,active:true};assertOpenYear(d,record.yearId);d.bankReconciliations292.push(record);audit(d,user,'createBankReconciliation','bankReconciliations292',record.id,null,record,'إنشاء مطابقة بنكية');return record;
+}
+function closeReconciliation(d,user,reconciliationId,reason=''){
+ requirePermission(user,'approve');init(d);const record=d.bankReconciliations292.find(row=>same(row.id,reconciliationId));if(!record||record.status!=='draft')throw Error('المطابقة غير متاحة للإقفال.');authorizeAccount(user,record.accountId);assertOpenYear(d,record.yearId);if(Math.abs(Number(record.difference||0))>Number(init(d).reconciliationTolerance||0.01))throw Error('لا يمكن إقفال المطابقة قبل معالجة الفرق.');const before=clone(record);Object.assign(record,{status:'closed',closedBy:String(user.id||''),closedAt:now(),closeReason:String(reason||'')});audit(d,user,'closeBankReconciliation','bankReconciliations292',record.id,before,record,reason);return record;
+}
+function attach(d,user,input){
+ requirePermission(user,'edit');init(d);const table=String(input?.relatedTable||''),recordId=String(input?.recordId||''),fileName=String(input?.fileName||'').trim(),mime=String(input?.mime||'').toLowerCase(),size=Math.trunc(Number(input?.size||0));if(!['invoices','financialVouchers','bookPurchases','v12.journalEntries','financialTransfers292','bankReconciliations292'].includes(table)||!recordId||!rows(d,table).some(row=>same(row.id,recordId)))throw Error('المستند المالي المرتبط بالمرفق غير موجود.');if(!fileName||fileName.length>250||/[\\/:*?"<>|]/.test(fileName)||!['application/pdf','image/jpeg','image/png','image/webp'].includes(mime)||size<1||size>10485760)throw Error('بيانات المرفق المالي أو حجمه أو نوعه غير صالحة.');const stamp=now(),record={id:input?.id||id('FIN-ATT'),relatedTable:table,recordId,fileName,mime,size,digest:String(input?.digest||''),storageId:String(input?.storageId||''),description:String(input?.description||''),yearId:String(input?.yearId||d.settings.academicYearId||''),branchId:String(input?.branchId||''),createdBy:String(user.id||''),createdAt:stamp,active:true};if(d.financialAttachments292.some(row=>same(row.id,record.id)))return d.financialAttachments292.find(row=>same(row.id,record.id));d.financialAttachments292.push(record);audit(d,user,'attach','financialAttachments292',record.id,null,record,'إضافة مرفق مالي');return record;
+}
+function inScope(row,filter,d){
+ if(!row)return false;const date=day(row.date||row.createdAt),year=String(filter?.yearId||''),financialYear=String(filter?.financialYearId||''),branch=String(filter?.branchId||'');if(year&&row.yearId&&String(row.yearId)!==year)return false;if(branch&&row.branchId&&String(row.branchId)!==branch)return false;if(financialYear){const fy=rows(d,'financialYears').find(item=>same(item.id,financialYear));if(row.financialYearId&&!same(row.financialYearId,financialYear))return false;if(!row.financialYearId&&fy&&date&&(date<fy.start||date>fy.end))return false;}if(filter?.from&&date&&date<filter.from)return false;if(filter?.to&&date&&date>filter.to)return false;return true;
+}
+function dashboard(d,filter={},financeCore){
+ init(d);const invoices=rows(d,'invoices').filter(active).filter(row=>inScope(row,filter,d)),vouchers=rows(d,'financialVouchers').filter(active).filter(row=>inScope(row,filter,d)),purchases=rows(d,'bookPurchases').filter(active).filter(row=>inScope(row,filter,d)),receipts=vouchers.filter(row=>row.type==='receipt'),payments=vouchers.filter(row=>row.type==='payment'),invoiceTotal=round(invoices.reduce((n,row)=>n+Number(row.total??row.amount??0),0)),collected=round(receipts.reduce((n,row)=>n+Number(row.baseAmount??row.amount??0),0)),paid=round(payments.reduce((n,row)=>n+Number(row.baseAmount??row.amount??0),0)),purchaseTotal=round(purchases.reduce((n,row)=>n+Number(row.total??row.amount??0),0)),remaining=round(invoices.reduce((n,row)=>n+Math.max(0,Number(row.total??row.amount??0)-Number(row.paid||0)),0));
+ const funds=rows(d,'financialAccounts').filter(active).filter(row=>!filter.branchId||!row.branchId||same(row.branchId,filter.branchId)),cashBalance=round(funds.reduce((n,row)=>n+accountBalance(d,row.id,financeCore),0)),pending=d.financialApprovals292.filter(row=>row.status==='pending'&&inScope(row,filter,d)).length,openCash=d.cashSessions292.filter(row=>row.status==='open'&&inScope(row,filter,d)).length;return {invoiceCount:invoices.length,invoiceTotal,collected,remaining,paid,purchaseTotal,cashBalance,netCash:round(collected-paid),pendingApprovals:pending,openCashSessions:openCash};
+}
+function controlIssues(d,filter={}){
+ init(d);const issues=[],numbers=new Map();for(const [table,list]of [['invoices',rows(d,'invoices')],['financialVouchers',rows(d,'financialVouchers')],['bookPurchases',rows(d,'bookPurchases')]])for(const row of list.filter(active).filter(item=>inScope(item,filter,d))){const number=normalize(row.number);if(!number)issues.push({severity:'high',code:'missing-number',table,id:row.id,message:'مستند مالي بلا رقم.'});else{const key=table+'|'+number;if(numbers.has(key))issues.push({severity:'high',code:'duplicate-number',table,id:row.id,message:'رقم مستند مكرر: '+row.number});else numbers.set(key,row.id);}}
+ const entries=new Map(rows(d,'v12.journalEntries').filter(row=>inScope(row,filter,d)).map(row=>[String(row.id),row]));const totals=new Map();for(const line of rows(d,'v12.journalLines')){if(!entries.has(String(line.journalId)))continue;const value=totals.get(String(line.journalId))||0;totals.set(String(line.journalId),value+Number(line.debit||0)-Number(line.credit||0));if(!line.accountId)issues.push({severity:'high',code:'journal-account',table:'v12.journalLines',id:line.id,message:'سطر قيد بلا حساب.'});}
+ for(const [journalId,entry]of entries)if(entry.status!=='draft'&&Math.abs(totals.get(journalId)||0)>.009)issues.push({severity:'high',code:'unbalanced-journal',table:'v12.journalEntries',id:journalId,message:'قيد غير متوازن: '+(entry.number||journalId)});
+ for(const row of d.financialApprovals292)if(row.status==='pending'&&inScope(row,filter,d))issues.push({severity:'medium',code:'pending-approval',table:'financialApprovals292',id:row.id,message:'طلب اعتماد مالي معلق: '+(row.number||row.id)});
+ for(const row of d.cashSessions292)if(row.status==='open'&&inScope(row,filter,d)&&row.date<today())issues.push({severity:'medium',code:'cash-not-closed',table:'cashSessions292',id:row.id,message:'صندوق يوم سابق لم يُقفل: '+row.accountName});
+ for(const row of d.bankReconciliations292)if(row.status==='draft'&&Math.abs(Number(row.difference||0))>Number(init(d).reconciliationTolerance||.01))issues.push({severity:'medium',code:'bank-difference',table:'bankReconciliations292',id:row.id,message:'فرق مطابقة بنكية غير معالج: '+row.difference});
+ return issues;
+}
+function partyName(d,row){const student=rows(d,'students').find(item=>same(item.id,row.studentId)),staff=rows(d,'staff').find(item=>same(item.id,row.staffId)),supplier=rows(d,'suppliers').find(item=>same(item.id,row.supplierId));return row.partyName||row.studentName||row.supplier||student?.name||student?.fullName||staff?.name||supplier?.name||'';}
+function search(d,query,filter={}){
+ init(d);const needle=normalize(query);if(!needle)return[];const specs=[['invoices','فاتورة طالب'],['financialVouchers','سند مالي'],['bookPurchases','فاتورة مورد'],['v12.journalEntries','قيد يومية'],['financialTransfers292','تحويل'],['bankReconciliations292','مطابقة بنكية']];const out=[];for(const [table,label]of specs)for(const row of rows(d,table).filter(item=>inScope(item,filter,d))){const text=normalize([row.id,row.number,row.reference,row.description,row.category,partyName(d,row),row.amount,row.total].join(' '));if(text.includes(needle))out.push({table,label,id:row.id,number:row.number||row.id,date:day(row.date||row.createdAt),party:partyName(d,row),amount:round(row.total??row.amount??0),status:row.status||'',row});}return out.sort((a,b)=>String(b.date).localeCompare(String(a.date))).slice(0,200);
+}
+function statement(d,partyType,partyId,filter={}){
+ init(d);let studentIds=new Set();if(partyType==='student')studentIds.add(String(partyId));if(partyType==='guardian'){const direct=rows(d,'students').filter(row=>same(row.guardianId||row.parentId,partyId));for(const student of direct)studentIds.add(String(student.id));for(const link of rows(d,'studentGuardians292').filter(active))if(same(link.guardianId,partyId))studentIds.add(String(link.studentId));}
+ const items=[];if(studentIds.size)for(const invoice of rows(d,'invoices').filter(row=>studentIds.has(String(row.studentId))&&inScope(row,filter,d)))items.push({date:day(invoice.date||invoice.createdAt),type:'invoice',number:invoice.number||invoice.id,debit:round(invoice.total??invoice.amount??0),credit:0,status:invoice.status||'',record:invoice});if(studentIds.size)for(const voucher of rows(d,'financialVouchers').filter(row=>studentIds.has(String(row.studentId))&&inScope(row,filter,d)))items.push({date:day(voucher.date||voucher.createdAt),type:voucher.type==='receipt'?'receipt':'payment',number:voucher.number||voucher.id,debit:voucher.type==='payment'?round(voucher.amount):0,credit:voucher.type==='receipt'?round(voucher.amount):0,status:voucher.status||'',record:voucher});if(partyType==='supplier')for(const purchase of rows(d,'bookPurchases').filter(row=>same(row.supplierId,partyId)&&inScope(row,filter,d)))items.push({date:day(purchase.date||purchase.createdAt),type:'purchase',number:purchase.number||purchase.id,debit:0,credit:round(purchase.total??purchase.amount??0),status:purchase.status||'',record:purchase});items.sort((a,b)=>String(a.date).localeCompare(String(b.date)));let balance=0;for(const item of items){balance=round(balance+item.debit-item.credit);item.balance=balance;}return {partyType,partyId,items,totalDebit:round(items.reduce((n,x)=>n+x.debit,0)),totalCredit:round(items.reduce((n,x)=>n+x.credit,0)),balance};
+}
+return {TABLES,APPROVAL_KINDS,DEFAULT_METHODS,rows,same,active,round,role,admin,permission,requirePermission,init,policy,audit,assertOpenYear,assertSensitiveOnline,normalize,saveSettings,nextNumber,costCenterSave,costCenterArchive,requestApproval,decideApproval,accountBalance,openCashSession,closeCashSession,transfer,reconcileBank,closeReconciliation,attach,inScope,dashboard,controlIssues,search,statement};
+});
+
+}).call(realm,realm,realm,realm,undefined,undefined,undefined,undefined);
+// SOURCE: ServerV2/SchoolManagement.SyncApi/BusinessRules/native-api445-financial-management.js SHA256: 600e54810c5abb9b6b236524bd2fe930bfa031b470154821c7c555d6b7c9b72e
+(function(window,globalThis,self,module,exports,require,document){
+// Replay the loaded financial management core on NativeFinancial's owned image.
+// No wire flag can authorize an effect: every row, audit and monetary mirror is
+// compared with the core result before the original atomic delta can be saved.
+(function(root){'use strict';
+const M=()=>root.SchoolFinancialManagement292Core,D=()=>root.SchoolDelta250;
+const copy=v=>v==null?v:JSON.parse(JSON.stringify(v)),same=(a,b)=>String(a??'')===String(b??'');
+const rows=(d,p)=>{const value=p.split('.').reduce((v,k)=>v?.[k],d);return Array.isArray(value)?value:[];};
+const map=(d,p)=>new Map(rows(d,p).map(r=>[String(r.id),r]));
+const metadata=['approvalStatus','approvalRequestId','approvedBy','approvedAt','rejectedBy','rejectedAt','approvalReason','updatedAt'];
+const targets=['invoices','financialVouchers','bookPurchases','studentInvoiceReturns','purchaseReturns','v12.journalEntries'];
+function relevant(x){return M().TABLES.some(p=>!D().equal(rows(x.before,p),rows(x.after,p)))||!D().equal(x.before.settings?.financeManagement292,x.after.settings?.financeManagement292)||[x.before,x.after].some(d=>rows(d,'v12.operationLedger').some(r=>r.kind==='financialManagement292'&&(x.changes||[]).some(c=>c.path?.[0]==='v12'&&c.path[1]==='operationLedger'&&(c.path.length===2||same(c.path[2]?.id,r.id)))));}
+function iso(value){if(typeof value!=='string'||!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/.test(value)||!Number.isFinite(Date.parse(value))||new Date(value).toISOString()!==value)throw Error('توقيت الرقابة المالية غير صالح.');return value;}
+function prepare(x,d,checkJournal,checkOpen){
+ if(!relevant(x))return null;
+ const {before:b,after:a,actor:u}=x,old=map(b,'v12.operationLedger'),actual=map(a,'v12.operationLedger'),events=[],managed=new Map(),transfers=new Map();
+ if(!u||u.active===false||u.deletedAt)throw Error('الحساب المالي معطل أو غير موجود.');
+ for(const entry of rows(b,'v12.operationLedger'))if(entry.kind==='financialManagement292'&&!D().equal(entry,actual.get(String(entry.id))))throw Error('تدقيق الرقابة المالية السابق ثابت.');
+ for(const p of M().TABLES){d[p]=copy(rows(b,p));if(map(a,p).size!==rows(a,p).length||rows(a,p).some(r=>!r?.id))throw Error('معرف الرقابة المالية مفقود أو مكرر.');}
+ if(b.settings?.financeManagement292!=null)d.settings.financeManagement292=copy(b.settings.financeManagement292);else delete d.settings.financeManagement292;
+ M().init(d);
+ const clocks={configure:'updatedAt',create:'updatedAt',update:'updatedAt',archive:'archivedAt',requestApproval:'requestedAt',approve:'decidedAt',reject:'decidedAt',openCashSession:'openedAt',closeCashSession:'closedAt',createBankReconciliation:'createdAt',closeBankReconciliation:'closedAt',transfer:'createdAt',attach:'createdAt'};
+ const tables={configure:'financialPolicies292',create:'financialCostCenters292',update:'financialCostCenters292',archive:'financialCostCenters292',requestApproval:'financialApprovals292',approve:'financialApprovals292',reject:'financialApprovals292',openCashSession:'cashSessions292',closeCashSession:'cashSessions292',createBankReconciliation:'bankReconciliations292',closeBankReconciliation:'bankReconciliations292',transfer:'financialTransfers292',attach:'financialAttachments292'};
+ const identities=new Set(),operations=new Set();let previous='';
+ for(const entry of rows(a,'v12.operationLedger').filter(r=>r.kind==='financialManagement292'&&!old.has(String(r.id)))){
+  const value=entry.after,action=entry.action,stamp=iso(value?.[clocks[action]]),at=iso(entry.at);
+  if(!tables[action]||entry.table!==tables[action]||!value||!same(entry.recordId,value.id)||!same(entry.userId,u.id)||!/^FIN-AUD-[a-z0-9]+-[a-z0-9]+$/.test(String(entry.id))||!/^FIN-OP-[a-z0-9]+-[a-z0-9]+$/.test(String(entry.operationId))||identities.has(String(entry.id))||operations.has(String(entry.operationId))||at<stamp||Date.parse(at)-Date.parse(stamp)>1000||stamp<previous)throw Error('تدقيق الرقابة المالية لا يطابق منفذه أو تسلسله.');
+  identities.add(String(entry.id));operations.add(String(entry.operationId));previous=stamp;events.push({entry,value,stamp});
+  if(entry.table==='financialApprovals292'){
+   const table=String(value.table||''),id=String(value.recordId||'');if(!targets.includes(table)||!id)throw Error('أصل الاعتماد المالي يحتاج حارسه المدعوم.');
+   if(!managed.has(table))managed.set(table,new Set());managed.get(table).add(id);
+  }
+  if(action==='transfer'){
+   if(transfers.has(String(value.id)))throw Error('التحويل المالي مكرر.');transfers.set(String(value.id),value);
+  }
+ }
+ const transferVouchers=new Set([...transfers.keys()].flatMap(id=>['TRF-OUT-'+id,'TRF-IN-'+id])),cleaned=new Set(),verifiedClocks=new Map();let cursor=0;
+ const managedTarget=(p,id)=>managed.get(p)?.has(String(id))===true;
+ const withoutMetadata=value=>{const clean=copy(value);for(const key of metadata)delete clean[key];return clean;};
+ const recordPath=(p,id)=>[...p.split('.'),{id:String(id)}];
+ const clockProof=(path,value,stamp)=>{if(value&&value.updatedAt===stamp)verifiedClocks.set(JSON.stringify(path),stamp);};
+ function clockView(value,prior,expected,path){
+  // Delta250 omits updatedAt. Only a replayed, exactly audited core decision
+  // can supply that clock for comparison, and only when SQL still has its
+  // original clock. Explicit/whole-record clock writes retain exact checking.
+  const key=JSON.stringify(path);
+  if(!value||!prior||D().equal(value.updatedAt,expected?.updatedAt)||!verifiedClocks.has(key)||verifiedClocks.get(key)!==expected?.updatedAt)return value;
+  if(Object.hasOwn(value,'updatedAt')!==Object.hasOwn(prior,'updatedAt')||!D().equal(value.updatedAt,prior.updatedAt))return value;
+  const target=[...path,'updatedAt'];
+  if((x.changes||[]).some(c=>Array.isArray(c.path)&&c.path.length<=target.length&&c.path.every((part,i)=>typeof part==='object'?part&&typeof target[i]==='object'&&same(part.id,target[i].id):part===target[i])))return value;
+  return {...value,updatedAt:expected.updatedAt};
+ }
+ function run(event){
+  // New document bodies can include approval fields from the wire. Rebuild
+  // those fields only from the recorded core decisions, even when another
+  // money replay just created this target in the same atomic group.
+  for(const [p,ids]of managed)for(const id of ids){const key=p+'|'+id,row=map(d,p).get(id);if(!map(b,p).has(id)&&row&&!cleaned.has(key)){for(const field of metadata)if(field!=='updatedAt')delete row[field];cleaned.add(key);}}
+  const {entry,value,stamp}=event,action=entry.action,beforeCount=rows(d,'v12.operationLedger').length,RealDate=root.Date;let calls=0;
+  if(['openCashSession','closeCashSession','createBankReconciliation','closeBankReconciliation'].includes(action))root.SchoolFinanceCore.authorizeAccount(u,value.accountId);
+  if(action==='transfer'){root.SchoolFinanceCore.authorizeAccount(u,value.fromAccountId);root.SchoolFinanceCore.authorizeAccount(u,value.toAccountId);}
+  // The record stamp and the subsequent audit stamp are separate clock reads
+  // in the client core. Preserve both exact original values (up to 1s apart).
+  try{root.Date=class extends RealDate{constructor(...args){super(...(args.length?args:[calls++===0?stamp:entry.at]));}static now(){return RealDate.parse(entry.at);}};
+   switch(action){
+    case 'configure':M().saveSettings(d,u,value);break;
+    case 'create':case 'update':{
+     const input=Object.fromEntries(['id','code','name','branchId','yearId','active'].filter(k=>Object.hasOwn(value,k)).map(k=>[k,value[k]])),generated=action==='create'&&/^CC-[a-z0-9]+-[a-z0-9]+$/.test(String(value.id));
+     if(generated)delete input.id;const record=M().costCenterSave(d,u,input);if(generated){record.id=value.id;const log=rows(d,'v12.operationLedger').at(-1);log.recordId=String(value.id);log.after.id=value.id;}break;
+    }
+    case 'archive':M().costCenterArchive(d,u,value.id,value.archiveReason);break;
+    case 'requestApproval':M().requestApproval(d,u,{id:value.id,kind:value.kind,recordId:value.recordId,action:value.action,reason:value.reason});break;
+    case 'approve':case 'reject':M().decideApproval(d,u,value.id,action==='approve'?'approved':'rejected',value.decisionReason);break;
+    case 'openCashSession':M().openCashSession(d,u,{id:value.id,accountId:value.accountId,branchId:value.branchId,yearId:value.yearId,date:value.date,openingCounted:value.openingCounted,note:entry.reason},root.SchoolFinanceCore);break;
+    case 'closeCashSession':M().closeCashSession(d,u,value.id,{counted:value.countedClosing,reason:value.closeReason},root.SchoolFinanceCore);break;
+    case 'createBankReconciliation':M().reconcileBank(d,u,value);break;
+    case 'closeBankReconciliation':M().closeReconciliation(d,u,value.id,value.closeReason);break;
+    case 'transfer':checkOpen(b,a,u,value);M().transfer(d,u,value,root.SchoolFinanceCore);break;
+    case 'attach':M().attach(d,u,value);break;
+    default:throw Error('إجراء رقابة مالية غير مدعوم.');
+   }
+  }finally{root.Date=RealDate;}
+  const produced=rows(d,'v12.operationLedger').slice(beforeCount);
+  if(produced.length!==1)throw Error('الأثر المالي لا يطابق تدقيقًا واحدًا جديدًا.');
+  const expected=produced[0];expected.id=entry.id;expected.operationId=entry.operationId;
+  let compared=expected;
+  if(expected.before&&entry.before&&!D().equal(expected.before,entry.before)){
+   // The SQL delta deliberately retains updatedAt. An earlier stored audit
+   // can prove the client's exact previous snapshot without relaxing a
+   // business field, changing the original payload or writing a new clock.
+   const previous=rows(b,'v12.operationLedger').filter(r=>r.kind==='financialManagement292'&&r.table===entry.table&&same(r.recordId,entry.recordId)).at(-1);
+   const withoutClock=value=>{const result={...value};delete result.updatedAt;return result;};
+   if(previous?.after&&D().equal(previous.after,entry.before)&&D().equal(withoutClock(expected.before),withoutClock(entry.before))){
+    compared={...expected,before:entry.before};
+    // Archive records an archivedAt decision without changing updatedAt. Its
+    // full audit snapshot can therefore retain the same previously proven
+    // client clock in both images while SQL retains its own original clock.
+    if(expected.after&&entry.after&&Object.hasOwn(expected.after,'updatedAt')===Object.hasOwn(expected.before,'updatedAt')&&D().equal(expected.after.updatedAt,expected.before.updatedAt)&&Object.hasOwn(entry.after,'updatedAt')===Object.hasOwn(entry.before,'updatedAt')&&D().equal(entry.after.updatedAt,entry.before.updatedAt)){
+     const value={...expected.after};if(Object.hasOwn(entry.after,'updatedAt'))value.updatedAt=entry.after.updatedAt;else delete value.updatedAt;compared.after=value;
+    }
+   }
+  }
+  if(!D().equal(compared,entry))throw Error('تدقيق الرقابة المالية لا يطابق نتيجة القواعد: '+action);
+  clockProof(recordPath(entry.table,value.id),map(d,entry.table).get(String(value.id)),stamp);
+  if(action==='configure')clockProof(['settings','financeManagement292'],d.settings.financeManagement292,stamp);
+  if(action==='approve'||action==='reject')clockProof(recordPath(value.table,value.recordId),map(d,value.table).get(String(value.recordId)),stamp);
+ }
+ function runUntil(stamp,exclusive=false){while(cursor<events.length&&(exclusive?events[cursor].stamp<stamp:events[cursor].stamp<=stamp))run(events[cursor++]);}
+ function finish(){
+  runUntil('\uffff');
+  for(const p of M().TABLES){const expected=map(d,p),found=map(a,p),prior=map(b,p);if(expected.size!==found.size)throw Error('سجل الرقابة المالية ناقص أو زائد: '+p);for(const [id,value]of expected)if(!D().equal(value,clockView(found.get(id),prior.get(id),value,recordPath(p,id))))throw Error('سجل الرقابة المالية لا يطابق مصدره الكامل: '+p);}
+  if(!D().equal(d.settings.financeManagement292,clockView(a.settings?.financeManagement292,b.settings?.financeManagement292,d.settings.financeManagement292,['settings','financeManagement292'])))throw Error('سياسة المركز المالي تحتاج تغييرًا قانونيًا وتدقيقه.');
+  for(const [p,ids]of managed)for(const id of ids){const expected=map(d,p).get(id),actual=map(a,p).get(id),value=clockView(actual,map(b,p).get(id),expected,recordPath(p,id));if(!expected||!value)throw Error('أصل الاعتماد المالي غير موجود.');for(const key of metadata)if(!D().equal(expected[key],value[key]))throw Error('بيانات الاعتماد المالي لا تطابق قرارها: '+key);}
+  for(const id of transfers.keys()){
+   for(const p of ['financialVouchers','v12.journalEntries','v12.journalLines']){
+    const keys=p==='financialVouchers'?['TRF-OUT-'+id,'TRF-IN-'+id]:p==='v12.journalEntries'?['J-TRF-'+id]:['J-TRF-'+id+'-1','J-TRF-'+id+'-2'];
+    for(const key of keys){const expected=map(d,p).get(key),value=map(a,p).get(key);if(!expected||!value||map(b,p).has(key)||!D().equal(expected,value))throw Error('قيد التحويل أو سنداه لا يطابقان المصدر الكامل.');}
+   }
+   checkJournal(a,d,'financialTransfer292',id);
+  }
+ }
+ function atVoucher(stamp,work){iso(stamp);const RealDate=root.Date;try{root.Date=class extends RealDate{constructor(...args){super(...(args.length?args:[stamp]));}static now(){return RealDate.parse(stamp);}};return work();}finally{root.Date=RealDate;}}
+ return {runUntil,finish,atVoucher,managedTarget,withoutMetadata,transferVoucher:id=>transferVouchers.has(String(id)),metadata};
+}
+root.SchoolNativeFinancialManagement445={relevant,prepare};
+})(globalThis);
+
+}).call(realm,realm,realm,realm,undefined,undefined,undefined,undefined);
+// SOURCE: Resources/Raw/fee-settings292-core.js SHA256: 1eed53cf021daf2f8fb8a2a1cd2c84d61d500fcdcf4d994cc34873c914ed1f84
+(function(window,globalThis,self,module,exports,require,document){
+(function(root,factory){const api=factory();if(typeof module==='object'&&module.exports)module.exports=api;else root.SchoolFeeSettings292=api;})(typeof window==='undefined'?globalThis:window,function(){'use strict';
+const TYPES={tuition:'رسوم دراسية',registration:'رسوم تسجيل',books:'رسوم كتب',uniform:'رسوم زي مدرسي',transport:'رسوم نقل',activity:'رسوم أنشطة',exam:'رسوم اختبارات',service:'خدمة إضافية',penalty:'غرامة'};
+const same=(a,b)=>String(a??'')===String(b??''),active=x=>x&&x.active!==false&&!x.deletedAt&&!x.cancelled,round=x=>Math.round(Number(x||0)*100)/100,clone=x=>x==null?x:JSON.parse(JSON.stringify(x));
+const norm=x=>String(x??'').trim().replace(/[أإآ]/g,'ا').replace(/\s+/g,' ').toLowerCase();
+const rows=(d,k)=>Array.isArray(d?.[k])?d[k]:[];
+function id(prefix){return prefix+'-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,8);}
+function currentYear(d){return String(d?.settings?.academicYearId??'');}
+function schoolType(d){return String(d?.settings?.schoolType||d?.settings?.educationType||'all').trim()||'all';}
+function branches(d){return [...rows(d,'branches'),...(Array.isArray(d?.v12?.branches250)?d.v12.branches250:[])].filter(active).filter((x,i,a)=>a.findIndex(y=>same(y.id,x.id))===i);}
+function classRow(d,classId){return rows(d,'classes').find(x=>same(x.id,classId)&&active(x));}
+function classBranch(d,classId){return String(classRow(d,classId)?.branchId||'');}
+function classOrder(d,classId){const c=classRow(d,classId);return Number(c?.gradeOrder??c?.order??c?.grade??0);}
+function inferType(name){const s=norm(name);if(/تسجيل|قيد/.test(s))return'registration';if(/كتب|كتاب/.test(s))return'books';if(/زي|ملابس/.test(s))return'uniform';if(/نقل|مواصل|باص/.test(s))return'transport';if(/نشاط/.test(s))return'activity';if(/اختبار|امتحان/.test(s))return'exam';if(/غرام|تاخير|تأخير/.test(s))return'penalty';if(/خدم/.test(s))return'service';return'tuition';}
+function defaultRevenue(type){return['books','uniform'].includes(type)?'4102-BOOKS':type==='tuition'||type==='registration'?'4101-FEES':'4103-OTHER';}
+function closed(d,yearId){const key=String(yearId??currentYear(d));return (Array.isArray(d?.settings?.closedYearIds)?d.settings.closedYearIds:[]).some(x=>same(x,key))||(Array.isArray(d?.v12?.yearClosings)?d.v12.yearClosings:[]).some(x=>active(x)&&x.status==='posted'&&same(x.fromYearId,key));}
+function assertOpen(d,yearId){if(closed(d,yearId))throw Error('السنة الدراسية مقفلة وللقراءة فقط؛ أعد فتح السنة بسبب موثق قبل تعديل إعدادات الرسوم.');}
+function date(value,label,optional=false){const text=String(value||'');if(optional&&text==='')return'';if(!/^\d{4}-\d{2}-\d{2}$/.test(text)||Number.isNaN(Date.parse(text+'T12:00:00Z'))||new Date(text+'T12:00:00Z').toISOString().slice(0,10)!==text)throw Error('حدد '+label+' صحيحاً.');return text;}
+function accounts(d){return [...(Array.isArray(d?.v12?.accounts)?d.v12.accounts:[]),...(Array.isArray(d?.v12?.chartAccounts)?d.v12.chartAccounts:[])].filter(active).filter((x,i,a)=>a.findIndex(y=>same(y.id,x.id))===i);}
+function migrateDefinition(d,row,range=false){if(!row||typeof row!=='object')return row;const out={...row},type=TYPES[out.feeType]?out.feeType:inferType(out.name);if(!out.feeType)out.feeType=type;if(!out.serviceCode)out.serviceCode=type;if(!out.yearId)out.yearId=d.settings?.academicYearId||'';if(out.branchId==null)out.branchId=range?(classBranch(d,out.fromClassId)||classBranch(d,out.toClassId)):classBranch(d,out.classId);if(!out.schoolType)out.schoolType=schoolType(d);if(out.minimumPayment==null)out.minimumPayment=0;if(out.allowDiscount==null)out.allowDiscount=type!=='penalty';if(!out.revenueAccountId)out.revenueAccountId=defaultRevenue(type);if(out.collectionAccountId==null)out.collectionAccountId='';if(out.configurationVersion==null)out.configurationVersion=1;return out;}
+function init(d){d.settings=d.settings||{};d.v12=d.v12||{};d.feePlans=Array.isArray(d.feePlans)?d.feePlans:[];d.feeRangePlans=Array.isArray(d.feeRangePlans)?d.feeRangePlans:[];d.v12.feeSettingsAudit292=Array.isArray(d.v12.feeSettingsAudit292)?d.v12.feeSettingsAudit292:[];d.v12.operationLedger=Array.isArray(d.v12.operationLedger)?d.v12.operationLedger:[];return d;}
+function requireConfigure(d,u,context={}){if(!u||u.active===false||u.deletedAt)throw Error('جلسة المستخدم غير فعالة.');const role=String(u.role||'').replace(/[\s_-]/g,'').toLowerCase(),admin=u.isFullAdmin===true||String(u.username||'').toLowerCase()==='admin'||['admin','manager','financialmanager','مدير','مديرالنظام','مديرالمدرسة','مديرمالي'].includes(role);if(admin)return true;const rp=typeof window!=='undefined'?window.SchoolRolePermissions292Core:null;if(rp?.can?.(d,u,'finance','configure',{branchId:context.branchId||'',academicYearId:context.yearId||currentYear(d),dataType:'finance'}))return true;const p=u.v12Permissions?.finance||u.permissionsV1393T?.finance||u.roleTemplatePermissions?.finance;if(p===true||p?.configure===true||p?.manageSettings===true)return true;throw Error('تعديل إعدادات الرسوم يحتاج صلاحية إعدادات المالية.');}
+function money(value,label){const n=Number(value);if(!Number.isFinite(n)||n<0||n>1e12)throw Error(label+' غير صالح.');return round(n);}
+function revenueAccount(d,idValue){const key=String(idValue||'');const builtIn=['4101-FEES','4102-BOOKS','4103-OTHER'];const found=accounts(d).find(x=>same(x.id,key));if(!key||!found&&!builtIn.includes(key)||found&&found.type&&found.type!=='revenue')throw Error('اختر حساب إيراد محاسبي فعالاً للبند.');return key;}
+function collectionAccount(d,idValue){const key=String(idValue||'');if(!key)return'';const found=rows(d,'financialAccounts').find(x=>same(x.id,key)&&active(x));if(!found||!['cash','bank'].includes(found.type))throw Error('اختر حساباً بنكياً فعالاً أو صندوقاً فعالاً للتحصيل.');return key;}
+function validateScope(d,input,range){const yearId=String(input.yearId||currentYear(d)),branchId=String(input.branchId??''),type=String(input.feeType||inferType(input.name)),name=String(input.name||'').trim(),term=String(input.term||'السنة كاملة'),scope={yearId,branchId};if(!rows(d,'years').some(x=>same(x.id,yearId)&&active(x)))throw Error('اختر سنة دراسية فعالة.');assertOpen(d,yearId);if(branchId&&branches(d).length&&!branches(d).some(x=>same(x.id,branchId)))throw Error('الفرع المحدد غير موجود أو موقوف.');if(!TYPES[type])throw Error('نوع الرسم غير صحيح.');if(!name)throw Error('اسم بند الرسوم مطلوب.');if(!['الفصل الأول','الفصل الثاني','السنة كاملة'].includes(term))throw Error('الفصل الدراسي غير صحيح.');if(range){const from=classRow(d,input.fromClassId),to=classRow(d,input.toClassId),lo=classOrder(d,input.fromClassId),hi=classOrder(d,input.toClassId);if(!from||!to||!lo||!hi||lo>hi)throw Error('حدد نطاق صفوف صحيحاً من الأدنى إلى الأعلى.');if(branchId&&(from.branchId&&!same(from.branchId,branchId)||to.branchId&&!same(to.branchId,branchId)))throw Error('نطاق الصفوف لا يطابق الفرع المحدد.');Object.assign(scope,{fromClassId:from.id,toClassId:to.id});}else{const cls=classRow(d,input.classId);if(!cls)throw Error('اختر فصلاً فعالاً.');if(branchId&&cls.branchId&&!same(cls.branchId,branchId))throw Error('الفصل لا يتبع الفرع المحدد.');scope.classId=cls.id;}return{...scope,type,name,term};}
+function naturalKey(row,range=false){return [String(row.yearId||''),String(row.branchId||''),norm(row.schoolType||'all'),String(row.term||'السنة كاملة'),String(row.feeType||inferType(row.name)),norm(row.serviceCode||row.name),range?String(row.fromClassId)+'>'+String(row.toClassId):String(row.classId)].join('|');}
+function audit(d,u,action,table,before,after){init(d);const at=new Date().toISOString(),entry={id:id('FEE-AUDIT'),at,action,table,recordId:String(after?.id||before?.id||''),yearId:String(after?.yearId||before?.yearId||''),branchId:String(after?.branchId||before?.branchId||''),actorId:String(u?.id||''),actorName:String(u?.name||u?.username||''),before:clone(before),after:clone(after)};d.v12.feeSettingsAudit292.push(entry);d.v12.operationLedger.push({id:entry.id,operationId:entry.id,recordId:entry.recordId,table,kind:'feeSettings292',action,userId:entry.actorId,userName:entry.actorName,at,before:clone(before),after:clone(after)});return entry;}
+function saveDefinition(d,u,input,range=false){init(d);const table=range?'feeRangePlans':'feePlans',old=rows(d,table).find(x=>same(x.id,input.id)),scope=validateScope(d,input,range);requireConfigure(d,u,scope);const type=scope.type,amount=money(input.amount,'مبلغ الرسم'),minimumPayment=money(input.minimumPayment||0,'الحد الأدنى للدفعة');if(minimumPayment>amount)throw Error('الحد الأدنى للدفعة لا يتجاوز مبلغ الرسم.');const dueDate=date(input.dueDate,'تاريخ الاستحقاق');const year=rows(d,'years').find(x=>same(x.id,scope.yearId));if(year?.start&&dueDate<year.start||year?.end&&dueDate>year.end)throw Error('تاريخ الاستحقاق يجب أن يقع داخل السنة الدراسية.');const row={...(old||{}),id:old?.id||input.id||id(range?'FEE-RANGE':'FEE'),...scope,name:scope.name,term:scope.term,feeType:type,serviceCode:String(input.serviceCode||type).trim(),schoolType:String(input.schoolType||schoolType(d)),amount,dueDate,minimumPayment,revenueAccountId:revenueAccount(d,input.revenueAccountId||defaultRevenue(type)),collectionAccountId:collectionAccount(d,input.collectionAccountId),allowDiscount:input.allowDiscount!==false,active:input.active!==false,configurationVersion:Number(old?.configurationVersion||0)+1,createdAt:old?.createdAt||new Date().toISOString(),createdBy:old?.createdBy||u.id,updatedAt:new Date().toISOString(),updatedBy:u.id};const key=naturalKey(row,range),duplicate=rows(d,table).find(x=>active(x)&&!same(x.id,row.id)&&naturalKey(migrateDefinition(d,x,range),range)===key);if(duplicate)throw Error('يوجد تعريف رسوم بالنطاق والنوع والخدمة نفسها. عدّل التعريف الموجود.');const before=clone(old);if(old)Object.assign(old,row);else rows(d,table).push(row);audit(d,u,old?'update':'create',table,before,row);return old||row;}
+function setActive(d,u,tableName,recordId,value){if(!['feePlans','feeRangePlans'].includes(tableName))throw Error('نوع تعريف الرسوم غير صالح.');init(d);const row=rows(d,tableName).find(x=>same(x.id,recordId));if(!row)throw Error('تعريف الرسوم غير موجود.');requireConfigure(d,u,row);assertOpen(d,row.yearId||currentYear(d));const before=clone(row);Object.assign(row,{active:value!==false,configurationVersion:Number(row.configurationVersion||0)+1,updatedAt:new Date().toISOString(),updatedBy:u.id});audit(d,u,row.active?'activate':'deactivate',tableName,before,row);return row;}
+function removeDefinition(d,u,table,recordId,reason){if(!['feePlans','feeRangePlans'].includes(table))throw Error('نوع تعريف الرسوم غير صالح.');init(d);const row=rows(d,table).find(x=>same(x.id,recordId));if(!row)throw Error('تعريف الرسوم غير موجود.');requireConfigure(d,u,row);assertOpen(d,row.yearId||currentYear(d));const why=String(reason||'').trim();if(why.length<3||why.length>500)throw Error('اكتب سبب حذف الفترة أو البند من 3 إلى 500 حرف.');if(row.deletedAt)return row;const before=clone(row),at=new Date().toISOString();Object.assign(row,{active:false,deletedAt:at,deletedBy:u.id,deletionReason:why,configurationVersion:Number(row.configurationVersion||0)+1,updatedAt:at,updatedBy:u.id});audit(d,u,'deleteDefinition',table,before,row);return row;}
+function deletePeriod(d,u,input={}){init(d);const yearId=String(input.yearId||currentYear(d)),term=String(input.term||''),branchId=String(input.branchId||''),reason=String(input.reason||'').trim();if(!['الفصل الأول','الفصل الثاني','السنة كاملة'].includes(term))throw Error('حدد فترة الرسوم المطلوب حذفها.');assertOpen(d,yearId);if(reason.length<3||reason.length>500)throw Error('اكتب سبب حذف الفترة من 3 إلى 500 حرف.');const selected=['feePlans','feeRangePlans'].flatMap(table=>rows(d,table).filter(row=>active(row)&&same(row.yearId||currentYear(d),yearId)&&same(row.term||'السنة كاملة',term)&&(!branchId||same(row.branchId,branchId))).map(row=>({table,row})));if(!selected.length)throw Error('لا توجد تعريفات رسوم نشطة بهذه الفترة والفرع.');for(const x of selected)requireConfigure(d,u,x.row);for(const x of selected)removeDefinition(d,u,x.table,x.row.id,reason);return {yearId,term,branchId,count:selected.length,ids:selected.map(x=>String(x.row.id))};}
+function matches(d,row,context={}){if(!active(row))return false;const normalized=migrateDefinition(d,row,!!row.fromClassId),year=String(context.yearId??currentYear(d)),branch=String(context.branchId??classBranch(d,context.classId)),type=String(context.schoolType??schoolType(d));return (!normalized.yearId||same(normalized.yearId,year))&&(!normalized.branchId||same(normalized.branchId,branch))&&(!normalized.schoolType||normalized.schoolType==='all'||same(norm(normalized.schoolType),norm(type)));}
+function snapshot(row){if(!row)return{};return{feeDefinitionVersion:Number(row.configurationVersion||1),feeType:row.feeType||inferType(row.name),serviceCode:row.serviceCode||'',revenueAccountId:row.revenueAccountId||defaultRevenue(row.feeType||inferType(row.name)),collectionAccountId:row.collectionAccountId||'',minimumPayment:Number(row.minimumPayment||0),dueDate:row.dueDate||'',allowDiscount:row.allowDiscount!==false,feeYearId:row.yearId||'',feeBranchId:row.branchId||'',feeSchoolType:row.schoolType||'all'};}
+return{TYPES,rows,same,active,norm,round,clone,currentYear,schoolType,branches,classBranch,classOrder,inferType,defaultRevenue,migrateDefinition,closed,assertOpen,accounts,init,requireConfigure,naturalKey,saveDefinition,setActive,removeDefinition,deletePeriod,matches,snapshot,audit};
+});
+
+}).call(realm,realm,realm,realm,undefined,undefined,undefined,undefined);
+// SOURCE: Resources/Raw/fee-policy250-core.js SHA256: 1bb3a33474edc26d3554d25b31dbdfcc08d2aecdb2f5f2216836d0cb5e1d1533
+(function(window,globalThis,self,module,exports,require,document){
+(function(r,f){const api=f();if(typeof module==='object'&&module.exports)module.exports=api;else r.SchoolFeePolicy250=api;})(typeof window==='undefined'?globalThis:window,function(){'use strict';
+const same=(a,b)=>String(a??'')===String(b??''),active=x=>x&&x.active!==false&&!x.deletedAt&&!x.cancelled,round=x=>Math.round(Number(x||0)*100)/100;
+const settings=()=>typeof module==='object'&&module.exports?require('./fee-settings292-core.js'):window.SchoolFeeSettings292;
+function init(d){d.v12=d.v12||{};d.v12.feePolicies250=Array.isArray(d.v12.feePolicies250)?d.v12.feePolicies250:[];settings()?.init?.(d);return d.v12.feePolicies250;}
+function normalizedPolicy(d,row){return row?{...row,yearId:row.yearId||d.settings?.academicYearId||'',branchId:row.branchId??settings()?.classBranch?.(d,row.classId)??'',schoolType:row.schoolType||settings()?.schoolType?.(d)||'all',minimumPayment:Number(row.minimumPayment||0),grantStudentIds:Array.isArray(row.grantStudentIds)?row.grantStudentIds:[],grantPercentage:Number(row.grantPercentage||0)}:null;}
+function admin(u,d,context={}){if(!u||u.active===false||u.deletedAt)throw Error('جلسة المستخدم غير فعالة.');if(u.isFullAdmin===true||['admin','manager','financialmanager','مدير','مديرالنظام','مديرالمدرسة','مديرمالي'].includes(String(u.role||'').replace(/[\s_-]/g,'').toLowerCase())||String(u.username||'').toLowerCase()==='admin')return true;return settings()?.requireConfigure?.(d,u,context);}
+function pct(v,name){const n=Number(v);if(!Number.isFinite(n)||n<0||n>100)throw Error(name+' بين 0 و100.');return round(n);}
+function count(v,name){const n=Number(v);if(!Number.isInteger(n)||n<1||n>24)throw Error(name+' من 1 إلى 24.');return n;}
+function date(v,name,optional=false){v=String(v||'');if(optional&&v==='')return'';if(!/^\d{4}-\d{2}-\d{2}$/.test(v)||Number.isNaN(Date.parse(v+'T12:00:00Z'))||new Date(v+'T12:00:00Z').toISOString().slice(0,10)!==v)throw Error('حدد '+name+' صحيحاً.');return v;}
+const discountKinds=['top','siblings','martyr','quran','merit','grant'];
+function rules(d,cls,input){const list=Array.isArray(input.discountRules)?input.discountRules:[];const found=new Set();return list.map(raw=>{const kind=String(raw.kind||'');if(!discountKinds.includes(kind)||found.has(kind))throw Error('اختر نوع خصم مختلفاً لكل قاعدة.');found.add(kind);const percentage=pct(raw.percentage,'نسبة الخصم');const eligibleStudentIds=[...new Set((raw.eligibleStudentIds||[]).map(String))];for(const id of eligibleStudentIds)if(!(d.students||[]).some(s=>same(s.id,id)&&active(s)&&same(s.classId||s.classroomId,cls.id)))throw Error('الطالب المحدد للخصم يجب أن يكون من الفصل المختار.');return{kind,percentage,eligibleStudentIds,active:raw.active!==false};});}
+function policy(d,classId,context={}){const yearId=String(context.yearId??d.settings?.academicYearId??''),branchId=String(context.branchId??settings()?.classBranch?.(d,classId)??''),schoolType=String(context.schoolType??settings()?.schoolType?.(d)??'all'),matches=init(d).map(x=>({raw:x,value:normalizedPolicy(d,x)})).filter(x=>same(x.value.classId,classId)&&!x.value.deletedAt&&(x.value.active!==false||context.includeInactive===true)&&same(x.value.yearId,yearId)&&(!x.value.branchId||same(x.value.branchId,branchId))&&(x.value.schoolType==='all'||same(x.value.schoolType,schoolType))).sort((a,b)=>Number(same(b.value.yearId,yearId))+Number(same(b.value.branchId,branchId))+Number(same(b.value.schoolType,schoolType))-Number(same(a.value.yearId,yearId))-Number(same(a.value.branchId,branchId))-Number(same(a.value.schoolType,schoolType)));return matches[0]?.value||null;}
+function save(d,u,input){const cls=(d.classes||[]).find(x=>same(x.id,input.classId)&&active(x));if(!cls)throw Error('اختر فصلاً فعالاً.');const yearId=String(input.yearId||d.settings?.academicYearId||''),branchId=String(input.branchId??cls.branchId??''),schoolType=String(input.schoolType||settings()?.schoolType?.(d)||'all');admin(u,d,{yearId,branchId});settings()?.assertOpen?.(d,yearId);const first=pct(input.firstPercent,'نسبة الفصل الأول'),second=pct(input.secondPercent,'نسبة الفصل الثاني');if(Math.abs(first+second-100)>.001)throw Error('نسبة الفصل الأول والثاني يجب أن تساوي 100%.');const firstCount=count(input.firstCount,'عدد أقساط الفصل الأول'),secondCount=count(input.secondCount,'عدد أقساط الفصل الثاني'),firstStart=date(input.firstStart,'بداية أقساط الفصل الأول'),secondStart=date(input.secondStart,'بداية أقساط الفصل الثاني');if(secondStart<=firstStart)throw Error('بداية أقساط الفصل الثاني يجب أن تكون بعد بداية الفصل الأول.');const fullPaymentDiscount=pct(input.fullPaymentDiscount,'خصم السداد الكامل'),siblingDiscount=pct(input.siblingDiscount,'خصم الإخوة'),grantPercentage=pct(input.grantPercentage||0,'نسبة المنحة'),siblingThreshold=Number(input.siblingThreshold);if(!Number.isInteger(siblingThreshold)||siblingThreshold<2||siblingThreshold>20)throw Error('حد الإخوة من 2 إلى 20 طالباً.');const notificationDays=Number(input.notificationDays);if(!Number.isInteger(notificationDays)||notificationDays<0||notificationDays>60)throw Error('أيام التنبيه من صفر إلى 60.');const minimumPayment=Number(input.minimumPayment||0);if(!Number.isFinite(minimumPayment)||minimumPayment<0||minimumPayment>1e12)throw Error('الحد الأدنى للدفعة غير صالح.');const freeStudentIds=[...new Set((input.freeStudentIds||[]).map(String))],grantStudentIds=[...new Set((input.grantStudentIds||[]).map(String))];for(const id of [...freeStudentIds,...grantStudentIds])if(!(d.students||[]).some(s=>same(s.id,id)&&active(s)&&same(s.classId||s.classroomId,cls.id)))throw Error('طالب الإعفاء أو المنحة يجب أن يكون من الفصل المحدد.');
+ const list=init(d),old=list.find(x=>{const p=normalizedPolicy(d,x);return same(p.classId,cls.id)&&same(p.yearId,yearId)&&same(p.branchId,branchId)&&same(p.schoolType,schoolType);}),before=old?JSON.parse(JSON.stringify(old)):null;let row=old;if(!row){row={id:'FP250-'+String(yearId||'LEGACY')+'-'+String(branchId||'ALL')+'-'+String(cls.id),classId:cls.id,yearId,branchId,schoolType,createdAt:new Date().toISOString(),createdBy:u.id};list.push(row);}if(row.deletedAt){delete row.deletedAt;delete row.deletedBy;delete row.deletionReason;}Object.assign(row,{active:input.active!==false,yearId,branchId,schoolType,firstPercent:first,secondPercent:second,firstCount,secondCount,firstStart,secondStart,fullPaymentDiscount,siblingDiscount,siblingThreshold,notificationDays,minimumPayment:round(minimumPayment),freeStudentIds,grantStudentIds,grantPercentage,discountRules:input.discountRules===undefined?(row.discountRules??null):rules(d,cls,input),autoInstallments:input.autoInstallments!==false,freeMeritEnabled:input.freeMeritEnabled===true,version:Number(row.version||0)+1,updatedAt:new Date().toISOString(),updatedBy:u.id});settings()?.audit?.(d,u,old?'updatePolicy':'createPolicy','v12.feePolicies250',before,row);return row;}
+function saveMany(d,u,input){const ids=[...new Set((input.classIds||[input.classId]).map(String).filter(Boolean))];if(!ids.length)throw Error('حدد فصلاً واحداً على الأقل.');init(d);const draft={...d,v12:{...(d.v12||{}),feePolicies250:JSON.parse(JSON.stringify(d.v12.feePolicies250)),feeSettingsAudit292:JSON.parse(JSON.stringify(d.v12.feeSettingsAudit292||[])),operationLedger:JSON.parse(JSON.stringify(d.v12.operationLedger||[]))}};const saved=ids.map(classId=>save(draft,u,{...input,classId,freeStudentIds:(input.freeStudentIds||[]).filter(id=>(d.students||[]).some(s=>same(s.id,id)&&same(s.classId||s.classroomId,classId))),grantStudentIds:(input.grantStudentIds||[]).filter(id=>(d.students||[]).some(s=>same(s.id,id)&&same(s.classId||s.classroomId,classId))),...(input.discountRules===undefined?{}:{discountRules:input.discountRules.map(rule=>({...rule,eligibleStudentIds:(rule.eligibleStudentIds||[]).filter(id=>(d.students||[]).some(s=>same(s.id,id)&&same(s.classId||s.classroomId,classId)))}))})}));d.v12.feePolicies250=draft.v12.feePolicies250;d.v12.feeSettingsAudit292=draft.v12.feeSettingsAudit292;d.v12.operationLedger=draft.v12.operationLedger;return saved;}
+function setActive(d,u,classId,value,context={}){const view=policy(d,classId,{...context,includeInactive:true});if(!view)throw Error('سياسة الرسوم غير موجودة.');const row=init(d).find(x=>same(x.id,view.id));admin(u,d,view);settings()?.assertOpen?.(d,view.yearId||d.settings?.academicYearId);const before=JSON.parse(JSON.stringify(row));Object.assign(row,{yearId:view.yearId,branchId:view.branchId,schoolType:view.schoolType,active:value!==false,version:Number(row.version||0)+1,updatedAt:new Date().toISOString(),updatedBy:u.id});settings()?.audit?.(d,u,row.active?'activatePolicy':'deactivatePolicy','v12.feePolicies250',before,row);return row;}
+function remove(d,u,id,reason){const row=init(d).find(x=>same(x.id,id));if(!row)throw Error('سياسة الرسوم غير موجودة.');const scope=normalizedPolicy(d,row);admin(u,d,scope);settings()?.requireConfigure?.(d,u,scope);settings()?.assertOpen?.(d,scope.yearId);const why=String(reason||'').trim();if(why.length<3||why.length>500)throw Error('اكتب سبب الحذف من 3 إلى 500 حرف.');if(row.deletedAt)return row;const before=JSON.parse(JSON.stringify(row)),at=new Date().toISOString();Object.assign(row,{active:false,deletedAt:at,deletedBy:u.id,deletionReason:why,version:Number(row.version||0)+1,updatedAt:at,updatedBy:u.id});settings()?.audit?.(d,u,'deletePolicy','v12.feePolicies250',before,row);return row;}
+function siblings(d,student){
+ if(!student)return[];const ids=new Set([String(student.id)]),guardians=new Set([student.guardianId,student.parentId].filter(v=>v!=null&&v!=='').map(String)),links=[...(d.studentGuardians292||[]),...(d.guardianLinks||[])].filter(x=>active(x)&&!x.cancelledAt&&!['pending','rejected','deleted','cancelled'].includes(String(x.status||'')));
+ for(const link of links)if(same(link.studentId,student.id)&&(link.guardianId||link.parentId))guardians.add(String(link.guardianId||link.parentId));
+ for(const s of d.students||[])if(active(s)&&[s.guardianId,s.parentId].some(id=>id!=null&&guardians.has(String(id))))ids.add(String(s.id));
+ for(const link of links)if(guardians.has(String(link.guardianId||link.parentId||'')))ids.add(String(link.studentId));
+ return(d.students||[]).filter(s=>active(s)&&!s.cancelledAt&&ids.has(String(s.id))&&!['graduated','متخرج','منسحب','withdrawn','transferred','منقول','stopped','متوقف'].includes(String(s.status||'')));
+}
+function discount(d,studentId,classId,gross,options={}){const student=(d.students||[]).find(s=>same(s.id,studentId)&&active(s)),p=policy(d,classId||student?.classId||student?.classroomId),amount=Math.max(0,Number(gross)||0);if(!student||!p||amount<=0)return{amount:0,kind:'none',percentage:0,free:false,policy:p};const explicitlyFree=(p.freeStudentIds||[]).includes(String(student.id)),merit=p.freeMeritEnabled&&(student.feeExempt===true||student.meritFree===true||student.scholarshipFree===true||/مجاني|امتياز|أوائل|اوائل/.test(String(student.feePolicy||student.scholarshipType||student.category||'')));if(explicitlyFree||merit)return{amount:round(amount),kind:explicitlyFree?'manual-free':'merit-free',percentage:100,free:true,policy:p};const siblingCount=siblings(d,student).length,category=String([student.discountCategory,student.feePolicy,student.scholarshipType,student.category,student.fatherStatus,student.guardianStatus,student.quranStatus].filter(Boolean).join(' '));const eligible=rule=>{if(rule.kind==='siblings'&&options.applySiblingDiscount===false)return false;if((rule.eligibleStudentIds||[]).map(String).includes(String(student.id)))return true;if(rule.kind==='grant')return(p.grantStudentIds||[]).includes(String(student.id));if(rule.kind==='siblings')return options.applySiblingDiscount!==false&&siblingCount>=p.siblingThreshold;if(rule.kind==='top')return student.isTopStudent===true||Number(student.classRank||student.meritRank||0)>0&&Number(student.classRank||student.meritRank)<=3||/اوائل|أوائل|متفوق/.test(category);if(rule.kind==='martyr')return student.martyrChild===true||student.fatherMartyr===true||/شهيد/.test(category);if(rule.kind==='quran')return student.quranMemorizer===true||/حافظ.*قران|حافظ.*قرآن/.test(category);return student.meritStudent===true||/امتياز/.test(category);};const configured=Array.isArray(p.discountRules)?p.discountRules.filter(r=>r.active!==false&&r.percentage>0&&eligible(r)):[];if((p.grantStudentIds||[]).includes(String(student.id))&&p.grantPercentage>0)configured.push({kind:'grant',percentage:p.grantPercentage});if(options.applySiblingDiscount!==false&&siblingCount>=p.siblingThreshold&&p.siblingDiscount>0)configured.push({kind:'siblings',percentage:p.siblingDiscount});const best=configured.sort((a,b)=>b.percentage-a.percentage)[0];if(best)return{amount:round(amount*best.percentage/100),kind:best.kind,percentage:best.percentage,free:best.percentage===100,siblingCount,policy:p};return{amount:0,kind:'none',percentage:0,free:false,siblingCount,policy:p};}
+function gross(items){return round((items||[]).reduce((n,l)=>n+Number(l.quantity||1)*Number(l.unitPrice||0),0));}
+function feeLines(items,term=''){return (items||[]).filter(l=>l?.type==='fee'||(!l?.type&&!/بيع كتب|book sale/i.test(term)));}
+function prepareInvoice(d,input,old){const x={...input},term=String(x.term||old?.term||''),lines=x.items||old?.items||[],eligibleLines=feeLines(lines,term).filter(line=>line.allowDiscount!==false),eligible=x.feePolicyEligible===true||((term==='السنة كاملة'||!!policy(d,x.classId||old?.classId))&&eligibleLines.length>0);x.feePolicyEligible=eligible;if(!eligible){x.feePolicy250=old?.feePolicy250||{kind:'none',discountAmount:0,manualDiscount:Number(x.discount||0),appliedAt:new Date().toISOString()};return x;}const g=gross(lines),frozen=old?.feePolicy250?.appliedAt?old.feePolicy250:null;if(frozen){const prior=Number(frozen.discountAmount||0),manual=Math.max(0,Number(x.discount||0)-prior);x.discount=Math.min(g,round(manual+prior));x.minimumPayment=Math.max(Number(x.minimumPayment||0),Number(frozen.minimumPayment||0),...eligibleLines.map(line=>Number(line.minimumPayment||0)));x.feePolicy250={...frozen,discountAmount:prior,manualDiscount:round(manual)};if(frozen.free)x.freeTuition=true;return x;}const feeAmount=gross(eligibleLines),manual=Math.max(0,Number(x.discount||0)),auto=discount(d,x.studentId,x.classId,feeAmount,{applySiblingDiscount:x.applySiblingDiscount!==false}),p=auto.policy,totalDiscount=Math.min(g,round(manual+auto.amount));x.discount=totalDiscount;x.minimumPayment=Math.max(Number(x.minimumPayment||0),Number(p?.minimumPayment||0),...eligibleLines.map(line=>Number(line.minimumPayment||0)));x.feePolicy250={kind:auto.kind,percentage:auto.percentage,discountAmount:auto.amount,manualDiscount:round(manual),free:auto.free,siblingCount:auto.siblingCount||0,policyId:p?.id||'',policyVersion:Number(p?.version||1),yearId:p?.yearId||d.settings?.academicYearId||'',branchId:p?.branchId||'',schoolType:p?.schoolType||'all',minimumPayment:Number(p?.minimumPayment||0),appliedAt:new Date().toISOString()};if(auto.free)x.freeTuition=true;return x;}
+function installmentSpec(d,invoice){const total=round(invoice.total??invoice.grandTotal??invoice.netTotal??invoice.amount),I=typeof module==='object'&&module.exports?require('./installments250-core.js'):window.SchoolInstallments250;
+ if(total>0&&I?.sourcePlan465){const own=(d.v12?.installmentPlans||[]).find(p=>same(p.invoiceId,invoice.id)&&active(p));if(own&&!own.policySourcePlanId)return null;
+  const candidates=(d.v12?.installmentPlans||[]).filter(p=>active(p)&&!p.cancelledAt&&!p.policySourcePlanId&&!same(p.invoiceId,invoice.id)).sort((a,b)=>String(a.updatedAt||a.id).localeCompare(String(b.updatedAt||b.id))||String(a.id).localeCompare(String(b.id)));
+  for(const p of candidates){let source;try{source=I.sourcePlan465(d,invoice,p.id);}catch(error){continue;}return{invoiceId:invoice.id,schedule:I.inheritSchedule465(source,total),policyId:source.policyId||'',policySourcePlanId:source.id};}
+ }const p=policy(d,invoice.classId);if(!p||p.active===false||!p.autoInstallments||total<=0||!(feeLines(invoice.items,String(invoice.term||'')).length||(!(invoice.items||[]).length&&String(invoice.term||'')==='السنة كاملة')))return null;const first=round(total*p.firstPercent/100),second=round(total-first);return{invoiceId:invoice.id,firstTotal:first,firstCount:p.firstCount,firstStart:p.firstStart,secondTotal:second,secondCount:p.secondCount,secondStart:p.secondStart,policyId:p.id};}
+function fullSettlement(d,invoice){const p=policy(d,invoice?.classId),term=String(invoice?.term||'').trim(),items=invoice?.items||[],bookOnly=items.length>0&&items.every(x=>x.type==='book'),eligible=invoice?.feePolicyEligible===true||term==='السنة كاملة'||term===''&&!bookOnly||!!invoice?.feePolicy250?.policyId;if(!invoice||!eligible||!p||p.fullPaymentDiscount<=0||Number(invoice.paid||0)>0||invoice.fullPaymentDiscountApplied)return null;const current=round(invoice.total??0),value=round(current*p.fullPaymentDiscount/100);if(value<=0||value>=current)return null;return{discount:value,payable:round(current-value),percentage:p.fullPaymentDiscount,policyId:p.id};}
+function issuedInvoice511(d,invoice){return !!invoice&&(d.v12?.journalEntries||[]).some(j=>j.sourceType==='invoice'&&same(j.sourceId,invoice.id)&&j.status!=='draft');}
+function assertFullSettlementEditable511(d,invoice){if(issuedInvoice511(d,invoice)){const error=Error('هذه الفاتورة مرحّلة محاسبيًا. يلزم اعتماد الخصم ضمن تصحيح الفاتورة قبل تسجيل القبض. يمكنك تسجيل سداد عادي على الفاتورة الحالية دون تغيير أصلها.');error.code='FULL_PAYMENT_INVOICE_ISSUED511';throw error;}}
+function applyFullSettlement(d,invoice){assertFullSettlementEditable511(d,invoice);const q=fullSettlement(d,invoice);if(!q)return null;invoice.amount=round(Number(invoice.amount??(Number(invoice.total||0)+Number(invoice.discount||0))));invoice.discount=round(Number(invoice.discount||0)+q.discount);invoice.total=q.payable;invoice.remaining=q.payable;invoice.feePolicy250={...(invoice.feePolicy250||{}),fullPaymentDiscount:q.discount,fullPaymentPercent:q.percentage,fullPaymentPolicyId:q.policyId};invoice.fullPaymentDiscountApplied=true;invoice.updatedAt=new Date().toISOString();return q;}
+// Browser and registration replay derive the same policy effects through this core.
+function createInvoice465(d,u,input,create,installments){
+ const prepared=prepareInvoice(d,input,null),existing=(d.invoices||[]).find(x=>same(x.id,input.id));
+ if(existing?.request?.feePolicy250?.appliedAt&&prepared.feePolicy250)prepared.feePolicy250.appliedAt=existing.request.feePolicy250.appliedAt;
+ const invoice=create(prepared);if(existing)return{invoice,plan:null};
+ invoice.feePolicy250=prepared.feePolicy250;invoice.freeTuition=prepared.freeTuition===true;
+ const spec=installmentSpec(d,invoice),plan=spec&&installments?installments.save(d,u,spec):null;
+ return{invoice,plan};
+}
+return{createInvoice465,init,admin,policy,save,saveMany,setActive,remove,siblings,discountKinds,discount,gross,feeLines,prepareInvoice,installmentSpec,fullSettlement,applyFullSettlement,issuedInvoice511,assertFullSettlementEditable511};});
+
+}).call(realm,realm,realm,realm,undefined,undefined,undefined,undefined);
+// SOURCE: Resources/Raw/installments250-core.js SHA256: 3ca4b999394c03a6a2b073bd3112702e0f6a9327179ec866b2e6c46bdccbcc96
+(function(window,globalThis,self,module,exports,require,document){
+(function(r,f){const api=f();if(typeof module==='object'&&module.exports)module.exports=api;else r.SchoolInstallments250=api;})(typeof window==='undefined'?globalThis:window,function(){'use strict';
+const L=()=>typeof module==='object'&&module.exports?require('./ledger250-core.js'):window.SchoolLedger250,same=(a,b)=>String(a??'')===String(b??''),active=x=>x&&x.active!==false&&!x.cancelled&&!x.deletedAt&&!['cancelled','deleted'].includes(x.status);
+function month(date,n){L().date(date);const [y,m,day]=date.split('-').map(Number),target=new Date(Date.UTC(y,m-1+n,1)),last=new Date(Date.UTC(target.getUTCFullYear(),target.getUTCMonth()+1,0)).getUTCDate();target.setUTCDate(Math.min(day,last));return target.toISOString().slice(0,10);}
+function schedule(total,count,start,term){const n=Number(count);if(!Number.isInteger(n)||n<1||n>24)throw Error('عدد الأقساط يكون من 1 إلى 24.');const amount=L().cents(total);if(amount<n)throw Error('مبلغ الأقساط غير صالح.');L().date(start);const base=Math.floor(amount/n),remainder=amount-base*n;return Array.from({length:n},(_,i)=>({id:term+'-'+(i+1),term,dueDate:month(start,i),amountCents:base+(i<remainder?1:0)}));}
+function sourcePlan465(d,invoice,id){
+ const other=(d.v12?.installmentPlans||[]).find(p=>same(p.id,id)&&active(p)&&!p.cancelledAt),prior=other&&(d.invoices||[]).find(x=>same(x.id,other.invoiceId)&&active(x));
+ const scope=x=>[String(x.yearId??''),String(x.branchId??''),String(x.currency||d.settings?.baseCurrency||'YER')];
+ if(!other||!prior||same(prior.id,invoice.id)||other.policySourcePlanId||!same(prior.studentId,invoice.studentId)||!scope(invoice)[0]||scope(prior).some((v,i)=>v!==scope(invoice)[i]))throw Error('سياسة أقساط الطالب خارج السنة أو العملة أو الفرع، أو غير فعالة.');
+ return other;
+}
+function inheritSchedule465(plan,total){
+ const amount=L().cents(total),sum=(plan.schedule||[]).reduce((n,r)=>n+Number(r.amountCents),0);
+ if(!Number.isSafeInteger(amount)||amount<=0||!Number.isSafeInteger(sum)||sum<=0||!plan.schedule?.length)throw Error('جدول سياسة الأقساط الأصلي غير صالح.');
+ const output=plan.schedule.map((r,i)=>({...r,amountCents:Math.floor(amount*(r.amountCents/sum)),index:i}));let left=amount-output.reduce((n,r)=>n+r.amountCents,0);
+ for(let i=0;left>0;i=(i+1)%output.length,left--)output[i].amountCents++;
+ return output.filter(r=>r.amountCents>0).map(({index,...r})=>r);
+}
+// JSON object key order can change in PostgreSQL jsonb and canonical sync payloads.
+// Compare every stored installment value in schedule order; monetary and scope guards stay exact.
+function sameSchedule502(a,b){return Array.isArray(a)&&Array.isArray(b)&&a.length===b.length&&a.every((row,i)=>['id','dueDate','amountCents','term'].every(key=>row?.[key]===b[i]?.[key]));}
+function save(d,u,input){L().admin(u);const invoice=(d.invoices||[]).find(x=>same(x.id,input.invoiceId)&&active(x));if(!invoice)throw Error('اختر فاتورة طالب فعالة لتقسيمها على الأقساط.');const total=L().cents(invoice.total??invoice.grandTotal??invoice.netTotal??invoice.amount);let rows=input.schedule;if(!rows){const a=L().cents(input.firstTotal),b=L().cents(input.secondTotal);if(a+b!==total)throw Error('إجمالي الفصلين يجب أن يساوي إجمالي الفاتورة.');rows=[...(a?schedule(input.firstTotal,input.firstCount,input.firstStart,'الفصل الأول'):[]),...(b?schedule(input.secondTotal,input.secondCount,input.secondStart,'الفصل الثاني'):[])];}
+ if(!Array.isArray(rows)||!rows.length||rows.length>48)throw Error('أضف جدول أقساط صالحاً.');const seen=new Set();const clean=rows.map((r,i)=>{const amount=Number(r.amountCents??L().cents(r.amount));if(!Number.isSafeInteger(amount)||amount<=0)throw Error('كل قسط يحتاج مبلغاً موجباً.');const date=L().date(r.dueDate),id=String(r.id||'TERM-'+(i+1));if(seen.has(id))throw Error('معرف قسط مكرر.');seen.add(id);return{id,dueDate:date,amountCents:amount,term:String(r.term||'قسط')};}).sort((a,b)=>a.dueDate.localeCompare(b.dueDate)||a.id.localeCompare(b.id));if(clean.reduce((n,x)=>n+x.amountCents,0)!==total)throw Error('مجموع الأقساط يجب أن يساوي إجمالي الفاتورة.');if(input.policySourcePlanId){const source=sourcePlan465(d,invoice,input.policySourcePlanId),expected=inheritSchedule465(source,total/100);if(String(input.policyId||'')!==String(source.policyId||'')||!sameSchedule502(clean,expected))throw Error('الأقساط الإضافية لا تطابق مبالغ ومواعيد سياسة الطالب المعتمدة.');}
+d.v12=d.v12||{};d.v12.installmentPlans=Array.isArray(d.v12.installmentPlans)?d.v12.installmentPlans:[];const matches=d.v12.installmentPlans.filter(x=>same(x.invoiceId,invoice.id)&&!x.deletedAt);if(matches.length>1)throw Error('توجد خطط متعددة للفاتورة؛ راجع خطتها الأصلية قبل الحفظ.');const old=matches[0];const wanted={studentId:invoice.studentId,currency:invoice.currency||d.settings?.baseCurrency||'YER',totalCents:total,schedule:clean,policyId:String(input.policyId||old?.policyId||''),policySourcePlanId:String(input.policySourcePlanId||old?.policySourcePlanId||'')};if(old&&active(old)&&!old.cancelledAt&&['studentId','currency','totalCents','policyId'].every(k=>JSON.stringify(old[k])===JSON.stringify(wanted[k]))&&sameSchedule502(old.schedule,wanted.schedule)&&String(old.policySourcePlanId||'')===wanted.policySourcePlanId)return old;const row=old||{id:'INST-'+String(invoice.id),invoiceId:invoice.id};Object.assign(row,{studentId:invoice.studentId,currency:invoice.currency||d.settings?.baseCurrency||'YER',totalCents:total,schedule:clean,policyId:String(input.policyId||old?.policyId||''),...(input.policySourcePlanId?{policySourcePlanId:String(input.policySourcePlanId)}:{}),active:true,version:Number(old?.version||0)+1,updatedAt:new Date().toISOString(),updatedBy:u.id});if(old){delete row.cancelledAt;delete row.cancelledBy;}if(!old)d.v12.installmentPlans.push(row);return row;}
+function status(d,plan,asOf=new Date().toISOString().slice(0,10)){const invoice=(d.invoices||[]).find(x=>same(x.id,plan.invoiceId)&&active(x));if(!invoice)return{active:false,rows:[],remaining:0,diagnostic:'فاتورة القسط غير فعالة.'};const total=L().cents(invoice.total??invoice.grandTotal??invoice.netTotal??invoice.amount);if(total!==plan.totalCents)return{active:false,rows:[],remaining:Math.max(0,total-L().cents(invoice.paid||0)),diagnostic:'تغير إجمالي الفاتورة؛ حدّث جدول الأقساط.'};let paid=Math.max(0,L().cents(invoice.paid||0));const rows=plan.schedule.map(r=>{const allocated=Math.min(paid,r.amountCents);paid-=allocated;const remaining=r.amountCents-allocated;return{...r,paidCents:allocated,remainingCents:remaining,status:remaining===0?'paid':r.dueDate<=asOf?'due':'upcoming'};});return{active:true,rows,remaining:rows.reduce((n,x)=>n+x.remainingCents,0)};}
+function cancel(d,u,id){L().admin(u);const plan=d.v12?.installmentPlans?.find(x=>same(x.id,id));if(!plan)throw Error('خطة الأقساط غير موجودة.');if(plan.active===false&&plan.cancelledAt)return plan;const at=new Date().toISOString();Object.assign(plan,{active:false,cancelledAt:at,cancelledBy:u.id,version:Number(plan.version||0)+1,updatedAt:at,updatedBy:u.id});return plan;}
+return{month,schedule,save,status,cancel,sourcePlan465,inheritSchedule465};});
+
+}).call(realm,realm,realm,realm,undefined,undefined,undefined,undefined);
+// SOURCE: Resources/Raw/payroll-v57-core.js SHA256: 795e6a1418db029a0d996f6911d3514016d426dae8dcb399dfb6b13209844ead
+(function(window,globalThis,self,module,exports,require,document){
+(function(root,factory){const api=factory();if(typeof module==='object'&&module.exports)module.exports=api;else root.SchoolPayrollV57=api;})(typeof window!=='undefined'?window:globalThis,function(){
+'use strict';
+const rows=(d,k)=>Array.isArray(d?.[k])?d[k]:[];
+const text=v=>String(v==null?'':v),norm=v=>text(v).replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/[\s_-]/g,'').toLowerCase();
+const digits=v=>text(v).replace(/[٠-٩]/g,c=>String('٠١٢٣٤٥٦٧٨٩'.indexOf(c))).replace(/[۰-۹]/g,c=>String('۰۱۲۳۴۵۶۷۸۹'.indexOf(c)));
+const num=v=>{const n=Number(digits(v).replace(/[٬,\s]/g,'').replace(/٫/g,'.'));return Number.isFinite(n)?n:0;},round=v=>Math.round((num(v)+Number.EPSILON)*100)/100;
+const active=x=>!!x&&x.active!==false&&!x.deletedAt&&!x.cancelled&&!x.cancelledAt&&!/cancelled|canceled|void|reversed|deleted|ملغ|مسود|مرفوض|draft|rejected/.test(norm(x.status));
+const sources=['financialVouchers','salaryTransactions','salaryPayments','staffPayments','employeePayments','teacherPayments','payroll','payrolls','salaryDeductions','staffDeductions','payrollDeductions','employeeDeductions','expenses','staffAttendance'];
+const staffFields=['staffId','teacherId','employeeId','userStaffId','payeeStaffId','beneficiaryStaffId','recipientStaffId','partyStaffId','targetStaffId'];
+const userFields=['userId','accountUserId','loginUserId','teacherUserId','employeeUserId'];
+const people=d=>['staff','teachers','employees','workers','drivers'].flatMap(k=>rows(d,k));
+const present=v=>v!=null&&v!=='';
+function identity(d,staff={},user={}){
+ const out={_payrollIdentity:true,ids:new Set(),userIds:new Set()};
+ [staff.id,staff.staffId,staff.teacherId,staff.employeeId,user.staffId,user.teacherId,user.employeeId].filter(present).forEach(v=>out.ids.add(text(v)));
+ [...userFields.map(k=>staff[k]),user.id].filter(present).forEach(v=>out.userIds.add(text(v)));
+ // Salary ownership is linked by identifiers, never by a person's name or the operator who entered a voucher.
+ for(let pass=0;pass<4;pass++){const idsBefore432=out.ids.size,usersBefore432=out.userIds.size;for(const p of people(d)){
+  const ids=[p?.id,p?.staffId,p?.teacherId,p?.employeeId].filter(present).map(text),users=userFields.map(k=>p?.[k]).filter(present).map(text);
+  if(ids.some(v=>out.ids.has(v))||users.some(v=>out.userIds.has(v))){ids.forEach(v=>out.ids.add(v));users.forEach(v=>out.userIds.add(v));}
+ }if(out.ids.size===idsBefore432&&out.userIds.size===usersBefore432)break;}
+ return out;
+}
+function resolveStaff(d,user={}){
+ const all=people(d),ids=[user.staffId,user.teacherId,user.employeeId].filter(present).map(text);
+ return all.find(p=>ids.includes(text(p.id)))||all.find(p=>present(user.id)&&userFields.some(k=>present(p[k])&&text(p[k])===text(user.id)))||{id:ids[0]||'',name:user.fullName||user.name||user.username||'المعلم',salary:0};
+}
+function owns(row,staff,d,user){
+ const who=staff?._payrollIdentity?staff:identity(d||{},staff||{},user||{}),explicit=staffFields.map(k=>row?.[k]).filter(present);
+ if(/staff|teacher|employee|معلم|موظف/.test(norm(row?.partyType||row?.partyKind||row?.partyRole))&&present(row?.partyId))explicit.push(row.partyId); if(explicit.length)return explicit.some(v=>who.ids.has(text(v)));
+ if(present(row?.partyId)&&present(row?.partyType)&&!/staff|teacher|employee|معلم|موظف/.test(norm(row.partyType)))return false;
+ return userFields.some(k=>present(row?.[k])&&who.userIds.has(text(row[k])));
+}
+function words(row){return [row?.expenseKind,row?.category,row?.type,row?.kind,row?.deductionType,row?.description,row?.reason,row?.title,row?.paymentType].map(text).join(' ');}
+function kind(row,source){
+ if(row?.type==='receipt'&&row?.receiptKind==='staffRepayment')return'repayment';
+ const explicit=norm(row?.expenseKind),structured=norm([row?.category,row?.type,row?.kind,row?.deductionType,row?.paymentType].join(' '));
+ // An explicit non-payroll expense must not become a salary merely because it has a staff payee.
+ if(explicit){if(/staffadvance|advance|سلف/.test(explicit))return'advance';if(/staffsalary|drivermonthly|salary|payroll|راتب/.test(explicit))return'salary';if(!/deduct|absence|late|خصم|غياب|تاخير/.test(explicit))return'other';}
+ const t=explicit||structured||norm(words(row));
+ if(/advance|سلف/.test(t))return'advance';
+ // Keep actual absence separate from late-arrival and other deductions.  The
+ // payroll statement exposes both columns, and merging late minutes into the
+ // absence total makes the employee/teacher balance disagree with the daily
+ // attendance record.
+ if(/absence|absent|غياب|غائب/.test(t))return'absence';
+ if(/late|تاخير|متاخر/.test(t))return'deduction';
+ if(/deduct|خصم|جزاء|penalty/.test(t)||/deduction/i.test(source))return'deduction';
+ if(source==='payroll'||source==='payrolls')return row.paid===true||row.paidAt||row.paymentDate||row.paidAmount!=null?'salary':'due';
+ if(/salary|payroll|راتب|اجر|مستحق|صرفموظف/.test(t)||row.salaryId||row.payrollId||row.salaryMonth)return'salary';
+ if(source==='financialVouchers')return row.type==='payment'&&!row.category?'salary':'other';
+ if(source==='expenses')return'other';
+ if(num(row?.deductionAmount??row?.deduction??row?.discountAmount)>0)return'deduction';
+ return'salary';
+}
+function amount(row,k){
+ if(k==='due')return num(row?.grossSalary??row?.salaryAmount??row?.baseSalary??row?.dueAmount??row?.amount??row?.netSalary);
+ if(k==='absence'||k==='deduction')return num(row?.deductionAmount??row?.absenceDeduction??row?.lateDeduction??row?.deduction??row?.discountAmount??row?.baseAmount??row?.amount??row?.value);
+ // baseAmount is in the salary/report currency; receivedAmount can be foreign-currency cash.
+ return num(row?.baseAmount??row?.paidAmount??row?.netAmount??row?.amount??row?.receivedAmount??row?.value);
+}
+function attendanceAmount(d,row){
+ if(row?.leaveDecision==='approved'||row?.excused===true||/إجازة|مهمة رسمية/.test(text(row?.status)))return 0;
+ for(const field of ['deductionAmount','absenceDeduction','lateDeduction'])if(present(row?.[field]))return Math.max(0,num(row[field]));
+ const p=row?.policySnapshot||d?.settings?.staffAttendancePolicy||{},status=norm(row?.status); if(/^(غائب|absent|absence)$/.test(status))return Math.max(0,num(p.absenceDeductionAmount));
+ if(!/حاضر|متاخر|present|late/.test(status)||!row?.checkIn)return 0;
+ const minutes=v=>{const m=digits(v).match(/^(\d{1,2}):(\d{2})$/);return m?Number(m[1])*60+Number(m[2]):0;};
+ const late=Math.max(0,minutes(row.checkIn)-minutes(p.workStart||'07:30')-Math.max(0,num(p.lateGraceMinutes??10))),value=late*Math.max(0,num(p.lateDeductionPerMinute)),cap=Math.max(0,num(p.maxLateDeduction));
+ return round(cap>0?Math.min(cap,value):value);
+}
+const validMonth=v=>/^\d{4}-(0[1-9]|1[0-2])$/.test(text(v));
+function currentMonth(){return new Date().toISOString().slice(0,7);}
+function date(row){return digits(row?.date||row?.paymentDate||row?.paidAt||row?.createdAt||row?.updatedAt).slice(0,10);}
+function month(row){const m=digits(row?.expensePeriod||row?.salaryMonth||row?.month||row?.paymentMonth||date(row)).slice(0,7);return validMonth(m)?m:currentMonth();}
+function inRange(row,filters){
+ const m=month(row);if(filters?.month)return m===filters.month;
+ if(filters?.dateBasis==='month')return (!filters.from||m>=filters.from.slice(0,7))&&(!filters.to||m<=filters.to.slice(0,7));
+ const v=date(row);return v?(!filters?.from||v>=filters.from)&&(!filters?.to||v<=filters.to):(!filters?.from||m>=filters.from.slice(0,7))&&(!filters?.to||m<=filters.to.slice(0,7));
+}
+function attendanceKey(row,source){
+ if(present(row?.attendanceId))return'attendance|'+text(row.attendanceId);
+ if(source==='staffAttendance'&&present(row?.id))return'attendance|'+text(row.id);
+ if(row?.source==='staffAttendance'&&row?.sourceKey)return'attendance-source|'+text(row.sourceKey);
+ return'';
+}
+function entries(d,staff,filters={}){
+ return entriesForIdentity432(d,filters,identity(d,staff||{},filters.user||{}));
+}
+function entriesForIdentity432(d,filters,who){
+ const out=[],seen=new Set(),vouchers=new Map(),linkedVouchers=new Map(),deductionKeys=new Set(),deductionDays=new Set();
+ for(const v of rows(d,'financialVouchers')){if(present(v.id))vouchers.set(text(v.id),v);if(present(v.journalSourceId))linkedVouchers.set(text(v.journalSourceId),v);}
+ for(const source of sources.filter(k=>/deduction/i.test(k)))for(const r of rows(d,source)){
+  const k=attendanceKey(r,source);if(k)deductionKeys.add(k);
+  if(k&&present(r.staffId)&&date(r))deductionDays.add(text(r.staffId)+'|'+date(r));
+ }
+ for(const source of sources)rows(d,source).forEach((row,index)=>{
+  if(!row||!owns(row,who))return;  const voucherId=text(row.voucherId||row.originalVoucherId||row.parentVoucherId||''),ref=text(row.referenceId||row.transactionId||'');
+  const master=source==='financialVouchers'?row:vouchers.get(voucherId)||vouchers.get(ref)||vouchers.get(text(row.id))||linkedVouchers.get(text(row.expenseId||row.id));
+  // The original voucher wins even when cancelled or edited; a stale mirror cannot restore its amount.
+  if(source!=='financialVouchers'&&master)return;
+  if(!active(row)||!inRange(row,filters))return;
+  if(source==='financialVouchers'&&row.type&&row.type!=='payment'&&row.receiptKind!=='staffRepayment')return;
+  const attKey=attendanceKey(row,source);
+  if(source==='staffAttendance'&&(deductionKeys.has(attKey)||deductionDays.has(text(row.staffId)+'|'+date(row))))return;
+  if(row.attendanceId){const a=rows(d,'staffAttendance').find(x=>text(x.id)===text(row.attendanceId));if(a&&(!active(a)||a.leaveDecision==='approved'||a.excused===true||/إجازة|مهمة رسمية/.test(text(a.status))))return;}
+  const k=source==='staffAttendance'
+   ? (/^(غائب|absent|absence)$/.test(norm(row?.status))?'absence':'deduction')
+   : kind(row,source);if(k==='other')return;
+  const value=round(source==='staffAttendance'?attendanceAmount(d,row):amount(row,k));if(value<=0)return;
+  const key=attKey||(source==='financialVouchers'?'voucher|'+text(row.id||index):voucherId?'voucher|'+voucherId:ref?'linked|'+ref:source+'|'+text(row.id??index));
+  if(seen.has(key))return;seen.add(key);
+  const label=source==='staffAttendance'?(norm(row.status)==='غائب'?'خصم غياب يوم ':'خصم تأخير يوم ')+date(row):text(row.description||row.reason||row.note||row.category||row.type||row.title||'عملية راتب');
+  out.push({id:key,source,row,kind:k,type:k,amount:value,month:month(row),date:date(row),number:text(row.number||row.voucherNumber||row.id||''),label});
+ });
+ return out.sort((a,b)=>a.date.localeCompare(b.date)||a.id.localeCompare(b.id));
+}
+function monthsBetween(from,to){
+ const a=text(from).slice(0,7),b=text(to).slice(0,7);if(!validMonth(a)||!validMonth(b)||a>b)return[];
+ const start=Number(a.slice(0,4))*12+Number(a.slice(5))-1,end=Number(b.slice(0,4))*12+Number(b.slice(5))-1,out=[];
+ if(end-start>1199)throw Error('فترة كشف الراتب أطول من المسموح.');
+ for(let n=start;n<=end;n++)out.push(String(Math.floor(n/12)).padStart(4,'0')+'-'+String(n%12+1).padStart(2,'0'));return out;
+}
+// A school may contract only teaching months for each staff member/year.
+// Missing policy keeps the historical monthly contract. An explicit empty
+// selection means no automatic salary for that year; paid originals stay.
+function teachingYear435(d,month,yearId){
+ const years=rows(d,'years'),explicit=yearId!=null&&String(yearId)!==''?years.find(y=>text(y.id)===text(yearId)):null;
+ if(explicit)return explicit;
+ const found=years.filter(y=>validMonth(String(y.start||y.startDate||'').slice(0,7))&&month>=String(y.start||y.startDate).slice(0,7)&&month<=String(y.end||y.endDate||'').slice(0,7));
+ return found.length===1?found[0]:null;
+}
+function teachingPolicy435(d,staff,month,yearId){
+ const y=teachingYear435(d,month,yearId);return y?(Array.isArray(staff?.salaryAccrualPolicies435)?staff.salaryAccrualPolicies435:[]).find(p=>text(p.yearId)===text(y.id)):null;
+}
+// A missing roster is legacy/scoped data, not proof that no one worked.
+// An initialized empty roster deliberately selects nobody. This is evaluated
+// from the current input on every model call, without a cross-save ACL cache.
+function yearStaffEligible465(d,staff,yearId){
+ if(!Array.isArray(d?.staffYears)||yearId==null||text(yearId)==='')return true;
+ const roster=d.staffYears.filter(row=>text(row.yearId)===text(yearId));
+ if(!roster.length&&!d.settings?.academicBoundariesVersion)return true;
+ return roster.some(row=>text(row.staffId)===text(staff?.id)&&active(row));
+}
+function validateTeachingPolicies435(d,staff,previous){
+ const policies=staff?.salaryAccrualPolicies435===undefined?[]:staff.salaryAccrualPolicies435;
+ if(!Array.isArray(policies)||policies.length>200)throw Error('سياسة أشهر التدريس غير صالحة.');
+ const seen=new Set();for(const p of policies){
+  const year=rows(d,'years').find(y=>text(y.id)===text(p?.yearId)),months=year?monthsBetween(year.start||year.startDate,year.end||year.endDate):[];
+  if(!year||seen.has(text(p.yearId))||!Array.isArray(p.months)||p.months.length>1200||new Set(p.months).size!==p.months.length||p.months.some(m=>!validMonth(m)||!months.includes(m))||Object.keys(p).some(k=>!['yearId','months','updatedAt','updatedBy'].includes(k)))throw Error('اختر أشهر تدريس فريدة داخل السنة المحددة.');
+  seen.add(text(p.yearId));
+ }
+ if(previous){
+  const old=Array.isArray(previous.salaryAccrualPolicies435)?previous.salaryAccrualPolicies435:[];
+  for(const y of rows(d,'years')){
+   const closed=y.closed===true||y.locked===true||y.archived===true||/^(closed|archived|locked|مقفلة)$/.test(text(y.status))||rows(d.settings,'closedYearIds').some(id=>text(id)===text(y.id))||rows(d.v12,'yearClosings').some(c=>text(c.fromYearId)===text(y.id)&&c.status==='posted');
+   const signature=list=>{const p=list.find(p=>text(p.yearId)===text(y.id));return p?JSON.stringify([...p.months].sort()):null;};
+   if(closed&&signature(old)!==signature(policies))throw Error('أعد فتح السنة المقفلة قبل تغيير أشهر استحقاق الرواتب.');
+  }
+ }
+ return true;
+}
+function model(d,staff,filters={}){
+ if(filters.month&&!validMonth(filters.month))throw Error('اختر شهر استحقاق صحيحاً.');
+ if(filters.from&&filters.to&&filters.from>filters.to)throw Error('بداية الفترة يجب ألا تكون بعد نهايتها.');
+ const base=round(staff?.salary??staff?.monthlySalary??staff?.baseSalary??staff?.basicSalary),map=new Map(),now=currentMonth();
+ validateTeachingPolicies435(d,staff);
+ const who432=identity(d,staff||{},filters.user||{}),all=entriesForIdentity432(d,filters,who432),paidMonths465=new Set(all.filter(e=>e.kind==='salary').map(e=>e.month));
+ const ensure=m=>{if(!map.has(m)){const year=teachingYear435(d,m,filters.yearId),teaching=teachingPolicy435(d,staff,m,filters.yearId),selected465=yearStaffEligible465(d,staff,year?.id),eligible=(selected465||paidMonths465.has(m))&&(!teaching||teaching.months.includes(m)),policy=(Array.isArray(staff?.salarySchedules)?staff.salarySchedules:[]).find(x=>x.month===m&&active(x));const basic=eligible?(policy?round(policy.baseSalary):base):0,allowance=eligible&&policy?round(Math.max(0,num(policy.allowance))):0,bonus=eligible&&policy?round(Math.max(0,num(policy.bonus))):0,allowances=round(allowance+bonus),policyDeduction=eligible&&policy?round(Math.max(0,num(policy.deduction))):0;map.set(m,{month:m,teachingMonth435:eligible,basic,allowance,bonus,policyDeduction,due:round(basic+allowances),allowances,paid:0,advances:0,absence:0,deductions:policyDeduction,notes:policy?.note?[text(policy.note)]:[],entries:[]});}return map.get(m);};
+ if(filters.month)ensure(filters.month);else monthsBetween(filters.from,filters.to).forEach(ensure);
+ for(const e of all){const g=ensure(e.month);if(e.kind==='due')g.due=round(e.amount+g.allowances);else if(e.kind==='salary')g.paid+=e.amount;else if(e.kind==='advance')g.advances+=e.amount;else if(e.kind==='repayment')g.advances-=e.amount;else if(e.kind==='absence')g.absence+=e.amount;else if(e.kind==='deduction')g.deductions+=e.amount;g.entries.push(e);g.notes.push(e.label);}
+ if(!map.size)ensure((filters.from||filters.to||now).slice(0,7));if(!filters.month&&!filters.from&&!filters.to)ensure(now);
+ const list=[...map.values()].map(g=>{
+  for(const k of ['due','paid','advances','absence','deductions'])g[k]=round(g[k]);
+  const totalDeductions=round(g.absence+g.deductions),totalRemoved=round(g.paid+g.advances+totalDeductions),balance=round(g.due-totalRemoved);
+  let running=0;const lines=[];
+  const policyLine=(key,label,value,kind='due')=>{const addition=value>0?value:0,reduction=value<0?-value:0;running=round(running+value);lines.push({id:key+'|'+g.month,date:g.month+'-01',month:g.month,number:'—',kind,label,addition,reduction,balance:running});};
+  policyLine('salary','الراتب الأساسي لشهر '+g.month,g.basic);
+  if(g.allowance)policyLine('allowance','العلاوة / البدل',g.allowance);
+  if(g.bonus)policyLine('bonus','الزيادة / المكافأة',g.bonus);
+  const adjustment=round(g.due-g.basic-g.allowances);if(adjustment)policyLine('due-adjustment','تسوية الاستحقاق المسجل',adjustment);
+  if(g.policyDeduction)policyLine('policy-deduction','خصم سياسة راتب الشهر',-g.policyDeduction,'deduction');
+  for(const e of g.entries.filter(e=>e.kind!=='due')){const returned=e.kind==='repayment';running=round(running+(returned?e.amount:-e.amount));lines.push({...e,addition:returned?e.amount:0,reduction:returned?0:e.amount,balance:running});}
+  return {...g,notes:[...new Set(g.notes)],totalDeductions,totalRemoved,netSalary:round(g.due-totalDeductions),balance,remaining:Math.max(0,balance),overpaid:Math.max(0,-balance),lines};
+ }).sort((a,b)=>b.month.localeCompare(a.month));
+ const fields=['basic','allowance','bonus','due','paid','advances','absence','deductions','totalDeductions','totalRemoved','netSalary','balance','remaining','overpaid'];
+ const total=Object.fromEntries(fields.map(k=>[k,round(list.reduce((n,x)=>n+x[k],0))]));total.remaining=Math.max(0,total.balance);total.overpaid=Math.max(0,-total.balance);total.allowances=round(list.reduce((n,x)=>n+x.allowances,0));
+ return {staff,base,current:list.find(x=>x.month===now)||list[0],list,total,entries:all,identity:who432};
+}
+return {sources,active,identity,resolveStaff,owns,kind,amount,date,month,currentMonth,monthsBetween,entries,model,num,round,teachingYear435,teachingPolicy435,validateTeachingPolicies435,yearStaffEligible465};
+});
+
+}).call(realm,realm,realm,realm,undefined,undefined,undefined,undefined);
+// SOURCE: Resources/Raw/staff-attendance-v56-core.js SHA256: 19dbe1e6338da5d0377ea0da1960e4136ef77e5d3191f9fde8a59f111f3bf082
+(function(window,globalThis,self,module,exports,require,document){
+(function(root,factory){const api=factory();if(typeof module==='object'&&module.exports)module.exports=api;else root.SchoolStaffAttendanceV56Core=api;})(typeof window!=='undefined'?window:globalThis,function(){
+'use strict';
+const rows=(d,k)=>Array.isArray(d?.[k])?d[k]:[],same=(a,b)=>a!=null&&b!=null&&String(a)===String(b),num=v=>Number.isFinite(Number(v))?Number(v):0,round=v=>Math.round(num(v)*100)/100;
+function init(d){d.settings=d.settings||{};d.staffAttendance=Array.isArray(d.staffAttendance)?d.staffAttendance:[];d.staffAttendanceDays=Array.isArray(d.staffAttendanceDays)?d.staffAttendanceDays:[];d.staffDeductions=Array.isArray(d.staffDeductions)?d.staffDeductions:[];return d;}
+function policy(d){init(d);const p=d.settings.staffAttendancePolicy||{};return {workStart:p.workStart||'07:30',workEnd:p.workEnd||'13:30',lateGraceMinutes:Math.max(0,Math.floor(num(p.lateGraceMinutes??10))),absenceDeductionAmount:Math.max(0,round(p.absenceDeductionAmount)),lateDeductionPerMinute:Math.max(0,round(p.lateDeductionPerMinute)),maxLateDeduction:Math.max(0,round(p.maxLateDeduction)),requireCheckOut:p.requireCheckOut===true};}
+function minutes(value){const m=String(value||'').match(/^(\d{1,2}):(\d{2})$/);return m?Number(m[1])*60+Number(m[2]):0;}
+function lateMinutes(record,p){if(!record||!/حاضر|متأخر/.test(record.status||'')||!record.checkIn)return 0;return Math.max(0,minutes(record.checkIn)-minutes(p.workStart)-p.lateGraceMinutes);}
+function deduction(record,p){if(!record)return 0;if(record.status==='غائب')return p.absenceDeductionAmount;const late=lateMinutes(record,p);return round(p.maxLateDeduction>0?Math.min(p.maxLateDeduction,late*p.lateDeductionPerMinute):late*p.lateDeductionPerMinute);}
+function record(d,staffId,date){init(d);return d.staffAttendance.find(x=>same(x.staffId,staffId)&&x.date===date&&(!x.yearId||same(x.yearId,d.settings.academicYearId)));}
+function upsert(d,user,input){init(d);if(!input.staffId||!/^\d{4}-\d{2}-\d{2}$/.test(input.date||''))throw Error('الموظف والتاريخ مطلوبان.');if(!['حاضر','غائب','متأخر','إجازة معتمدة','مهمة رسمية'].includes(input.status))throw Error('حدد حالة دوام صحيحة.');let row=record(d,input.staffId,input.date),fresh=!row;if(!row){row={id:'SAT-'+input.date+'-'+input.staffId,staffId:input.staffId,date:input.date,yearId:d.settings.academicYearId||'',createdAt:new Date().toISOString(),createdBy:user?.id||''};d.staffAttendance.push(row);}Object.assign(row,{status:input.status,checkIn:/غائب|إجازة/.test(input.status)?'':String(input.checkIn||''),checkOut:/غائب|إجازة/.test(input.status)?'':String(input.checkOut||''),note:String(input.note||'').trim(),updatedAt:new Date().toISOString(),updatedBy:user?.id||''});if(row.status==='متأخر'&&!row.checkIn){if(fresh)d.staffAttendance=d.staffAttendance.filter(x=>x!==row);throw Error('وقت الحضور مطلوب عند تسجيل التأخر.');}return row;}
+function dateRange(from,to){const out=[],a=new Date(from+'T12:00:00'),b=new Date(to+'T12:00:00');if(Number.isNaN(a.valueOf())||Number.isNaN(b.valueOf())||b<a||b-a>32*86400000)throw Error('فترة الإذن غير صالحة.');for(let x=new Date(a);x<=b;x.setDate(x.getDate()+1))out.push(x.toISOString().slice(0,10));return out;}
+function syncDeduction(d,row,p=policy(d)){init(d);const key='STAFF-ATT-'+row.date+'-'+row.staffId,amount=deduction(row,p),existing=d.staffDeductions.find(x=>x.sourceKey===key&&(!x.yearId||same(x.yearId,row.yearId||d.settings.academicYearId)));if(amount<=0){if(existing)existing.active=false;row.deductionAmount=0;return 0;}const type=row.status==='غائب'?'خصم غياب':'خصم تأخير',payload={id:existing?.id||'DED-'+key,sourceKey:key,source:'staffAttendance',yearId:row.yearId||d.settings.academicYearId||'',attendanceId:row.id,staffId:row.staffId,date:row.date,month:row.date.slice(0,7),type,category:type,amount,deduction:amount,note:row.status==='غائب'?'خصم غياب يوم '+row.date:'خصم تأخير '+lateMinutes(row,p)+' دقيقة',active:true,status:'معتمد',updatedAt:new Date().toISOString()};if(existing)Object.assign(existing,payload);else d.staffDeductions.push({...payload,createdAt:new Date().toISOString()});row.deductionAmount=amount;return amount;}
+function finalizeDay(d,user,date){init(d);const staff=rows(d,'staff').filter(x=>x.active!==false&&!x.deletedAt),list=staff.map(s=>record(d,s.id,date)),missing=staff.filter((s,i)=>!list[i]?.status);if(missing.length)throw Error('حدد حالة '+missing.length+' موظف قبل ترحيل اليوم.');const p=policy(d);for(const row of list){row.finalized=true;row.postingState='posted';row.finalizedAt=new Date().toISOString();row.finalizedBy=user?.id||'';row.lateMinutes=lateMinutes(row,p);syncDeduction(d,row,p);}let day=d.staffAttendanceDays.find(x=>x.date===date&&(!x.yearId||same(x.yearId,d.settings.academicYearId)));if(!day){day={id:'SAT-DAY-'+date,date,yearId:d.settings.academicYearId||'',createdAt:new Date().toISOString()};d.staffAttendanceDays.push(day);}Object.assign(day,{locked:true,finalized:true,staffCount:staff.length,finalizedAt:new Date().toISOString(),finalizedBy:user?.id||'',policySnapshot:{...p}});return day;}
+function applyLeaveDecision(d,user,request,approved){init(d);if(!request?.staffId)return [];const dates=dateRange(request.from||request.date,request.to||request.date||request.from),out=[];for(const date of dates){let row=record(d,request.staffId,date);if(!row)row=upsert(d,user,{staffId:request.staffId,date,status:approved?'إجازة معتمدة':'غائب',note:(approved?'إذن معتمد: ':'رفض الإذن: ')+(request.reason||request.type||'')});else Object.assign(row,{status:approved?'إجازة معتمدة':'غائب',checkIn:'',checkOut:'',leaveRequestId:request.id,note:(approved?'إذن معتمد: ':'رفض الإذن: ')+(request.reason||request.type||''),updatedAt:new Date().toISOString()});row.leaveRequestId=request.id;row.leaveDecision=approved?'approved':'rejected';syncDeduction(d,row);out.push(row);}return out;}
+return {init,policy,minutes,lateMinutes,deduction,record,upsert,syncDeduction,finalizeDay,applyLeaveDecision,dateRange};
+});
+
+}).call(realm,realm,realm,realm,undefined,undefined,undefined,undefined);
+// SOURCE: Resources/Raw/staff-day-actions.js SHA256: 53b0a46699543ceea02f88080111f89e02e3318415883e0ca45dc62068ac167a
+(function(window,globalThis,self,module,exports,require,document){
+/* Pure preparation of a single day's attendance actions. Real data is committed by the UI. */
+(function(root,factory){const api=factory();if(typeof module==='object'&&module.exports)module.exports=api;else root.SchoolStaffDayActions=api;})(typeof window!=='undefined'?window:globalThis,function(){'use strict';
+const list=(d,k)=>Array.isArray(d?.[k])?d[k]:[],same=(a,b)=>a!=null&&b!=null&&String(a)===String(b),copy=d=>JSON.parse(JSON.stringify(d));
+const role=u=>String(u?.role||'').replace(/[\s_-]/g,'').toLowerCase();
+const manager=u=>!!u&&u.active!==false&&(u.isFullAdmin===true||['admin','manager','schoolmanager','مدير','مديرالنظام','مديرالمدرسة','مديرالمدرسه'].includes(role(u)));
+const canSave=u=>manager(u)||!!u&&u.active!==false&&['viceprincipal','وكيل','وكيلالمدرسة','وكيلالمدرسه'].includes(role(u));
+const inYear=(d,r)=>!r.yearId||same(r.yearId,d.settings?.academicYearId);
+const protectedRow=r=>!!r&&(r.excused===true||r.leaveDecision==='approved'||r.status==='إجازة معتمدة'&&!!r.leaveRequestId);
+function checkDate(date){const parsed=new Date(date+'T12:00:00Z');if(!/^\d{4}-\d{2}-\d{2}$/.test(date||'')||Number.isNaN(parsed.valueOf())||parsed.toISOString().slice(0,10)!==date)throw Error('حدد تاريخ حافظة صحيحاً.');}
+function day(d,date){return list(d,'staffAttendanceDays').find(r=>r.date===date&&inYear(d,r));}
+function locked(d,date){return list(d,'staffAttendanceDays').some(r=>r.date===date&&inYear(d,r)&&(r.locked||r.finalized));}
+function clearEffect(d,row,at,user){Object.assign(row,{deductionAmount:0,absenceDeduction:0,lateDeduction:0,lateMinutes:0,finalized:false,submitted:false,locked:false,postingState:'draft',updatedAt:at,updatedBy:user.id});
+ const key='STAFF-ATT-'+row.date+'-'+row.staffId;for(const ded of list(d,'staffDeductions'))if(inYear(d,ded)&&(same(ded.attendanceId,row.id)||ded.sourceKey===key))Object.assign(ded,{active:false,status:'reversed',reversedAt:at,reversedBy:user.id,updatedAt:at});
+}
+function updateDay(d,u,date,at){let row=day(d,date);if(!row){row={id:'SAT-DAY-'+date+'-'+(d.settings?.academicYearId||'CURRENT'),date,yearId:d.settings?.academicYearId||'',createdAt:at};d.staffAttendanceDays.push(row);}Object.assign(row,{locked:false,finalized:false,postingState:'draft',savedAt:at,savedBy:u.id,updatedAt:at,updatedBy:u.id});return row;}
+// Preparation and rollback own exactly the tables committed by apply; sibling school data is read-only.
+function snapshot(d){return{staffAttendance:copy(list(d,'staffAttendance')),staffAttendanceDays:copy(list(d,'staffAttendanceDays')),staffDeductions:copy(list(d,'staffDeductions')),v12:{operationLedger:copy(list(d?.v12,'operationLedger'))}};}
+function prepare(d,u,date,inputs,action,deps={}){
+ checkDate(date);if(!canSave(u))throw Error('حافظة الدوام متاحة للإدارة المخولة فقط.');if(['reset','unpost'].includes(action)&&!manager(u))throw Error('التصفير وإلغاء الترحيل متاحان للمدير فقط.');
+ const yearId=d.settings?.academicYearId,year=list(d,'years').find(r=>same(r.id,yearId));if(year?.closed||year?.locked||/closed|مغلق|مقفل/.test(year?.status||'')||list(d.settings,'closedYearIds').some(id=>same(id,yearId))||list(d.v12,'yearClosings').some(r=>same(r.fromYearId,yearId)&&r.status==='posted'))throw Error('لا تعدل حافظة سنة مقفلة.');if((year?.start||year?.startDate)&&date<(year.start||year.startDate)||(year?.end||year?.endDate)&&date>(year.end||year.endDate))throw Error('الحافظة خارج فترة السنة.');
+ if(!['save','post','reset','unpost'].includes(action))throw Error('إجراء حافظة غير صالح.');const K=deps.attendance,S=deps.safety;if(!K||!S)throw Error('خدمات الحافظة غير مكتملة.');
+ const state=snapshot(d),next={...d,...state,v12:{...d.v12,...state.v12}};K.init(next);const at=new Date().toISOString(),scope=list(next,'staffAttendance').filter(r=>r.date===date&&inYear(next,r));
+ if(action==='unpost'){const result=S.unpostStaff(next,u,date,String(deps.reason||''));for(const row of list(next,'staffAttendanceDays').filter(r=>r.date===date&&inYear(next,r)))Object.assign(row,{updatedAt:at,updatedBy:u.id,postingState:'draft'});return{database:next,...result,action};}
+ if(locked(next,date))throw Error('ألغِ ترحيل الحافظة أولاً قبل الحفظ أو التصفير.');
+ if(action==='reset'){
+  const snapshot=copy(scope);let count=0,preserved=0;for(const row of scope){if(protectedRow(row)){preserved++;continue;}clearEffect(next,row,at,u);Object.assign(row,{status:'',checkIn:'',checkOut:'',note:'',resetAt:at,resetBy:u.id});count++;}
+  const marker=updateDay(next,u,date,at);Object.assign(marker,{resetAt:at,resetBy:u.id,staffCount:0});S.audit(next,u,'resetStaffAttendanceDay',{date,yearId:next.settings?.academicYearId,count,preserved,previousRows:snapshot});return{database:next,count,preserved,action};
+ }
+ if(!Array.isArray(inputs))throw Error('بيانات الحافظة غير صالحة.');const allowed=new Set(list(next,'staff').filter(r=>r.active!==false&&!r.deletedAt).map(r=>String(r.id))),seen=new Set();let saved=0;
+ for(const input of inputs){const id=String(input.staffId||'');if(!allowed.has(id)||seen.has(id))throw Error('موظف غير متاح أو سطر مكرر في الحافظة.');seen.add(id);const status=String(input.status||''),checkIn=String(input.checkIn||''),checkOut=String(input.checkOut||'');
+  if(!['','حاضر','غائب','متأخر','إجازة معتمدة','مهمة رسمية'].includes(status))throw Error('حالة دوام غير صالحة.');
+  if([checkIn,checkOut].some(t=>t&&!/^([01]\d|2[0-3]):[0-5]\d$/.test(t)))throw Error('وقت حضور أو انصراف غير صالح.');if(checkIn&&checkOut&&checkOut<checkIn)throw Error('الانصراف يجب أن يكون بعد الحضور.');if(status==='متأخر'&&!checkIn)throw Error('وقت الحضور مطلوب عند تسجيل التأخر.');
+  let row=K.record(next,id,date);if(protectedRow(row)){if(status!==row.status||checkIn!==String(row.checkIn||'')||checkOut!==String(row.checkOut||'')||String(input.note||'')!==String(row.note||''))throw Error('الإذن المعتمد محمي؛ لا يمكن تغييره من الحافظة.');continue;}
+  if(status)row=K.upsert(next,u,{...input,staffId:id,date});else{if(!row){row={id:'SAT-'+date+'-'+id+'-'+(next.settings?.academicYearId||'CURRENT'),staffId:id,date,yearId:next.settings?.academicYearId||'',createdAt:at,createdBy:u.id};next.staffAttendance.push(row);}Object.assign(row,{status:'',checkIn:'',checkOut:'',note:String(input.note||'').trim()});}
+  clearEffect(next,row,at,u);saved++;
+ }
+ const marker=updateDay(next,u,date,at);marker.staffCount=list(next,'staffAttendance').filter(r=>r.date===date&&inYear(next,r)&&r.status).length;
+ if(action==='post'){const roster=list(next,'staff').filter(r=>r.active!==false&&!r.deletedAt);if(!roster.length)throw Error('لا يوجد موظفون لترحيل الحافظة.');if(K.policy(next).requireCheckOut&&roster.some(s=>{const r=K.record(next,s.id,date);return /حاضر|متأخر/.test(r?.status||'')&&!r?.checkOut;}))throw Error('سجل وقت الانصراف قبل الترحيل.');K.finalizeDay(next,u,date);Object.assign(marker,{updatedAt:at,updatedBy:u.id,postingState:'posted'});}
+ S.audit(next,u,action==='post'?'postStaffAttendanceDay':'saveStaffAttendanceDay',{date,yearId:next.settings?.academicYearId,count:saved,inputs406:inputs.map(x=>({staffId:String(x.staffId),status:String(x.status||''),checkIn:String(x.checkIn||''),checkOut:String(x.checkOut||''),note:String(x.note||'')}))});return{database:next,count:saved,preserved:0,action};
+}
+function apply(target,next){for(const key of ['staffAttendance','staffAttendanceDays','staffDeductions'])if(Array.isArray(next[key]))target[key]=copy(next[key]);target.v12=target.v12||{};target.v12.operationLedger=copy(list(next.v12,'operationLedger'));}
+return{manager,canSave,protectedRow,day,locked,snapshot,prepare,apply};
+});
+
+}).call(realm,realm,realm,realm,undefined,undefined,undefined,undefined);
+// SOURCE: Resources/Raw/operations-safety-core.js SHA256: 177763658cd755194791d5674345b17d1462a5c54fe74dc20e134e10a56a6c92
+(function(window,globalThis,self,module,exports,require,document){
+/* Administrative reversals and financial batch preview. Never invoked automatically. */
+(function(root,factory){const api=factory();if(typeof module==='object'&&module.exports)module.exports=api;else root.SchoolOperationsSafety=api;})(typeof window!=='undefined'?window:globalThis,function(){
+'use strict';
+const rows=(d,k)=>Array.isArray(d?.[k])?d[k]:[],same=(a,b)=>a!=null&&b!=null&&String(a)===String(b),clone=x=>JSON.parse(JSON.stringify(x));
+const normalized=u=>String(u?.role||'').replace(/[\s_-]/g,'').toLowerCase();
+const admin=u=>!!u&&u.active!==false&&(u.isFullAdmin===true||['admin','manager','schoolmanager','مدير','مديرالنظام','مديرالمدرسة','مديرالمدرسه'].includes(normalized(u)));
+function requireAdmin(u){if(!admin(u))throw Error('هذه العملية متاحة لمدير النظام أو مدير المدرسة فقط.');}
+function audit(d,u,action,info){d.v12=d.v12||{};d.v12.operationLedger=rows(d.v12,'operationLedger');d.v12.operationLedger.push({id:'AUD-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,9),action,userId:u.id,userName:u.name||u.fullName||u.username||'',at:new Date().toISOString(),...info});}
+function reasonText(reason){const s=String(reason||'').trim();if(s.length<3)throw Error('اكتب سبب إلغاء الترحيل للمراجعة.');return s;}
+function unpostStaff(d,u,date,reason){requireAdmin(u);reason=reasonText(reason);const y=d.settings?.academicYearId,days=rows(d,'staffAttendanceDays').filter(x=>x.date===date&&(!x.yearId||same(x.yearId,y))),posted=days.filter(x=>x.locked||x.finalized);if(!posted.length)throw Error('حافظة هذا التاريخ غير مرحّلة.');const at=new Date().toISOString(),list=rows(d,'staffAttendance').filter(x=>x.date===date&&(!x.yearId||same(x.yearId,y))),ids=new Set(list.map(x=>String(x.id))),keys=new Set(list.map(x=>'STAFF-ATT-'+x.date+'-'+x.staffId));let reversed=0;
+ for(const x of rows(d,'staffDeductions'))if((!x.yearId||same(x.yearId,y))&&(ids.has(String(x.attendanceId))||keys.has(String(x.sourceKey)))){if(x.active!==false)reversed+=Number(x.amount||0);Object.assign(x,{active:false,status:'reversed',reversedAt:at,reversedBy:u.id,reversalReason:reason});}
+ for(const x of list)Object.assign(x,{finalized:false,submitted:false,locked:false,postingState:'draft',deductionAmount:0,absenceDeduction:0,lateDeduction:0,updatedAt:at,updatedBy:u.id});
+ for(const x of posted)Object.assign(x,{locked:false,finalized:false,reopenedAt:at,reopenedBy:u.id,reopenReason:reason});
+ audit(d,u,'unpostStaffAttendance',{date,yearId:y,reason,count:list.length,reversedAmount:reversed});return{count:list.length,reversedAmount:reversed};
+}
+function unpostClass(d,u,cid,date,reason,attendanceCore){requireAdmin(u);reason=reasonText(reason);const y=d.settings?.academicYearId,locks=rows(d,'attendanceLocks').filter(x=>same(x.classId,cid)&&x.date===date&&(!x.yearId||same(x.yearId,y))&&x.locked);if(!locks.length)throw Error('تحضير هذا الفصل والتاريخ غير مرحّل.');const lock=locks[locks.length-1],roster=attendanceCore.students(d,u,cid),stored=Array.isArray(lock.rosterIds)?lock.rosterIds.map(String):null;
+ if(!stored&&lock.storageMode==='exceptions-only'&&Number(lock.rosterCount)!==roster.length)throw Error('تغيرت قائمة طلاب الفصل منذ الترحيل؛ يلزم مراجعة الحافظة القديمة قبل إعادة إنشاء الحضور.');
+ const ids=stored||roster.map(s=>String(s.id)),at=new Date().toISOString();d.attendance=rows(d,'attendance');
+ for(const sid of ids){let a=d.attendance.find(x=>same(x.studentId,sid)&&same(x.classId,cid)&&x.date===date&&(!x.yearId||same(x.yearId,y)));if(!a&&lock.storageMode==='exceptions-only'){a={id:'ATT-REOPEN-'+y+'-'+cid+'-'+date+'-'+sid,studentId:sid,classId:cid,date,yearId:y,status:'حاضر',note:'',source:'admin'};d.attendance.push(a);}if(a&&!a.excused&&!['غائب بعذر','بعذر'].includes(a.status))Object.assign(a,{submitted:false,locked:false,finalized:false,updatedAt:at,updatedBy:u.id});}
+ for(const l of locks)Object.assign(l,{locked:false,reopenedAt:at,reopenedBy:u.id,reopenReason:reason});attendanceCore.refresh(d);audit(d,u,'unpostStudentAttendance',{classId:cid,date,yearId:y,reason,count:ids.length});return{count:ids.length};
+}
+const financialActive=x=>!!x&&x.active!==false&&!x.deletedAt&&!x.cancelled&&!['cancelled','deleted'].includes(String(x.status||'').toLowerCase());
+const financialTables=['financialVouchers','invoices','bookPurchases','payments','expenses','salaryTransactions','salaryPayments','staffPayments','employeePayments','teacherPayments'];
+const financialV12=['journalEntries','journalLines','permanentDeletionLog','operationLedger','notifications'];
+function snapshot(d){return{settings:{academicYearId:d.settings?.academicYearId,schoolCode:d.settings?.schoolCode},...Object.fromEntries(financialTables.map(k=>[k,clone(rows(d,k))])),v12:Object.fromEntries(financialV12.map(k=>[k,clone(rows(d.v12,k))]))};}
+function fingerprint(d){return JSON.stringify(financialTables.map(k=>rows(d,k)).concat([rows(d.v12,'journalEntries'),rows(d.v12,'journalLines')]));}
+function plan(d,u,kind,selection=[],filter={}){requireAdmin(u);const chosen=new Set(selection.map(String)),byScope=x=>financialActive(x)&&(!filter.yearId||!x.yearId||same(x.yearId,filter.yearId))&&(!filter.from||String(x.date||x.createdAt||'').slice(0,10)>=filter.from)&&(!filter.to||String(x.date||x.createdAt||'').slice(0,10)<=filter.to),take=(list,k)=>list.filter(x=>byScope(x)&&(kind==='all'||kind===k&&(!selection.length||chosen.has(String(x.id))))).map(x=>String(x.id));if(!['all','voucher','invoice','purchase','journal'].includes(kind))throw Error('نوع عملية الحذف غير صالح.');
+ const p={kind,vouchers:take(rows(d,'financialVouchers'),'voucher'),invoices:take(rows(d,'invoices'),'invoice'),purchases:take(rows(d,'bookPurchases'),'purchase'),journals:take(rows(d.v12,'journalEntries').filter(x=>x.sourceType==='manualJournal'),'journal'),filter:{...filter},before:fingerprint(d)};
+ const linked=rows(d,'financialVouchers').filter(v=>financialActive(v)&&(p.invoices.includes(String(v.invoiceId))||p.purchases.includes(String(v.purchaseId))));p.vouchers=[...new Set(p.vouchers.concat(linked.map(v=>String(v.id))))];p.count=p.vouchers.length+p.invoices.length+p.purchases.length+p.journals.length;return p;
+}
+function simulate(d,u,p,api){requireAdmin(u);if(!p?.count)throw Error('لا توجد عمليات محددة للحذف.');if(p.before!==fingerprint(d))throw Error('تغيرت العمليات منذ المعاينة؛ افتح نافذة الحذف مجدداً.');const next=clone(d);if(!api?.finance?.deleteVoucher||!api?.erp?.deleteInvoice||!api?.erp?.deletePurchase)throw Error('خدمات عكس الأثر المالي غير مكتملة؛ تم إيقاف الحذف.');
+ for(const id of p.vouchers)api.finance.deleteVoucher(next,u,id);
+ for(const id of p.invoices)api.erp.deleteInvoice(next,u,id);
+ for(const id of p.purchases)api.erp.deletePurchase(next,u,id);
+ const remove=new Set(p.journals);let more=true;while(more){more=false;for(const j of rows(next.v12,'journalEntries'))if(j.sourceType==='reversal'&&(remove.has(String(j.sourceId))||remove.has(String(j.reversesJournalId)))&&!remove.has(String(j.id))){remove.add(String(j.id));more=true;}}
+ for(const id of p.journals){const j=rows(next.v12,'journalEntries').find(x=>same(x.id,id));if(!j||j.sourceType!=='manualJournal')throw Error('لا يجوز حذف قيد مولّد آلياً دون حذف مستنده الأصلي.');}
+ next.v12=next.v12||{};next.v12.journalEntries=rows(next.v12,'journalEntries').filter(x=>!remove.has(String(x.id)));next.v12.journalLines=rows(next.v12,'journalLines').filter(x=>!remove.has(String(x.journalId)));
+ audit(next,u,'deleteFinancialBatch',{kind:p.kind,count:p.count,yearId:p.filter.yearId||'all',recordIds:{vouchers:p.vouchers,invoices:p.invoices,purchases:p.purchases,journals:p.journals}});return next;
+}
+function applyFinancial(d,next){for(const k of financialTables)if(Array.isArray(next[k]))d[k]=clone(next[k]);d.v12=d.v12||{};for(const k of financialV12)if(Array.isArray(next.v12?.[k]))d.v12[k]=clone(next.v12[k]);}
+return{admin,requireAdmin,audit,unpostStaff,unpostClass,plan,simulate,snapshot,fingerprint,applyFinancial};
+});
+
+}).call(realm,realm,realm,realm,undefined,undefined,undefined,undefined);
+// SOURCE: Resources/Raw/request-decision406-core.js SHA256: 11a84d26b864ce98e4b0b87904c021dfbab97e82c86ca4234846791f61e9e150
+(function(window,globalThis,self,module,exports,require,document){
+(function(root,factory){const api=factory();if(typeof module==='object'&&module.exports)module.exports=api;else root.SchoolRequestDecision406=api;})(typeof window==='undefined'?globalThis:window,function(){'use strict';
+const rows=(d,k)=>Array.isArray(d?.[k])?d[k]:[],same=(a,b)=>a!=null&&b!=null&&String(a)===String(b),name=x=>x?.fullName||x?.name||x?.username||'';
+function dates(from,to){const a=new Date(from+'T12:00:00Z'),b=new Date(to+'T12:00:00Z');if(!/^\d{4}-\d{2}-\d{2}$/.test(from||'')||!/^\d{4}-\d{2}-\d{2}$/.test(to||'')||!Number.isFinite(+a)||!Number.isFinite(+b)||a.toISOString().slice(0,10)!==from||b.toISOString().slice(0,10)!==to||b<a||b-a>31*86400000)throw Error('فترة الطلب غير صالحة.');const out=[];for(let t=+a;t<=+b;t+=86400000)out.push(new Date(t).toISOString().slice(0,10));return out;}
+function prepare(d,actor,kind,id,accept,deps){
+ if(!deps.admin(actor)||actor.active===false||actor.deletedAt)throw Error('هذه العملية متاحة للإدارة فقط.');if(!['leave','data'].includes(kind))throw Error('نوع الطلب غير صالح.');
+ const table=kind==='leave'?'leaveRequests':'dataChangeRequests',old=rows(d.v12,table).find(x=>same(x.id,id));if(!old||['معتمد','approved','موافق','مقبول','مرفوض','rejected'].includes(old.status))throw Error('الطلب غير موجود أو سبق حسمه.');
+ const r={...old},next={...d,v12:{...d.v12,[table]:rows(d.v12,table).map(x=>x===old?r:x)}},changed=[];
+ const own=(key,predicate=()=>false,transform=x=>({...x}))=>{next[key]=rows(d,key).map(x=>predicate(x)?transform(x):x);changed.push(key);};
+ if(kind==='leave'){
+  const yearId=r.yearId||d.settings?.academicYearId,year=rows(d,'years').find(x=>same(x.id,yearId));if(!same(yearId,d.settings?.academicYearId))throw Error('انتقل إلى سنة الطلب قبل اتخاذ القرار.');if(year?.closed||year?.locked||/closed|مغلق|مقفل/i.test(year?.status||'')||rows(d.settings,'closedYearIds').some(x=>same(x,yearId))||rows(d.v12,'yearClosings').some(x=>same(x.fromYearId,yearId)&&x.status==='posted'))throw Error('سنة الطلب مقفلة.');
+  const from=r.date||r.from,to=r.date||r.to||from,days=dates(from,to),set=new Set(days),inYear=x=>!x.yearId||same(x.yearId,yearId);
+  if(year?.start&&from<year.start||year?.end&&to>year.end)throw Error('فترة الطلب خارج السنة الدراسية.');
+  if(r.staffId){
+   if(!rows(d,'staff').some(s=>same(s.id,r.staffId)&&s.active!==false&&!s.deletedAt))throw Error('المعلم غير موجود أو موقوف.');if(!deps.staff||!deps.actions)throw Error('خدمة ربط الإذن بالدوام غير متاحة.');
+   if(days.some(date=>deps.actions.locked(d,date))||rows(d,'staffAttendance').some(x=>same(x.staffId,r.staffId)&&inYear(x)&&set.has(x.date)&&(x.finalized||x.locked||x.officialHoliday||deps.actions.protectedRow(x)&&!same(x.leaveRequestId,r.id))))throw Error('الحافظة مرحّلة أو لها إذن معتمد أو إجازة رسمية؛ راجعها قبل قرار الإذن.');
+   own('leaves');own('staffAttendance',x=>same(x.staffId,r.staffId)&&inYear(x)&&set.has(x.date));const affectedIds=new Set(next.staffAttendance.filter(x=>same(x.staffId,r.staffId)&&inYear(x)&&set.has(x.date)).map(x=>String(x.id))),keys=new Set(days.map(date=>'STAFF-ATT-'+date+'-'+r.staffId));own('staffDeductions',x=>inYear(x)&&(affectedIds.has(String(x.attendanceId))||keys.has(x.sourceKey)));
+   if(accept&&!next.leaves.some(x=>same(x.leaveRequestId,r.id)))next.leaves.push({id:'TEACHER-LEAVE-'+r.id,leaveRequestId:r.id,staffId:r.staffId,yearId,from,to,reason:r.reason,type:r.leaveType||'إذن مرضي',status:'معتمد',approvedBy:actor.id});
+   deps.staff.applyLeaveDecision(next,actor,r,accept);
+  }else if(accept){
+   const student=rows(d,'students').find(s=>same(s.id,r.studentId));if(!student)throw Error('الطالب غير موجود.');const classId=r.classId||deps.portal.classId(d,student),type=r.requestType||'absenceExcuse';
+   if(type==='earlyLeave'){own('earlyLeave',x=>same(x.permissionRequestId,r.id));let permission=next.earlyLeave.find(x=>same(x.permissionRequestId,r.id));if(!permission){permission={id:'PERMISSION-'+r.id,permissionRequestId:r.id};next.earlyLeave.push(permission);}Object.assign(permission,{studentId:student.id,classId,yearId,date:from,time:r.fromTime||'',toTime:r.toTime||'',reason:r.reason,status:'موافق',approvedBy:actor.id,approvedByName:name(actor),approvedAt:new Date().toISOString()});}
+   else{own('attendance',x=>same(x.studentId,student.id)&&same(x.classId,classId)&&inYear(x)&&set.has(x.date));for(const date of days){let row=next.attendance.find(x=>same(x.studentId,student.id)&&same(x.classId,classId)&&inYear(x)&&x.date===date);if(!row){row={id:'EXCUSE-'+r.id+'-'+date,studentId:student.id,classId,yearId,date};next.attendance.push(row);}Object.assign(row,{status:type==='lateArrival'?'متأخر':'غائب بعذر',excused:true,locked:true,leaveRequestId:r.id,note:type==='lateArrival'?'تأخر بعذر معتمد من الإدارة':'عذر معتمد من الإدارة',recordedByName:name(actor),updatedBy:actor.id});}}
+  }
+ }
+ if(kind==='data'&&accept){
+  const target=deps.data.target(d,r),children=new Set((r.addressStudentIds||[]).map(String));
+  own('students',x=>same(x.id,target.id)&&target.type==='student'||target.type==='guardian'&&same(x.guardianId,target.id)||children.has(String(x.id)),x=>({...x,...(Array.isArray(x.portalDocuments313)?{portalDocuments313:x.portalDocuments313.slice()}: {})}));
+  own('guardians',x=>target.type==='guardian'&&same(x.id,target.id));own('staff',x=>target.type==='staff'&&same(x.id,target.id));
+  own('users',x=>target.type==='student'?same(x.studentId,target.id):target.type==='guardian'?same(x.guardianId,target.id):target.type==='staff'?same(x.staffId||x.teacherId,target.id):same(x.id,target.id));
+  if(deps.data.field(r)==='fullAddress')for(const key of ['countries','governorates','directorates','uzlas'])own(key);
+  deps.data.apply(next,r,actor);
+ }
+ Object.assign(r,{status:accept?'معتمد':'مرفوض',approvedBy:actor.id,approvedByName:name(actor),decidedAt:new Date().toISOString()});return{database:next,changed,table,request:r};
+}
+function apply(d,plan){for(const key of plan.changed)d[key]=plan.database[key];d.v12=d.v12||{};d.v12[plan.table]=plan.database.v12[plan.table];}
+return{prepare,apply,dates};
+});
+
+}).call(realm,realm,realm,realm,undefined,undefined,undefined,undefined);
+// SOURCE: ServerV2/SchoolManagement.SyncApi/BusinessRules/native-api406-staff.js SHA256: a995df1a8dbf21ee63d4f3753e68bb8f23dd7f7984a4cd247eb52ed83e795e8e
+(function(window,globalThis,self,module,exports,require,document){
+/* Authoritative replay for staff days. Never accepts an isolated deduction. */
+(function(root){'use strict';
+const rows=(d,k)=>Array.isArray(d?.[k])?d[k]:[],copy=x=>JSON.parse(JSON.stringify(x)),same=(a,b)=>a!=null&&b!=null&&String(a)===String(b);
+const tables=['staffAttendance','staffAttendanceDays','staffDeductions'],actions={saveStaffAttendanceDay:'save',postStaffAttendanceDay:'post',resetStaffAttendanceDay:'reset',unpostStaffAttendance:'unpost'};
+const generatedTimes=new Set(['createdAt','updatedAt','savedAt','finalizedAt','resetAt','reopenedAt','reversedAt','biometricImportedAt406']);
+const eq=(a,b)=>root.SchoolDelta250.operationEqual(a,b);
+const school=d=>d._nativeSchoolId406||d.settings?.schoolCode;
+function date(value){const parsed=new Date(value+'T12:00:00Z');if(!/^\d{4}-\d{2}-\d{2}$/.test(value||'')||!Number.isFinite(+parsed)||parsed.toISOString().slice(0,10)!==value)throw Error('تاريخ حافظة غير صالح.');}
+function open(d,yearId,day){date(day);const y=rows(d,'years').find(x=>same(x.id,yearId));if(!y||!same(yearId,d.settings?.academicYearId)||y.closed||y.locked||/closed|مغلق|مقفل/.test(y.status||'')||rows(d.settings,'closedYearIds').some(x=>same(x,yearId))||rows(d.v12,'yearClosings').some(x=>same(x.fromYearId,yearId)&&x.status==='posted'))throw Error('لا تعدل حافظة سنة غير نشطة أو مقفلة.');if((y.start||y.startDate)&&day<(y.start||y.startDate)||(y.end||y.endDate)&&day>(y.end||y.endDate))throw Error('الحافظة خارج فترة السنة.');}
+function clock(at,fn){if(!Number.isFinite(Date.parse(at)))throw Error('توقيت إجراء الدوام غير صالح.');const Real=root.Date;try{root.Date=class extends Real{constructor(...args){super(...(args.length?args:[at]));}static now(){return Real.parse(at);}};return fn();}finally{root.Date=Real;}}
+function comparable(expected,actual,prior){
+ if(!expected||!actual)return eq(expected,actual);const value={...actual};
+ for(const field of generatedTimes)if(expected[field]!==undefined&&expected[field]!==prior?.[field]){
+  if(!Number.isFinite(Date.parse(actual[field]))||Math.abs(Date.parse(actual[field])-Date.parse(expected[field]))>30000)return false;
+  value[field]=expected[field];
+ }
+ return eq(expected,value);
+}
+function policy(value){if(!value||typeof value!=='object'||Array.isArray(value))throw Error('سياسة الدوام غير صالحة.');for(const key of ['workStart','workEnd'])if(!/^([01]\d|2[0-3]):[0-5]\d$/.test(value[key]||''))throw Error('وقت سياسة الدوام غير صالح.');if(value.workEnd<=value.workStart)throw Error('نهاية الدوام قبل بدايته.');for(const key of ['lateGraceMinutes','absenceDeductionAmount','lateDeductionPerMinute','maxLateDeduction'])if(!Number.isFinite(Number(value[key]))||Number(value[key])<0)throw Error('قيمة سياسة الخصم غير صالحة.');}
+function configuration(before,after,actor){
+ if(!eq(before.settings?.staffAttendancePolicy,after.settings?.staffAttendancePolicy))policy(after.settings?.staffAttendancePolicy);
+ if(eq(before.settings?.staffTimeDevices406,after.settings?.staffTimeDevices406))return;
+ const list=after.settings?.staffTimeDevices406;if(!Array.isArray(list)||list.length>200)throw Error('قائمة أجهزة الدوام غير صالحة.');const ids=new Set(),staff=new Map(rows(after,'staff').filter(x=>x.active!==false&&!x.deletedAt).map(x=>[String(x.id),x]));
+ for(const d of list){const old=rows(before.settings,'staffTimeDevices406').find(x=>x.id===d.id);if(!/^[A-Za-z0-9_-]{1,64}$/.test(d.id||'')||ids.has(d.id)||!same(d.schoolId,school(before))||typeof d.name!=='string'||!d.name.trim()||d.name.length>120||!same(d.updatedBy,actor.id)&&!eq(d,old))throw Error('هوية جهاز الدوام أو مدرسته غير صالحة.');ids.add(d.id);if(eq(d,old))continue;
+  if(!/^[A-Za-z_]+(?:\/[A-Za-z0-9_+.-]+)+$/.test(d.timeZone||'')||d.endpoint&&!/^https:\/\/[^\s@/?#]+(?::\d+)?(?:\/[^\s?#]*)?$/.test(d.endpoint)||!d.inValue||!d.outValue||d.inValue===d.outValue||d.inValue.length>30||d.outValue.length>30||!Array.isArray(d.bindings)||!Number.isFinite(Date.parse(d.createdAt))||!Number.isFinite(Date.parse(d.updatedAt))||Object.keys(d).some(k=>!['id','schoolId','name','timeZone','endpoint','inValue','outValue','bindings','active','createdAt','updatedAt','updatedBy'].includes(k)))throw Error('إعداد بوابة الدوام غير صالح.');
+  const seen=new Set();for(const b of d.bindings){if(typeof b.employee!=='string'||!b.employee||b.employee.length>100||seen.has(b.employee)||!staff.has(String(b.staffId))||Object.keys(b).some(k=>!['employee','staffId'].includes(k)))throw Error('ربط موظف البصمة غير صالح.');seen.add(b.employee);if(rows(before,'_nativeStaffDeviceHistory406').some(p=>p.deviceId===d.id&&p.employee===b.employee&&!same(p.staffId,b.staffId)))throw Error('لا تعيد ربط بصمة تاريخية بموظف آخر.');for(const r of rows(before,'staffAttendance'))if(rows(r,'biometricPunches406').some(p=>p.deviceId===d.id&&p.employee===b.employee)&&!same(r.staffId,b.staffId))throw Error('لا تعيد ربط بصمة لها حضور تاريخي بموظف آخر.');}
+ }
+ for(const d of rows(before.settings,'staffTimeDevices406'))if(!ids.has(d.id))throw Error('أوقف الجهاز بدل حذف تعريفه التاريخي.');
+}
+function punches(before,after,expected,actor){
+ const devices=new Map(rows(after.settings,'staffTimeDevices406').map(d=>[d.id,d])),prior=new Map(rows(before,'staffAttendance').map(r=>[String(r.id),r])),targets=new Map(rows(expected,'staffAttendance').map(r=>[String(r.id),r]));
+ for(const row of rows(after,'staffAttendance')){const old=prior.get(String(row.id));if(eq(old?.biometricPunches406,row.biometricPunches406)&&eq(old?.biometricImportedAt406,row.biometricImportedAt406))continue;
+  const target=targets.get(String(row.id));if(!target||!Array.isArray(row.biometricPunches406)||row.biometricPunches406.length>100)throw Error('حركات البصمة لا تتبع حافظة متحققة.');
+  if(root.SchoolStaffDayActions.protectedRow(old)||old?.officialHoliday||old?.status&&!old?.biometricPunches406)throw Error('سجل الدوام السابق محمي من استيراد البصمة.');
+  const seen=new Set();for(const p of row.biometricPunches406){const device=devices.get(p.deviceId),retained=rows(old,'biometricPunches406').some(v=>eq(v,p));if(!retained&&(!device||device.active===false||!same(device.schoolId,school(before))||!device.bindings.some(b=>b.employee===p.employee&&same(b.staffId,row.staffId)))||p.key!==JSON.stringify([p.deviceId,p.employee,p.stamp,p.direction])||seen.has(p.key)||!/^\d{4}-\d{2}-\d{2}T([01]\d|2[0-3]):[0-5]\d:[0-5]\d$/.test(p.stamp||'')||p.stamp.slice(0,10)!==row.date||p.time!==p.stamp.slice(11,16)||!['IN','OUT'].includes(p.direction)||Object.keys(p).some(k=>!['key','deviceId','employee','stamp','time','direction'].includes(k)))throw Error('حركة بصمة غير صالحة أو مكررة.');seen.add(p.key);}
+  for(const p of rows(old,'biometricPunches406'))if(!row.biometricPunches406.some(x=>eq(x,p)))throw Error('لا تحذف حركة بصمة تاريخية.');
+  const ins=row.biometricPunches406.filter(p=>p.direction==='IN').map(p=>p.time).sort(),outs=row.biometricPunches406.filter(p=>p.direction==='OUT').map(p=>p.time).sort();if(!ins.length||row.checkIn!==ins[0]||row.checkOut!==(outs.at(-1)||'')||row.checkOut&&row.checkOut<row.checkIn)throw Error('أوقات الحافظة لا تطابق حركات البصمة.');
+  if(!Number.isFinite(Date.parse(row.biometricImportedAt406)))throw Error('توقيت استيراد غير صالح.');target.biometricPunches406=copy(row.biometricPunches406);target.biometricImportedAt406=row.biometricImportedAt406;
+ }
+}
+function validate(x){
+ const {before,after,actor}=x,changed=x.changes||[];let requestIds,auditRows;
+ const relevant=changed.some(c=>{
+  const p=c.path||[];if(tables.includes(p[0]))return true;
+  if(p[0]==='settings')return ['staffAttendancePolicy','staffTimeDevices406'].some(k=>(p.length===1||p[1]===k)&&!eq(before.settings?.[k],after.settings?.[k]));
+  if(p[0]!=='v12')return false;
+  if(p[1]==='leaveRequests'){
+   requestIds??=new Set([...rows(before.v12,'leaveRequests'),...rows(after.v12,'leaveRequests')].filter(r=>r.staffId).map(r=>String(r.id)));
+   return p[2]?.id!=null?requestIds.has(String(p[2].id)):c.ensureCollection!==true&&requestIds.size>0;
+  }
+  if(p[1]==='operationLedger'){
+   auditRows??=new Map(rows(before.v12,'operationLedger').map(r=>[String(r.id),r]));
+   return [c.before,c.after,auditRows.get(String(p[2]?.id))].some(a=>actions[a?.action]||a?.action==='importStaffDevice406');
+  }
+  return false;
+ });if(!relevant)return;
+ const A=root.SchoolStaffDayActions,K=root.SchoolStaffAttendanceV56Core,S=root.SchoolOperationsSafety,R=root.SchoolRequestDecision406;
+ if(!A.manager(actor)||actor.branchId||actor.branchIds?.length||actor.allowedBranchIds?.length)throw Error('إدارة حافظة الموظفين تتطلب مدير المدرسة الكامل.');configuration(before,after,actor);
+ let expected={...before,settings:copy(after.settings||{}),...Object.fromEntries(tables.map(k=>[k,copy(rows(before,k))])),leaves:copy(rows(before,'leaves')),v12:{...before.v12,leaveRequests:copy(rows(before.v12,'leaveRequests')),operationLedger:[]}};
+ const priorAudit=new Map(rows(before.v12,'operationLedger').map(a=>[String(a.id),a])),events=[];
+ const afterAudit=new Map(rows(after.v12,'operationLedger').map(r=>[String(r.id),r]));for(const a of priorAudit.values())if((actions[a.action]||a.action==='importStaffDevice406')&&!eq(a,afterAudit.get(String(a.id))))throw Error('تدقيق الدوام التاريخي لا يمكن تعديله أو حذفه.');
+ for(const a of rows(after.v12,'operationLedger'))if((actions[a.action]||a.action==='importStaffDevice406')&&!priorAudit.has(String(a.id)))events.push({at:a.at,a});
+ for(const r of rows(after.v12,'leaveRequests')){const old=rows(before.v12,'leaveRequests').find(o=>same(o.id,r.id));if(old&&old.staffId&&!eq(old,r))events.push({at:r.decidedAt,r});}
+ events.sort((a,b)=>String(a.at).localeCompare(String(b.at)));
+ for(const event of events)clock(event.at,()=>{
+  if(event.r){const r=event.r,plan=R.prepare(expected,actor,'leave',r.id,['معتمد','approved','موافق','مقبول'].includes(r.status),{admin:A.manager,staff:K,actions:A});expected=plan.database;return;}
+  const a=event.a;if(!same(a.userId,actor.id)||a.userName!==(actor.name||actor.fullName||actor.username||''))throw Error('صاحب تدقيق الحافظة غير صحيح.');
+  if(a.action==='importStaffDevice406'){
+   if(!same(a.schoolId,school(before))||!Number.isInteger(a.duplicate)||a.duplicate<0||a.duplicate>20000)throw Error('تدقيق استيراد البصمة غير صالح.');
+   const records=a.rows406||rows(after,'staffAttendance').filter(r=>rows(r,'biometricPunches406').some(p=>p.deviceId===a.deviceId)&&!eq(r.biometricPunches406,rows(before,'staffAttendance').find(b=>same(b.id,r.id))?.biometricPunches406));
+   if(!Array.isArray(records)||records.length!==a.records||!records.length)throw Error('عدد سجلات استيراد البصمة غير صحيح.');
+   const view={...expected,staffAttendance:copy(expected.staffAttendance)},seen=new Set();let count=0;
+   for(const r of records){open(expected,a.yearId,r.date);const key=String(r.staffId)+'|'+r.date;if(seen.has(key))throw Error('تدقيق استيراد مكرر.');seen.add(key);const target=view.staffAttendance.find(row=>same(row.staffId,r.staffId)&&row.date===r.date&&same(row.yearId,a.yearId));if(!target)throw Error('حافظة الاستيراد مفقودة.');for(const p of rows(r,'biometricPunches406'))if(!rows(target,'biometricPunches406').some(old=>eq(p,old))){if(p.deviceId!==a.deviceId)throw Error('الجهاز لا يطابق سجل الاستيراد.');count++;}target.biometricPunches406=copy(r.biometricPunches406);target.biometricImportedAt406=a.at;}
+   if(count!==a.punches||!count)throw Error('عدد حركات الاستيراد غير صحيح.');punches({...expected,staffAttendance:rows(before,'staffAttendance')},view,expected,actor);return;
+  }
+  open(expected,a.yearId,a.date);
+  const action=actions[a.action],inputs=a.inputs406||rows(after,'staffAttendance').filter(r=>r.date===a.date&&(!r.yearId||same(r.yearId,a.yearId))).map(r=>({staffId:r.staffId,status:r.status,checkIn:r.checkIn,checkOut:r.checkOut,note:r.note}));
+  // Replay only this day's owned arrays. Other dates stay shared, immutable
+  // witnesses instead of being cloned for every day in a monthly import.
+  const inDay=r=>r.date===a.date&&(!r.yearId||same(r.yearId,a.yearId)),view={...expected,v12:{...expected.v12,operationLedger:[]}},indexes={},dayRows=expected.staffAttendance.filter(inDay),attendanceIds=new Set(dayRows.map(r=>String(r.id))),sourceKeys=new Set(dayRows.map(r=>'STAFF-ATT-'+r.date+'-'+r.staffId));
+  for(const table of tables){indexes[table]=[];view[table]=[];expected[table].forEach((r,i)=>{if(inDay(r)||table==='staffDeductions'&&(!r.yearId||same(r.yearId,a.yearId))&&(attendanceIds.has(String(r.attendanceId))||sourceKeys.has(r.sourceKey))){indexes[table].push(i);view[table].push(r);}});}
+  const result=A.prepare(view,actor,a.date,inputs,action,{attendance:K,safety:S,reason:a.reason}),audit=rows(result.database.v12,'operationLedger').at(-1),clean=v=>Object.fromEntries(Object.entries(v).filter(([k])=>!['id','at','inputs406'].includes(k)));
+  const actualAudit=clean(a),expectedAudit=clean(audit);if(Array.isArray(expectedAudit.previousRows)&&Array.isArray(actualAudit.previousRows)&&expectedAudit.previousRows.length===actualAudit.previousRows.length&&expectedAudit.previousRows.every((r,i)=>comparable(r,actualAudit.previousRows[i],rows(before,'staffAttendance').find(old=>same(old.id,r.id)))))actualAudit.previousRows=expectedAudit.previousRows;
+  if(!eq(actualAudit,expectedAudit))throw Error('تدقيق الحافظة لا يطابق إعادة حساب الإجراء.');for(const table of tables){indexes[table].forEach((index,i)=>expected[table][index]=result.database[table][i]);expected[table].push(...result.database[table].slice(indexes[table].length));}
+ });
+ // Each changed row must be produced by the replay; untouched legacy rows are
+ // compared exactly and never normalized merely because a new day was saved.
+ const onlyDecision=events.length>0&&events.every(e=>e.r);
+ for(const table of tables){const actual=rows(after,table),prior=new Map(rows(before,table).map(r=>[String(r.id),r])),wanted=rows(expected,table),seen=new Map(),wantedIds=new Set(wanted.map(r=>String(r.id)));
+  for(const r of actual){if(seen.has(String(r.id)))throw Error('سجل دوام مكرر.');seen.set(String(r.id),r);}
+  for(const r of wanted){const old=prior.get(String(r.id)),value=seen.get(String(r.id));if(eq(r,old)){if(!eq(value,old))throw Error('تغيير سجل دوام خارج الإجراء المتحقق: '+table);continue;}
+   if(!comparable(r,value,old)){if(onlyDecision&&eq(value,old)){after[table]=actual;const index=actual.findIndex(a=>same(a.id,r.id));if(index<0)actual.push(copy(r));else actual[index]=copy(r);}else throw Error('أثر الحافظة أو الخصم لا يطابق الحساب المتحقق: '+table);}
+  }
+  if(actual.some(r=>!wantedIds.has(String(r.id))))throw Error('إضافة أثر دوام دون إجراء متحقق: '+table);
+ }
+}
+root.SchoolNativeStaff406={validate};
+})(globalThis);
+
+}).call(realm,realm,realm,realm,undefined,undefined,undefined,undefined);
+// SOURCE: Resources/Raw/inventory-management292-core.js SHA256: 581311adaa0479dcc8897dcb56aa08b58d3c5ec07c86fe113e2edd96683bb5dd
+(function(window,globalThis,self,module,exports,require,document){
+(function(root,factory){
+ const api=factory();
+ if(typeof module==='object'&&module.exports)module.exports=api;
+ else root.SchoolInventoryManagement292Core=api;
+})(typeof globalThis!=='undefined'?globalThis:this,function(){'use strict';
+const TABLES=['inventoryPolicies292','inventoryCategories292','inventoryUnits292','warehousePermissions292','supplierItemPrices292','purchaseRequests292','purchaseOrders292','goodsReceipts292','inventoryMovements292','inventoryReservations292','inventoryCounts292','inventoryRequests292','studentItemDeliveries292'];
+const MOVEMENT_TYPES=['opening','receipt','return-in','issue','delivery','return-supplier','adjust-in','adjust-out'];
+const clone=value=>value==null?value:JSON.parse(JSON.stringify(value));
+const same=(a,b)=>String(a??'')===String(b??'');
+const rows=(d,key)=>key.includes('.')?(d.v12?.[key.split('.')[1]]||[]):(d[key]||[]);
+const active=row=>!!row&&row.active!==false&&!row.deletedAt&&!row.cancelledAt&&!['cancelled','deleted','rejected','void'].includes(String(row.status||'').toLowerCase());
+const round=value=>Math.round((Number(value)||0)*100)/100;
+const now=()=>new Date().toISOString();
+const day=value=>String(value||'').slice(0,10);
+const id=prefix=>prefix+'-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,9);
+const normalize=value=>String(value??'').normalize('NFKD').replace(/[\u064b-\u065f\u0670\u0640]/g,'').replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').replace(/\s+/g,' ').trim().toLowerCase();
+function role(user){return String(user?.role||user?.type||'').replace(/[\s_-]+/g,'').toLowerCase();}
+const authorizationClock495=Date;
+function roleCore495(){return typeof module==='object'&&module.exports?require('./role-permissions292-core.js'):globalThis.SchoolRolePermissions292Core;}
+function activeUser495(user){const R=roleCore495();return user?.disabled!==true&&(R?.activeUser?R.activeUser(user):!!user&&user.active!==false&&!user.deletedAt&&!['deleted','disabled'].includes(user.accountStatus)&&user.roleTemplateActive!==false&&!(authorizationClock495.parse(user.blockedUntil||'')>authorizationClock495.now()));}
+function admin(user){return activeUser495(user)&&(user?.isFullAdmin===true||['admin','manager','schoolmanager','مدير','مديرالنظام','مديرالمدرسة','مديرالمدرسه'].includes(role(user)));}
+function init(d){
+ d.settings=d.settings||{};d.v12=d.v12||{};d.v12.operationLedger=Array.isArray(d.v12.operationLedger)?d.v12.operationLedger:[];
+ for(const table of TABLES.concat(['schoolBooks','schoolSupplies','schoolWarehouses','suppliers','bookPurchases','stockTransfers','stockAdjustments','bookDistributions','students','enrollments','invoices']))if(!Array.isArray(d[table]))d[table]=[];
+ const cfg=d.settings.inventoryManagement292=d.settings.inventoryManagement292||{},defaults={version:292,mode:'simple',allowNegativeStock:false,requirePurchaseApproval:true,separationOfDuties:true,blockSensitiveOffline:true,lockWarehouseDuringCount:true,costingMethod:'average',hideCostFromStorekeeper:true,reorderLeadDays:14,defaultReorderLevel:5,requireReceiptInspection:true};
+ for(const [key,value]of Object.entries(defaults))if(cfg[key]==null)cfg[key]=value;
+ const saved=d.inventoryPolicies292.find(row=>row?.id==='INV-POLICY-292'&&row.active!==false);if(saved&&String(saved.updatedAt||'')>String(cfg.updatedAt||''))for(const key of Object.keys(defaults))if(saved[key]!=null)cfg[key]=saved[key];
+ return cfg;
+}
+function policy(d){return init(d);}
+function ruleValue495(rule,action){
+ if(!rule||typeof rule!=='object'||Array.isArray(rule))return undefined;if(rule.view===false)return false;
+ const aliases={approve:['finalize'],finalize:['approve'],configure:['manageSettings'],manageSettings:['configure'],viewCost:['cost'],cost:['viewCost']},values=[action,...aliases[action]||[]].map(key=>rule[key]);
+ if(values.includes(false))return false;if(values.includes(true))return true;return undefined;
+}
+function basePermission(d,user,action='view'){
+ if(!activeUser495(user))return false;
+ const R=roleCore495(),template=R?.template?.(d,user?.role,true);
+ if(template){if(template.active===false)return false;return ruleValue495(template.permissions?.inventory,action)===true;}
+ if(user.roleTemplatePermissions&&typeof user.roleTemplatePermissions==='object')return ruleValue495(user.roleTemplatePermissions.inventory,action)===true;
+ if(admin(user))return true;
+ const rule=user?.officePermissions?.inventory||user?.permissions?.inventory||user?.officePermissions?.books||user?.permissions?.books,value=ruleValue495(rule,action);if(typeof value==='boolean')return value;
+ const r=role(user);if(['accountant','محاسب'].includes(r))return ['view','viewCost','print','export'].includes(action);
+ return erp()?.defaultAction495?.(user,'inventory',action)===true;
+}
+function permission(d,user,action='view',warehouseId=''){
+ if(!basePermission(d,user,action))return false;init(d);if(!warehouseId)return true;
+ const matches=d.warehousePermissions292.filter(row=>active(row)&&same(row.warehouseId,warehouseId)&&(same(row.userId,user?.id)||row.role&&same(normalize(row.role),normalize(user?.role))));if(!matches.length)return true;
+ if(matches.some(row=>ruleValue495(row.rights,action)===false))return false;return matches.some(row=>ruleValue495(row.rights,action)===true);
+}
+function requirePermission(d,user,action='view',warehouseId=''){if(!permission(d,user,action,warehouseId))throw Error('العملية خارج صلاحية المستخدم أو المخزن المحدد.');}
+function assertOpenYear(d,yearId){const closed=new Set((d.settings?.closedYearIds||[]).map(String));for(const row of d.v12?.yearClosings||[])if(active(row)&&row.status==='posted')closed.add(String(row.fromYearId||''));if(yearId&&closed.has(String(yearId)))throw Error('السنة الدراسية مقفلة والعمليات المخزنية فيها للقراءة فقط.');}
+function assertSensitiveOnline(d,isOnline,label='العملية'){if(init(d).blockSensitiveOffline&&isOnline===false)throw Error(label+' تتطلب اتصالاً بالخادم حسب سياسة المدير.');return true;}
+function audit(d,user,action,table,recordId,before,after,reason='',stamp=''){
+ init(d);const prior=clone(before),next=clone(after);
+ // New normal-book mirrors use the persisted ERP decision time. updatedAt on
+ // an existing row is deliberately omitted by Delta250, so it cannot be an
+ // audit precondition after an ACK. All business fields remain exact.
+ if(stamp&&['inventoryReservations292','inventoryRequests292'].includes(table)){if(prior)delete prior.updatedAt;if(next)delete next.updatedAt;}
+ const entry={id:id('INV-AUD'),operationId:id('INV-OP'),kind:'inventoryManagement292',action,table,recordId:String(recordId||''),reason:String(reason||''),userId:String(user?.id||''),userName:String(user?.name||user?.username||''),at:stamp||now(),before:prior,after:next};d.v12.operationLedger.push(entry);return entry;
+}
+function saveSettings(d,user,input){
+ requirePermission(d,user,'manageSettings');const cfg=init(d),before=clone(cfg),method=input?.costingMethod==='fifo'?'fifo':'average',lead=Math.trunc(Number(input?.reorderLeadDays??cfg.reorderLeadDays)),level=Math.trunc(Number(input?.defaultReorderLevel??cfg.defaultReorderLevel));if(lead<0||lead>365||level<0||level>1000000)throw Error('مدة التوريد أو حد إعادة الطلب غير صالح.');
+ Object.assign(cfg,{version:292,mode:input?.mode==='advanced'?'advanced':'simple',allowNegativeStock:input?.allowNegativeStock===true,requirePurchaseApproval:input?.requirePurchaseApproval!==false,separationOfDuties:input?.separationOfDuties!==false,blockSensitiveOffline:input?.blockSensitiveOffline!==false,lockWarehouseDuringCount:input?.lockWarehouseDuringCount!==false,costingMethod:method,hideCostFromStorekeeper:input?.hideCostFromStorekeeper!==false,reorderLeadDays:lead,defaultReorderLevel:level,requireReceiptInspection:input?.requireReceiptInspection!==false,updatedAt:now(),updatedBy:String(user?.id||'')});
+ const old=d.inventoryPolicies292.find(row=>row.id==='INV-POLICY-292'),record={...clone(cfg),id:'INV-POLICY-292',active:true};if(old)Object.assign(old,record);else d.inventoryPolicies292.push(record);audit(d,user,'configure','inventoryPolicies292',record.id,before,record,'تحديث سياسة الكتب والمخزون');return cfg;
+}
+function item(d,itemType,itemId){init(d);const type=itemType==='book'?'book':'supply',table=type==='book'?'schoolBooks':'schoolSupplies',row=rows(d,table).find(record=>same(record.id,itemId));if(!active(row))throw Error(type==='book'?'الكتاب غير موجود أو موقوف.':'الصنف غير موجود أو موقوف.');return {type,row,table,id:String(row.id),name:String(row.name||row.title||row.id)};}
+function catalog(d,filter={}){
+ init(d);const make=(type,row)=>({itemType:type,itemId:String(row.id),id:type+':'+row.id,name:row.name||row.title||row.id,sku:row.sku||row.code||'',barcode:row.barcode||'',categoryId:row.categoryId||'',unitId:row.unitId||'',classId:row.classId||'',subjectId:row.subjectId||'',parentItemId:row.parentItemId||'',size:row.size||'',color:row.color||'',salePrice:Number(row.salePrice??row.price??0),reorderLevel:Number(row.reorderLevel??row.minimumStock??policy(d).defaultReorderLevel),active:active(row),source:row});
+ let out=rows(d,'schoolBooks').filter(active).map(row=>make('book',row)).concat(rows(d,'schoolSupplies').filter(active).map(row=>make('supply',row)));if(filter.type)out=out.filter(row=>row.itemType===filter.type);if(filter.classId)out=out.filter(row=>same(row.classId,filter.classId));if(filter.categoryId)out=out.filter(row=>same(row.categoryId,filter.categoryId));if(filter.query){const q=normalize(filter.query);out=out.filter(row=>normalize([row.name,row.sku,row.barcode,row.size,row.color].join(' ')).includes(q));}return out;
+}
+function itemSave(d,user,input){
+ const old=rows(d,'schoolSupplies').find(row=>same(row.id,input?.id));requirePermission(d,user,old?'edit':'add',input?.warehouseId||'');init(d);const list=d.schoolSupplies,name=String(input?.name||'').trim(),sku=String(input?.sku||input?.code||'').trim().toUpperCase(),barcode=String(input?.barcode||'').trim(),type=String(input?.type||'supply');if(!name)throw Error('اسم الصنف مطلوب.');if(!['supply','uniform','asset','consumable'].includes(type))throw Error('نوع الصنف غير صالح.');if((sku&&list.some(row=>active(row)&&!same(row.id,input?.id)&&normalize(row.sku||row.code)===normalize(sku)))||(barcode&&catalog(d).some(row=>!same(row.id,'supply:'+input?.id)&&row.barcode===barcode)))throw Error('رمز الصنف أو الباركود مستخدم مسبقاً.');
+ if(name.length>200||sku.length>80||barcode.length>120||!Number.isFinite(Number(input?.salePrice??0))||Number(input?.salePrice??0)<0||Number(input?.salePrice??0)>1e12||!Number.isSafeInteger(Number(input?.reorderLevel??policy(d).defaultReorderLevel))||Number(input?.reorderLevel??policy(d).defaultReorderLevel)<0||Number(input?.reorderLevel??policy(d).defaultReorderLevel)>1000000)throw Error('اسم الصنف أو سعره أو رمزه أو حد إعادة الطلب غير صالح.');
+ for(const [field,table]of [['categoryId','inventoryCategories292'],['unitId','inventoryUnits292'],['parentItemId','schoolSupplies'],['warehouseId','schoolWarehouses']])if(input?.[field]&&(!rows(d,table).some(row=>same(row.id,input[field])&&active(row))||field==='parentItemId'&&same(input[field],input.id)))throw Error('مرجع صنف المخزون غير موجود أو موقوف.');
+ let parent=String(input?.parentItemId||''),parents=new Set([String(input?.id||'')]);while(parent){if(parents.has(parent))throw Error('روابط أصناف المخزون دائرية.');parents.add(parent);parent=String(list.find(row=>same(row.id,parent))?.parentItemId||'');}
+ const stamp=now(),record={...old,...input,id:old?.id||input?.id||id('ITEM'),name,sku,type,categoryId:String(input?.categoryId||''),unitId:String(input?.unitId||''),parentItemId:String(input?.parentItemId||''),size:String(input?.size||''),color:String(input?.color||''),barcode,salePrice:round(input?.salePrice),reorderLevel:Math.max(0,Math.trunc(Number(input?.reorderLevel??policy(d).defaultReorderLevel))),serialTracked:input?.serialTracked===true,expiryTracked:input?.expiryTracked===true,active:input?.active!==false,updatedAt:stamp,updatedBy:String(user?.id||''),createdAt:old?.createdAt||stamp,createdBy:old?.createdBy||String(user?.id||'')};if(old)Object.assign(old,record);else list.push(record);audit(d,user,old?'update':'create','schoolSupplies',record.id,old,record,'حفظ صنف المخزون');return record;
+}
+function referenceSave(d,user,kind,input){
+ requirePermission(d,user,'configure');init(d);const table=kind==='unit'?'inventoryUnits292':'inventoryCategories292',list=d[table],old=list.find(row=>same(row.id,input?.id)),name=String(input?.name||'').trim(),code=String(input?.code||'').trim().toUpperCase();if(!name||!code)throw Error('الرمز والاسم مطلوبان.');if(list.some(row=>active(row)&&!same(row.id,input?.id)&&(normalize(row.name)===normalize(name)||normalize(row.code)===normalize(code))))throw Error('الرمز أو الاسم مستخدم مسبقاً.');const stamp=now(),record={...old,...input,id:old?.id||input?.id||id(kind==='unit'?'UNIT':'CAT'),name,code,parentId:kind==='category'?String(input?.parentId||''):'',active:input?.active!==false,updatedAt:stamp,updatedBy:String(user?.id||''),createdAt:old?.createdAt||stamp,createdBy:old?.createdBy||String(user?.id||'')};if(old)Object.assign(old,record);else list.push(record);audit(d,user,old?'update':'create',table,record.id,old,record,'حفظ '+(kind==='unit'?'وحدة قياس':'تصنيف'));return record;
+}
+function warehousePermissionSave(d,user,input){
+ requirePermission(d,user,'manageSettings');init(d);if(!active(d.schoolWarehouses.find(row=>same(row.id,input?.warehouseId))))throw Error('المخزن المحدد غير موجود.');if(!input?.userId&&!String(input?.role||'').trim())throw Error('حدد المستخدم أو الدور.');const key=String(input.warehouseId)+'|'+String(input.userId||'')+'|'+normalize(input.role||''),old=d.warehousePermissions292.find(row=>row.naturalKey===key),rights={view:input?.rights?.view!==false,add:input?.rights?.add===true,edit:input?.rights?.edit===true,approve:input?.rights?.approve===true,viewCost:input?.rights?.viewCost===true};const stamp=now(),record={...old,id:old?.id||input?.id||id('WPERM'),naturalKey:key,warehouseId:String(input.warehouseId),userId:String(input.userId||''),role:String(input.role||''),rights,active:input?.active!==false,updatedAt:stamp,updatedBy:String(user?.id||''),createdAt:old?.createdAt||stamp};if(old)Object.assign(old,record);else d.warehousePermissions292.push(record);audit(d,user,old?'update':'create','warehousePermissions292',record.id,old,record,'صلاحية مخزن');return record;
+}
+function supplierPriceSave(d,user,input){
+ requirePermission(d,user,'edit');init(d);const resolved=item(d,input?.itemType,input?.itemId),supplier=d.suppliers.find(row=>same(row.id,input?.supplierId));if(!active(supplier))throw Error('المورد غير موجود أو موقوف.');const price=round(input?.price),minimum=Math.trunc(Number(input?.minimumQuantity||1));if(!(price>=0)||minimum<1)throw Error('سعر المورد أو الحد الأدنى غير صالح.');const key=String(supplier.id)+'|'+resolved.type+'|'+resolved.id+'|'+String(input?.currency||d.settings.baseCurrency||'YER'),old=d.supplierItemPrices292.find(row=>row.naturalKey===key),stamp=now(),record={...old,id:old?.id||input?.id||id('SUP-PRICE'),naturalKey:key,supplierId:String(supplier.id),itemType:resolved.type,itemId:resolved.id,price,minimumQuantity:minimum,currency:String(input?.currency||d.settings.baseCurrency||'YER'),leadDays:Math.max(0,Math.trunc(Number(input?.leadDays||0))),validFrom:day(input?.validFrom||stamp),validTo:day(input?.validTo||''),active:input?.active!==false,updatedAt:stamp,updatedBy:String(user?.id||''),createdAt:old?.createdAt||stamp};if(old)Object.assign(old,record);else d.supplierItemPrices292.push(record);audit(d,user,old?'update':'create','supplierItemPrices292',record.id,old,record,'سعر مورد');return record;
+}
+function erp(){if(typeof module==='object'&&module.exports)try{return require('./erp-core.js');}catch(_){return null;}return globalThis.SchoolErpCore;}
+function transferStatus(row){return String(row?.status||'').toLowerCase();}
+function transferEffect(row,warehouseId){const status=transferStatus(row),quantity=Number(row.quantity||0);if(['draft','requested','pending','approved','rejected','cancelled','canceled'].includes(status))return 0;if(same(row.fromId,warehouseId))return -quantity;if(!['in_transit','sent','بالطريق'].includes(status)&&same(row.toId,warehouseId))return quantity;return 0;}
+function supplyLegacyBalance(d,itemId,warehouseId){let total=0;for(const row of rows(d,'supplyMovements'))if(active(row)&&same(row.itemId||row.supplyId,itemId)&&same(row.warehouseId||row.storeId,warehouseId))total+=Number(row.signedQuantity??row.quantity??0);for(const row of rows(d,'stockTransfers'))if(active(row)&&same(row.itemType,'supply')&&same(row.itemId||row.supplyId,itemId))total+=transferEffect(row,warehouseId);return round(total);}
+function movementBalance(d,itemType,itemId,warehouseId){return round(rows(d,'inventoryMovements292').filter(active).filter(row=>same(row.itemType,itemType)&&same(row.itemId,itemId)&&same(row.warehouseId,warehouseId)&&row.status==='posted').reduce((sum,row)=>sum+Number(row.signedQuantity||0),0));}
+function balance(d,itemType,itemId,warehouseId){
+ init(d);if(itemType==='book'){const core=erp();if(core?.invalidateStock)core.invalidateStock();if(core?.physicalStock)return round(core.physicalStock(d,itemId,warehouseId));let total=0;for(const p of rows(d,'bookPurchases'))if(active(p)&&p.inventorySource!=='goodsReceipt'&&same(p.warehouseId,warehouseId))for(const line of p.lines||[])if(same(line.bookId,itemId))total+=Number(line.quantity||0);for(const row of rows(d,'stockTransfers'))if(active(row)&&same(row.bookId||row.itemId,itemId))total+=transferEffect(row,warehouseId);for(const row of rows(d,'stockAdjustments'))if(active(row)&&same(row.bookId,itemId)&&same(row.warehouseId,warehouseId))total+=Number(row.quantity||0);for(const row of rows(d,'bookDistributions'))if(!row.deletedAt&&row.received===true&&same(row.bookId,itemId)&&same(row.warehouseId,warehouseId))total-=1;return round(total+movementBalance(d,'book',itemId,warehouseId));}
+ return round(supplyLegacyBalance(d,itemId,warehouseId)+movementBalance(d,'supply',itemId,warehouseId));
+}
+function reserved(d,itemType,itemId,warehouseId){return round(rows(d,'inventoryReservations292').filter(active).filter(row=>same(row.itemType,itemType)&&same(row.itemId,itemId)&&same(row.warehouseId,warehouseId)&&['active','approved'].includes(row.status)).reduce((sum,row)=>sum+Number(row.quantity||0)-Number(row.consumedQuantity||0),0));}
+function available(d,itemType,itemId,warehouseId){return round(balance(d,itemType,itemId,warehouseId)-reserved(d,itemType,itemId,warehouseId));}
+function warehouseLocked(d,warehouseId){return init(d).lockWarehouseDuringCount&&d.inventoryCounts292.some(row=>same(row.warehouseId,warehouseId)&&row.status==='counting'&&active(row));}
+function postMovement(d,user,input,options={}){
+ const movementType=String(input?.movementType||''),outward=['issue','delivery','return-supplier','adjust-out'].includes(movementType);requirePermission(d,user,outward?'edit':'add',input?.warehouseId);init(d);const resolved=item(d,input?.itemType,input?.itemId),warehouse=d.schoolWarehouses.find(row=>same(row.id,input?.warehouseId));if(!active(warehouse))throw Error('المخزن غير موجود أو موقوف.');if(warehouseLocked(d,warehouse.id)&&!options.allowLocked)throw Error('المخزن مقفل مؤقتاً بسبب جرد جارٍ.');const yearId=String(input?.yearId||d.settings.academicYearId||'');assertOpenYear(d,yearId);if(!MOVEMENT_TYPES.includes(movementType))throw Error('نوع حركة المخزون غير صالح.');const quantity=Number(input?.quantity);if(!Number.isSafeInteger(quantity)||quantity<=0||quantity>1000000)throw Error('الكمية عدد صحيح موجب حتى مليون.');const direction=['opening','receipt','return-in','adjust-in'].includes(movementType)?1:-1,naturalKey=String(input?.naturalKey||'');if(naturalKey){const prior=d.inventoryMovements292.find(row=>row.naturalKey===naturalKey);if(prior)return prior;}const serials=Array.isArray(input?.serials)?input.serials.map(String):[];if(resolved.row.serialTracked&&serials.length!==quantity)throw Error('عدد الأرقام التسلسلية يجب أن يساوي الكمية.');if(resolved.row.expiryTracked&&!/^\d{4}-\d{2}-\d{2}$/.test(String(input?.expiryDate||'')))throw Error('تاريخ الصلاحية مطلوب لهذا الصنف.');const stamp=now(),record={id:input?.id||id('MOV'),naturalKey,itemType:resolved.type,itemId:resolved.id,itemName:resolved.name,warehouseId:String(warehouse.id),branchId:String(input?.branchId||warehouse.branchId||''),yearId,movementType,quantity,direction,signedQuantity:direction*quantity,unitCost:round(input?.unitCost),totalCost:round(quantity*Number(input?.unitCost||0)),sourceType:String(input?.sourceType||''),sourceId:String(input?.sourceId||''),reference:String(input?

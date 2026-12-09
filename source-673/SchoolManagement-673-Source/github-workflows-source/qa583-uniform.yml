@@ -1,0 +1,58 @@
+name: QA 583 uniform and purchasing
+on:
+  push:
+    branches: [fix/583-uniform-procurement]
+    paths:
+      - '.github/workflows/qa583-uniform.yml'
+      - 'archive-source/src/SchoolManagement/**'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: qa583-uniform
+  cancel-in-progress: true
+jobs:
+  checks:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Regenerate shared native rules and run exact synthetic checks
+        working-directory: archive-source/src/SchoolManagement
+        run: |
+          set -euo pipefail
+          node Tools/LocalValidation512/generate.cjs
+          node Tools/LocalValidation512/generate.cjs --check
+          for f in school-uniform555-core.js inventory-management292.js inventory-management292-core.js finance-ui.js fee-settings292-core.js operation-batch305.js; do node --check "Resources/Raw/$f"; done
+          node --test Tests/Update583/*.test.cjs Tests/Update571/uniform-finance.test.cjs Tests/Update568/tailor-scope.test.cjs Tests/Update562/uniform-policy-visibility.test.cjs Tests/Update582/parent-history.test.cjs Tests/Inventory495/*.test.cjs Tests/RegistrationSync510/registration.test.cjs
+      - name: Compare older inventory suite to unmodified 582 (fixture availability and regressions)
+        working-directory: archive-source/src/SchoolManagement
+        run: |
+          set -euo pipefail
+          git worktree add --detach "$RUNNER_TEMP/baseline582" a8998f37a97627f18703557c79372fa857ca5ebe
+          (cd "$RUNNER_TEMP/baseline582/archive-source/src/SchoolManagement"; node --test Tests/SyncAudit463/inventory-definitions.test.cjs > "$RUNNER_TEMP/old583.log" 2>&1 || true)
+          node --test Tests/SyncAudit463/inventory-definitions.test.cjs > "$RUNNER_TEMP/new583.log" 2>&1 || true
+          python3 - <<'PY'
+          import os,re,pathlib
+          root=pathlib.Path(os.environ['RUNNER_TEMP'])
+          # Compare failing test names, and require missing fixture as sole failure reason.
+          def report(name):
+              t=(root/name).read_text()
+              names=re.findall(r'^not ok \d+ - ([^\n]+)',t,re.M)
+              errors=re.findall(r'^  error: ([^\n]+)',t,re.M)
+              print(name, len(names), 'failures')
+              if len(names)!=len(errors) or any('ENOENT' not in e or 'fixtures-baseline.json' not in e for e in errors): raise SystemExit('non-fixture failure: '+name)
+              return names
+          if report('old583.log')!=report('new583.log'): raise SystemExit('legacy regression')
+          PY
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      - name: Compile synchronization service
+        working-directory: archive-source/src/SchoolManagement
+        run: dotnet publish ServerV2/SchoolManagement.SyncApi/SchoolManagement.SyncApi.csproj -c Release -r linux-x64 --self-contained true -p:IncludeHostedProvisioning489=true -o "$RUNNER_TEMP/sync583"

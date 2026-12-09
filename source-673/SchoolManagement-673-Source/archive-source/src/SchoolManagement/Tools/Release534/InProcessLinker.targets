@@ -1,0 +1,14 @@
+<Project>
+  <!-- Optional build-host adaptation, selected explicitly with
+       CustomAfterMicrosoftCommonTargets. Keep the SDK's actual linker and
+       ComputeManagedAssemblies tasks; only their hosting factory changes.
+       Standard Windows/CI publishing does not import this file. -->
+  <UsingTask TaskName="ComputeManagedAssemblies"
+             AssemblyFile="$(ILLinkTasksAssembly)"
+             Condition="'$(ILLinkTasksAssembly)' != ''"
+             Override="true" />
+  <UsingTask TaskName="ILLink"
+             AssemblyFile="$(ILLinkTasksAssembly)"
+             Condition="'$(ILLinkTasksAssembly)' != ''"
+             Override="true" />
+</Project>

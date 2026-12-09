@@ -1,0 +1,28 @@
+name: Export Android signing tools 616
+on:
+  push:
+    branches: [fix/616-financial-year-access]
+    paths: ['.github/workflows/signing-tools616.yml']
+permissions:
+  contents: read
+jobs:
+  tools:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Locate Android SDK tools
+        run: |
+          set -euo pipefail
+          BT="$ANDROID_HOME/build-tools/36.0.0"
+          if [ ! -f "$BT/lib/apksigner.jar" ]; then
+            SDKMANAGER=$(find "$ANDROID_HOME/cmdline-tools" -type f -path '*/bin/sdkmanager' | sort -V | tail -1)
+            "$SDKMANAGER" --install "build-tools;36.0.0"
+          fi
+          mkdir -p out
+          cp "$BT/lib/apksigner.jar" "$BT/zipalign" "$BT/aapt" out/
+          if [ -d "$BT/lib64" ]; then cp -r "$BT/lib64" out/; fi
+          tar -czf android-signing-tools616.tar.gz -C out .
+      - uses: actions/upload-artifact@v4
+        with:
+          name: android-signing-tools616
+          path: android-signing-tools616.tar.gz
+          if-no-files-found: error

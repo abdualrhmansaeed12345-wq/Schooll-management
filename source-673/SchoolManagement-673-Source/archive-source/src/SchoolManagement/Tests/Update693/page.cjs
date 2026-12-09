@@ -1,0 +1,22 @@
+'use strict';
+const fs=require('node:fs'),path=require('node:path'),cp=require('node:child_process');
+const {request}=require('../Regression452/HistoricalBackend/fixtures.cjs');
+const {db,up,stay}=require('../Update688/fixture.cjs').fixture();
+const output=process.argv[2],raw=path.resolve(__dirname,'../../Resources/Raw');
+cp.execFileSync(process.execPath,[path.join(__dirname,'../Update688/page.cjs'),output]);
+Object.assign(db.years[0],{name:'2024 / 2025',start:'2024-09-01',end:'2025-06-30',historical:true,archived:true,active:false,gradePolicy:{passMark:50}});
+Object.assign(db.classes.find(c=>c.id==='C1'),{historicalOnly:true,archived:true,active:false});
+db.settings.usagePolicy617='academic';db.settings.academicYearId=2;
+db.students=[];db.enrollments=[];db.grades=[];db.academicHistory=[];db.yearTransitions=[];
+const requests=[1,2].map(term=>{
+ const r=request(db,{yearId:1,names:['Synthetic promoted pupil','Synthetic retained pupil','Synthetic pending pupil'].slice(0,term===1?3:2),className:'التاسع الأساسي',term:term===1?'الفصل الأول':'الفصل الثاني',commandId:'HIST452-SCREEN693-'+term});
+ r.sheets[0].destinationClassId='C1';
+ for(const grade of r.sheets[0].students[1].grades)Object.assign(grade,{assessment:5,final:5,total:10});
+ return r;
+});
+const extras=['guardian-provision292','historical-results-v72','historical-import452-core'];
+for(const file of extras)fs.copyFileSync(path.join(raw,file+'.js'),path.join(output,file+'.js'));
+fs.copyFileSync(path.join(__dirname,'screen.js'),path.join(output,'screen.js'));
+const p=path.join(output,'index.html');
+const scripts=fs.readFileSync(p,'utf8').match(/<script src="[^"]+"><\/script>/g).filter(s=>!s.includes('screen.js'));
+fs.writeFileSync(p,'<!doctype html><meta charset="utf-8"><main id="modal"></main><script>const seed='+JSON.stringify(db).replaceAll('<','\\u003c')+', inputs='+JSON.stringify(requests)+', targets='+JSON.stringify({up,stay})+';window.db=JSON.parse(localStorage.getItem("school693")||"null")||seed;window.currentUser=db.users[0];window.saveDb=()=>{localStorage.setItem("school693",JSON.stringify(db));return true};</script>'+scripts.join('')+extras.concat('screen').map(n=>'<script src="'+n+'.js"></script>').join(''));

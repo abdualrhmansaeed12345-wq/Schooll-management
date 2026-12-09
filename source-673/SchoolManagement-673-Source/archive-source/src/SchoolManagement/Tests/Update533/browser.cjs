@@ -1,0 +1,30 @@
+'use strict';
+const fs=require('node:fs'),path=require('node:path'),Module=require('node:module');
+const original=path.resolve(__dirname,'../Update529/browser.cjs');let source=fs.readFileSync(original,'utf8'),prefix=source.slice(0,source.indexOf('(async()=>{try{browser='));prefix=prefix.replace('<div id="shellView"></div><main id="content"></main>','<section id="shellView" class="shell"><main id="content" class="content"></main></section>');
+const body=String.raw`
+(async()=>{try{for(const width of [360,390,1440]){
+ browser=await chromium.launch({executablePath:process.env.CHROMIUM_EXECUTABLE,headless:true,args:['--no-sandbox','--single-process','--no-zygote','--disable-gpu','--disable-dev-shm-usage']});
+ const data=fixture();data.students[0].fullName=data.students[0].name='العز عبدالرحمن سعيد سيف عبدالله';data.students[0].studentNo='10001';data.students[1].fullName=data.students[1].name='لين عبدالرحمن سعيد سيف عبدالله';data.students[1].studentNo='10002';
+ const p=await page(data,width,['year-closing292-core','close-readiness268','inventory-management292-core','fee-settings292-core','fee-policy250-core','installments250-core','certificate-core','notification-year312-core','reports-center-v56','reports-center292','academic-history292-core','academic-history292','student-management292-core','student-management292']);
+ await p.evaluate(()=>{SchoolReportsCenter292.centerState.selectedReportId='student';SchoolReportsCenter292.center();});
+ const input=p.locator('[data-r292-field="studentQuery"]');await input.fill('الع');await p.waitForFunction(()=>document.querySelector('[data-r292-suggestion533="S1"]'));
+ await p.evaluate(()=>{window.__input533=document.querySelector('[data-r292-field="studentQuery"]');window.__position533=__input533.getBoundingClientRect().y;});
+ await input.pressSequentially('ز',{delay:220});await p.waitForTimeout(230);
+ result.debug533=await p.evaluate(()=>({same:__input533===document.querySelector('[data-r292-field=\"studentQuery\"]'),active:document.activeElement?.outerHTML,caret:__input533.selectionStart,value:__input533.value,y:__input533.getBoundingClientRect().y,before:__position533}));
+ await check(p,width,'center typing preserves the same input, caret, focus and position',()=>__input533===document.querySelector('[data-r292-field="studentQuery"]')&&document.activeElement===__input533&&__input533.selectionStart===4&&Math.abs(__input533.getBoundingClientRect().y-__position533)<1);
+ await p.locator('[data-r292-suggestion533="S1"]').click();result.selectionDebug533=await p.evaluate(()=>({state:SchoolReportsCenter292.centerState,input:document.querySelector('[data-r292-field=\"studentQuery\"]')?.value,selection:document.querySelector('[data-r292-field=\"studentId\"]')?.value}));await check(p,width,'center suggestions select the exact student',()=>String(SchoolReportsCenter292.centerState.studentId)==='S1'&&document.querySelector('[data-r292-field="studentId"]').value==='S1');
+ await p.evaluate(()=>SchoolReportsCenter292.open('student'));
+ const baseInput=p.locator('[data-v55-field="studentQuery"]');await baseInput.fill('١٠٠٠٢');await p.waitForFunction(()=>document.querySelector('[data-v55-suggestion533="S2"]'));
+ await p.evaluate(()=>{window.__baseInput533=document.querySelector('[data-v55-field="studentQuery"]');window.__basePosition533=__baseInput533.getBoundingClientRect().y;});
+ await baseInput.fill('لين');await p.waitForTimeout(230);
+ await check(p,width,'full student report keeps its focused search input while matching name or Arabic number',()=>__baseInput533===document.querySelector('[data-v55-field="studentQuery"]')&&document.activeElement===__baseInput533&&!!document.querySelector('[data-v55-suggestion533="S2"]')&&Math.abs(__baseInput533.getBoundingClientRect().y-__basePosition533)<1);
+ await p.locator('[data-v55-suggestion533="S2"]').click();await check(p,width,'full report chooser selects only the matching student',()=>String(SchoolReportsCenterV54.state.studentId)==='S2'&&document.querySelector('[data-v55-field="studentId"]').value==='S2');
+ await p.screenshot({path:out+'/report-search533-'+width+'.png',fullPage:true});
+ await baseInput.fill('الع');await p.evaluate(()=>{window.__formerUser533=currentUser;currentUser={id:'OTHER533',role:'student',studentId:'FOREIGN533',active:true};});await p.waitForTimeout(230);
+ await check(p,width,'a pending search does not return results after changing the signed-in account',()=>!document.querySelector('[data-v55-suggestion533="S1"]'));
+ await p.evaluate(()=>{currentUser=__formerUser533;const C=SchoolYearClosing292Core,p=C.preview(db,currentUser,{fromYearId:1,toYearId:2});C.commit(db,currentUser,{fromYearId:1,toYearId:2,previewSignature:p.signature});SchoolStudentManagement292.profile('S1','grades');});
+ await check(p,width,'student grades show an archived independent two-term final summary',()=>document.querySelector('.ah533-final')?.textContent.includes('84.4')&&document.querySelector('.ah533-final')?.textContent.includes('محفوظة مع إقفال السنة'));
+ await check(p,width,'grade summary remains scrollable within a phone width',()=>document.documentElement.scrollWidth<=innerWidth+1&&[...document.querySelectorAll('.ah292-table-wrap')].every(e=>e.clientWidth<=innerWidth));
+ await p.screenshot({path:out+'/student-final533-'+width+'.png',fullPage:true});await p.close();await browser.close();
+ }result.ok=true;}catch(error){result.errors.push(String(error.stack||error));console.error(error.stack);process.exitCode=1;}finally{await browser?.close();fs.writeFileSync(out+'/BROWSER533.json',JSON.stringify(result,null,2));}})();`;
+const m=new Module(original,module);m.filename=original;m.paths=Module._nodeModulePaths(path.dirname(original));m._compile(prefix+body,original);

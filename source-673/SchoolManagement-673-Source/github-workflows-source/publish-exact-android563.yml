@@ -1,0 +1,69 @@
+name: Publish byte-identical previously signed Android 563 packages
+on:
+  push:
+    branches: [release/563-tested-candidate]
+    paths: [.github/workflows/publish-exact-android563.yml]
+  workflow_dispatch:
+permissions:
+  contents: write
+  actions: read
+concurrency:
+  group: publish-exact-android563
+  cancel-in-progress: false
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: actions/download-artifact@v4
+        with:
+          name: Android-563-unsigned-NOT-FOR-DISTRIBUTION
+          run-id: 45263116507
+          github-token: ${{ github.token }}
+          path: unsigned
+      - uses: actions/download-artifact@v4
+        with:
+          name: android-build-tools-for-offline-signing
+          run-id: 45263116507
+          github-token: ${{ github.token }}
+          path: signer-tools
+      - name: Reconstruct identical already-signed packages using public signature records only
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 tools/release563/reconstruct.py unsigned tools/release563/public-proof.b64 signed
+          cd signed
+          printf '%s\n' 'f0a76a941447239a1b2d4e0368ffaac6268397058ccc11b78e21ababacc81ae1  SchoolManagement-13.10.371-563-SIGNED.apk' '8eec229121c106940aca57d596b600012625d142bf0716c092c2046464a44b2b  SchoolManagement-13.10.371-563-PLAY-SIGNED.aab' > Android563-SHA256SUMS.txt
+          sha256sum -c Android563-SHA256SUMS.txt
+      - name: Validate APK signature and original AAB signature certificate
+        shell: bash
+        run: |
+          set -euo pipefail
+          cert=99e0116fbd587dff38008c65fa9a52c388319980169e3e107fecb2b8f47264dc
+          chmod +x signer-tools/apksigner
+          signer-tools/apksigner verify --verbose --print-certs signed/*.apk | tee apk-verification.txt
+          grep -iF "$cert" apk-verification.txt
+          jarsigner -verify signed/*.aab | tee aab-verification.txt
+          grep -q 'jar verified.' aab-verification.txt
+          unzip -p signed/*.aab META-INF/SCHOOL-U.RSA | openssl pkcs7 -inform DER -print_certs | openssl x509 -noout -fingerprint -sha256 | tr -d ':' | tr '[:upper:]' '[:lower:]' | grep -F "$cert"
+          echo 'ORIGINAL_SIGNED_ANDROID563_VERIFIED'
+      - name: Upload byte-identical verified APK and AAB to existing 563 release
+        shell: bash
+        run: |
+          set -euo pipefail
+          tag=v13.10.371-563-windows-rc2
+          gh release view "$tag" >/dev/null
+          for file in signed/*.apk signed/*.aab signed/Android563-SHA256SUMS.txt; do
+            if gh release view "$tag" --json assets --jq '.assets[].name' | grep -Fxq "$(basename "$file")"; then
+              echo 'Existing asset found; refusing overwrite'; exit 5
+            fi
+          done
+          gh release upload "$tag" signed/*.apk signed/*.aab signed/Android563-SHA256SUMS.txt
+          gh release view "$tag" --json assets,url

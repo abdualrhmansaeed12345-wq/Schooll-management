@@ -1,0 +1,204 @@
+{
+  "schoolId": "SCH-SYNTHETIC451",
+  "database": {
+    "settings": {
+      "schoolCode": "SCH-SYNTHETIC451",
+      "academicYearId": "Y1"
+    },
+    "years": [
+      {
+        "id": "Y1",
+        "active": true,
+        "status": "active",
+        "start": "2026-09-01",
+        "end": "2027-08-31"
+      }
+    ],
+    "users": [
+      {
+        "id": "ADMIN-A",
+        "username": "synthetic-a",
+        "role": "admin",
+        "isFullAdmin": true,
+        "active": true
+      },
+      {
+        "id": "ADMIN-B",
+        "username": "synthetic-b",
+        "role": "admin",
+        "isFullAdmin": true,
+        "active": true
+      },
+      {
+        "id": "TEACHER",
+        "username": "synthetic-t",
+        "role": "teacher",
+        "active": true
+      }
+    ],
+    "classes": [],
+    "students": [],
+    "invoices": [
+      {
+        "id": "INV1",
+        "yearId": "Y1"
+      }
+    ],
+    "v12": {
+      "notifications": [
+        {
+          "yearId": "Y1",
+          "createdAt": "2026-10-29T01:00:00.000Z",
+          "active": true,
+          "recipients": [
+            "ADMIN-A",
+            "ADMIN-B",
+            "TEACHER"
+          ],
+          "id": "FINANCE-A",
+          "sourceType": "payments",
+          "createdBy": "ADMIN-A"
+        },
+        {
+          "yearId": "Y1",
+          "createdAt": "2026-10-29T01:00:00.000Z",
+          "active": true,
+          "recipients": [
+            "ADMIN-A",
+            "ADMIN-B",
+            "TEACHER"
+          ],
+          "id": "FINANCE-B",
+          "sourceFinancialId": "VOUCHER-B",
+          "createdBy": "ADMIN-B"
+        },
+        {
+          "yearId": "Y1",
+          "createdAt": "2026-10-29T01:00:00.000Z",
+          "active": true,
+          "recipients": [
+            "ADMIN-A",
+            "ADMIN-B",
+            "TEACHER"
+          ],
+          "id": "FINANCE-NO-CREATOR",
+          "type": "invoice"
+        },
+        {
+          "yearId": "Y1",
+          "createdAt": "2026-10-29T01:00:00.000Z",
+          "active": true,
+          "recipients": [
+            "ADMIN-A",
+            "ADMIN-B",
+            "TEACHER"
+          ],
+          "id": "FINANCE-EMPTY-CREATOR",
+          "invoiceId": "INV1",
+          "createdBy": ""
+        },
+        {
+          "yearId": "Y1",
+          "createdAt": "2026-10-29T01:00:00.000Z",
+          "active": true,
+          "recipients": [
+            "ADMIN-A",
+            "ADMIN-B",
+            "TEACHER"
+          ],
+          "id": "MANUAL-A",
+          "type": "manual",
+          "createdBy": "ADMIN-A"
+        },
+        {
+          "yearId": "Y1",
+          "createdAt": "2026-10-29T01:00:00.000Z",
+          "active": true,
+          "recipients": [
+            "ADMIN-A",
+            "ADMIN-B",
+            "TEACHER"
+          ],
+          "id": "PUBLISH",
+          "type": "grade_publication404",
+          "createdBy": "TEACHER"
+        },
+        {
+          "yearId": "Y1",
+          "createdAt": "2026-10-29T01:00:00.000Z",
+          "active": true,
+          "recipients": [
+            "ADMIN-A",
+            "ADMIN-B",
+            "TEACHER"
+          ],
+          "id": "APP-UPDATE",
+          "type": "appUpdate"
+        },
+        {
+          "yearId": "Y1",
+          "createdAt": "2026-10-29T01:00:00.000Z",
+          "active": true,
+          "recipients": [
+            "ADMIN-A",
+            "ADMIN-B",
+            "TEACHER"
+          ],
+          "id": "GENERAL",
+          "type": "manual"
+        },
+        {
+          "id": "ZERO-IS-NOT-FINANCIAL",
+          "yearId": "Y1",
+          "createdAt": "2026-10-29T01:00:00.000Z",
+          "active": true,
+          "createdBy": "ADMIN-A",
+          "invoiceId": 0,
+          "sourceFinancialId": false,
+          "type": "manual"
+        }
+      ],
+      "readReceipts": []
+    }
+  },
+  "cases": [
+    {
+      "userId": "ADMIN-A",
+      "expected": [
+        "FINANCE-B",
+        "FINANCE-NO-CREATOR",
+        "FINANCE-EMPTY-CREATOR",
+        "MANUAL-A",
+        "APP-UPDATE",
+        "GENERAL",
+        "ZERO-IS-NOT-FINANCIAL"
+      ]
+    },
+    {
+      "userId": "ADMIN-B",
+      "expected": [
+        "FINANCE-A",
+        "FINANCE-NO-CREATOR",
+        "FINANCE-EMPTY-CREATOR",
+        "MANUAL-A",
+        "APP-UPDATE",
+        "GENERAL",
+        "ZERO-IS-NOT-FINANCIAL"
+      ]
+    },
+    {
+      "userId": "TEACHER",
+      "expected": [
+        "FINANCE-A",
+        "FINANCE-B",
+        "FINANCE-NO-CREATOR",
+        "FINANCE-EMPTY-CREATOR",
+        "MANUAL-A",
+        "PUBLISH",
+        "APP-UPDATE",
+        "GENERAL",
+        "ZERO-IS-NOT-FINANCIAL"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,12 @@
+<Project>
+  <PropertyGroup>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <!-- Keep generated sources out of every build, including Android QA with external obj paths. -->
+    <DefaultItemExcludes>$(DefaultItemExcludes);obj\**;bin\**;artifacts\**;$(MSBuildThisFileDirectory)artifacts\**;Dependencies\**;$(MSBuildThisFileDirectory)Dependencies\**</DefaultItemExcludes>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(SchoolDesktop)' == 'true'">
+    <BaseIntermediateOutputPath>obj\desktop\</BaseIntermediateOutputPath>
+    <MSBuildProjectExtensionsPath>obj\desktop\</MSBuildProjectExtensionsPath>
+  </PropertyGroup>
+</Project>
+

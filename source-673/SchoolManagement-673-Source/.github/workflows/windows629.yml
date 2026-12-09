@@ -1,0 +1,152 @@
+name: Build and verify the 629 Windows installer
+on:
+  pull_request:
+    branches: [fix/628-sync-tab-refresh]
+
+permissions:
+  contents: write
+jobs:
+  windows:
+    if: github.event.pull_request.head.repo.full_name == github.repository && github.head_ref == 'fix/629-stable-approval-lock'
+    runs-on: windows-latest
+    timeout-minutes: 180
+    defaults:
+      run:
+        shell: pwsh
+        working-directory: archive-source/src/SchoolManagement
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      - name: Test creation of the actual unified approval request with Windows DPAPI
+        run: |
+          $fixture = Join-Path $env:RUNNER_TEMP ('License481-Identity629-' + [Guid]::NewGuid().ToString('N'))
+          dotnet run --project Tests/ApplicationApproval481/ApplicationApproval481.Tests.csproj -- --school-identity624 $fixture
+          if($LASTEXITCODE -ne 0){throw 'Approval identity regression failed'}
+      - name: Verify second signed school admission and reopen
+        run: dotnet run --project Tests/Workspace489/Binding489.csproj -- "$env:RUNNER_TEMP/SchoolAdditional629"
+      - name: Install MAUI Windows build support
+        run: |
+          dotnet --version
+          dotnet workload install maui-windows --skip-manifest-update --disable-parallel
+          if($LASTEXITCODE -ne 0){throw 'maui-windows workload install failed'}
+      - name: Download and verify all five OFFLINE redistributables (exact publisher hashes)
+        run: |
+          & ./ci/windows508-prerequisites.ps1 -ProjectRoot (Get-Location).Path
+          if($LASTEXITCODE -ne 0){throw 'Prerequisite verification failed'}
+      - name: Build full MAUI Windows application and self-contained SyncApi
+        run: |
+          New-Item -ItemType Directory -Force 'artifacts/Build629/Windows','artifacts/Build629/Backend' | Out-Null
+          dotnet publish SchoolManagement.Mobile.csproj -c Release -p:ApplicationVersion=629 -p:ApplicationDisplayVersion=13.10.437 -p:SchoolDesktop=true -p:SchoolGenericBuild=true -p:UseSharedCompilation=false -p:DebugType=None -p:DebugSymbols=false -p:PublishReadyToRun=false -o 'artifacts/Build629/Windows' -m:1 -nr:false
+          if($LASTEXITCODE -ne 0){throw 'Desktop client publish failed'}
+          dotnet publish ServerV2/SchoolManagement.SyncApi/SchoolManagement.SyncApi.csproj -c Release -r win-x64 --self-contained true -p:UseAppHost=true -p:IncludeHostedProvisioning489=false -o 'artifacts/Build629/Backend' -m:1 -nr:false
+          if($LASTEXITCODE -ne 0){throw 'Backend win-x64 publish failed'}
+          foreach($p in @('artifacts/Build629/Windows/SchoolManagement.Mobile.exe','artifacts/Build629/Windows/SchoolManagement.Mobile.dll','artifacts/Build629/Backend/SchoolManagement.SyncApi.exe')){
+            if(!(Test-Path $p)){throw ('Missing built runtime '+$p)}
+          }
+      - name: Build original network bridge from source
+        run: |
+          Push-Location 'Tools/Hybrid435/bridge'
+          try{
+            $env:GOOS='windows';$env:GOARCH='amd64';$env:CGO_ENABLED='0'
+            go build -trimpath -ldflags '-s -w' -o '../../../artifacts/Build629/school-bridge-windows-x64.exe' .
+            if($LASTEXITCODE -ne 0){throw 'Bridge build failed'}
+          }finally{Pop-Location}
+      - name: Assemble and locally verify full offline school installer (scratch path only)
+        run: |
+          $root=(Get-Location).Path
+          $nodeRoot=Join-Path $root 'artifacts/Windows508/Node/node-v24.22.2-win-x64'
+          if(!(Test-Path (Join-Path $nodeRoot 'node.exe'))){throw 'Verified Node runtime not found'}
+          $env:PATH=$nodeRoot+[IO.Path]::PathSeparator+$env:PATH
+          & ./Tools/SchoolSetup/Build-Setup.ps1 -WindowsBuild 'artifacts/Build629/Windows' -BackendBuild 'artifacts/Build629/Backend' -WebViewInstaller 'artifacts/Downloads435/WebView2.exe' -VcRuntimeInstaller 'artifacts/Downloads435/vc_redist.x64.exe' -TailscaleInstaller 'artifacts/Downloads435/tailscale-setup-1.104.2-amd64.msi' -BridgeBinary 'artifacts/Build629/school-bridge-windows-x64.exe' -PackageRoot 'artifacts/Build629/Offline' -ReleaseNumber 629 -ClientDisplayVersion '13.10.437'
+          if($LASTEXITCODE -ne 0){throw 'Offline setup packaging failed'}
+          $exe=Join-Path $root 'artifacts/Build629/Offline/Delivery/SchoolSetup.exe'
+          if(!(Test-Path $exe)){throw 'Offline setup exe missing'}
+          $p=Start-Process -FilePath $exe -ArgumentList '--verify-self-payload' -WindowStyle Hidden -Wait -PassThru
+          if($p.ExitCode -ne 0){throw 'Final executable payload verification failed'}
+          $size=(Get-Item $exe).Length
+          if($size -lt 350MB){throw ('Installer suspiciously small: '+$size)}
+          $sha=(Get-FileHash $exe -Algorithm SHA256).Hash.ToLowerInvariant()
+          $manifest=Get-Content 'artifacts/Build629/Offline/Delivery/SchoolSetup.sha256' -Raw
+          if(!$manifest.StartsWith($sha)){throw 'Final installer checksum mismatch'}
+          Write-Host ("FULL_OFFLINE_INSTALLER_CANDIDATE_VERIFIED BYTES="+$size+" SHA256="+$sha)
+          # Inspect step 1 safely using the full executable in a fresh directory.
+          # This executes the same ValidateInstallFiles action used by the wizard,
+          # but does not install services, register a school, or touch existing data.
+          $trial=Join-Path $env:RUNNER_TEMP ('school629-first-step-'+[Guid]::NewGuid().ToString('N'))
+          try{
+            foreach($mode in @('--extract-test','--verify-package','--validate-install-files')){
+              $p=Start-Process -FilePath $exe -ArgumentList @($mode,('"'+$trial+'"')) -WindowStyle Hidden -Wait -PassThru
+              if($p.ExitCode -ne 0){throw ('Installer validation failed: '+$mode)}
+            }
+            $script=Join-Path $trial 'Tools/SchoolSetup/Runtime.ps1'
+            $ps=Join-Path $env:WINDIR 'System32/WindowsPowerShell/v1.0/powershell.exe'
+            & $ps -NoLogo -NoProfile -NonInteractive -ExecutionPolicy Bypass -File $script -Action InstallFiles
+            if($LASTEXITCODE -ne 0){throw 'Actual first-step InstallFiles failed'}
+            if(!(Test-Path (Join-Path $trial 'Client/SchoolData') -PathType Container)){throw 'Missing installed client data folder'}
+            Write-Host 'SCHOOL629_FIRST_STEP_VALIDATION_PASSED'
+          }finally{
+            if(Test-Path -LiteralPath $trial){Remove-Item -LiteralPath $trial -Recurse -Force -ErrorAction SilentlyContinue}
+          }
+      - name: Prepare isolated school for the installed GUI
+        run: |
+          $root=Join-Path $env:RUNNER_TEMP School629
+          $exe=(Resolve-Path 'artifacts/Build629/Offline/Delivery/SchoolSetup.exe').Path
+          $p=Start-Process $exe -ArgumentList "--extract-test `"$root`"" -Wait -PassThru
+          if ($p.ExitCode) { throw 'Extraction failed' }
+          if (!(Test-Path "$root\SchoolSetup.exe")) { Copy-Item $exe $root }
+          $runtime = "$root\Tools\SchoolSetup\Runtime.ps1"
+          & powershell -NoProfile -ExecutionPolicy Bypass -File $runtime -Action InstallFiles
+          if ($LASTEXITCODE) { throw 'InstallFiles failed' }
+          $ip = (Get-NetIPConfiguration | Where-Object IPv4DefaultGateway | Select-Object -First 1).IPv4Address.IPAddress
+          & powershell -NoProfile -ExecutionPolicy Bypass -File $runtime -Action PreparePending481 -SchoolId SCH-QATESTAB -LanIPv4 $ip
+          if ($LASTEXITCODE) { throw 'Preparation failed' }
+      - name: Open installed client and copy request from Windows controls
+        shell: powershell
+        run: |
+          Add-Type -AssemblyName UIAutomationClient,UIAutomationTypes,System.Windows.Forms
+          $exe = Join-Path $env:RUNNER_TEMP 'School629\SchoolSetup.exe'
+          Start-Process $exe -ArgumentList '--launch-client'
+          function ClickButton($name) {
+            $condition = New-Object Windows.Automation.PropertyCondition([Windows.Automation.AutomationElement]::NameProperty,$name)
+            for ($i=0; $i -lt 90; $i++) {
+              $button = [Windows.Automation.AutomationElement]::RootElement.FindFirst([Windows.Automation.TreeScope]::Descendants,$condition)
+              if ($button -and $button.Current.IsEnabled) { $button.GetCurrentPattern([Windows.Automation.InvokePattern]::Pattern).Invoke(); return }
+              Start-Sleep -Seconds 1
+            }
+            Get-Process | Where-Object MainWindowTitle | Select-Object ProcessName,MainWindowTitle | Out-Host
+            Get-WinEvent -FilterHashtable @{LogName='Application';StartTime=(Get-Date).AddMinutes(-5)} -ErrorAction SilentlyContinue | Where-Object { $_.ProviderName -in @('.NET Runtime','Application Error') } | Select-Object -First 4 -ExpandProperty Message | Out-Host
+            throw "Button unavailable: $name"
+          }
+          ClickButton (-join ([char[]]@(1573,1606,1588,1575,1569,32,1591,1604,1576,32,1575,1593,1578,1605,1575,1583,32,1575,1604,1580,1607,1575,1586)))
+          ClickButton (-join ([char[]]@(1606,1587,1582,32,1575,1604,1591,1604,1576,32,1604,1604,1573,1583,1575,1585,1577)))
+          for ($i=0; $i -lt 30; $i++) {
+            if ((Get-Clipboard -Raw) -match '^SAPP481\.') { Write-Host 'Installed client produced and copied an approval request'; exit 0 }
+            Start-Sleep -Seconds 1
+          }
+          throw 'No unified request in clipboard'
+      - name: Prepare Windows candidate artifact + fingerprint
+        run: |
+          New-Item -ItemType Directory -Force '../../../dist-win' | Out-Null
+          Copy-Item 'artifacts/Build629/Offline/Delivery/SchoolSetup.exe' '../../../dist-win/SchoolSetup.exe'
+          Copy-Item 'artifacts/Build629/Offline/Delivery/SchoolSetup.sha256' '../../../dist-win/SchoolSetup.sha256'
+          git rev-parse HEAD | Set-Content '../../../dist-win/SOURCE_COMMIT.txt'
+          'Not Authenticode-signed. Extract/self-test performed on windows-latest; first-run end-to-end school provisioning with real school state not verified.' | Set-Content '../../../dist-win/README-TEST-STATUS.txt' -Encoding UTF8
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Windows-629-SchoolSetup
+          path: dist-win/
+          if-no-files-found: error
+      - name: Publish a one-file download to the private repository
+        env:
+          GH_TOKEN: ${{ github.token }}
+        working-directory: .
+        run: |
+          $repo=$env:GITHUB_REPOSITORY
+          $visibility=gh repo view $repo --json visibility --jq .visibility
+          if($LASTEXITCODE -ne 0 -or $visibility -ne 'PRIVATE'){throw 'Private repository required'}
+          gh release create 'windows-629-approval' --repo $repo --target (git rev-parse HEAD) --prerelease --latest=false --title 'SchoolSetup 629 | Device request' --notes 'Windows package extraction and InstallFiles verified. Device authorization signatures are still required.' 'dist-win/SchoolSetup.exe'
+          if($LASTEXITCODE -ne 0){throw 'Release upload failed'}

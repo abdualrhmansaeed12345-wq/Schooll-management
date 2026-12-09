@@ -1,0 +1,529 @@
+/* Shared overflow behavior for Android WebView and Windows WebView2.
+   Wide invoices and tables stay intact and become scrollable instead of clipped. */
+html,
+body {
+  max-width: 100%;
+  min-width: 0;
+  overflow-x: auto !important;
+  overscroll-behavior-x: contain;
+}
+
+#app,
+#shellView,
+#schoolPortal,
+#content,
+.sw-page,
+.se-page,
+.erp-page,
+.v12-page,
+.sd-page {
+  min-width: 0;
+  max-width: 100%;
+}
+
+body.sd-theme #content,
+#content {
+  overflow-x: auto !important;
+  overflow-y: visible;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-gutter: stable;
+}
+
+/* The current main navigation is #v12TopTabs.  The older school-design bar was
+   also being mounted underneath it and covering the lower part of forms. */
+#sdAdminNav {
+  display: none !important;
+  pointer-events: none !important;
+}
+
+/* The side drawer owns the whole viewport while it is open.  Keep the fixed
+   bottom navigation mounted behind it, but prevent it from covering or
+   receiving taps over the final drawer entries.  Dialogs and pickers remain
+   above these values. */
+#drawer.drawer {
+  z-index: 2147483150 !important;
+  overflow-y: auto !important;
+  overscroll-behavior: contain;
+  scroll-padding-bottom: max(24px, env(safe-area-inset-bottom));
+  -webkit-overflow-scrolling: touch;
+  isolation: isolate;
+}
+
+#drawerMask.drawer-mask {
+  z-index: 2147483140 !important;
+}
+
+#drawer .menu,
+#drawer #snMenu {
+  padding-bottom: max(24px, env(safe-area-inset-bottom)) !important;
+}
+
+:is(
+  .table-wrap,
+  .sg-scroll,
+  .sw-table,
+  .sp-table-wrap,
+  .sd-table-wrap,
+  .v12-table-wrap,
+  .v1393t-table-wrap,
+  .si-live-system-review #biPreview,
+  .sr-invoice-items-block .sg-scroll,
+  .sr-purchase-lines-block .sg-scroll,
+  .sr-invoice-view-modal>#erpForm>.sg-scroll,
+  .sr-invoice-preview,
+  .sr-purchase-preview,
+  .si-live-review-card
+) {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  overflow: auto !important;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-gutter: stable both-edges;
+  scrollbar-width: thin;
+  scrollbar-color: #5f83ad #e8f0f9;
+  touch-action: pan-x pan-y;
+}
+
+body :is(
+  .sr-student-invoice-dialog,
+  .sr-invoice-view-dialog,
+  .sr-purchase-invoice-dialog,
+  #erpDialog,
+  .sw-dialog
+)>section {
+  overflow: auto !important;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-gutter: stable both-edges;
+}
+
+:is(
+  .sr-invoice-preview,
+  .sr-purchase-preview,
+  .si-live-review-card,
+  .sr-invoice-paper,
+  .sr-purchase-paper,
+  .si-live-paper
+) {
+  max-width: 100%;
+  overflow: auto !important;
+  -webkit-overflow-scrolling: touch;
+}
+
+:is(
+  .table-wrap,
+  .sg-scroll,
+  .sw-table,
+  .sp-table-wrap,
+  .sd-table-wrap,
+  .v12-table-wrap,
+  .v1393t-table-wrap,
+  .sr-student-invoice-dialog>section,
+  .sr-invoice-view-dialog>section,
+  .sr-purchase-invoice-dialog>section,
+  #erpDialog>section,
+  .sw-dialog>section,
+  .sr-invoice-preview,
+  .sr-purchase-preview,
+  .si-live-review-card,
+  #content
+)::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+:is(
+  .table-wrap,
+  .sg-scroll,
+  .sw-table,
+  .sp-table-wrap,
+  .sd-table-wrap,
+  .v12-table-wrap,
+  .v1393t-table-wrap,
+  .sr-student-invoice-dialog>section,
+  .sr-invoice-view-dialog>section,
+  .sr-purchase-invoice-dialog>section,
+  #erpDialog>section,
+  .sw-dialog>section,
+  .sr-invoice-preview,
+  .sr-purchase-preview,
+  .si-live-review-card,
+  #content
+)::-webkit-scrollbar-track {
+  background: #e8f0f9;
+  border-radius: 999px;
+}
+
+:is(
+  .table-wrap,
+  .sg-scroll,
+  .sw-table,
+  .sp-table-wrap,
+  .sd-table-wrap,
+  .v12-table-wrap,
+  .v1393t-table-wrap,
+  .sr-student-invoice-dialog>section,
+  .sr-invoice-view-dialog>section,
+  .sr-purchase-invoice-dialog>section,
+  #erpDialog>section,
+  .sw-dialog>section,
+  .sr-invoice-preview,
+  .sr-purchase-preview,
+  .si-live-review-card,
+  #content
+)::-webkit-scrollbar-thumb {
+  min-width: 34px;
+  min-height: 34px;
+  background: #5f83ad;
+  border: 2px solid #e8f0f9;
+  border-radius: 999px;
+}
+
+@media (max-width: 760px), (pointer: coarse) {
+  body :is(
+    .sr-student-invoice-dialog,
+    .sr-invoice-view-dialog,
+    .sr-purchase-invoice-dialog,
+    #erpDialog,
+    .sw-dialog
+  ) {
+    align-items: stretch !important;
+    justify-items: stretch !important;
+    padding: max(6px, env(safe-area-inset-top)) 6px max(6px, env(safe-area-inset-bottom)) !important;
+  }
+
+  body :is(
+    .sr-student-invoice-dialog,
+    .sr-invoice-view-dialog,
+    .sr-purchase-invoice-dialog,
+    #erpDialog,
+    .sw-dialog
+  )>section {
+    width: 100% !important;
+    max-width: calc(100dvw - 12px) !important;
+    max-height: calc(100dvh - 12px) !important;
+    margin: auto !important;
+  }
+
+  :is(.sr-invoice-paper, .sr-purchase-paper, .si-live-paper) {
+    min-width: 520px;
+  }
+
+  :is(.sr-invoice-preview, .sr-purchase-preview, .si-live-review-card) {
+    scrollbar-gutter: stable both-edges;
+  }
+}
+
+/* Keep fixed bottom navigation out of operational dialogs and searchable pickers.
+   The navigation remains available on normal pages, but never covers a form action. */
+body.v131-picker-open #v12TopTabs,
+body:has(> .v11-picker-mask) #v12TopTabs,
+body:has(> .v12-picker-mask) #v12TopTabs,
+body:has(> .sv6-modal-mask) #v12TopTabs,
+body:has(> .v132-search-mask) #v12TopTabs,
+body:has(> .sw-dialog:not([hidden])) #v12TopTabs,
+body:has(> #sfDialog:not([hidden])) #v12TopTabs,
+body:has(> #opExit:not([hidden])) #v12TopTabs,
+body:has(> #opPasswordMask:not([hidden])) #v12TopTabs,
+body:has(> #ttDialog:not([hidden])) #v12TopTabs,
+body:has(> #modalRoot:not(:empty)) #v12TopTabs {
+  display: none !important;
+  pointer-events: none !important;
+}
+
+/* Searchable choices (including the subject selector in teacher assignments)
+   must sit above every application dialog and above the Android navigation area. */
+body > :is(.v11-picker-mask, .v12-picker-mask, .sv6-modal-mask, .v132-search-mask) {
+  position: fixed !important;
+  inset: 0 !important;
+  z-index: 2147483647 !important;
+  isolation: isolate;
+  padding:
+    max(8px, env(safe-area-inset-top))
+    8px
+    max(8px, env(safe-area-inset-bottom)) !important;
+  box-sizing: border-box;
+}
+
+body > .v11-picker-mask > .v11-picker {
+  position: relative !important;
+  z-index: 1 !important;
+  display: flex !important;
+  flex-direction: column;
+  width: min(720px, 100%) !important;
+  max-width: 100% !important;
+  max-height: calc(100dvh - max(16px, env(safe-area-inset-top)) - max(16px, env(safe-area-inset-bottom))) !important;
+  overflow: hidden !important;
+}
+
+body > .v11-picker-mask > .v11-picker > .v11-picker-results {
+  flex: 1 1 auto;
+  min-height: 0;
+  max-height: none !important;
+  overflow-y: auto !important;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+}
+
+/* Teacher-assignment and other administrative dialogs use their own scroll area,
+   so the last button can always be reached without falling behind fixed chrome. */
+body > #acDialog {
+  z-index: 2147483500 !important;
+}
+
+body > #acDialog > section {
+  width: min(720px, 100%) !important;
+  max-width: calc(100dvw - 12px) !important;
+  max-height: calc(100dvh - 12px) !important;
+  overflow: auto !important;
+  padding-bottom: max(20px, env(safe-area-inset-bottom)) !important;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+}
+
+#acAssignment {
+  min-width: 0;
+  padding-bottom: 4px;
+}
+
+#acAssignment > .sw-primary[type="submit"] {
+  width: 100% !important;
+  min-width: 100% !important;
+  height: auto !important;
+  min-height: 48px;
+  padding: 11px 18px !important;
+  margin-top: 4px;
+  grid-column: 1 / -1 !important;
+  justify-self: stretch !important;
+  display: inline-flex !important;
+  align-items: center;
+  justify-content: center;
+  gap: 8px !important;
+  font-size: 15px !important;
+}
+
+#acAssignment > .sw-primary[type="submit"] .sr-action-label {
+  display: inline !important;
+}
+
+@media (max-width: 760px), (pointer: coarse) {
+  body > #acDialog {
+    align-items: stretch !important;
+    padding:
+      max(6px, env(safe-area-inset-top))
+      6px
+      max(6px, env(safe-area-inset-bottom)) !important;
+  }
+
+  #acAssignment.cfg-grid {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+}
+
+@media print {
+  html,
+  body,
+  #content,
+  .sw-dialog>section,
+  #erpDialog>section,
+  .sr-student-invoice-dialog>section,
+  .sr-invoice-view-dialog>section,
+  .sr-purchase-invoice-dialog>section {
+    overflow: visible !important;
+    max-height: none !important;
+    scrollbar-gutter: auto;
+  }
+}
+
+/* ChatGPT vertical touch-scroll fix 2026-09-13 */
+html {
+  min-height: 100% !important;
+  height: auto !important;
+  overflow-y: auto !important;
+}
+body {
+  min-height: 100dvh !important;
+  height: auto !important;
+  overflow-y: auto !important;
+  touch-action: pan-x pan-y !important;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-y: auto;
+}
+#app,
+#shellView {
+  min-height: 100dvh !important;
+  height: auto !important;
+  overflow: visible !important;
+}
+body #content,
+body .content {
+  min-height: calc(100dvh - 72px) !important;
+  height: auto !important;
+  overflow-y: visible !important;
+  touch-action: pan-x pan-y pinch-zoom !important;
+  padding-bottom: calc(108px + env(safe-area-inset-bottom, 0px)) !important;
+}
+@media (pointer: coarse) {
+  html, body { scroll-behavior: auto !important; }
+  body::-webkit-scrollbar { width: 9px !important; }
+  body::-webkit-scrollbar-thumb {
+    background: #8aa7bb !important;
+    border-radius: 8px !important;
+  }
+}
+
+/* Promotion review owns the available viewport. Scope all overrides to this
+   form; other dialogs and the normal navigation keep their existing behavior. */
+@media screen {
+  body #modalRoot:has(#yr489PromotionForm) {
+    position: fixed !important;
+    inset: 0 !important;
+    z-index: 2147483500 !important;
+    padding: 8px !important;
+    box-sizing: border-box !important;
+    max-height: 100dvh !important;
+    overflow: auto !important;
+    overscroll-behavior: contain;
+    align-items: flex-start !important;
+    justify-content: center !important;
+  }
+  body #modalRoot:has(#yr489PromotionForm) .modal {
+    width: min(1080px, 100%) !important;
+    max-width: 100% !important;
+    max-height: calc(100dvh - 16px) !important;
+    height: auto !important;
+    margin: 0 auto !important;
+    box-sizing: border-box !important;
+    overflow: auto !important;
+    overscroll-behavior: contain;
+  }
+  body #modalRoot:has(#yr489PromotionForm) #modalContent {
+    min-height: 0 !important;
+    max-height: none !important;
+    height: auto !important;
+    overflow: visible !important;
+  }
+  body:has(#modalRoot #yr489PromotionForm) :is(#v12TopTabs,.sp-bottom-nav) {
+    visibility: hidden !important;
+    pointer-events: none !important;
+  }
+  #yr489PromotionForm {
+    min-width: 0 !important;
+    width: 100%;
+    box-sizing: border-box;
+    padding-bottom: max(12px, env(safe-area-inset-bottom, 0px));
+  }
+  #yr489PromotionForm .yr489-table {
+    max-height: min(42dvh, 420px);
+    overflow: auto !important;
+    overscroll-behavior: contain;
+  }
+  #yr489PromotionForm .yr635-promotion-footer {
+    position: sticky;
+    bottom: 0;
+    z-index: 2;
+    display: flex;
+    flex-wrap: wrap;
+    background: #fff;
+    border-top: 1px solid #dce6ef;
+    padding: 8px 0;
+    min-width: 0;
+  }
+  #yr489PromotionForm .yr635-promotion-footer button[type="submit"] {
+    flex: 1 1 220px;
+    white-space: normal !important;
+    min-height: 44px;
+    height: auto !important;
+    overflow-wrap: anywhere;
+  }
+}
+
+/* Desktop account/role forms: contain the actual viewport, including Windows
+   DPI scaling and small windows. Do not apply these rules to printed reports. */
+@media screen {
+ html.desktop250 body > :is(#erpDialog,#swDialog,#role253Modal) {
+   box-sizing:border-box !important; width:100% !important; max-width:none !important;
+   height:100% !important; max-height:100dvh !important; margin:0 !important;
+   padding:8px !important; align-items:start !important;
+   overflow:auto !important; overscroll-behavior:contain;
+ }
+ html.desktop250 body > :is(#erpDialog,#swDialog,#role253Modal)>section {
+   box-sizing:border-box !important; min-height:0 !important;
+   max-height:calc(100dvh - 16px) !important; max-width:100% !important;
+   overflow:auto !important; scrollbar-width:auto !important; scrollbar-gutter:stable;
+ }
+ html.desktop250 body #role253Modal :is(.role253-scroll,.role253-route-grid) {
+   min-height:0; max-height:min(48dvh,420px); overflow:auto !important;
+   scrollbar-width:auto !important; scrollbar-gutter:stable;
+ }
+ html.desktop250 body :is(.v11-picker-mask,.v12-picker-mask,.sv6-modal-mask,.v132-search-mask) {
+   overflow:auto !important; align-items:flex-start !important;
+ }
+ html.desktop250 body :is(.v11-picker,.v132-search-panel,.v12-picker) {
+   box-sizing:border-box !important; min-height:0 !important;
+   max-height:calc(100dvh - 24px) !important; overflow:auto !important;
+   scrollbar-width:auto !important;
+ }
+ html.desktop250 body :is(.v11-picker-results,.v132-search-results,.v12-picker-results) {
+   min-height:0 !important; max-height:min(55dvh,500px) !important; overflow-y:auto !important;
+   scrollbar-width:auto !important; scrollbar-gutter:stable;
+ }
+ html.desktop250 body .role253-page [data-role253-list-panel]:not([hidden]) {
+   max-height:min(68dvh,680px); overflow:auto !important; scrollbar-width:auto !important;
+   scrollbar-gutter:stable; padding-bottom:12px;
+ }
+ body > #desktopAccountPicker635[open] {
+   position:fixed !important; inset:0 !important; box-sizing:border-box !important;
+   width:100% !important; max-width:none !important; height:100% !important;
+   max-height:100dvh !important; margin:0 !important; padding:8px !important;
+   border:0; background:#10284188; z-index:2147483647 !important;
+   display:flex !important; justify-content:center; align-items:center; overflow:auto !important;
+ }
+ #desktopAccountPicker635::backdrop {background:#10284166}
+ #desktopAccountPicker635 .dap635-box {
+   box-sizing:border-box; width:min(660px,100%); max-height:calc(100dvh - 16px);
+   min-height:0; overflow:hidden; display:flex; flex-direction:column; gap:8px;
+   background:#fff; color:#173452; padding:12px; border-radius:12px;
+ }
+ #desktopAccountPicker635 header {display:flex; justify-content:space-between; align-items:center; gap:8px}
+ #desktopAccountPicker635 input {box-sizing:border-box; width:100%; min-height:40px; flex:none; padding:8px}
+ #desktopAccountPicker635 .dap635-results {
+   display:block; flex:1 1 auto; min-height:0; max-height:58dvh; overflow-y:scroll !important;
+   scrollbar-width:auto !important; scrollbar-gutter:stable; overscroll-behavior:contain;
+   border:1px solid #d3e0eb; border-radius:8px;
+ }
+ #desktopAccountPicker635 .dap635-results button {
+   display:block; box-sizing:border-box; width:100%; min-height:42px; text-align:start;
+   padding:8px 12px; white-space:normal; overflow-wrap:anywhere; border:0; border-bottom:1px solid #e2eaf1; background:#fff;
+ }
+ #desktopAccountPicker635 .dap635-results button[aria-selected="true"] {background:#e1f0fb;font-weight:700}
+ #desktopAccountPicker635 .dap635-results button:focus-visible {outline:2px solid #1267be;outline-offset:-2px}
+ #desktopAccountPicker635 .dap635-results button:disabled {opacity:.5}
+ body > #swDialog.sw-credential-front635[open] {
+   position:fixed !important; inset:0 !important; width:100% !important; max-width:none !important;
+   height:100% !important; max-height:100dvh !important; margin:0 !important; border:0;
+   box-sizing:border-box; z-index:2147483647 !important;
+   display:grid !important; place-items:center; padding:8px !important; overflow:auto !important;
+ }
+ body > #swDialog.sw-credential-front635[open]>section {max-height:calc(100dvh - 16px) !important; overflow:auto !important; box-sizing:border-box}
+ html.desktop250 #sdReportOutput .sd-table-wrap {
+   max-height:min(60dvh, 640px);
+   overflow:auto !important;
+   scrollbar-width:auto;
+   scrollbar-gutter:stable;
+ }
+ html.desktop250 #desktopAccountPicker635 .dap635-results::-webkit-scrollbar,
+ html.desktop250 #sdReportOutput .sd-table-wrap::-webkit-scrollbar {
+   width:14px;
+   height:14px;
+ }
+ html.desktop250 #desktopAccountPicker635 .dap635-results::-webkit-scrollbar-thumb,
+ html.desktop250 #sdReportOutput .sd-table-wrap::-webkit-scrollbar-thumb {
+   background-color:#577da2;
+   border:3px solid #e8f0f8;
+   border-radius:8px;
+ }
+
+}

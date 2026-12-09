@@ -1,0 +1,30 @@
+name: Uniform accounting regression 668
+on:
+  push:
+    branches: [fix/668-uniform-financial-report]
+permissions:
+  contents: read
+jobs:
+  uniform:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      statuses: write
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: archive-source/src/SchoolManagement
+    steps:
+      - name: Record run link
+        working-directory: .
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api "repos/$GITHUB_REPOSITORY/statuses/$GITHUB_SHA" -f state=pending -f context=school-uniform/668 -f target_url="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" -f description='Uniform accounting regression checks'
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Validate exact shared rules
+        run: node Tools/LocalValidation512/generate.cjs --check
+      - name: Verify reporting, uniform accounting, stock and permissions
+        run: node --test Tests/Update555/uniform-due.test.cjs Tests/Update571/uniform-finance.test.cjs Tests/Update590/uniform-role.test.cjs Tests/Update584/direct-tailor.test.cjs Tests/Update562/uniform-policy-visibility.test.cjs Tests/Update589/electronic-uniform.test.cjs Tests/Update591/tailor-progress.test.cjs Tests/Inventory495/*.test.cjs Tests/LocalValidation512/*.test.cjs

@@ -1,0 +1,34 @@
+name: QA 586 registration and custody
+on:
+  push:
+    branches: [fix/586-registration-date-replay]
+    paths: ['archive-source/src/SchoolManagement/**','.github/workflows/qa586.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: qa586
+  cancel-in-progress: true
+jobs:
+  checks:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify local rules and all preceding regression suites
+        working-directory: archive-source/src/SchoolManagement
+        run: |
+          set -euo pipefail
+          node Tools/LocalValidation512/generate.cjs
+          node Tools/LocalValidation512/generate.cjs --check
+          for f in online-registration-core.js inventory-management292-core.js inventory-management292.js erp.js operation-batch305.js; do node --check "Resources/Raw/$f"; done
+          node --test Tests/Update586/*.test.cjs Tests/Update585/*.test.cjs Tests/Update584/*.test.cjs Tests/Update583/*.test.cjs Tests/Update582/parent-history.test.cjs Tests/Update571/uniform-finance.test.cjs Tests/Update568/tailor-scope.test.cjs Tests/Update562/uniform-policy-visibility.test.cjs Tests/Inventory495/*.test.cjs Tests/RegistrationSync510/registration.test.cjs
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      - name: Build synchronization server
+        working-directory: archive-source/src/SchoolManagement
+        run: dotnet publish ServerV2/SchoolManagement.SyncApi/SchoolManagement.SyncApi.csproj -c Release -r linux-x64 --self-contained true -p:IncludeHostedProvisioning489=true -o "$RUNNER_TEMP/sync586"

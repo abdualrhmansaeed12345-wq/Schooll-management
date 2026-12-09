@@ -1,0 +1,25 @@
+name: Verify external transport and school structure
+on:
+  push:
+    branches: [fix/607-external-student-transport]
+permissions:
+  contents: read
+jobs:
+  school:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    defaults:
+      run:
+        working-directory: archive-source/src/SchoolManagement
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Regenerate the client validation rules
+        run: |
+          node Tools/LocalValidation512/generate.cjs
+          node Tools/LocalValidation512/generate.cjs --check
+      - name: Check transport finance, driver access, tailor settlement and school structure
+        run: |
+          node --test --test-reporter=tap Tests/Update607/*.test.cjs Tests/TransportRepair512/transport512.test.cjs Tests/Transport509/{transport,durable-ui}.test.cjs Tests/Driver519/{driver-scope,account-audit,batch-isolation}.test.cjs Tests/RolePermissions453/roles-permissions453.test.cjs Tests/Update587/{supplier-payment,statements}.test.cjs Tests/Update591/*.test.cjs Tests/Update606/*.test.cjs

@@ -1,0 +1,30 @@
+{
+  "exitCode": 0,
+  "tests": 410,
+  "pass": 410,
+  "fail": 0,
+  "skipped": 0,
+  "cancelled": 0,
+  "actualOwnerIndexPresent": true,
+  "testFiles": [
+    "Tests/RegistrationSync510/financial.test.cjs",
+    "Tests/RegistrationSync510/registration.test.cjs",
+    "Tests/RegistrationSync510/retry.test.cjs",
+    "Tests/RegistrationSync510/rollback.test.cjs",
+    "Tests/RegistrationSync510/ui.test.cjs",
+    "Tests/RegistrationDiscount511/discount.test.cjs",
+    "Tests/FeeSettlement511/settlement.test.cjs",
+    "Tests/LocalValidation512/academic-parity.test.cjs",
+    "Tests/LocalValidation512/ack-regression.test.cjs",
+    "Tests/LocalValidation512/preflight.test.cjs",
+    "Tests/LocalValidation512/server-baseline.test.cjs",
+    "Tests/SaveRegression513/registration.test.cjs",
+    "Tests/SaveRegression513/repair-baseline.test.cjs",
+    "Tests/SaveRegression513/return-retry.test.cjs",
+    "Tests/ProfileEdits512/profile-edits.test.cjs",
+    "Tests/TransportRepair512/transport512.test.cjs",
+    "Tests/ServerRestore512/journal-fixture.test.cjs",
+    "Tests/ServerRestore512/restore.test.cjs",
+    "Tests/ServerRestore512/session.test.cjs"
+  ]
+}

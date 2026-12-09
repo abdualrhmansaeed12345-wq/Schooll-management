@@ -1,0 +1,84 @@
+name: Historical 635 real memory regression and SyncApi QA
+on:
+  push:
+    branches: [fix/635-historical-memory]
+    paths:
+      - '.github/workflows/historical635.yml'
+      - 'archive-source/src/SchoolManagement/Tests/SyncCoordinators479/center-session.test.cjs'
+      - 'archive-source/src/SchoolManagement/Resources/Raw/historical-import452-core.js'
+      - 'archive-source/src/SchoolManagement/ServerV2/SchoolManagement.SyncApi/**'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  native:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    defaults:
+      run:
+        working-directory: archive-source/src/SchoolManagement
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - name: Shared replay equivalence and existing historical negative tests
+        run: |
+          set -euo pipefail
+          node --check Resources/Raw/historical-import452-core.js
+          node --check Resources/Raw/operation-delta250.js
+          node --check ServerV2/SchoolManagement.SyncApi/BusinessRules/native-api337-historical452.js
+          node --check ServerV2/SchoolManagement.SyncApi/BusinessRules/native-api337-rules.js
+          node --test Tests/Historical566/*.test.cjs Tests/Regression452/Historical/*.test.cjs Tests/Update561/historical-year-academic-id.test.cjs Tests/Consolidated565/historical-identity-index.test.cjs
+      - name: Regenerate exact local guard bundle and verify closing, replay and rejection regressions
+        run: |
+          set -euo pipefail
+          node Tools/LocalValidation512/generate.cjs
+          node Tools/LocalValidation512/generate.cjs --check
+          node Tests/AcademicSync510/year-ui-extract.cjs
+          node --test Tests/YearCycle518/*.test.cjs Tests/YearSync477/*.test.cjs Tests/Sync448/year-close-plan.test.cjs Tests/Sync546/year-close-audit-isolation.test.cjs Tests/LocalValidation512/*.test.cjs
+      - name: Account creation and established-school connection regressions
+        run: |
+          set -euo pipefail
+          node --check Resources/Raw/workspace.js
+          node --test Tests/Driver519/account-audit.test.cjs Tests/Enrollment449Setup/registration449.test.cjs Tests/Registration496/*.test.cjs Tests/SyncCoordinators479/center-session.test.cjs Tests/Update632/setup-origin.test.cjs
+      - name: Compile real production Jint engine and verify archived results including 5760 marks across both semesters
+        run: |
+          node Tests/Historical566/native-fixtures.cjs "$RUNNER_TEMP/native635.json"
+          dotnet run --project Tests/Regression452/HistoricalBackend/HistoricalBackend452.csproj -c Release -- "$RUNNER_TEMP/native635.json" "$RUNNER_TEMP/native635-report.json"
+      - name: Preserve other memory-sensitive attachment validation
+        run: |
+          node Tests/Update618/fixture.cjs "$RUNNER_TEMP/review635.json"
+          dotnet run --project Tests/Update618/Review618.csproj -c Release -- "$RUNNER_TEMP/review635.json"
+      - name: Compile production SyncApi for VPS
+        run: dotnet publish ServerV2/SchoolManagement.SyncApi/SchoolManagement.SyncApi.csproj -c Release -r linux-x64 --self-contained true -p:IncludeHostedProvisioning489=true -o "$RUNNER_TEMP/sync635"
+      - name: Real PostgreSQL HTTP historical imports
+        run: |
+          set -euo pipefail
+          node Tests/Historical566/http-fixtures.cjs "$RUNNER_TEMP/http635.json"
+          node Tools/Release535/wire_cases535.cjs "$PWD" "$RUNNER_TEMP/http635.json"
+          mkdir -p "$RUNNER_TEMP/http635-proof"
+          python3 Tools/Historical566/http566.py --pg-bin "$(pg_config --bindir)" --pg-lib "$(pg_config --libdir)" --server "$RUNNER_TEMP/sync635/SchoolManagement.SyncApi" --source "$PWD/ServerV2/SchoolManagement.SyncApi" --cases "$RUNNER_TEMP/http635.json" --output "$RUNNER_TEMP/http635-proof"
+      - name: Package tested Linux runtime and report
+        run: |
+          mkdir -p "$RUNNER_TEMP/dist635"
+          tar -czf "$RUNNER_TEMP/dist635/SchoolManagement.SyncApi-635-linux-x64-QA.tar.gz" -C "$RUNNER_TEMP/sync635" .
+          cp "$RUNNER_TEMP/native635-report.json" "$RUNNER_TEMP/dist635/"
+          git rev-parse HEAD > "$RUNNER_TEMP/dist635/SOURCE_COMMIT.txt"
+          (cd "$RUNNER_TEMP/dist635" && sha256sum *.tar.gz > SHA256SUMS.txt && sha256sum -c SHA256SUMS.txt)
+      - uses: actions/upload-artifact@v4
+        with:
+          name: SyncApi-635-Historical-tested-QA
+          path: ${{ runner.temp }}/dist635
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: Historical635-test-reports
+          path: |
+            ${{ runner.temp }}/native635-report.json
+            ${{ runner.temp }}/http635-proof/
+          if-no-files-found: ignore

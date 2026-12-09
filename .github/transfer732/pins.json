@@ -1,0 +1,90 @@
+{
+  "format": 1,
+  "repository": "abdualr/Schoolmanagement",
+  "branch": "transfer/732-prerequisites",
+  "artifacts": [
+    {
+      "artifactId": 15900927766,
+      "sourceRepository": "abdu7341311-byte/School-management",
+      "archiveSha256": "b91b7f02fb1dd148c1d3119f14af94f65aefaf4207fa7650b17a99ad68c63d8a",
+      "archiveBytes": 314574065
+    },
+    {
+      "artifactId": 15900698165,
+      "sourceRepository": "abdu7341311-byte/School-management",
+      "archiveSha256": "3d5b7bcdb4a4ebbc405e34938acd4143952e4e01f8e2e1438c1b18ab1833e384",
+      "archiveBytes": 287298048
+    },
+    {
+      "artifactId": 16029152248,
+      "sourceRepository": "abdu2053lrahman-a11y/School-managment",
+      "archiveSha256": "3f9c188dd2cc5823b51db5da7adb0504f1c5c9b12b3dfd642e33c9e4b0b1c4de",
+      "archiveBytes": 314577007
+    },
+    {
+      "artifactId": 16029356424,
+      "sourceRepository": "abdu2053lrahman-a11y/School-managment",
+      "archiveSha256": "78ab8e083e852267800ba10c28ef9473168d2fd67b73e4715f6515d4ba167875",
+      "archiveBytes": 287127055
+    },
+    {
+      "artifactId": 15963016393,
+      "sourceRepository": "abdu2052lrahman-stack/School-managament",
+      "archiveSha256": "82ca665519716628d709670643fac4dcf5aa8e9e98ebcdca5a8e0ff28bee7f41",
+      "archiveBytes": 102496900
+    }
+  ],
+  "windows722": {
+    "filename": "SchoolSetup.exe",
+    "artifactName": "SchoolSetup-722-base-x64",
+    "sha256": "4b12b089478f5e2ad5fc7041e0acd4031fb07434b4cfcf053b1b4ce369b4be98",
+    "bytes": 601869583,
+    "sourceRepository": "abdu7341311-byte/School-management",
+    "sourceRun": 47447804862,
+    "sourceCommit": "d950a88e7e284ca7fa5d955a75bd77a3516f2adc",
+    "artifacts": [
+      15900927766,
+      15900698165
+    ],
+    "orderedParts": [
+      {
+        "filename": "SchoolSetup.exe.part00",
+        "size": 314572800,
+        "sha256": "f0721c5fac08104bf4195f37de144335a828aad5c3a72b2ea6569d8359a1d6ea"
+      },
+      {
+        "filename": "SchoolSetup.exe.part01",
+        "size": 287296783,
+        "sha256": "2c0ed3fb5539a28a2e32a00d6ea5ae76883944d243c514f820960962b40634c9"
+      }
+    ]
+  },
+  "windows731": {
+    "filename": "SchoolSetup-731-x64.exe",
+    "artifactName": "SchoolSetup-731-x64",
+    "sha256": "8d253826b5084a855e5bc93158fdb85e1697ad294fa2ea09e1dfaa2bd401ae65",
+    "sourceRepository": "abdu2053lrahman-a11y/School-managment",
+    "sourceRun": 47746024564,
+    "sourceCommit": "262f19b3c80d78bd3fa930d4d83e0146a0ed5491",
+    "applicationTree": "fc5d43ad112e69c07e1c8f45319d09f31f23e3c4",
+    "artifacts": [
+      16029152248,
+      16029356424
+    ]
+  },
+  "android726": {
+    "filename": "SchoolManagement-13.10.534-726-SIGNED.apk",
+    "artifactName": "School-732-original-owner-726-baseline",
+    "sha256": "6b73af4ed101d50c056383ae5e4afa63b3c194ce9742bf81ea09bc24d4af2e9b",
+    "bytes": 50260121,
+    "sourceRepository": "abdu2052lrahman-stack/School-managament",
+    "sourceRun": 47591557702,
+    "artifacts": [
+      15963016393
+    ],
+    "applicationId": "com.alhumairi.schoolmanagement",
+    "versionCode": 726,
+    "versionName": "13.10.534",
+    "ownerCertificateSha256": "99e0116fbd587dff38008c65fa9a52c388319980169e3e107fecb2b8f47264dc"
+  }
+}

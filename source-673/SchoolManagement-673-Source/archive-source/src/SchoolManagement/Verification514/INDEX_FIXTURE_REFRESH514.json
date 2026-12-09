@@ -1,0 +1,14 @@
+{
+  "path": "Tests/TransportRepair512/index-script-order512.json",
+  "beforeSha256": "3db0eb949585ac9d0526bb69e75e0fde4a425e72c5888c1bf39a008599a4dfd7",
+  "afterSha256": "df4e700d7c918c6d6470bebdd356487b03489ca09282a0ae22c312f9026fe690",
+  "previousIndexSha256": "754cdc971229c226a81be3138c0759020c8ba52da28c22b6890e12e7b0d6b553",
+  "ownerIndexSha256": "519e0be2c5e7271756ba89157d8b9557e92f7a71a26625b3fd25541dca481e0b",
+  "completeScriptOrderUnchanged": true,
+  "scriptCount": 298,
+  "scriptsSha256": "531480506c42b9cef3c7014379a80e330aac6240c1bb305adddb93e506861d3c",
+  "onlyChangedJsonField": "indexSha256",
+  "testAssertionsChanged": false,
+  "applicationFilesChanged": false,
+  "reason": "The delivered513 entrypoint differs from512 inline content; every script src and its order remain identical."
+}

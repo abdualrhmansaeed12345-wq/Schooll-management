@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0-android36.0</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <SupportedOSPlatformVersion>24.0</SupportedOSPlatformVersion>
+    <ApplicationId>com.schoolqa.storage720</ApplicationId>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <PublishTrimmed>false</PublishTrimmed>
+    <RunAOTCompilation>false</RunAOTCompilation>
+    <EmbedAssembliesIntoApk>true</EmbedAssembliesIntoApk>
+    <RuntimeIdentifier>android-x64</RuntimeIdentifier>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../../SchoolSqliteWorkspaceStore*.cs;../../SchoolSqliteSyncOutbox.cs;../../WorkspacePolicy.cs;../../BackupCodec.cs;../../SchoolNativeSaveCodec335.cs;../../PortableProofBackup406.cs;../../RecoveryArchive387.cs;../../LegacyRecovery387.cs;../../RecoveryCredentials576.cs;../../PortableRestoreIdentity461.cs;../../VerifiedDocumentWrite461.cs;../../UiStartupChunks403.cs;../../UiStartupPayload401.cs" />
+    <PackageReference Include="Microsoft.Data.Sqlite.Core" Version="10.0.12" />
+    <PackageReference Include="SQLitePCLRaw.bundle_e_sqlite3" Version="3.0.5" />
+  </ItemGroup>
+</Project>

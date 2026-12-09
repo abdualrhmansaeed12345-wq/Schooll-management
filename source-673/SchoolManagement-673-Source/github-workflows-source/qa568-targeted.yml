@@ -1,0 +1,95 @@
+name: 568 targeted review - protect verified 567 behavior
+on:
+  push:
+    branches: [fix/568-targeted-regression-review]
+    paths: ['.github/workflows/qa568-targeted.yml','archive-source/src/SchoolManagement/Resources/Raw/touch-compact-248.css','archive-source/src/SchoolManagement/Tests/Update568/**']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  known-regressions:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify unchanged shared rules, historical replay, inventory and year cycle
+        working-directory: archive-source/src/SchoolManagement
+        run: |
+          set -euo pipefail
+          node Tools/LocalValidation512/generate.cjs --check
+          node Tests/OperationalScope461/generate-fixtures.cjs
+          node --test --test-concurrency=4 Tests/Update567/*.test.cjs Tests/Update55{5,6,7,8,9}/*.test.cjs Tests/Update56{0,1,2}/*.test.cjs Tests/Inventory495/*.test.cjs Tests/YearSafety550/*.test.cjs Tests/YearCycle518/*.test.cjs Tests/LocalValidation512/*.test.cjs Tests/Historical566/*.test.cjs | tee "$RUNNER_TEMP/qa568-baseline.tap"
+      - name: Additional account switching, branch scope, restore and repair checks (failures reported)
+        if: always()
+        working-directory: archive-source/src/SchoolManagement
+        run: |
+          set -euo pipefail
+          node --test Tests/AccountWorkspace495/*.test.cjs Tests/AutoSync493/recovery.test.cjs Tests/SyncSelfService472/self-service.test.cjs Tests/ServerRestore512/{restore,session,journal-fixture}.test.cjs Tests/Workspace489/multi-school489.test.cjs Tests/Restore551/cursor-recurring.test.cjs Tests/SyncReliability477/status-receipts.test.cjs Tests/SyncResponsiveness484/{financial,projection,staged-financial,voucher-replay}.test.cjs Tests/Update543/branch-year543.test.cjs | tee "$RUNNER_TEMP/qa568-extra.tap"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: qa568-regression-evidence
+          path: ${{ runner.temp }}/qa568-*.tap
+  history-scale:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: 10,000 distinct pupils in ten bounded batches; native JS registry (not real HTTP)
+        working-directory: archive-source/src/SchoolManagement
+        run: |
+          set -euo pipefail
+          node --test Tests/Update568/historical-scale.test.cjs | tee "$RUNNER_TEMP/qa568-scale.tap"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: qa568-scale-evidence
+          path: ${{ runner.temp }}/qa568-scale.tap
+  browser-scroll:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install isolated browser test tooling
+        run: |
+          mkdir -p "$RUNNER_TEMP/scrollqa"
+          cd "$RUNNER_TEMP/scrollqa"
+          npm init -y
+          npm install --no-audit --no-fund playwright
+          npx playwright install --with-deps chromium
+      - name: Check actual RTL CSS scrollbar placement and preserve nested tables
+        env:
+          CSS_ROOT: ${{ github.workspace }}/archive-source/src/SchoolManagement/Resources/Raw
+        run: |
+          cd "$RUNNER_TEMP/scrollqa"
+          cat > check.cjs <<'EOF'
+          const {chromium}=require('playwright'),fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');
+          (async()=>{
+            const browser=await chromium.launch({headless:true,args:['--disable-features=OverlayScrollbar']});
+            try {
+              const css=fs.readFileSync(path.join(process.env.CSS_ROOT,'touch-compact-248.css'),'utf8'),desktop=fs.readFileSync(path.join(process.env.CSS_ROOT,'desktop-usability250.css'),'utf8');
+              for(const wide of [false,true]){
+                const page=await browser.newPage({viewport:{width:wide?1280:420,height:900}});
+                await page.setContent('<html dir="rtl" class="entry-design'+(wide?' desktop250':'')+'"><head><style>'+css+'\n'+desktop+'\nbody{margin:0}#drawer,#content,.sp-main,.school-native-pan{height:100px;width:240px;overflow-y:auto;border:1px solid black}.tall{height:500px}</style></head><body><aside id="drawer"><div class="tall">قائمة</div></aside><main id="content"><div class="tall">صفحة</div></main><section class="sp-main"><div class="tall">مستخدم</div></section><div class="school-native-pan"><div class="tall">جدول</div></div><div id="v60ScrollRail">rail</div></body></html>');
+                for(const selector of wide?['#drawer','.sp-main']:['#drawer','#content','.sp-main']){
+                  const r=await page.locator(selector).evaluate(e=>{const c=getComputedStyle(e);e.scrollTop=100;return {dir:c.direction,width:c.scrollbarWidth,left:e.clientLeft,top:e.scrollTop};});
+                  assert.equal(r.dir,'rtl');assert.notEqual(r.width,'none');assert(r.left>1,selector+' scrollbar not on left');assert.equal(r.top,100);
+                  console.log('PASS '+(wide?'desktop':'compact')+' '+selector+' RTL scrollbar and movement');
+                }
+                if(!wide)assert.equal(await page.locator('.school-native-pan').evaluate(e=>getComputedStyle(e).scrollbarWidth),'none');
+                assert.equal(await page.locator('#v60ScrollRail').evaluate(e=>getComputedStyle(e).display),'none');
+                await page.close();
+              }
+            } finally {await browser.close();}
+          })().catch(e=>{console.error(e);process.exitCode=1});
+          EOF
+          node check.cjs

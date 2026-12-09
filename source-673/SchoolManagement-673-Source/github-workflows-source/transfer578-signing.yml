@@ -1,0 +1,28 @@
+name: Transfer exact 578 candidates for local original-key signing
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  transfer:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - name: Download existing verified private draft assets without rebuilding
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          mkdir candidates
+          test "$(gh repo view "$GITHUB_REPOSITORY" --json visibility --jq .visibility)" = PRIVATE
+          gh api -H 'Accept: application/octet-stream' "repos/${GITHUB_REPOSITORY}/releases/assets/796853784" > candidates/SchoolManagement-578-UNSIGNED.apk
+          gh api -H 'Accept: application/octet-stream' "repos/${GITHUB_REPOSITORY}/releases/assets/796853777" > candidates/SchoolManagement-578-UNSIGNED.aab
+          test "$(stat -c %s candidates/SchoolManagement-578-UNSIGNED.apk)" = 49219586
+          test "$(stat -c %s candidates/SchoolManagement-578-UNSIGNED.aab)" = 51082561
+          (cd candidates && sha256sum *.apk *.aab > SHA256SUMS.txt)
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Android578-LocalSigningTransfer
+          path: candidates/
+          retention-days: 1
+          if-no-files-found: error

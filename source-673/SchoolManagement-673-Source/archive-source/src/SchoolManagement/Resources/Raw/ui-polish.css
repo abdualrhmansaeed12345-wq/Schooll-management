@@ -1,0 +1,233 @@
+/* Integrated School Management — compact visual polish.
+   Presentation-only overrides shared by Android WebView and Windows WebView2.
+   No workflow, data, or network selectors are changed here. */
+:root{
+  --ui-polish-line:#d9e5ef;
+  --ui-polish-ink:#102b65;
+  --ui-polish-blue:#073b82;
+  --ui-polish-teal:#008f96;
+  --ui-polish-shadow:0 7px 22px rgba(39,91,163,.09);
+}
+body.sd-theme{
+  --sd-shadow:var(--ui-polish-shadow);
+  background:linear-gradient(180deg,#f6f9fd 0,#f4f8fc 40%,#f8fafc 100%)!important;
+}
+body.sd-theme .topbar{
+  min-height:76px!important;
+  padding:10px 20px!important;
+  border-radius:0 0 22px 22px!important;
+  box-shadow:0 5px 18px rgba(7,59,130,.16)!important;
+}
+body.sd-theme .sd-top-brand{gap:10px!important}
+body.sd-theme .sd-top-brand strong{font-size:18px!important;line-height:1.35!important}
+body.sd-theme .sd-top-brand small{font-size:11px!important;line-height:1.35!important}
+body.sd-theme .sd-top-brand :is(.sp-crest,.sp-school-logo,.sd-crest){width:53px!important;height:61px!important}
+body.sd-theme .sd-header-buttons{gap:6px!important}
+body.sd-theme .sd-header-button{width:39px!important;height:39px!important;min-width:39px!important;border-radius:12px!important}
+body.sd-theme #content{padding:12px 18px 42px!important}
+body.sd-theme .page-head{gap:7px!important;margin-bottom:8px!important}
+body.sd-theme .page-head h2{font-size:20px!important;line-height:1.35!important}
+body.sd-theme .page-head p{font-size:11px!important;margin-top:3px!important}
+body.sd-theme .sd-hero{
+  min-height:112px!important;
+  padding:7px 2px 13px!important;
+  gap:14px!important;
+  margin-bottom:0!important;
+}
+body.sd-theme .sd-hero h1,
+body.sd-theme .sd-hero h2{font-size:clamp(21px,2.8vw,29px)!important;line-height:1.35!important}
+body.sd-theme .sd-hero p{font-size:13px!important;line-height:1.6!important;margin-top:5px!important}
+body.sd-theme .sd-hero-title{gap:9px!important}
+body.sd-theme .sd-hero-title>.sd-bubble{width:46px!important;height:46px!important}
+body.sd-theme .sd-school-art{max-height:108px!important}
+body.sd-theme .sd-grid{gap:10px!important;margin:10px 0!important}
+body.sd-theme .sd-card,
+body.sd-theme :is(.sw-card,.se-tile,.sp-card,.v12-section,.v12-card,.card){
+  border-radius:15px!important;
+  padding:14px!important;
+  box-shadow:var(--ui-polish-shadow)!important;
+}
+body.sd-theme .sd-card-head{gap:8px!important;margin-bottom:10px!important}
+body.sd-theme .sd-card-head h2,
+body.sd-theme .sd-card-head h3{font-size:16px!important;line-height:1.4!important}
+body.sd-theme .sd-card-head .sd-bubble{width:38px!important;height:38px!important}
+body.sd-theme .sd-metrics{gap:8px!important;margin:8px 0 11px!important}
+body.sd-theme .sd-metric{min-height:100px!important;padding:12px 8px!important;border-radius:14px!important;gap:5px!important}
+body.sd-theme .sd-metric .sd-bubble{width:46px!important;height:46px!important}
+body.sd-theme .sd-metric strong{font-size:25px!important}
+body.sd-theme .sd-metric b{font-size:12px!important;line-height:1.4!important}
+body.sd-theme .sd-metric small{font-size:10px!important}
+body.sd-theme .sd-shortcuts{gap:7px!important}
+body.sd-theme .sd-shortcut{
+  min-height:103px!important;
+  padding:10px 6px!important;
+  gap:7px!important;
+  border-radius:13px!important;
+  font-size:12px!important;
+  line-height:1.35!important;
+}
+body.sd-theme .sd-shortcut .sd-bubble{width:43px!important;height:43px!important}
+body.sd-theme .sd-bubble{
+  box-shadow:0 5px 14px rgba(0,100,248,.11);
+  transition:transform .18s ease,box-shadow .18s ease;
+}
+body.sd-theme .sd-shortcut:hover .sd-bubble,
+body.sd-theme .sd-tile:hover .sd-bubble,
+body.sd-theme .sd-card-head:hover .sd-bubble{
+  transform:translateY(-2px);
+  box-shadow:0 8px 18px rgba(0,100,248,.18);
+}
+body.sd-theme :is(.se-nav,.cfg-tabs,.sp-tabs,.wf-tabs,.at-tabs,.sd-tabs){
+  align-items:center!important;
+  gap:2px!important;
+  padding:3px!important;
+  margin:4px 0 9px!important;
+  border-radius:12px!important;
+  background:#fff!important;
+  border:1px solid var(--ui-polish-line)!important;
+  box-shadow:0 3px 12px rgba(39,91,163,.06)!important;
+}
+body.sd-theme :is(.se-nav,.cfg-tabs,.sp-tabs,.wf-tabs,.at-tabs,.sd-tabs)>button{
+  flex:0 0 auto!important;
+  width:max-content!important;
+  max-width:100%!important;
+  min-height:34px!important;
+  padding:6px 10px!important;
+  border-radius:9px!important;
+  font-size:11px!important;
+  line-height:1.3!important;
+}
+body.sd-theme :is(.se-nav,.cfg-tabs,.sp-tabs,.wf-tabs,.at-tabs,.sd-tabs)>button.is-active{
+  background:linear-gradient(135deg,var(--ui-polish-blue),#0a7187)!important;
+  color:#fff!important;
+  box-shadow:0 3px 9px rgba(7,59,130,.16)!important;
+}
+body.sd-theme .sp-nav{
+  gap:2px!important;
+  padding:4px!important;
+  border-radius:16px!important;
+}
+body.sd-theme .sp-nav button{
+  min-height:36px!important;
+  padding:5px 3px!important;
+  font-size:10px!important;
+  line-height:1.25!important;
+}
+body.sd-theme .sp-nav button .sp-icon{width:22px!important;height:22px!important}
+body.sd-theme :is(.sw-page,.se-page,.v12-page,.sd-page,.sp-main,.sd-card) :is(input:not([type=checkbox]):not([type=radio]):not([type=color]):not([type=range]),select,textarea){
+  min-height:40px!important;
+  padding:7px 10px!important;
+  border-radius:10px!important;
+  font-size:12px!important;
+  line-height:1.4!important;
+}
+body.sd-theme :is(.sw-page,.se-page,.v12-page,.sd-page,.sp-main,.sd-card) label{
+  font-size:11px!important;
+  line-height:1.4!important;
+}
+body.sd-theme :is(.form-grid,.cfg-grid,.sv6-form-grid,.v12-form,.settings-v2-grid){
+  gap:7px!important;
+}
+body.sd-theme :is(.toolbar,.sd-actions,.sw-toolbar,.cfg-actions,.erp-tools){
+  gap:5px!important;
+  margin-top:8px!important;
+  margin-bottom:8px!important;
+}
+body.sd-theme :is(.toolbar,.sd-actions,.sw-toolbar,.cfg-actions,.erp-tools) button{
+  min-height:36px!important;
+  padding:7px 10px!important;
+  border-radius:9px!important;
+  font-size:11px!important;
+}
+body.sd-theme :is(.sg-table,.sw-table table,.sp-table,.sd-table,.v12-table) th{
+  padding:8px 7px!important;
+  font-size:11px!important;
+}
+body.sd-theme :is(.sg-table,.sw-table table,.sp-table,.sd-table,.v12-table) td{
+  padding:8px 7px!important;
+  font-size:12px!important;
+  line-height:1.45!important;
+}
+body.sd-theme .sd-note{
+  padding:11px 13px!important;
+  gap:9px!important;
+  margin:9px 0!important;
+  border-radius:12px!important;
+  font-size:11px!important;
+}
+body.sd-theme .sd-row{padding:9px!important;border-radius:11px!important}
+body.sd-theme .sd-row strong{font-size:12px!important}
+body.sd-theme .sd-row small{font-size:10px!important}
+body.sd-theme .v1393r-perm-toolbar{top:79px!important}
+@media(max-width:760px){
+  body.sd-theme .topbar{min-height:66px!important;padding:8px 13px!important;border-radius:0 0 18px 18px!important}
+  body.sd-theme .sd-top-brand strong{font-size:16px!important}
+  body.sd-theme .sd-top-brand small{font-size:10px!important}
+  body.sd-theme .sd-top-brand :is(.sp-crest,.sp-school-logo,.sd-crest){width:45px!important;height:53px!important}
+  body.sd-theme .sd-header-button{width:35px!important;height:35px!important;min-width:35px!important;border-radius:10px!important}
+  body.sd-theme #content{padding:9px 11px 94px!important}
+  body.sd-theme .sd-hero{min-height:91px!important;padding:7px 0 10px!important;gap:9px!important}
+  body.sd-theme .sd-hero h1,
+  body.sd-theme .sd-hero h2{font-size:22px!important}
+  body.sd-theme .sd-hero p{font-size:11px!important}
+  body.sd-theme .sd-school-art{width:140px!important;max-height:88px!important}
+  body.sd-theme .sd-card,
+  body.sd-theme :is(.sw-card,.se-tile,.sp-card,.v12-section,.v12-card,.card){padding:11px!important;border-radius:13px!important}
+  body.sd-theme :is(.se-nav,.cfg-tabs,.sp-tabs,.wf-tabs,.at-tabs,.sd-tabs)>button{
+    min-height:31px!important;
+    padding:5px 8px!important;
+    font-size:10px!important;
+  }
+  body.sd-theme .sp-nav button{min-height:33px!important;font-size:9px!important}
+  body.sd-theme .sd-metric{min-height:92px!important;padding:9px 6px!important}
+  body.sd-theme .sd-metric .sd-bubble{width:40px!important;height:40px!important}
+  body.sd-theme .sd-metric strong{font-size:22px!important}
+  body.sd-theme .sd-shortcut{min-height:91px!important;padding:8px 4px!important;font-size:11px!important}
+  body.sd-theme .sd-shortcut .sd-bubble{width:37px!important;height:37px!important}
+  body.sd-theme :is(.sw-page,.se-page,.v12-page,.sd-page,.sp-main,.sd-card) :is(input:not([type=checkbox]):not([type=radio]):not([type=color]):not([type=range]),select,textarea){
+    min-height:38px!important;
+    padding:6px 9px!important;
+    font-size:11px!important;
+  }
+  body.sd-theme :is(.sw-page,.se-page,.v12-page,.sd-page,.sp-main,.sd-card) label{font-size:10px!important}
+  body.sd-theme .v1393r-perm-toolbar{top:68px!important}
+}
+@media(max-width:430px){
+  body.sd-theme .topbar{min-height:60px!important;padding:7px 10px!important}
+  body.sd-theme .sd-top-brand strong{font-size:14px!important}
+  body.sd-theme .sd-top-brand small{font-size:9px!important}
+  body.sd-theme .sd-top-brand :is(.sp-crest,.sp-school-logo,.sd-crest){width:39px!important;height:47px!important}
+  body.sd-theme .sd-header-buttons{gap:3px!important}
+  body.sd-theme .sd-header-button{width:32px!important;height:32px!important;min-width:32px!important}
+  body.sd-theme #content{padding:7px 8px 91px!important}
+  body.sd-theme .sd-hero{min-height:77px!important;padding:5px 0 8px!important}
+  body.sd-theme .sd-hero h1,
+  body.sd-theme .sd-hero h2{font-size:19px!important}
+  body.sd-theme .sd-hero p{font-size:10px!important;line-height:1.5!important}
+  body.sd-theme .sd-school-art{width:105px!important;max-height:70px!important}
+  body.sd-theme .sd-card,
+  body.sd-theme :is(.sw-card,.se-tile,.sp-card,.v12-section,.v12-card,.card){padding:9px!important}
+  body.sd-theme :is(.se-nav,.cfg-tabs,.sp-tabs,.wf-tabs,.at-tabs,.sd-tabs){
+    margin:3px 0 7px!important;
+    padding:2px!important;
+  }
+  body.sd-theme :is(.se-nav,.cfg-tabs,.sp-tabs,.wf-tabs,.at-tabs,.sd-tabs)>button{
+    min-height:29px!important;
+    padding:4px 7px!important;
+    font-size:9px!important;
+  }
+  body.sd-theme .sp-nav button{min-height:31px!important;font-size:8.5px!important}
+  body.sd-theme .sd-shortcuts{gap:5px!important}
+  body.sd-theme .sd-shortcut{min-height:83px!important;border-radius:11px!important}
+  body.sd-theme .sd-shortcut .sd-bubble{width:33px!important;height:33px!important}
+  body.sd-theme .v1393r-perm-toolbar{top:61px!important}
+}
+@media(prefers-reduced-motion:reduce){
+  body.sd-theme .sd-bubble{transition:none!important}
+}
+/* daily plan family cards */
+body.sd-theme .sp-plan-day{padding:9px 0;border-bottom:1px solid rgba(127,153,187,.18)}
+body.sd-theme .sp-plan-day:last-child{border-bottom:0}
+body.sd-theme .sp-plan-day h3{margin:0 0 6px;color:var(--ui-polish-blue);font-size:12px;font-weight:800}
+body.sd-theme .sp-plan-message{white-space:pre-line;line-height:1.65;color:var(--sp-muted)}
+body.sd-theme .sp-request-callout{margin:0 0 10px;line-height:1.7}

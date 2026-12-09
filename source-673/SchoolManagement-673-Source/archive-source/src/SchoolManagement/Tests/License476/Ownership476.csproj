@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <OutputType>Exe</OutputType><ImplicitUsings>enable</ImplicitUsings><Nullable>enable</Nullable>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <DefineConstants>$(DefineConstants);WINDOWS</DefineConstants>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="OwnershipProgram.cs" />
+    <Compile Include="../../SchoolInstallationProof476.cs" Link="SchoolInstallationProof476.cs" />
+    <Compile Include="../../SchoolLicenseClock476.cs" Link="SchoolLicenseClock476.cs" />
+    <Compile Include="../../SchoolHostAuthorization476.cs" Link="SchoolHostAuthorization476.cs" />
+    <Compile Include="../../SchoolDeviceGrant476.cs" Link="SchoolDeviceGrant476.cs" />
+    <Compile Include="../../Tools/SchoolDeviceAuthorizer476/ReadOnlyOwnerKey476.cs" Link="ReadOnlyOwnerKey476.cs" />
+    <Compile Include="../../Tools/SchoolSetup/Provisioning449.cs" Link="Provisioning449.cs" />
+    <Compile Include="../../Tools/SchoolSetup/SetupInput.cs" Link="SetupInput.cs" />
+    <Compile Include="../../Tools/SchoolSetup/InstallationLocation453.cs" Link="InstallationLocation453.cs" />
+    <Compile Include="../../SchoolRouteAttestation449.cs" Link="SchoolRouteAttestation449.cs" />
+    <Compile Include="../../SchoolDirectoryAuthority449.cs" Link="SchoolDirectoryAuthority449.cs" />
+  </ItemGroup>
+</Project>

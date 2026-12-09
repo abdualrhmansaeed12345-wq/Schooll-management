@@ -1,0 +1,24 @@
+/* Compact, consistent administrative surfaces for release 266. */
+body.sd-theme #shellView>.topbar{position:sticky!important;top:0!important;z-index:810!important}
+body.sd-theme :is(#content,.sw-page,.se-page,.erp-page,.v12-page,.school250-panel,.sw-dialog){color:#15283b;font-weight:500}
+body.sd-theme :is(#content,.sw-page,.se-page,.erp-page,.v12-page,.school250-panel,.sw-dialog) :is(h1,h2,h3,h4,th,label,summary){color:#132b43;font-weight:700}
+body.sd-theme :is(#content,.sw-page,.se-page,.erp-page,.v12-page,.school250-panel) :is(.sw-card,.card,.v1393t-card){margin-block:7px!important}
+body.sd-theme :is(.sw-page,.se-page,.erp-page,.v12-page,.school250-panel){gap:8px!important}
+body.sd-theme :is(.sw-dialog,.v56-modal,.tdp-modal){overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+.erp-class-schedule{border:1px solid #bed8e9;border-radius:10px;background:#fff;margin:7px 0;overflow:hidden}
+.erp-class-schedule>summary{cursor:pointer;padding:10px 13px;background:#eaf5fb;color:#123f60;font-weight:700;list-style:none}
+.erp-class-schedule>summary:before{content:'＋';display:inline-block;margin-inline-end:8px;color:#0877ab;font-weight:900}
+.erp-class-schedule[open]>summary:before{content:'−'}
+.erp-class-schedule>:not(summary){margin:5px}
+.ac-assignments-table{width:100%;border-collapse:collapse}
+.ac-assignments-table :is(th,td){border:1px solid #c6dce9;padding:7px;text-align:right}
+.ac-assignments-table th{background:#e8f4fb}
+.ac-assignments-table tr[hidden]{display:none}
+#ccRosterDetails,#ccPreviewDetails{border:1px solid #c9dfeb;border-radius:10px;padding:6px;margin:8px 0}
+#ccRosterDetails>summary,#ccPreviewDetails>summary{cursor:pointer;padding:7px 9px;background:#edf7fc;color:#123f60;font-weight:700}
+#v1393tHistoricalCommit{margin-inline-end:12px}
+#v1393tHistoricalStatus{display:inline-block;color:#23506e;font-weight:700}
+@media(max-width:700px){.ac-assignments-table{min-width:620px}#v1393tHistoricalCommit{display:block;margin-bottom:8px}}
+
+.at-workspace .at-class-control{border:1px solid #c8e1ee;border-radius:12px;background:#f1f9fd;padding:10px;margin-bottom:8px}
+.at-workspace .at-class-control select{font-weight:700;color:#143f60}

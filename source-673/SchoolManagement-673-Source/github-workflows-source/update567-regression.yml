@@ -1,0 +1,42 @@
+name: 567 background catalog archive regression (current accounting fixtures)
+on:
+  push:
+    branches: [fix/567-background-inventory-archive]
+    paths: [.github/workflows/update567-regression.yml]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  regression:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Apply archive route and regenerate shared guards
+        run: |
+          python3 tools/update567/apply_archive_route.py
+          cd archive-source/src/SchoolManagement
+          node Tools/LocalValidation512/generate.cjs
+          node Tools/LocalValidation512/generate.cjs --check
+      - name: Original fixture generator and regression suites
+        working-directory: archive-source/src/SchoolManagement
+        run: |
+          set -euo pipefail
+          node Tests/OperationalScope461/generate-fixtures.cjs
+          node --test --test-concurrency=4 Tests/Update567/*.test.cjs Tests/Update55{5,6,7,8,9}/*.test.cjs Tests/Update56{0,1,2}/*.test.cjs Tests/Inventory495/*.test.cjs Tests/YearSafety550/*.test.cjs Tests/YearCycle518/*.test.cjs Tests/LocalValidation512/*.test.cjs Tests/Historical566/*.test.cjs | tee "$RUNNER_TEMP/update567.tap"
+      - name: Commit only verified generated rules and archive route
+        run: |
+          git -c core.whitespace=cr-at-eol diff --check
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add archive-source/src/SchoolManagement/Resources/Raw/index.html archive-source/src/SchoolManagement/Resources/Raw/local-business-rules512.js archive-source/src/SchoolManagement/Tools/LocalValidation512/sources512.json
+          git commit -m "Verified archive route and exact local/server inventory and year rule parity"
+          git push origin HEAD:fix/567-background-inventory-archive
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: update567-regression-evidence
+          path: ${{ runner.temp }}/update567.tap

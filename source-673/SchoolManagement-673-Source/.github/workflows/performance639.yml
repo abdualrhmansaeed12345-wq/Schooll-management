@@ -1,0 +1,75 @@
+name: Five-year large school performance and safety 639
+on:
+  push:
+    branches: [fix/639-large-school-performance]
+    paths:
+      - '.github/workflows/performance639.yml'
+      - 'archive-source/src/SchoolManagement/Tests/Performance639/**'
+      - 'archive-source/src/SchoolManagement/Tools/LocalValidation512/**'
+      - 'archive-source/src/SchoolManagement/Resources/Raw/admin-auto-sync.js'
+      - 'archive-source/src/SchoolManagement/Resources/Raw/local-validation512-core.js'
+      - 'archive-source/src/SchoolManagement/Resources/Raw/local-save-parts403.js'
+      - 'archive-source/src/SchoolManagement/Resources/Raw/synced-view-refresh-248.js'
+      - 'archive-source/src/SchoolManagement/Resources/Raw/management-interaction306.js'
+      - 'archive-source/src/SchoolManagement/Tests/StartupManifest447/**'
+      - 'archive-source/src/SchoolManagement/Resources/Raw/student-attachments292-core.js'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  performance:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: archive-source/src/SchoolManagement
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Exact JSON copy parity and large five-year workload
+        run: node --max-old-space-size=2048 --test Tests/Performance639/five-year.test.cjs
+      - name: Navigation and background refresh scheduling
+        run: |
+          node --check Resources/Raw/management-interaction306.js
+          node --test Tests/Performance639/view-refresh.test.cjs Tests/Update617/sync-indicator635.test.cjs
+      - name: Regenerate exact local rule sources and verify
+        run: |
+          node Tools/LocalValidation512/generate.cjs
+          node Tools/LocalValidation512/generate.cjs --check
+          node --check Resources/Raw/admin-auto-sync.js
+          node --check Resources/Raw/local-business-rules512.js
+      - name: Existing local validation and attachment safety regression
+        run: |
+          node --test Tests/LocalValidation512/*.test.cjs Tests/Update597/bulk-attachments.test.cjs Tests/AttachmentSave453/attachments-save.test.cjs Tests/SyncMedia454/attachments454.test.cjs
+      - name: Identify whether the historical year fixture mismatch already exists in 638
+        if: always()
+        run: |
+          node -e "const fs=require('node:fs'),cp=require('node:child_process'),ex=require('./Tests/AcademicSync510/year-ui-extract.cjs'),fixture=require('./Tests/AcademicSync510/year-ui.fixture.json');const source=cp.execFileSync('git',['show','6bde415d678dfb87954110d02e3f7b657cf9652b:archive-source/src/SchoolManagement/Resources/Raw/index.html'],{encoding:'utf8',maxBuffer:16000000});const baseline=ex.digest(ex.extract(source)),current=ex.digest(ex.extract(fs.readFileSync('Resources/Raw/index.html','utf8')));console.log(JSON.stringify({baseline638:baseline,current639:current,reviewed510:fixture.sha256,unchangedWizard:baseline===current}));if(baseline!==current)process.exitCode=1;"
+      - name: Sync session isolation and historical operations
+        if: always()
+        run: |
+          node --test Tests/SyncSession479/*.test.cjs Tests/Academic489/promotion.test.cjs Tests/Inventory495/*.test.cjs
+  native-storage:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: archive-source/src/SchoolManagement
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Native SQLite storage and verified media reuse
+        run: dotnet run --project Tests/StartupManifest447/StartupManifest447.csproj -c Release
+      - name: Jint approval of 6000 document records and immutable audit verification
+        run: |
+          node Tests/Update618/fixture.cjs "$RUNNER_TEMP/review639.json"
+          dotnet run --project Tests/Update618/Review618.csproj -c Release -- "$RUNNER_TEMP/review639.json"

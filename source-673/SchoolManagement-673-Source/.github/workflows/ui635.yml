@@ -1,0 +1,49 @@
+name: Same-screen supplier and warehouse save and promotion layout QA
+on:
+  push:
+    branches: [fix/635-historical-memory]
+    paths:
+      - '.github/workflows/ui635.yml'
+      - 'archive-source/src/SchoolManagement/Tests/Ui635/**'
+      - 'archive-source/src/SchoolManagement/Tests/SyncCoordinators479/center-session.test.cjs'
+      - 'archive-source/src/SchoolManagement/Tests/Academic489/**'
+      - 'archive-source/src/SchoolManagement/Tests/Inventory495/**'
+      - 'archive-source/src/SchoolManagement/Resources/Raw/**'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: archive-source/src/SchoolManagement
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Validate actual source and registration/inventory business guards
+        run: |
+          node --check Resources/Raw/school-sync-center.js
+          node --test --test-name-pattern='hosted recovery' Tests/SyncCoordinators479/center-session.test.cjs
+          node --check Resources/Raw/erp.js
+          node --check Resources/Raw/inventory-management292.js
+          node --check Resources/Raw/year-registration292.js
+          node --check Resources/Raw/desktop-wheel250.js
+          node --check Resources/Raw/workspace.js
+          node --check Resources/Raw/school-card-designer554.js
+          node --test Tests/Academic489/promotion.test.cjs Tests/Inventory495/*.test.cjs
+      - name: Run actual UI in Chromium
+        run: |
+          npm install --prefix "$RUNNER_TEMP/browser635" playwright@1.51.1 --no-audit --no-fund
+          "$RUNNER_TEMP/browser635/node_modules/.bin/playwright" install chromium
+          NODE_PATH="$RUNNER_TEMP/browser635/node_modules" node Tests/Ui635/navigation-browser.cjs "$RUNNER_TEMP/ui635-proof"
+          NODE_PATH="$RUNNER_TEMP/browser635/node_modules" node Tests/Ui635/desktop-dialogs-browser.cjs "$RUNNER_TEMP/ui635-proof"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: UI635-browser-proof
+          path: ${{ runner.temp }}/ui635-proof/
+          if-no-files-found: ignore

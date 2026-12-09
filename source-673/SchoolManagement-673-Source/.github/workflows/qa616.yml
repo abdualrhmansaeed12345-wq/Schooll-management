@@ -1,0 +1,23 @@
+name: Verify financial setup and large saves
+on:
+  push:
+    branches: [fix/616-financial-year-access]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    defaults:
+      run:
+        working-directory: archive-source/src/SchoolManagement
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: |
+          for f in navigation school-settings v60-system; do node --check Resources/Raw/$f.js || exit; done
+          node --test --test-reporter=tap Tests/Sync447/{worker-startup,worker-admission}.test.cjs Tests/Update615/*.test.cjs Tests/RolePermissions453/{navigation-academic453,roles-permissions453}.test.cjs
+
+          node --check Resources/Raw/student-attachments292.js
+          node --test --test-reporter=tap Tests/SyncMedia454/attachments454.test.cjs Tests/AttachmentSave453/*.test.cjs

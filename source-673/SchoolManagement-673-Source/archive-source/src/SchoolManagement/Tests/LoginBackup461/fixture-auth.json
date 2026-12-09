@@ -1,0 +1,12 @@
+{
+  "loginbase": {
+    "schoolId": "SCH-LOGINAB",
+    "username": "qaadmin",
+    "password": "Synthetic-461-Password",
+    "installationId": "SYNTHETIC-461-ADMIN-DEVICE-A",
+    "deviceId": "SYNTHETIC-461-ADMIN-DEVICE-A",
+    "managerCredential375Version": 1,
+    "passwordOnlyLogin461Version": 1
+  },
+  "token": "SYNTHETIC-461-SCHOOL-TOKEN"
+}

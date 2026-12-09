@@ -1,0 +1,26 @@
+name: Verify progressive first login 609
+on:
+  push:
+    branches: [fix/609-progressive-first-login]
+  pull_request:
+    branches: [fix/608-login-notification-performance]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  regression:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: archive-source/src/SchoolManagement
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: |
+          for f in admin-school-link school-server reliable-sync native-services workflow; do node --check Resources/Raw/$f.js; done
+          node Tools/LocalValidation512/generate.cjs
+          node Tools/LocalValidation512/generate.cjs --check
+          node --test --test-timeout=120000 Tests/Update609/*.test.cjs Tests/Update608/*.test.cjs Tests/Problem499/*.test.cjs Tests/Update603/*.test.cjs Tests/SyncRecovery465/background-recovery.test.cjs Tests/SyncRecovery467/credentials-and-transport.test.cjs Tests/Update607/*.test.cjs Tests/TransportRepair512/transport512.test.cjs Tests/Transport509/{transport,durable-ui}.test.cjs Tests/Driver519/{driver-scope,account-audit,batch-isolation}.test.cjs Tests/RolePermissions453/roles-permissions453.test.cjs Tests/Update587/{supplier-payment,statements}.test.cjs Tests/Update591/*.test.cjs Tests/Update606/*.test.cjs

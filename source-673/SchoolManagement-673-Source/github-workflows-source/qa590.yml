@@ -1,0 +1,36 @@
+name: 590 registration parity and role mutation diagnostics
+on:
+  push:
+    branches: [fix/590-uniform-policy-registration-parity]
+    paths: ['.github/workflows/qa590.yml','archive-source/src/SchoolManagement/Resources/Raw/fee-policy250-core.js','archive-source/src/SchoolManagement/Resources/Raw/online-registration-core.js']
+permissions:
+  contents: write
+jobs:
+  diagnostics:
+    runs-on: ubuntu-24.04
+    defaults:
+      run:
+        working-directory: archive-source/src/SchoolManagement
+    steps:
+      - uses: actions/checkout@v4
+      - name: Locate automatic role normalization in browser source
+        run: |
+          python3 - <<'PY'
+          import re,pathlib
+          p=pathlib.Path('Resources/Raw/index.html')
+          for i,s in enumerate(p.read_text().splitlines(),1):
+              if re.search(r'\.role\s*=(?!=)|function\s+\w*(?:normalize|migrate)\w*(?:User|Role)|function\s+saveDb\s*\(',s,re.I):
+                  print(i,s.strip()[:1100])
+          PY
+  parity:
+    runs-on: ubuntu-24.04
+    defaults:
+      run:
+        working-directory: archive-source/src/SchoolManagement
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node Tools/LocalValidation512/generate.cjs
+      - run: node --test Tests/Update590/registration-parity.test.cjs Tests/Update589/*.test.cjs Tests/Update587/*.test.cjs Tests/Update586/*.test.cjs Tests/Update585/*.test.cjs Tests/Update584/*.test.cjs Tests/Update583/*.test.cjs Tests/RegistrationSync510/*.test.cjs Tests/Update571/uniform-finance.test.cjs Tests/LocalValidation512/*.test.cjs

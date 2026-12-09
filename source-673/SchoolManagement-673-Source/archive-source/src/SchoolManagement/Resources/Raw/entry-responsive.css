@@ -1,0 +1,84 @@
+/* Responsive sizing only. Controls keep their original IDs, labels and handlers. */
+html.entry-design{--entry-view-height:100dvh;--entry-brand-height:clamp(82px,14svh,124px)}
+html.entry-design body #loginView{min-height:var(--entry-view-height,100dvh)!important;height:auto!important;max-height:none!important;box-sizing:border-box;overflow-x:clip!important;overflow-y:visible!important}
+html.entry-design body #spLoginPanel{min-width:0!important;max-height:none!important;height:auto!important;overflow:visible!important}
+html.entry-design body #spLoginPanel *{box-sizing:border-box}
+html.entry-design body #spLoginPanel .sp-login-form-panel{min-width:0!important}
+@media(max-width:760px){
+ html.entry-design body #loginView{padding:0 max(8px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left))!important;align-items:flex-start!important}
+ html.entry-design body #spLoginPanel{width:100%!important;max-width:560px!important;border-radius:0 0 20px 20px}
+ html.entry-design body #loginView #spLoginPanel .sp-login-brand-panel{height:var(--entry-brand-height)!important;min-height:var(--entry-brand-height)!important;padding:10px 8px 4px!important;max-height:none!important;overflow:hidden!important}
+ html.entry-design body #spLoginPanel #spLoginSchoolName{font-size:clamp(16px,4.3vw,22px)!important;line-height:1.45!important}
+ html.entry-design body #spLoginPanel .sp-crest{width:34px!important;height:38px!important;flex-shrink:0}
+ html.entry-design body #loginView #spLoginPanel .sp-login-brand-panel p{font-size:10px!important;line-height:1.5!important;width:57%!important;margin:3px 0 0!important}
+ html.entry-design body #loginView #spLoginPanel .sp-login-illustration{width:43%!important;height:calc(var(--entry-brand-height) - 34px)!important;max-height:88px!important;bottom:0!important;left:0!important}
+ html.entry-design body #spLoginPanel .sp-login-form-panel{padding:12px!important;border-radius:22px!important}
+ html.entry-design body #spLoginPanel .sp-login-kicker{font-size:11px;line-height:17px}
+ html.entry-design body #spLoginPanel .sp-login-form-panel h2{font-size:18px!important;line-height:23px!important;margin:0!important}
+ html.entry-design body #spLoginPanel .sp-login-intro{font-size:10px!important;line-height:16px!important;margin:1px 0 6px!important}
+ html.entry-design body #spLoginPanel .sp-form{gap:6px!important;margin:0!important}
+ html.entry-design body #spLoginPanel .sp-form>label{font-size:11px!important;line-height:16px!important;padding:5px 10px!important;border-radius:12px!important;min-height:50px!important}
+ html.entry-design body #spLoginPanel .sp-form input:not([type=checkbox]){height:28px!important;min-height:28px!important;line-height:24px!important;font-size:16px!important;padding:2px 0!important}
+ html.entry-design body #loginView #spLoginPanel .sp-password-wrap{min-height:28px!important;height:28px!important}
+ html.entry-design body #loginView #spLoginPanel #spLoginPassword{height:28px!important;min-height:28px!important}
+ html.entry-design body #loginView #spLoginPanel #spTogglePassword{height:38px!important;min-height:38px!important;align-self:center;flex-basis:92px!important;width:92px!important;min-width:92px!important}
+ html.entry-design body #spLoginPanel .sp-login-actions{gap:6px!important;margin:0!important}
+ html.entry-design body #spLoginPanel .sp-login-actions button{min-height:44px!important;height:auto!important;padding:7px 10px!important;font-size:15px!important;line-height:24px!important;border-radius:12px!important}
+ html.entry-design body #spLoginPanel .sp-login-options{margin:0!important;min-height:24px!important;align-items:center}
+ html.entry-design body #spLoginPanel .sp-login-options label{font-size:11px!important;line-height:20px!important;gap:5px}
+ html.entry-design body #spLoginPanel .sp-bio-hint{font-size:9px!important;line-height:14px!important;margin:3px 0!important}
+ html.entry-design body #spLoginPanel .sp-login-links{margin:0!important;min-height:24px;line-height:20px}
+ html.entry-design body #spLoginPanel .sp-login-links button{padding:3px 0!important;min-height:26px!important;font-size:11px!important}
+ html.entry-design body #spLoginPanel .sp-login-footer{margin:3px 0!important;padding:5px 0!important;line-height:14px!important;gap:3px;font-size:8px!important;display:flex!important;flex-wrap:wrap;align-items:center;justify-content:space-between}
+ html.entry-design body #spLoginPanel .sp-login-footer a{min-height:28px!important;font-size:9px!important;padding:4px 7px!important}
+ html.entry-design body #spLoginPanel .sp-login-footer svg{width:18px!important;height:18px!important}
+ #entryDemoRoles{margin-top:7px!important;padding:8px!important;border-radius:17px!important}
+ #entryDemoRoles .entry-demo-heading{margin:0 0 6px!important;gap:4px!important}
+ #entryDemoRoles h3{font-size:12px!important;line-height:18px!important}
+ #entryDemoRoles .entry-demo-heading span{font-size:9px!important;line-height:14px}
+ .entry-role-grid{gap:5px!important}
+ html.entry-design body #spLoginPanel .entry-role-grid button{padding:7px 2px!important;gap:4px!important;min-height:76px!important;border-radius:13px!important}
+ .entry-role-icon{width:34px!important;height:34px!important}.entry-role-icon svg{width:23px!important;height:23px!important}
+ .entry-role-grid b{font-size:11px!important;line-height:16px!important}.entry-role-grid small{font-size:8px!important;line-height:12px!important;padding:1px 4px!important}
+ #entryDemoRoles p{font-size:9px!important;line-height:15px!important;padding:5px 7px!important;margin:6px 0 0!important}
+ #entryConnection{padding:5px 8px!important;margin:7px 0 0!important;font-size:10px!important}#entryConnection summary{min-height:26px!important;line-height:24px}
+ html.entry-design body #spLoginPanel>.rs-entry{margin:6px 0 0!important;width:100%!important;min-height:38px!important;padding:6px!important;font-size:11px!important;line-height:22px!important}
+}
+@media(max-width:760px) and (max-height:740px){
+ html.entry-design{--entry-brand-height:82px}
+ html.entry-design body #spLoginPanel .sp-login-form-panel{padding:9px!important}
+ html.entry-design body #spLoginPanel .sp-login-form-panel h2{display:none!important}
+ html.entry-design body #spLoginPanel .sp-login-intro{margin-bottom:4px!important;line-height:14px!important}
+ html.entry-design body #spLoginPanel .sp-login-footer>span:not(:last-child){font-size:8px!important}
+ #entryDemoRoles p{padding:3px 5px!important;font-size:9px!important}
+}
+@media(max-width:760px) and (orientation:landscape){
+ html.entry-design{--entry-brand-height:72px}
+ html.entry-design body #spLoginPanel{max-width:660px!important}
+ html.entry-design body #spLoginPanel .sp-login-brand-panel p{display:none!important}
+}
+/* Student services are a full-width grid, never a horizontal tab strip. */
+html.entry-design body #schoolPortal[data-role="student"] .sp-main{width:100%;min-width:0;box-sizing:border-box}
+html.entry-design body #schoolPortal[data-role="student"] .pt-role-student{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;min-width:0;max-width:100%}
+html.entry-design body #schoolPortal[data-role="student"] #ptUserTabs{display:block!important;position:static!important;min-width:0!important;width:100%!important;max-width:100%!important;height:auto!important;max-height:none!important;overflow:visible!important;margin:0!important;padding:10px!important}
+html.entry-design body #schoolPortal[data-role="student"] #ptUserTabs .pt-tabs-grid{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;grid-auto-flow:row!important;grid-auto-columns:auto!important;align-items:stretch!important;gap:8px!important;min-width:0!important;width:100%!important;max-width:100%!important;height:auto!important;max-height:none!important;overflow:visible!important;white-space:normal!important;scroll-snap-type:none!important;touch-action:pan-y pinch-zoom!important;padding:0!important;margin:0!important}
+html.entry-design body #schoolPortal[data-role="student"] #ptUserTabs .pt-tab{display:grid!important;grid-template-columns:30px minmax(0,1fr)!important;align-content:center!important;align-items:center!important;gap:3px 7px!important;flex:none!important;width:100%!important;min-width:0!important;max-width:100%!important;min-height:66px!important;height:auto!important;padding:9px!important;white-space:normal!important;border-radius:14px!important;touch-action:manipulation!important}
+html.entry-design body #schoolPortal[data-role="student"] #ptUserTabs .pt-tab strong{display:block!important;font-size:12px!important;line-height:1.45!important;white-space:normal!important;overflow:visible!important;text-overflow:clip!important;min-width:0!important;overflow-wrap:anywhere!important;-webkit-line-clamp:unset!important}
+html.entry-design body #schoolPortal[data-role="student"] #ptUserTabs .pt-tab small{white-space:normal!important;min-width:0!important;font-size:10px!important;line-height:1.4!important}
+html.entry-design body #schoolPortal[data-role="student"] #ptUserTabs .pt-tab-icon{grid-row:1/3!important;width:30px!important;height:30px!important}
+@media(min-width:600px){html.entry-design body #schoolPortal[data-role="student"] #ptUserTabs .pt-tabs-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important}}
+@media(min-width:1000px){html.entry-design body #schoolPortal[data-role="student"] #ptUserTabs .pt-tabs-grid{grid-template-columns:repeat(4,minmax(0,1fr))!important}}
+@media(max-width:350px){html.entry-design body #schoolPortal[data-role="student"] #ptUserTabs{padding:7px!important}html.entry-design body #schoolPortal[data-role="student"] #ptUserTabs .pt-tab{padding:7px!important;gap:2px 5px!important;grid-template-columns:26px minmax(0,1fr)!important}html.entry-design body #schoolPortal[data-role="student"] #ptUserTabs .pt-tab strong{font-size:11px!important}}
+@media(max-width:760px){
+ html.entry-design body #loginView #spLoginPanel #spLoginUsername{height:28px!important;min-height:28px!important;max-height:28px!important;line-height:24px!important}
+ html.entry-design body #loginView #spLoginPanel .sp-login-footer{display:grid!important;grid-template-columns:minmax(0,1fr) auto!important;gap:0 5px!important;padding:4px 0!important}
+ html.entry-design body #loginView #spLoginPanel .sp-login-footer>span:not(:last-child){grid-column:1;min-width:0;line-height:13px!important}
+ html.entry-design body #loginView #spLoginPanel .sp-login-footer>span:last-child{grid-column:2;grid-row:1/3;align-self:center}
+}
+@supports not (height:100dvh){html.entry-design{--entry-view-height:100vh;--entry-brand-height:100px}}
+
+/* Connection configuration belongs to school administrators, not end users. */
+html.entry-design body:not(.school-desktop-host) #entryConnection{display:none!important}
+
+/* Keep the account workspace handoff continuous until the normal login settles. */
+.entry-account-handoff526 #loginView{visibility:hidden!important}.account-handoff526{position:fixed;inset:0;z-index:2147483000;display:grid;place-items:center;background:#f1f5f9;color:#12364e;font:700 18px Tahoma,Arial,sans-serif;direction:rtl;padding:24px}
