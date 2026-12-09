@@ -1,0 +1,37 @@
+name: Observe the school profile save target in the production page
+on:
+  push:
+    branches: ['qa/734-school-save-geometry-20261209']
+permissions:
+  contents: read
+jobs:
+  geometry:
+    if: github.repository == 'abdualrhmansaeed12345-wq/Schooll-management' && github.repository_id == '1489506690'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - uses: actions/setup-node@v4
+        with: {node-version: '22'}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - name: Verify the existing committed application tree
+        run: python3 .github/school725/verify_inputs.py --github-env
+      - name: Prepare the same isolated browser dependency used by source tests
+        run: |
+          npm install --prefix "$RUNNER_TEMP/geometry734" playwright@1.62.1
+          node "$RUNNER_TEMP/geometry734/node_modules/playwright/cli.js" install --with-deps chromium
+      - name: Observe the actual form geometry using a synthetic authenticated school
+        env:
+          SCHOOL_PLAYWRIGHT_PATH: ${{ runner.temp }}/geometry734/node_modules/playwright
+          SCHOOL_GEOMETRY_OUTPUT: ${{ runner.temp }}/geometry734-proof
+        run: node .github/school734/repro_save_geometry734.cjs
+      - name: Retain actual observations without claiming Android acceptance
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: School734-school-save-geometry-${{ github.run_id }}
+          path: ${{ runner.temp }}/geometry734-proof/
+          if-no-files-found: warn
+          retention-days: 3
