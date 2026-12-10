@@ -312,3 +312,42 @@ test('restoring the exact approved dates retires the rejected original without a
  assert.equal(f.decisions.size,1);assert.equal(f.journal.operations.filter(o=>o.status==='Pending').length,0);
  assert.equal(await f.A.correctYear691(f.original.operationId,f.send),false);
 });
+
+function rejectedFundSetup(db){db.financialAccounts=[];db.financialVouchers=[];}
+function rejectedFundCreate(db){db.financialAccounts.push({id:'TEST-FUND',type:'cash',name:'صندوق اختبار',openingBalance:0});}
+test('a failed fund create already absent locally and on the server retires once without a replacement',async()=>{
+ const f=await fixture({setup:rejectedFundSetup,change:rejectedFundCreate});
+ f.local.financialAccounts=[];
+ const before=copy(f.allOriginals);
+ const plan=await f.review(),result=await f.A.applyRepair461(plan.token,{},f.send);
+ assert.equal(result.retired,1);assert.equal(result.replacements,0);assert.equal(result.acknowledged,false);
+ assert.equal(f.original.status,'Skipped');assert.deepEqual(f.local.financialAccounts,[]);
+ assert.deepEqual(copy(f.journal.repairAudit461[0].originals.map(f.A.wireOperation)),before);
+});
+test('a missing local fund cannot silently adopt a newly created server account during cancellation',async()=>{
+ const f=await fixture({setup:rejectedFundSetup,change:rejectedFundCreate});
+ f.local.financialAccounts=[];
+ f.update(d=>d.financialAccounts.push({id:'TEST-FUND',name:'Server fund',type:'cash',openingBalance:10}));
+ await assert.rejects(()=>f.review(),e=>e.code==='REPAIR_DEPENDENCIES');
+ assert.equal(f.decisions.size,0);assert.equal(f.original.status,'Rejected');
+});
+test('an independent revision after a persisted unsent retirement intent permits a new confirmed review',async()=>{
+ let fail=true;
+ const f=await fixture({setup:rejectedFundSetup,change:rejectedFundCreate,onSend:({packet})=>{
+  if(packet.action==='sync_retire461'&&fail){fail=false;throw Error('Disconnected before receipt');}
+ }});
+ const first=await f.review();await assert.rejects(()=>f.A.applyRepair461(first.token,{},f.send),/Disconnected/);
+ const old=f.journal.repairIntent461.request.repairId;
+ f.update(d=>{d.settings.language='en';});
+ const fresh=await f.review();
+ assert.equal(f.decisions.size,0);
+ const result=await f.A.applyRepair461(fresh.token,{},f.send);
+ assert.notEqual(result.repairId,old);assert.equal(f.decisions.size,1);assert.equal(result.replacements,0);
+ assert.equal(f.local.settings.language,'en');assert.deepEqual(f.local.financialAccounts,[]);
+});
+test('unsubmitted voucher attached through its bank account blocks cancellation',async()=>{
+ const f=await fixture({setup:rejectedFundSetup,change:rejectedFundCreate});
+ f.local.financialVouchers.push({id:'TEST-VOUCHER',bankAccountId:'TEST-FUND',amount:200});
+ await assert.rejects(()=>f.review(),e=>e.code==='REPAIR_DEPENDENCIES'&&e.details.localChanges===true);
+ assert.equal(f.decisions.size,0);assert.equal(f.local.financialVouchers.length,1);
+});

@@ -29,6 +29,17 @@ internal sealed partial class NativeSyncService
         static bool String445(JsonNode? value,out string text) {
             text="";return value is JsonValue v&&v.TryGetValue<string>(out text!)&&text.Length>0;
         }
+        // Finance.post emits numeric foreign references for imported pupils and funds.
+        // Only compare canonical positive integers representable exactly by JS. Keep
+        // strict string keys for every SQL lookup and all document and ledger IDs.
+        static bool Reference739(JsonNode? value,out string text)
+        {
+            if (String445(value,out text)) return true;
+            if (value is not JsonValue v || !v.TryGetValue<long>(out var n) ||
+                n is < 1 or > 9007199254740991L) return false;
+            text = n.ToString(System.Globalization.CultureInfo.InvariantCulture);
+            return v.ToJsonString() == text;
+        }
         static bool Fresh445(JsonObject c,JsonArray p,out JsonObject row) {
             row=null!;return p[^1] is JsonObject key&&c["beforeExists"]?.ToString()=="false"&&
                 c["afterExists"]?.ToString()=="true"&&c["after"] is JsonObject r&&
@@ -57,7 +68,7 @@ internal sealed partial class NativeSyncService
         if(voucher is null||payment is null||journal is null||lines.Count<2||invoiceKeys.Count!=1||!fields.Contains("paid")||
            Text(voucher,"type")!="receipt"||Text(voucher,"status")!="posted"||Text(voucher,"partyType")!="student"||
            !String445(voucher["id"],out voucherId)||!String445(voucher["invoiceId"],out invoiceId)||
-           !String445(voucher["studentId"],out var student)||!String445(voucher["accountId"],out var account)||
+           !Reference739(voucher["studentId"],out var student)||!Reference739(voucher["accountId"],out var account)||
            Text(voucher,"financialAccountId")!=account||Text(voucher,"partyId")!=student||!invoiceKeys.Contains(invoiceId)||
            !String445(voucher["number"],out number)||number!=number.Trim()||number.Any(c=>c<' '||c>'~'))return false;
         foreach(var row in new[]{voucher,payment})

@@ -749,3 +749,11 @@ Transport now opens one monthly liability per contracted vehicle using the exist
 - Filter inactive documents in the scoped office dashboard and use the existing invoice total reader for older documents.
 - Use the latest visible daily attendance mark per student on the branch dashboard.
 - Regenerate the offline rule bundle from the shared server rule sources. No database migration.
+
+## 13.10.549 (741)
+
+- يراجع إلغاء إنشاء صندوق أو بنك مرفوض غياب الحساب محليًا وعلى الخادم. يظل إثبات حالة العملية وبصمتها وإذن المدير وتأكيد الخادم والحفظ المحلي مطلوبًا.
+- بعد انقطاع طلب الإلغاء وتقدم إصدار بيانات المدرسة، تُعرض مراجعة حديثة لطلب لم يثبت تنفيذه. استعادة قرار سابق منفّذ تستخدم إيصال القرار الأصلي.
+- ينبّه نموذج حذف الحساب عند وجود إنشاء مرفوض ويُراجع ارتباط سند أو تكليف مالي بالصندوق قبل الإلغاء. تعرض تفاصيل نقص سجل bankSettings خطوات المراجعة.
+- ضُيّق نطاق قراءة تعديل اسم المدير لنفسه، وأضيف دعم المعرّفات الرقمية الصحيحة الآمنة في التحقق المختصر من سند القبض.
+- اجتاز مسار مراجعة الرفض ومعاملات التخزين وتعريف الحسابات 88 اختبارًا، ومنها حالتا فشل أُعيد إنتاجهما قبل الإصلاح.

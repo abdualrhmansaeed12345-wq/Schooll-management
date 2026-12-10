@@ -179,7 +179,7 @@ const excluded326=op=>op.status==='Skipped'&&!['CorrectedLocalData','CorrectedDa
 const permanent326=op=>['Conflict','Rejected'].includes(op.status);
 function overlap326(a,b){return a.length<=b.length?a.every((part,i)=>JSON.stringify(part)===JSON.stringify(b[i])):overlap326(b,a);}
 function recordKey326(path){const at=path.findIndex(p=>p&&typeof p==='object'&&p.id!=null);return at<0?'':path.slice(0,at).join('.')+'|'+String(path[at].id);}
-const referenceTables326={studentId:'students',guardianId:'guardians',staffId:'staff',teacherId:'staff',employeeId:'staff',classId:'classes',classroomId:'classes',yearId:'years',academicYearId:'years',financialYearId:'financialYears',journalId:'v12.journalEntries',reversesJournalId:'v12.journalEntries',invoiceId:'invoices',targetInvoiceId:'invoices',targetOpeningBalanceId:'openingBalances',sourceOpeningBalanceId:'openingBalances',openingBalanceId:'openingBalances',voucherId:'financialVouchers',accountId:'financialAccounts',financialAccountId:'financialAccounts',routeId:'routes',busId:'buses',vehicleId:'buses',supplierId:'suppliers',vendorId:'suppliers'};
+const referenceTables326={studentId:'students',guardianId:'guardians',staffId:'staff',teacherId:'staff',employeeId:'staff',classId:'classes',classroomId:'classes',yearId:'years',academicYearId:'years',financialYearId:'financialYears',journalId:'v12.journalEntries',reversesJournalId:'v12.journalEntries',invoiceId:'invoices',targetInvoiceId:'invoices',targetOpeningBalanceId:'openingBalances',sourceOpeningBalanceId:'openingBalances',openingBalanceId:'openingBalances',voucherId:'financialVouchers',accountId:'financialAccounts',financialAccountId:'financialAccounts',cashAccountId:'financialAccounts',bankAccountId:'financialAccounts',paymentAccountId:'financialAccounts',cashboxId:'financialAccounts',assignedFinancialAccountId:'financialAccounts',routeId:'routes',busId:'buses',vehicleId:'buses',supplierId:'suppliers',vendorId:'suppliers'};
 function adjustmentReference326(id,out){const parts=String(id||'').split('|');if(parts.length!==4||parts[0]!=='MA326'||parts[2]!=='student')return;try{out.add('v12.journalEntries|'+decodeURIComponent(parts[1]));out.add('students|'+decodeURIComponent(parts[3]));}catch{}}
 const sourceTables326={invoice:'invoices',invoices:'invoices',voucher:'financialVouchers',financialVouchers:'financialVouchers',payment:'payments',payments:'payments',expense:'expenses',expenses:'expenses',salary:'salaryTransactions',purchase:'bookPurchases',studentCreditApplication326:'v12.studentCreditApplications326',studentCreditApplications326:'v12.studentCreditApplications326',reversal:'v12.journalEntries','purchase-reversal':'v12.journalEntries'};
 function references326(value,out=new Set()){if(!value||typeof value!=='object')return out;for(const [type,id]of [[value.sourceType,value.sourceId],[value.journalSourceType,value.journalSourceId]])if(sourceTables326[type]&&id!=null)out.add(sourceTables326[type]+'|'+String(id));if(value.targetId!=null&&['invoice','opening'].includes(value.targetType))out.add((value.targetType==='invoice'?'invoices':'openingBalances')+'|'+String(value.targetId));if(value.targetType==='adjustment')adjustmentReference326(value.targetId,out);for(const [key,item]of Object.entries(value)){if(['sourceAdjustmentId','targetAdjustmentId'].includes(key))adjustmentReference326(item,out);else if(referenceTables326[key]&&item!=null&&typeof item!=='object')out.add(referenceTables326[key]+'|'+String(item));else if(item&&typeof item==='object')references326(item,out);}return out;}
@@ -707,6 +707,13 @@ async function reviewRejected461(operationId,mode,reason,send,recoveredRequest=n
   }
  }
  const remote=await pull({schoolId:j.schoolId},known,send);repairAssert461(context);
+ // A stored intent can precede delivery. Once a newer school revision exists,
+ // its original review revision can never be committed for the first time.
+ // Reconfirm with a fresh id only after status proofs rule out a prior decision.
+ if(recoveredRequest&&intent?.request===recoveredRequest&&intent.phase==='AwaitingServer'&&
+    !retired.length&&Number.isSafeInteger(recoveredRequest.reviewRevision)&&remote.revision>recoveredRequest.reviewRevision){
+  recoveredRequest=null;
+ }
  const remoteUser=(remote.database.users||[]).find(u=>String(u.id)===j.userId);
  if(!systemAdministrator461(remoteUser))throw repairError461('SYSTEM_ADMIN_REQUIRED','صلاحية الإدارة الحالية على الخادم لا تسمح بتصحيح هذه العمليات.');
  const dependencies=repairDependencies461(j,groups,known.database,local);
@@ -720,6 +727,11 @@ async function reviewRejected461(operationId,mode,reason,send,recoveredRequest=n
   for(const change of changes)if(!change.ensureCollection)expected.set(repairText461(change.path),change);
   const changedLocally=[...expected.values()].some(change=>{
    const field=repairValue461(local,change.path);
+   // Removing an uncommitted fund locally already matches the selected
+   // cancellation when the authenticated school also has no such account.
+   if(!field.exists&&!change.beforeExists&&change.afterExists&&change.path.length===2&&
+      change.path[0]==='financialAccounts'&&change.path[1]?.id!=null&&
+      !repairValue461(remote.database,change.path).exists)return false;
    return field.exists!==change.afterExists||field.exists&&!D().operationEqual(field.value,change.after,change.path);
   });
   if(changedLocally)throw repairError461('REPAIR_DEPENDENCIES','يتضمن السجل تعديلًا أحدث من العملية المحفوظة. راجع التصحيح من السجل قبل الإلغاء؛ بقيت التعديلات المحلية محفوظة.',{operationIds:ids,localChanges:true});

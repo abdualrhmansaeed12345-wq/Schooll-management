@@ -137,6 +137,58 @@ internal sealed partial class NativeSyncService
         return scope;
     }
     private static bool IsDecisionAppend688(JsonObject c) => c["path"] is JsonArray {Count:2} p && p[0]?.ToString()=="yearTransitions" && p[1] is JsonObject selector && Text(selector,"id").StartsWith("ADM688:",StringComparison.Ordinal) && c["beforeExists"]?.GetValue<bool>() == false && c["after"] is JsonObject row && Text(row,"id")==Text(selector,"id");
+    // The account editor writes normalized empty contact and session fields
+    // alongside a manager's own display name. Staff and suppliers remain
+    // reference data in this narrow operation. No document or money can change.
+    private static bool SelfDisplayNameOnly739(JsonArray changes, Actor actor)
+    {
+        if (!actor.Admin || changes.Count is < 2 or > 20) return false;
+        var fields = new HashSet<string>(StringComparer.Ordinal);
+        var audit = false;
+        foreach (var change in changes)
+        {
+            if (change is not JsonObject c || c["path"] is not JsonArray { Count: 3 } p)
+                return false;
+            if (p[0]?.ToString() == "v12" && p[1]?.ToString() == "accountAudit292")
+            {
+                if (audit || p[2] is not JsonObject { Count: 1 } key ||
+                    c["beforeExists"]?.ToString() != "false" || !Yes(c,"afterExists") ||
+                    c["after"] is not JsonObject entry || Text(key, "id").Length == 0 ||
+                    Text(entry,"id") != Text(key,"id") || Text(entry,"actorId") != actor.UserId ||
+                    Text(entry,"targetUserId") != actor.UserId) return false;
+                audit = true;
+                continue;
+            }
+            if (p[0]?.ToString() != "users" || p[1] is not JsonObject { Count: 1 } selector ||
+                Text(selector,"id") != actor.UserId || p[2] is not JsonValue leaf ||
+                !leaf.TryGetValue<string>(out var field) || !fields.Add(field) ||
+                !Yes(c,"afterExists") || c["after"] is JsonObject or JsonArray) return false;
+            switch (field)
+            {
+                case "name":
+                    if (c["after"] is not JsonValue label || !label.TryGetValue<string>(out _)) return false;
+                    break;
+                case "updatedBy": case "sessionsEndedBy":
+                    if (c["after"]?.ToString() != actor.UserId) return false;
+                    break;
+                case "sessionsEndedAt": case "sessionVersion":
+                    break;
+                case "email": case "phone": case "branchId": case "blockedUntil": case "blockReason":
+                    if (c["beforeExists"]?.ToString() != "false" || !string.IsNullOrEmpty(c["after"]?.ToString())) return false;
+                    break;
+                case "phoneVerified": case "emailVerified":
+                    if (c["beforeExists"]?.ToString() != "false" || c["after"]?.ToString() != "false") return false;
+                    break;
+                case "dataScope": case "accountStatus":
+                    if (c["beforeExists"]?.ToString() != "false" ||
+                        c["after"]?.ToString() != (field == "dataScope" ? "school" : "active")) return false;
+                    break;
+                default: return false;
+            }
+        }
+        return audit && fields.Contains("name");
+    }
+
     private static async Task<JsonObject> ReadValidationScopeAsync(NpgsqlConnection db,NpgsqlTransaction tx,Actor actor,SchoolDocumentStore store,JsonArray changes,CancellationToken ct,string? operationId=null)
     {
         store.ResetYearMedia453();
@@ -360,7 +412,8 @@ internal sealed partial class NativeSyncService
             ||changes.OfType<JsonObject>().Any(c=>c["path"] is JsonArray{Count:>1} p&&p[0]?.ToString()=="settings"&&p[1]?.ToString()=="financeManagement292")
             ||changes.OfType<JsonObject>().Any(c=>c["path"] is JsonArray{Count:1} p&&p[0]?.ToString()=="settings"&&(c["before"]?["financeManagement292"] is JsonObject||c["after"]?["financeManagement292"] is JsonObject));
         if(financialManagementScope445)names.UnionWith(new[]{"financialPolicies292","financialCostCenters292","financialApprovals292","cashSessions292","bankReconciliations292","financialTransfers292","financialAttachments292"});
-        var financialScope=names.Overlaps(new[]{"purchaseReturns","studentInvoiceReturns","studentCreditApplications326","stockTransfers","invoices","financialVouchers","payments","expenses","salaryTransactions","bookPurchases","suppliers","schoolBooks","schoolWarehouses","feePlans","feeRangePlans","feePolicies250","feeSettingsAudit292","installmentPlans","journalEntries","journalLines","ledger250","currencies"})||financialManagementScope445;
+        var financialScope=names.Overlaps(new[]{"purchaseReturns","studentInvoiceReturns","studentCreditApplications326","stockTransfers","invoices","financialVouchers","payments","expenses","salaryTransactions","bookPurchases","schoolBooks","schoolWarehouses","feePlans","feeRangePlans","feePolicies250","feeSettingsAudit292","installmentPlans","journalEntries","journalLines","ledger250","currencies"})||financialManagementScope445
+            || (names.Contains("suppliers") && !SelfDisplayNameOnly739(changes,actor));
         // Existing transport cost centers are SQL-owned witnesses of a new linked
         // expense even when the center itself is absent from this exact delta.
         if(transportScope&&financialScope)names.Add("financialCostCenters292");
