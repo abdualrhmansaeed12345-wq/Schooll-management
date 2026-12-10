@@ -1,0 +1,75 @@
+name: Deliver verified school 740 Windows installers
+on:
+  push:
+    branches: ['ci/730-sync-740-storage-files']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  transfer:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 48549057512
+          name: SchoolSetup-740-x64
+          path: windows
+      - name: Check both executables before transfer
+        working-directory: windows
+        run: |
+          python - <<'PYCODE'
+          from pathlib import Path
+          from hashlib import file_digest
+          for exe, receipt in [('SchoolSetup-740-x64.exe','SHA256.txt'),('SchoolStaffClient-x64.exe','StaffClient-SHA256.txt')]:
+              with Path(exe).open('rb') as src:
+                  assert src.read(2) == b'MZ'
+                  src.seek(0)
+                  assert file_digest(src,'sha256').hexdigest() == Path(receipt).read_text(encoding='utf-8-sig').strip().lower()
+          PYCODE
+          split -b 100M -d -a 2 SchoolSetup-740-x64.exe part
+      - uses: actions/upload-artifact@v4
+        with:
+          name: School740-pc-00
+          path: windows/part00
+          if-no-files-found: error
+          compression-level: 0
+      - uses: actions/upload-artifact@v4
+        with:
+          name: School740-pc-01
+          path: windows/part01
+          if-no-files-found: error
+          compression-level: 0
+      - uses: actions/upload-artifact@v4
+        with:
+          name: School740-pc-02
+          path: windows/part02
+          if-no-files-found: error
+          compression-level: 0
+      - uses: actions/upload-artifact@v4
+        with:
+          name: School740-pc-03
+          path: windows/part03
+          if-no-files-found: error
+          compression-level: 0
+      - uses: actions/upload-artifact@v4
+        with:
+          name: School740-pc-04
+          path: windows/part04
+          if-no-files-found: error
+          compression-level: 0
+      - uses: actions/upload-artifact@v4
+        with:
+          name: School740-pc-05
+          path: windows/part05
+          if-no-files-found: error
+          compression-level: 0
+      - uses: actions/upload-artifact@v4
+        with:
+          name: School740-staff-client
+          path: |
+            windows/SchoolStaffClient-x64.exe
+            windows/StaffClient-SHA256.txt
+            windows/SHA256.txt
+          if-no-files-found: error
+          compression-level: 0
