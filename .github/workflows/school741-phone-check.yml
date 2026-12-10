@@ -1,7 +1,7 @@
 name: School 741 signed Android upgrade and cold start
 on:
   push:
-    branches: ['qa/741-signed-upgrade']
+    branches: ['qa/741-signed-upgrade-v2']
 permissions:
   contents: read
   actions: read
