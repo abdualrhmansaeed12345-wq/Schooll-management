@@ -14,7 +14,9 @@ const requireRule=(ok,message)=>{if(!ok)throw Error(message);};
 function replayCredit737(x){
  const {before,after,actor}=x,D=root.SchoolDelta250,T=root.SchoolTransportManagement292Core,Y=root.SchoolFinancialYear326,F=root.SchoolFinanceCore,copy=v=>JSON.parse(JSON.stringify(v));
  const sourceTables=new Set(['invoices','studentInvoiceReturns','transportAssignments','transportHistory292','v12.journalEntries','v12.journalLines','v12.studentCreditApplications326']),pathKey=c=>c.path?.[0]==='v12'?'v12.'+c.path[1]:c.path?.[0];
- if(x.changes&&!x.changes.some(c=>sourceTables.has(pathKey(c))))return false;
+ if(x.changes&&!x.changes.some(c=>sourceTables.has(pathKey(c))||c.path?.[0]==='v12'&&c.path.length===1))return false;
+ const applicationKey='studentCreditApplications326',applicationChanged=Object.hasOwn(before.v12||{},applicationKey)!==Object.hasOwn(after.v12||{},applicationKey)||!same(before.v12?.[applicationKey],after.v12?.[applicationKey]);
+ if(applicationChanged&&Object.hasOwn(after.v12||{},applicationKey))requireRule(Array.isArray(after.v12[applicationKey]),'تخصيصات رصيد الطالب يجب أن تكون قائمة سجلات صحيحة.');
  const read=(d,p)=>p.startsWith('v12.')?rows(d.v12,p.slice(4)):rows(d,p),index=(d,p)=>new Map(read(d,p).map(r=>[text(r.id),r]));
  const oldHistory=index(before,'transportHistory292'),oldEntries=index(before,'v12.journalEntries'),oldCredits=index(before,'studentInvoiceReturns'),oldApps=index(before,'v12.studentCreditApplications326');
  const newHistory=index(after,'transportHistory292'),newEntries=index(after,'v12.journalEntries'),newCredits=index(after,'studentInvoiceReturns'),newApps=index(after,'v12.studentCreditApplications326');
@@ -25,7 +27,13 @@ function replayCredit737(x){
  // balance has been consumed or the original receipt has been cancelled.
  for(const [old,next,marked]of [[oldCredits,newCredits,r=>r.transportCreditVersion737===737],[oldEntries,newEntries,r=>r.transportCredit737?.version===737],[oldHistory,newHistory,r=>r.transportCredit737?.version===737]])for(const r of old.values())if(marked(r))requireRule(same(r,next.get(text(r.id))),'تسوية النقل المرحّلة وأصلها ثابتان؛ لا تحذف أو تعكس جزءًا منهما منفردًا.');
  for(const app of oldApps.values())if(linkedApp(app,oldEntries))requireRule(same(app,newApps.get(text(app.id))),'تخصيص رصيد النقل السابق ثابت ولا يستخدم أو يحذف مرة ثانية.');
- if(!evidence)return false;
+ if(!evidence){
+  // Registering the extension on the SQL host must not admit an orphan or
+  // unported credit source. Empty collection initialization has no effect;
+  // every actual application change needs the complete737 replay below.
+  requireRule(same(rows(before.v12,'studentCreditApplications326'),rows(after.v12,'studentCreditApplications326')),'تخصيص رصيد الطالب يحتاج مصدر نقل مرحّل موثق وكامل أثره المالي.');
+  return false;
+ }
  const allowed=new Set(['invoices','studentInvoiceReturns','transportAssignments','transportHistory292','v12.journalEntries','v12.journalLines','v12.studentCreditApplications326','v12.operationLedger','v12.notifications']);
  const key=c=>c.path?.[0]==='v12'?'v12.'+c.path[1]:c.path?.[0],business=changes=>changes.filter(c=>allowed.has(key(c)));
  requireRule((x.changes||D.diff(before,after)).every(c=>allowed.has(key(c))||key(c)==='v6AuditLog'||key(c)==='v12.auditChain'),'احفظ تسوية النقل مستقلة عن تغيير التعريفات أو أي حركة مالية أخرى.');

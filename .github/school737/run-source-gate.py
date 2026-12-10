@@ -31,7 +31,7 @@ def focused_selection(config):
     if (value.get('release') != 737 or value.get('version') != '13.10.545'
             or value.get('applicationTree') != config['applicationTree']
             or command[:3] != ['node', '--test', '--test-reporter=tap']
-            or value.get('focused', {}).get('tests') != 512):
+            or value.get('focused', {}).get('tests') != 516):
         raise ValueError('The committed 737 test selection does not match the frozen application.')
     tests = command[3:]
     app = ROOT / config['applicationPath']
@@ -50,9 +50,9 @@ def focused_selection(config):
 def tap_totals(text):
     result = {key: int(count) for key, count in re.findall(
         r'^#\s+(tests|pass|fail|cancelled|skipped|todo)\s+(\d+)\s*$', text, re.M)}
-    if (result.get('tests') != 512 or result.get('pass') != 512
+    if (result.get('tests') != 516 or result.get('pass') != 516
             or any(result.get(key) != 0 for key in ('fail', 'cancelled', 'skipped', 'todo'))):
-        raise ValueError('The focused gate requires all 512 actual tests, with no failure or skip: '
+        raise ValueError('The focused gate requires all 516 actual tests, with no failure or skip: '
                          + json.dumps(result, sort_keys=True))
     return result
 

@@ -69,5 +69,15 @@ function laterCredit(){
  const actor={id:'SCOPED-HTTP737',username:'scoped-finance737',name:'Synthetic restricted accountant737',role:'accountant',active:true,isFullAdmin:false,officePermissions:{finance:{view:true,edit:true}},roleTemplatePermissions:{finance:{view:true,edit:true}},roleTemplateScope:{branchMode:'selected',branchIds:['BR1'],academicYearMode:'all',financialYearMode:'all',dataScope:'school',dataTypes:['financial']}};
  f.db.users.push(actor);const before=copy(f.db);f.F.applyStudentCredit(f.db,{...actor,isFullAdmin:true},f.application);append('transport-application-stored-role-branch-denied',f,before,f.db,false,{actor});
 }
+for(const orphan of [true,false]){
+ const f=laterCredit(),before=copy(f.db);f.F.applyStudentCredit(f.db,f.actor,f.application);
+ const after=copy(before);after.v12.studentCreditApplications326=copy(f.db.v12.studentCreditApplications326);
+ if(orphan)after.v12.studentCreditApplications326.find(a=>a.id===f.application.id).sourceAdjustmentId='UNVERIFIED-CREDIT';
+ append(orphan?'transport-application-extension-only-unverified-source':'transport-application-extension-only-missing-effects',f,before,after,false);
+}
+{
+ const f=laterCredit(),before=copy(f.db),after=copy(before);after.v12.studentCreditApplications326={invalidCollection737:true};
+ append('transport-application-extension-only-malformed-collection',f,before,after,false);
+}
 const output=process.argv[2];assert(output,'Pass the private output JSON path.');fs.writeFileSync(output,JSON.stringify({format:'synthetic-registration-native510',syntheticOnly:true,release737:true,cases}));
 console.log(JSON.stringify({suite:'Accounting737',cases:cases.length,accepted:cases.filter(c=>c.accepted).length,rejected:cases.filter(c=>!c.accepted).length,scopedActorCases:cases.filter(c=>c.actorId737).length,applicationTree:config.applicationTree}));

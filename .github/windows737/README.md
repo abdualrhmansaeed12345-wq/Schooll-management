@@ -1,10 +1,14 @@
 # Windows x64 delivery for737
 
 This adapter builds **737 /13.10.545** from the frozen application tree
-`2cf3542b084ec1843ada98819362a086f0f81c7f`. The application was reviewed in commit
-`2ec25cc3ac295fcf63b2d4b4aa190fb8b8fc6381`; delivery tooling may be committed separately
-while this application tree stays exact. All delivery reports identify the actual
-workflow commit, run and application tree. No application files are changed here.
+`0959515d8f9e87fdd302591935627026fe6bf654`. The initial737 source was reviewed in
+commit `2ec25cc3ac295fcf63b2d4b4aa190fb8b8fc6381`. The current frozen tree also includes
+the reviewed corrections found by the first real CI run: strict server admission
+and replay of transport credit applications, rejection of malformed or incomplete
+applications, and the uniform warning spelling required by the original browser
+assertion. Delivery tooling may be committed separately while this application
+tree stays exact. All delivery reports identify the actual workflow commit, run
+and application tree. No application files are changed by this adapter.
 
 The workflow is `.github/workflows/school737-windows.yml`. It runs through
 `workflow_dispatch` or a branch matching `build/737-windows-*`. Use a dedicated
@@ -15,7 +19,7 @@ enter the Windows delivery job.
 ## Build and acceptance requirements
 
 - Python3.12 and Node22 execute the exact737 source gate, generated-rule check and
- 512 focused tests. Native SQLite regressions, real browser checks and the real
+ 516 focused tests. Native SQLite regressions, real browser checks and the real
  HTTP/PostgreSQL Sync gate remain required reusable workflows.
 - The disposable `windows-2025` runner installs .NET10/MAUI Windows, uses the
  committed Go module version, and parses the exact PowerShell harness under both

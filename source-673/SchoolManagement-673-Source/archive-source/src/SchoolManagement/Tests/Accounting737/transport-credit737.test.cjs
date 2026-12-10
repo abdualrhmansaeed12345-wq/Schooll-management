@@ -121,3 +121,35 @@ test('737 retained credit application rejects backdating and role-template branc
   f.F.applyStudentCredit(f.db,{...actor,isFullAdmin:true},{...input,date:'2026-10-29'});if(!scoped){f.db.v12.studentCreditApplications326.at(-1).date=input.date;f.db.v12.operationLedger.find(l=>l.id==='AUD-'+input.id).after.date=input.date;}assert.throws(()=>validate(before,D.diff(before,f.db),actor));
  }
 });
+test('737 extension-only orphan and unported credit applications cannot be added, edited or deleted',()=>{
+ const f=fixture(5000),credit=f.change().adjustment;f.step(()=>f.F.cancel(f.db,f.actor,'MORE737'));
+ const before=clone(f.db);f.F.applyStudentCredit(f.db,f.actor,{id:'GUARD737-USE',sourceAdjustmentId:credit.sourceAdjustmentId,targetInvoiceId:f.invoiceId,amount:100,date:'2026-10-29'});
+ const application=clone(f.db.v12.studentCreditApplications326.find(a=>a.id==='GUARD737-USE'));
+ for(const source of ['orphan','orphan-zero','unported'])for(const action of ['add','edit','delete']){
+  const b=clone(before),a=clone(before),row={...application,sourceAdjustmentId:source.startsWith('orphan')?'UNVERIFIED-CREDIT':application.sourceAdjustmentId,...(source==='orphan-zero'?{amount:0}:{})};
+  if(source==='unported')for(const image of [b,a]){delete image.v12.journalEntries.find(j=>j.id===credit.journalId).transportCredit737;delete image.studentInvoiceReturns.find(r=>r.id===credit.id).transportCreditVersion737;delete image.transportHistory292.find(h=>h.transportCredit737).transportCredit737;}
+  if(action!=='add')b.v12.studentCreditApplications326.push(clone(row));
+  if(action!=='delete')a.v12.studentCreditApplications326.push({...row,...(action==='edit'?{amount:101}:{})});
+  const changes=D.diff(b,a);assert(changes.every(c=>c.path[0]==='v12'&&c.path[1]==='studentCreditApplications326'));
+  assert.throws(()=>validate(b,changes,f.actor),/تخصيص رصيد الطالب يحتاج مصدر نقل/);
+ }
+});
+test('737 linked credit application alone rejects missing invoice and audit effects',()=>{
+ const f=fixture(5000),credit=f.change().adjustment;f.step(()=>f.F.cancel(f.db,f.actor,'MORE737'));
+ const before=clone(f.db);f.F.applyStudentCredit(f.db,f.actor,{id:'GUARD737-PARTIAL',sourceAdjustmentId:credit.sourceAdjustmentId,targetInvoiceId:f.invoiceId,amount:100,date:'2026-10-29'});
+ const after=clone(before);after.v12.studentCreditApplications326=clone(f.db.v12.studentCreditApplications326);
+ assert.throws(()=>validate(before,D.diff(before,after),f.actor),/تسوية النقل لا تطابق كامل القيد/);
+});
+test('737 empty credit application collection initialization has no financial effect',()=>{
+ const f=fixture(),before=clone(f.db);delete before.v12.studentCreditApplications326;
+ const after=clone(before);after.v12.studentCreditApplications326=[];
+ const changes=D.diff(before,after);assert(changes.length>0);validate(before,changes,f.actor);
+ assert.deepEqual(clone(after.invoices),clone(before.invoices));assert.deepEqual(clone(after.v12.journalEntries),clone(before.v12.journalEntries));
+});
+test('737 malformed credit application collection replacements fail before row coercion',()=>{
+ const f=fixture(),before=clone(f.db);delete before.v12.studentCreditApplications326;
+ for(const value of [null,{},'broken',false,0,1]){
+  const after=clone(before);after.v12.studentCreditApplications326=value;
+  assert.throws(()=>validate(before,D.diff(before,after),f.actor),/تخصيصات رصيد الطالب يجب أن تكون قائمة/);
+ }
+});

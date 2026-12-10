@@ -57,7 +57,7 @@ class Http737Contracts(unittest.TestCase):
             self.assertEqual(result.returncode, 0, result.stderr)
             fixture = json.loads(path.read_text(encoding='utf-8'))
             cases = fixture['cases']
-            self.assertEqual((len(cases), sum(case['accepted'] for case in cases)), (13, 6))
+            self.assertEqual((len(cases), sum(case['accepted'] for case in cases)), (16, 6))
             self.assertTrue(fixture['syntheticOnly'])
             self.assertEqual(len({case['name'] for case in cases}), len(cases))
             for case in cases:
@@ -69,16 +69,21 @@ class Http737Contracts(unittest.TestCase):
             self.assertNotEqual(scoped['actorId737'], scoped['input']['before']['users'][0]['id'])
             self.assertEqual(scoped['input']['actor']['roleTemplateScope']['branchIds'], ['BR1'])
             self.assertFalse(scoped['input']['actor']['isFullAdmin'])
+            for suffix in ('unverified-source', 'missing-effects', 'malformed-collection'):
+                case = next(case for case in cases if case['name'].endswith('extension-only-' + suffix))
+                self.assertFalse(case['accepted'])
+                self.assertTrue(all(change['path'][:2] == ['v12', 'studentCreditApplications326']
+                                    for change in case['input']['changes']))
 
     def test_source_gate_uses_every737_test_and_cannot_accept_a_skip_as_a_pass(self):
         tests, _ = GATE.focused_selection(CONFIG)
         self.assertIn('Tests/Accounting737/transport-credit737.test.cjs', tests)
         self.assertIn('Tests/Accounting737/transport-completeness737.test.cjs', tests)
-        summary = '# tests 512\n# pass 512\n# fail 0\n# cancelled 0\n# skipped 0\n# todo 0\n'
-        self.assertEqual(GATE.tap_totals(summary)['pass'], 512)
+        summary = '# tests 516\n# pass 516\n# fail 0\n# cancelled 0\n# skipped 0\n# todo 0\n'
+        self.assertEqual(GATE.tap_totals(summary)['pass'], 516)
         for bad in (summary.replace('# skipped 0', '# skipped 1'),
-                    summary.replace('# pass 512', '# pass 511'),
-                    summary.replace('# tests 512', '# tests 0')):
+                    summary.replace('# pass 516', '# pass 515'),
+                    summary.replace('# tests 516', '# tests 0')):
             with self.assertRaises(ValueError):
                 GATE.tap_totals(bad)
 

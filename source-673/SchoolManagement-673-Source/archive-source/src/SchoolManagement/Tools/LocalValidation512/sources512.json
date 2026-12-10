@@ -208,7 +208,7 @@
     },
     {
       "path": "ServerV2/SchoolManagement.SyncApi/BusinessRules/native-api337-transport.js",
-      "sha256": "b28c7844e70d915b97ef7bf037c20557b52a7327d5d453636a08109a4f0679ba"
+      "sha256": "1320620d07aa6af9950fa4779186b0599876a48a8dbd79faa6118469f85ce1fe"
     },
     {
       "path": "ServerV2/SchoolManagement.SyncApi/BusinessRules/native-api337-inventory463.js",
@@ -295,6 +295,6 @@
       "sha256": "da6f77d6a2d614e6b047852d6a11c5767789e7c7df22290105a39c030f5ea339"
     }
   ],
-  "sourceDigest": "afe23eca6819def74768ba0a739490b1b10ce93689f87837051f9a099245f93c",
-  "bundleSha256": "c3b4f2227771c65c4980aaec340a3af8e2ea8357445d1b22e774adb64039a358"
+  "sourceDigest": "2deed4e8aa0a989d3944416b7ead9bc4192bafd16c0d151ae3d90e1b50a2309e",
+  "bundleSha256": "da2d06a4de2a4ac1469f2cba4a2f1d3265a9f652fd6fd2468d2b9c35fc669e7d"
 }

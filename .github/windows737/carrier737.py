@@ -20,7 +20,7 @@ from carrier735 import (ROOT, REPOSITORY, REPOSITORY_ID, APPLICATION_ID, NAME, B
     unique_json, regular, checked_transfer_pin, checked_metadata, checked_receipt,
     checked_history, verify_exe_and_history, read_pin)
 
-APPLICATION_TREE = '2cf3542b084ec1843ada98819362a086f0f81c7f'
+APPLICATION_TREE = '0959515d8f9e87fdd302591935627026fe6bf654'
 OWNER_CERTIFICATE = '99e0116fbd587dff38008c65fa9a52c388319980169e3e107fecb2b8f47264dc'
 PROOF_TYPE = 'windows737-from-verified734-carrier-v1'
 

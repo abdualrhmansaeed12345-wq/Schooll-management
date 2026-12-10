@@ -2,7 +2,7 @@
   "format": 2,
   "release": 737,
   "version": "13.10.545",
-  "applicationTree": "2cf3542b084ec1843ada98819362a086f0f81c7f",
+  "applicationTree": "0959515d8f9e87fdd302591935627026fe6bf654",
   "applicationPath": "source-673/SchoolManagement-673-Source/archive-source/src/SchoolManagement",
   "sourceOnlyUntilNativeGatesPass": true,
   "excludedManifestSelf": "SOURCE737-MANIFEST.json",
@@ -10,7 +10,7 @@
     "SchoolManagement-734-Complete-Source-Under26MB.zip"
   ],
   "listedFiles": 3708,
-  "totalBytes": 70897177,
+  "totalBytes": 70916324,
   "hashPolicy": "SHA256 for every source file; Git application tree is pinned separately. Redundant per-file Git SHA1 was omitted to keep the full source archive below26MB.",
   "records": [
     {
@@ -274,8 +274,8 @@
     {
       "path": ".github/school725/inputs.json",
       "mode": "100644",
-      "sha256": "5cff93a958ec0b9eb12d03caa944e762723a48ad6d911329d3e5a211a45fb869",
-      "bytes": 1386
+      "sha256": "fbd6a13930abd794322314bb631a66acef9e6378ebe2cdecd54058fbc8c91a1f",
+      "bytes": 1383
     },
     {
       "path": ".github/school725/manager_identity732.py",
@@ -634,14 +634,14 @@
     {
       "path": ".github/school737/ANDROID_OWNER737.md",
       "mode": "100644",
-      "sha256": "f44a237fe75ae54612d6fc8548ab2786f602cccd08ca2b5fe52a28a9b0e765b2",
+      "sha256": "f01a7665da469ccfbd77b46f6bd041bef991919a95f7cd6ab790a37101f8c361",
       "bytes": 3983
     },
     {
       "path": ".github/school737/http-fixtures737.cjs",
       "mode": "100644",
-      "sha256": "0d1ef2c0036b8137ed4bc82677d7c4743136da0c6d7fd541e7e51edd8e520885",
-      "bytes": 8024
+      "sha256": "b4183013992f1f87b54458cd5685ae791bb211378209e71f06006510efcc7373",
+      "bytes": 8760
     },
     {
       "path": ".github/school737/http-wire737.py",
@@ -658,7 +658,7 @@
     {
       "path": ".github/school737/run-source-gate.py",
       "mode": "100644",
-      "sha256": "691d8c4fbe7e122c80ab8541d06e0aec4fb024655c9fa672de1c58d3c6ecf93a",
+      "sha256": "c81a6d3fd05a778cf46f94dfe45f6bdc460d4147aef2e7eeb073aa7846d808e5",
       "bytes": 6746
     },
     {
@@ -670,8 +670,8 @@
     {
       "path": ".github/school737/test_http737.py",
       "mode": "100644",
-      "sha256": "5dc49c0cde2c3b905df3bc9ea16f6f51d29efcf48328bcfea127f063ab6a5bcb",
-      "bytes": 4585
+      "sha256": "82fdb860d212da5b9b9712406776af77ecc1b1e8630747533477aa9227770688",
+      "bytes": 5008
     },
     {
       "path": ".github/school737/test_owner737.py",
@@ -1006,8 +1006,8 @@
     {
       "path": ".github/windows737/README.md",
       "mode": "100644",
-      "sha256": "620e2a9fdad4ae97de00721a91c9a3b660a7e9de3bc4d0f17e65c527c3195d83",
-      "bytes": 5373
+      "sha256": "52c92379c946ca7c1679c01e29bd30a0a4aeb3b1626d64b1482c9571cf774ab0",
+      "bytes": 5682
     },
     {
       "path": ".github/windows737/build.ps1",
@@ -1018,7 +1018,7 @@
     {
       "path": ".github/windows737/carrier737.py",
       "mode": "100644",
-      "sha256": "e52bdaaaed542dfb68ec033876911ea5433cfca527ffab1a1bbf1873f9b56373",
+      "sha256": "7560bc2a8e9217af1d0d8aa825000388304774b69b5c7aa77b839bb18f77af21",
       "bytes": 3056
     },
     {
@@ -1384,8 +1384,8 @@
     {
       "path": "BUILD737-README-AR.md",
       "mode": "100644",
-      "sha256": "89a46bb135a45d582e790a09df6492312923b5a754c9287199150b887a0c2a1a",
-      "bytes": 3224
+      "sha256": "530fee7129a2403500199206d17b8799f587465f6b66d4c4c6d3b9338da33a95",
+      "bytes": 4435
     },
     {
       "path": "DELIVERY735-AR.md",
@@ -1438,20 +1438,20 @@
     {
       "path": "README-CURRENT-737-AR.md",
       "mode": "100644",
-      "sha256": "af4a7cdde1a56de33f2c6d2a93f9394bb6cf82cdbad6bc9178e3f9b2a4d9ca01",
-      "bytes": 2706
+      "sha256": "a9c9ee6211bcc9c420ec330ff65419c86f624235640c3623749d6972e2b9e412",
+      "bytes": 3160
     },
     {
       "path": "README-LATEST-SOURCE-AR.md",
       "mode": "100644",
-      "sha256": "f69ed1a8a5d8ca9586e45eea7ae9736eed143caaadd23ef5c8de22c0c2031807",
-      "bytes": 19161
+      "sha256": "5c2f420df11e2227ad5078736574ccd125a06fd3347f1cbc5a8c2494aa875716",
+      "bytes": 19599
     },
     {
       "path": "README.md",
       "mode": "100644",
-      "sha256": "a48ae660e53ad094bb7f13f2240374e6cab129754ae4561ea4a529c4964fb46a",
-      "bytes": 18611
+      "sha256": "62c6b747ab1d9deeffb7d013d790196a3067b264ff5af469e6deff0710969912",
+      "bytes": 19049
     },
     {
       "path": "SOURCE-MANIFEST.json",
@@ -1462,8 +1462,8 @@
     {
       "path": "SOURCE-PROVENANCE.json",
       "mode": "100644",
-      "sha256": "b4170b30c324453f894ac52fc571daef5ef29c125e7c39c54c590a82d147a87a",
-      "bytes": 123793
+      "sha256": "c1087e4c0be180b6b0dd7ad1539ea56ef7ea7740f70a19c1f7c961e6ab433ec3",
+      "bytes": 125121
     },
     {
       "path": "SOURCE736-MANIFEST.json",
@@ -1498,8 +1498,8 @@
     {
       "path": "VALIDATION737.json",
       "mode": "100644",
-      "sha256": "e5c32969a2d4f82a926d780955bb34599b54bca4ca9fe599101ca9750d2555ea",
-      "bytes": 25807
+      "sha256": "47131d88c39cbde67fbec78b074dcfec917c45d2907593bceb99724c2fdc8e73",
+      "bytes": 33125
     },
     {
       "path": "docs/release734/BASELINE-TRANSFER-AR.md",
@@ -2350,8 +2350,8 @@
     {
       "path": "source-673/SchoolManagement-673-Source/archive-source/src/SchoolManagement/CHANGELOG_AI.md",
       "mode": "100644",
-      "sha256": "a1eb9189c9fe3f8074e70f6e1feaa548972671ce710de41744cd1705d95c30aa",
-      "bytes": 155460
+      "sha256": "afceda045f9ddb413c230cab91c2e737037c58d79c45f8ceea9801375c9c606d",
+      "bytes": 156902
     },
     {
       "path": "source-673/SchoolManagement-673-Source/archive-source/src/SchoolManagement/CLEAN_SOURCE_README_AR.txt",
@@ -6784,7 +6784,7 @@
     {
       "path": "source-673/SchoolManagement-673-Source/archive-source/src/SchoolManagement/Resources/Raw/inventory-management292.js",
       "mode": "100644",
-      "sha256": "523da5d7b89540da83c7f3db2fc4cf9a2ac7dcceb3a08f67aeb760bc13f620e0",
+      "sha256": "9769ec90abdb6f486997353dbf688529566c13cdab72b6448d9399df21053a2f",
       "bytes": 109723
     },
     {
@@ -6898,8 +6898,8 @@
     {
       "path": "source-673/SchoolManagement-673-Source/archive-source/src/SchoolManagement/Resources/Raw/local-business-rules512.js",
       "mode": "100644",
-      "sha256": "c3b4f2227771c65c4980aaec340a3af8e2ea8357445d1b22e774adb64039a358",
-      "bytes": 2811850
+      "sha256": "da2d06a4de2a4ac1469f2cba4a2f1d3265a9f652fd6fd2468d2b9c35fc669e7d",
+      "bytes": 2812800
     },
     {
       "path": "source-673/SchoolManagement-673-Source/archive-source/src/SchoolManagement/Resources/Raw/local-checkpoint403.js",
@@ -8836,8 +8836,8 @@
     {
       "path": "source-673/SchoolManagement-673-Source/archive-source/src/SchoolManagement/ServerV2/SchoolManagement.SyncApi/BusinessRules/native-api337-transport.js",
       "mode": "100644",
-      "sha256": "b28c7844e70d915b97ef7bf037c20557b52a7327d5d453636a08109a4f0679ba",
-      "bytes": 44219
+      "sha256": "1320620d07aa6af9950fa4779186b0599876a48a8dbd79faa6118469f85ce1fe",
+      "bytes": 45169
     },
     {
       "path": "source-673/SchoolManagement-673-Source/archive-source/src/SchoolManagement/ServerV2/SchoolManagement.SyncApi/BusinessRules/native-api337-year-create.js",
@@ -9538,8 +9538,8 @@
     {
       "path": "source-673/SchoolManagement-673-Source/archive-source/src/SchoolManagement/ServerV2/SchoolManagement.SyncApi/Services/NativeSyncService.Validation.cs",
       "mode": "100644",
-      "sha256": "897dda654285bc10bfc0ca78daf98b56ef7537fa13dcdaba561e46dfd187ade4",
-      "bytes": 117461
+      "sha256": "f762039faf36380cd23589cb7fbc4beeab783f9df62bc3bdd603dfd9a1cb8a79",
+      "bytes": 117523
     },
     {
       "path": "source-673/SchoolManagement-673-Source/archive-source/src/SchoolManagement/ServerV2/SchoolManagement.SyncApi/Services/NativeSyncService.Views349.cs",
@@ -10096,8 +10096,8 @@
     {
       "path": "source-673/SchoolManagement-673-Source/archive-source/src/SchoolManagement/Tests/Accounting737/transport-credit737.test.cjs",
       "mode": "100644",
-      "sha256": "f217b77790dac94283421b99a410d0dba7f2753eeb4e96bf712dbf859ee74ea0",
-      "bytes": 17019
+      "sha256": "b7edeeaca81e54c3e1be00b089b0b8003c1364f818e4afda31dc436468c1de1b",
+      "bytes": 20110
     },
     {
       "path": "source-673/SchoolManagement-673-Source/archive-source/src/SchoolManagement/Tests/ActivitiesSync475/Receipts/Program.cs",
@@ -19162,7 +19162,7 @@
     {
       "path": "source-673/SchoolManagement-673-Source/archive-source/src/SchoolManagement/Tools/LocalValidation512/sources512.json",
       "mode": "100644",
-      "sha256": "aad1e9df086a6b3f1f9bf8ac987529a30ba5286fe8fa64ef9bcd8269b01755cc",
+      "sha256": "0c18164347e3aa8e59560128f83918cbaf5244b3c5ad1ebd1bc95f8a5d7fb1c2",
       "bytes": 12074
     },
     {

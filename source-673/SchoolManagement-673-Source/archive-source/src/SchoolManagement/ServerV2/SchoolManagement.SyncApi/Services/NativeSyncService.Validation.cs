@@ -23,7 +23,7 @@ internal sealed partial class NativeSyncService
         "branches250","yearClosings","yearClosingReports","yearReopenings","inventoryCarryForwards","journalEntries","journalLines","feePolicies250","feeSettingsAudit292","installmentPlans","schoolProfile","schoolCalendar","academicStructureAudit292",
         "examSchedules","onlinePaymentRequests","gradeSubmissions","gradeReopenGrants","unlockRequests","operationLedger","notifications","readReceipts","roleTemplates","roleTemplates250","roleAudit","roleAudit250","roleAudit292","accountAudit292","auditLog","rolePermissionAudit292","operationCount","schoolLicenseUsage","schoolLicense","accounts","ledger250","accountConsolidationLog","auditChain","gradeConfig",
         "morningAssembly","dataChangeRequests","leaveRequests","portalFeedback","appointments","registrationPeriods","registrationRequests","studentStatusHistory",
-        "qualifications","schoolStages","sections"
+        "qualifications","schoolStages","sections","studentCreditApplications326"
     };
     private static readonly HashSet<string> FinancialCollections = new(StringComparer.Ordinal) {
         "invoices","financialVouchers","payments","expenses","salaryTransactions","bookPurchases","purchaseReturns","studentInvoiceReturns","openingBalances","journalEntries","journalLines","accounts","studentCreditApplications326","studentCreditAdjustments326","currencies","financialAccounts","suppliers"
@@ -360,7 +360,7 @@ internal sealed partial class NativeSyncService
             ||changes.OfType<JsonObject>().Any(c=>c["path"] is JsonArray{Count:>1} p&&p[0]?.ToString()=="settings"&&p[1]?.ToString()=="financeManagement292")
             ||changes.OfType<JsonObject>().Any(c=>c["path"] is JsonArray{Count:1} p&&p[0]?.ToString()=="settings"&&(c["before"]?["financeManagement292"] is JsonObject||c["after"]?["financeManagement292"] is JsonObject));
         if(financialManagementScope445)names.UnionWith(new[]{"financialPolicies292","financialCostCenters292","financialApprovals292","cashSessions292","bankReconciliations292","financialTransfers292","financialAttachments292"});
-        var financialScope=names.Overlaps(new[]{"purchaseReturns","studentInvoiceReturns","stockTransfers","invoices","financialVouchers","payments","expenses","salaryTransactions","bookPurchases","suppliers","schoolBooks","schoolWarehouses","feePlans","feeRangePlans","feePolicies250","feeSettingsAudit292","installmentPlans","journalEntries","journalLines","ledger250","currencies"})||financialManagementScope445;
+        var financialScope=names.Overlaps(new[]{"purchaseReturns","studentInvoiceReturns","studentCreditApplications326","stockTransfers","invoices","financialVouchers","payments","expenses","salaryTransactions","bookPurchases","suppliers","schoolBooks","schoolWarehouses","feePlans","feeRangePlans","feePolicies250","feeSettingsAudit292","installmentPlans","journalEntries","journalLines","ledger250","currencies"})||financialManagementScope445;
         // Existing transport cost centers are SQL-owned witnesses of a new linked
         // expense even when the center itself is absent from this exact delta.
         if(transportScope&&financialScope)names.Add("financialCostCenters292");
