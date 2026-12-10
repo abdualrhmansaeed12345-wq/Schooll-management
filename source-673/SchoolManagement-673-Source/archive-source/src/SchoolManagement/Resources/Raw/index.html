@@ -5530,6 +5530,7 @@ function v11RefreshCombo(select){
   btn.classList.toggle('placeholder',!select.value);
 }
 function v11EnhanceSelect(select){
+  if(select?.closest('[data-school-guide742]'))return;
   if(!select||select.multiple||select.disabled)return;if((select.options||[]).length<2)return;
   /* Remove every legacy side-search button. The visible field itself opens a searchable list. */
   let wrap=select.closest('.v11-combo-wrap,.sv6-searchable-wrap');
@@ -11350,6 +11351,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 <link rel="stylesheet" href="school-home-campus.css">
 <link rel="stylesheet" href="school-home-overview.css">
 <script src="school-english742.js"></script>
+<script src="school-manager-guide743.js"></script>
 <script src="school-guide742.js"></script>
 </body>
 </html>

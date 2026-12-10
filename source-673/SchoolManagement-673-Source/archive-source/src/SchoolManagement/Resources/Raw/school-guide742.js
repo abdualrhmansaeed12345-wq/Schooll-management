@@ -152,7 +152,14 @@
   }
   const local = pair => pair.split('|')[w.SchoolLanguage742.current === 'en' ? 1 : 0];
   const text = (tag, value) => {const node = d.createElement(tag); node.textContent = value; return node;};
-  let dialog, search, list, tally, opener;
+  let dialog, search, list, tally, opener, chapter, contents;
+  const guides = () => w.SchoolManagerGuide743;
+  const procedures = 'خطوات العمليات|Step-by-step procedures';
+  function handbook(){
+    if (!guides()?.manager()) return visibleTopics();
+    const existing=topics.filter(t=>!t[1].startsWith('@')).map(t=>[...t,'procedures']);
+    return [...guides().build(topics),...existing];
+  }
   function visibleTopics() {
     if (!w.currentUser) return topics.filter(t=>!t[1]);
     const role = w.SchoolPortalCore?.role?.(w.currentUser);
@@ -163,11 +170,15 @@
   }
   function render() {
     const tokens = normalize(search.value).split(/\s+/).filter(Boolean);
-    const matches = visibleTopics().filter(([, , title, steps])=> {
-      const hay = normalize([title,...steps].join(' ')); return tokens.every(t=>hay.includes(t));
+    const matches = contents.filter(([, , title, steps, category, group])=> {
+      if (chapter?.value && chapter.value!==category) return false;
+      const hay = normalize([title,...steps,group,category==='procedures'?procedures:guides()?.chapters[category]].filter(Boolean).join(' ')); return tokens.every(t=>hay.includes(t));
     });
     list.replaceChildren(); tally.textContent = local('عدد الإجراءات|Tasks')+' · '+matches.length;
-    for (const [, , title, steps] of matches) {
+    let previous='';
+    for (const [, , title, steps, category, group] of matches) {
+      const heading=group || (category==='procedures'?procedures:guides()?.chapters[category]);
+      if(heading && heading!==previous){list.append(text('h3', local(heading)));previous=heading;}
       const details=d.createElement('details'), summary=text('summary',local(title)), ol=d.createElement('ol');
       for (const step of steps) ol.append(text('li',local(step)));
       details.open=matches.length===1;
@@ -180,15 +191,26 @@
     if (dialog?.open) return;
     opener=button; dialog=d.createElement('dialog'); dialog.dataset.schoolGuide742='';
     dialog.setAttribute('aria-labelledby','schoolGuideTitle742'); dialog.dir=d.documentElement.dir;
-    const head=d.createElement('header'), title=text('h2',local('دليل المستخدم|User guide'));
+    contents=handbook(); chapter=null;
+    const admin=guides()?.manager();
+    const head=d.createElement('header'), title=text('h2',local(admin?'دليل مدير النظام والمدرسة|System and school administrator guide':'دليل المستخدم|User guide'));
     title.id='schoolGuideTitle742'; const cancel=text('button',local('إغلاق|Close')); cancel.type='button';cancel.onclick=close;
     head.append(title,cancel);
     const label=text('label',local('البحث في الخطوات|Search the steps'));label.htmlFor='schoolGuideSearch742';
     search=d.createElement('input'); search.type='search'; search.id=label.htmlFor;
     search.placeholder=local('مثال: طالب، صندوق، فاتورة|For example: student, cash account, invoice');
     search.oninput=render; tally=text('small','');tally.setAttribute('role','status');
-    list=d.createElement('section'); dialog.append(head,label,search,tally,list);
-    dialog.addEventListener('close',()=>{dialog.remove();dialog=null;if(opener?.isConnected)opener.focus();},{once:true});
+    list=d.createElement('section'); dialog.append(head);
+    if(admin){
+      const filter=text('label',local('فصل الدليل|Guide chapter'));
+      chapter=d.createElement('select');chapter.id='schoolGuideChapter743';filter.htmlFor=chapter.id;
+      for(const [key,name] of Object.entries({'':'كل الفصول|All chapters',...guides().chapters,procedures})){
+        const opt=text('option',local(name));opt.value=key;chapter.append(opt);
+      }
+      chapter.onchange=render;dialog.append(filter,chapter);
+    }
+    dialog.append(label,search,tally,list);
+    dialog.addEventListener('close',()=>{dialog.remove();dialog=null;contents=null;chapter=null;if(opener?.isConnected)opener.focus();},{once:true});
     d.body.append(dialog);render();dialog.showModal();search.focus();
   }
   d.addEventListener('click',ev=>{const b=ev.target.closest?.('[data-open-guide742]');if(b)open(b);});
