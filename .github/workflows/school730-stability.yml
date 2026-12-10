@@ -31,7 +31,7 @@ jobs:
           node --test --test-concurrency=2 Tests/Stability730/*.test.cjs Tests/LocalFirst730/*.test.cjs Tests/Startup731/*.test.cjs Tests/Navigation729/*.test.cjs Tests/Navigation730/*.test.cjs Tests/Performance730/*.test.cjs Tests/RestorePerformance730/*.test.cjs Tests/Reports730/*.test.cjs Tests/Reports709/*.test.cjs Tests/ServerRestore512/restore.test.cjs Tests/ServerRestore512/session.test.cjs Tests/ServerRestore512/journal-fixture.test.cjs
       - name: Verify uniform purchases, transportation balances and immutable audit recovery
         run: |
-          if [ "${SCHOOL_RELEASE_CODE:-}" = "737" ]; then
+          if [[ "${SCHOOL_RELEASE_CODE:-}" == "737" || "${SCHOOL_RELEASE_CODE:-}" == "739" ]]; then
             node --test .github/school737/test_reports-browser737.cjs
           fi
           cd "$APP"
@@ -43,6 +43,9 @@ jobs:
           echo "NODE_PATH=$RUNNER_TEMP/browser730/node_modules" >> "$GITHUB_ENV"
           sudo apt-get update
           sudo apt-get install -y poppler-utils
+      - name: Check the five department dashboards at phone and desktop widths
+        if: env.SCHOOL_RELEASE_CODE == '739'
+        run: node .github/school739/roles.browser.cjs "$APP/artifacts/RoleDashboards739"
       - name: Check reports, tabs and A4 output with synthetic data
         run: |
           cd "$APP"
@@ -65,7 +68,7 @@ jobs:
         run: |
           cd "$APP"
           node Tests/Uniform734/browser.cjs artifacts/Uniform734
-          if [ "${SCHOOL_RELEASE_CODE:-}" = "737" ]; then
+          if [[ "${SCHOOL_RELEASE_CODE:-}" == "737" || "${SCHOOL_RELEASE_CODE:-}" == "739" ]]; then
             node "$GITHUB_WORKSPACE/.github/school737/reports-browser737.cjs" artifacts/Reports734
           else
             node Tests/Update734/reports.browser.cjs artifacts/Reports734
@@ -82,5 +85,6 @@ jobs:
             ${{ env.APP }}/artifacts/Startup731/
             ${{ env.APP }}/artifacts/Uniform734/
             ${{ env.APP }}/artifacts/Reports734/
+            ${{ env.APP }}/artifacts/RoleDashboards739/
           if-no-files-found: warn
           retention-days: 3
