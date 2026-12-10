@@ -51,11 +51,35 @@ internal static partial class SchoolInstallationProof476
             if (File.Exists(active) || File.Exists(pending)) Add(Descriptor(Slot(root, File.Exists(active) ? active : pending)).School);
             else if (SchoolDeviceGrant476.ValidSchool(expected)) return expected; // Explicit existing-school intent, never admission without a signed permit.
         }
-        if (schools.Count != 1) throw new InvalidDataException("تعذر تحديد مدرسة واحدة من هوية التثبيت القائمة؛ لم يُنشأ رمز بديل.");
+        if (schools.Count == 0) throw new InvalidDataException("لم تكتمل تهيئة هوية المدرسة. افتح SchoolSetup واختر المدرسة والشبكة ثم تهيئة المدرسة / متابعة الإعداد في مجلد التثبيت الحالي.");
+        if (schools.Count > 1) throw new InvalidDataException("عُثر على أكثر من رمز مدرسة في مجلد التثبيت. راجع مجلد المدرسة الصحيح أو استعد هويتها الأصلية قبل الاعتماد.");
         var school = schools.Single();
         if (expected.Length > 0 && expected != school) throw new InvalidDataException("الرمز المدخل لا يطابق المدرسة المثبتة؛ لم تتغير هويتها.");
         return school;
         void Add(string school) { if (!SchoolDeviceGrant476.ValidSchool(school)) throw new InvalidDataException("رمز المدرسة المحفوظ غير صالح."); schools.Add(school); }
+    }
+    internal const string LocalModeFile744 = "school-local-only744.json";
+    internal static bool HasNetworkProfile744(string root) =>
+        File.Exists(Path.Combine(root, "Public", "school-connection.public.json")) ||
+        File.Exists(Path.Combine(root, "Public", "school-provisioning449.public.json")) ||
+        File.Exists(Path.Combine(root, "artifacts", "LocalHost435", "selected-school.json")) ||
+        Directory.Exists(Path.Combine(root, "artifacts", "LocalHost435")) &&
+            Directory.EnumerateDirectories(Path.Combine(root, "artifacts", "LocalHost435"), "SCH-*").Any();
+
+    // This setting controls service startup only. Ownership and both signed
+    // grants are independently verified for local and network installations.
+    internal static string LocalOnlySchool744(string root)
+    {
+        var file = Path.Combine(root, "Public", LocalModeFile744);
+        if (!File.Exists(file) || HasNetworkProfile744(root)) return "";
+        using var json = ReadJson(file);
+        var value = json.RootElement;
+        ExactFields(value, "version", "mode", "schoolId");
+        if (Number(value, "version") != 1 || Text(value, "mode") != "local-only")
+            throw new InvalidDataException("تعذر قراءة وضع التشغيل المحلي المحفوظ.");
+        var school = KnownSchool(root);
+        if (Text(value, "schoolId") != school) throw new InvalidDataException("وضع التشغيل المحلي المحفوظ يخص مدرسة مختلفة.");
+        return school;
     }
     private static RSA LoadMachineOwner(string area)
     {
@@ -154,10 +178,12 @@ internal static partial class SchoolInstallationProof476
                 {
                     var prior = Slot(root, pending); var d = Descriptor(prior);
                     using var key = d.Local ? LoadMachineOwner(prior) : OriginalOwner(root, school);
-                    if (d.School == school && d.Fingerprint == Fingerprint(key)) return MakeRequest(d, prior);
+                    if (d.School != school || d.Fingerprint != Fingerprint(key)) throw new InvalidDataException("الطلب المحفوظ لا يطابق المدرسة ومفتاحها.");
+                    return MakeRequest(d, prior);
                 }
-                catch (Exception error) when (error is IOException or InvalidDataException or UnauthorizedAccessException or CryptographicException or Win32Exception or JsonException or InvalidOperationException or ArgumentException or KeyNotFoundException)
-                { System.Diagnostics.Trace.WriteLine("Existing host request retained: " + error.GetType().Name); }
+                catch (UnauthorizedAccessException) { throw; } // The original slot can be retried through the elevated helper.
+                catch (Exception error) when (error is IOException or InvalidDataException or CryptographicException or Win32Exception or JsonException or InvalidOperationException or ArgumentException or KeyNotFoundException)
+                { throw new InvalidDataException("تعذر قراءة مفتاح طلب الاعتماد المحفوظ. افتح التثبيت نفسه بحساب Windows الأصلي ثم أعد المحاولة. احتُفظ بالطلب.", error); }
             }
             RSA? original = null;
             try { original = OriginalOwner(root, school); }
@@ -173,7 +199,15 @@ internal static partial class SchoolInstallationProof476
                 finally { CryptographicOperations.ZeroMemory(privateBytes); }
             }
             WriteHostAtomic(Path.Combine(slot, "request.json"), JsonSerializer.SerializeToUtf8Bytes(new { version = 1, scope = HostScope476, schoolId = school, ownerKeyFingerprint = fingerprint, keySource = local ? "local476" : "original449" }), false);
-            WriteHostAtomic(pending, JsonSerializer.SerializeToUtf8Bytes(new { version = 1, slot = Path.GetFileName(slot) }), true);
+            try { WriteHostAtomic(pending, JsonSerializer.SerializeToUtf8Bytes(new { version = 1, slot = Path.GetFileName(slot) }), false); }
+            catch (IOException) when (File.Exists(pending))
+            {
+                // Another process published its protected slot first. Discard only our unused files.
+                foreach (var name in new[] { "owner.dpapi", "request.json", "owner-acl.json" })
+                    File.Delete(Path.Combine(slot, name));
+                Directory.Delete(slot);
+                return CreateHostRequest476(root, school);
+            }
             return MakeRequest((school, fingerprint, local), slot);
         }
         static HostRequest476 MakeRequest((string School, string Fingerprint, bool Local) d, string slot) => new(d.School, d.Fingerprint, SchoolDeviceGrant476.CreateRequest(d.School, d.Fingerprint, HostDigest476(d.School, d.Fingerprint), HostScope476), d.Local, slot);

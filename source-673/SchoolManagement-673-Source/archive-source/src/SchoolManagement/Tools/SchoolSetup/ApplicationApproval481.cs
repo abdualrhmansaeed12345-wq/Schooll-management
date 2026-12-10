@@ -69,8 +69,10 @@ internal static class ApplicationApproval481
                 SchoolInstallationProof476.AssertRuntimeSchool(root, job.SchoolId);
                 try
                 {
-                    ResumeRuntime(root, job.SchoolId);
-                    result = new("ready", host?.Request ?? "", host?.Fingerprint ?? "", host?.LocalCandidate ?? false, true, true,
+                    var localOnly = SchoolInstallationProof476.LocalOnlySchool744(root) == job.SchoolId;
+                    if (!localOnly) ResumeRuntime(root, job.SchoolId);
+                    result = localOnly ? new("ready-local", host?.Request ?? "", host?.Fingerprint ?? "", host?.LocalCandidate ?? false, true, false,
+                        Message: "اكتمل اعتماد هذا الكمبيوتر للتشغيل المحلي.") : new("ready", host?.Request ?? "", host?.Fingerprint ?? "", host?.LocalCandidate ?? false, true, true,
                         Message: "حُفظ اعتماد الجهاز، وبدأت خدمة المدرسة واجتازت فحص الاتصال.");
                 }
                 catch (Exception error)

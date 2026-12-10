@@ -68,7 +68,7 @@ internal sealed class SchoolApplicationApprovalView481 : ContentView
                 _message.Text = SchoolUiLanguage742.Text("اكتمل اعتماد الجهاز. جارٍ فتح المدرسة…");
                 await _approved();
             }
-            catch (Exception error) { if (phaseEpoch == Volatile.Read(ref _phaseEpoch731)) _message.Text = SchoolUiLanguage742.Text("تعذّر إكمال خطوة الاعتماد. ") + (string.IsNullOrWhiteSpace(error.Message) ? SchoolUiLanguage742.Text("أعد المحاولة من هذه الشاشة.") : error.Message); }
+            catch (Exception error) { if (phaseEpoch == Volatile.Read(ref _phaseEpoch731)) _message.Text = SchoolUiLanguage742.Text("تعذّر إكمال خطوة الاعتماد. ") + SchoolUiLanguage742.Text(string.IsNullOrWhiteSpace(error.Message) ? "أعد المحاولة من هذه الشاشة." : error.Message); }
             finally
             {
                 phaseOpen = false;
@@ -100,8 +100,15 @@ internal sealed class SchoolApplicationApprovalView481 : ContentView
         {
             var context = await SchoolApplicationAuthorization481.CreateCurrentAsync(_approval.Root, _approval.School);
             if (string.IsNullOrWhiteSpace(context.Request)) throw new InvalidOperationException("لم يرجع النظام نص الطلب. أعد المحاولة.");
-            _context = context; _savedCode = null; _request.Text = context.Request; _code.Text = ""; _code.IsVisible = true;
-            _apply.Text = SchoolUiLanguage742.Text("اعتماد الجهاز وفتح المدرسة");
+            if (_context is not null && _context.Request != context.Request)
+            {
+                _savedCode = null;
+                _code.Text = "";
+            }
+            _context = context;
+            _request.Text = context.Request;
+            _code.IsVisible = _savedCode is null;
+            _apply.Text = SchoolUiLanguage742.Text(_savedCode is null ? "اعتماد الجهاز وفتح المدرسة" : "متابعة الاعتماد المحفوظ وفتح المدرسة");
             _message.Text = SchoolUiLanguage742.Text("الطلب جاهز. بعد اعتماد الإدارة مرة واحدة سيُحفظ التصريح، ولن يُطلب مجددًا عند إعادة فتح البرنامج على هذا الجهاز.");
         }
         catch (Exception error) { _message.Text = error.Message; }

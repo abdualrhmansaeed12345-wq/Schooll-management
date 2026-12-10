@@ -118,6 +118,17 @@ internal static class Program
             SchoolDataBinding476.AssertAdmitted(admitted, Fixture731.A);
             Reject<SchoolDeviceApprovalRequired476>(() => SchoolDataBinding476.AssertAdmitted(admitted, Fixture731.B), "Foreign manager school gained admission.");
         }));
+        await Case(home, "unified-request-stable-across-empty-wal", f => Sync(() =>
+        {
+            f.Sqlite();
+            var path = f.Database + "-wal";
+            var initial = f.Approval();
+            File.WriteAllBytes(path, []);
+            var empty = f.Approval();
+            Check(initial.Request == empty.Request, "An empty WAL changed the unified request.");
+            File.Delete(path);
+            Check(f.Approval().Request == empty.Request, "Removing an empty WAL invalidated the unified request.");
+        }));
         await Case(home, "exact-digest-modern-and-empty-wal-legacy", f => Sync(() =>
         {
             f.Json(); File.WriteAllBytes(f.Database, []); File.WriteAllBytes(f.Database + "-wal", []);

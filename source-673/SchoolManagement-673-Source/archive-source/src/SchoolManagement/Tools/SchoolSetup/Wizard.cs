@@ -91,7 +91,7 @@ internal sealed class Wizard : Form
         var schoolActions = Row(); schoolPage.Controls.Add(schoolActions);
         Add(schoolActions, "تحديث عناوين الشبكة", () => Networks(false), admin: false, locationRequired: false).Name = "refreshNetworkAddresses";
         Add(schoolActions, "اكتشاف IP بطريقة بديلة", () => Networks(true), admin: false, locationRequired: false).Name = "alternateNetworkDiscovery";
-        Add(schoolActions, "إنشاء شبكة محلية", ConfigureLocalOnly, admin: false, locationRequired: false).Name = "createLocalConnection";
+        Add(schoolActions, "استخدام هذا الكمبيوتر فقط (127.0.0.1)", ConfigureLocalOnly, admin: false, locationRequired: false).Name = "createLocalConnection";
         Add(schoolActions, "فحص العنوان المدخل", VerifyNetworkAddress, admin: false, locationRequired: false).Name = "verifyNetworkAddress";
         Add(schoolActions, "فحص المتطلبات", CheckSetupRequirements);
         var prepareAction = Add(schoolActions, "تهيئة المدرسة / متابعة الإعداد", PrepareSchool);
@@ -509,7 +509,14 @@ internal sealed class Wizard : Form
         if (!Installed) throw new IOException("ثبّت ملفات البرنامج أولًا، ثم تابع تهيئة المدرسة.");
         if (ConnectionMode != SetupConnectionMode722.Lan)
         {
-            if (ConnectionMode == SetupConnectionMode722.LocalOnly) await VerifyNetworkAddress();
+            if (ConnectionMode == SetupConnectionMode722.LocalOnly)
+            {
+                await VerifyNetworkAddress();
+                var isNew = NewSchool;
+                var entered = SetupInput.Normalize(school.Text);
+                school.Text = await Task.Run(() => Provisioning449.PrepareLocalOnly744(installedRoot, isNew, entered));
+                Append("هوية المدرسة جاهزة على هذا الكمبيوتر: " + school.Text);
+            }
             await OpenClient();
             return;
         }
