@@ -16,7 +16,7 @@ function harness(options={}) {
   for(const id of ['att292Error','att292Type','att292Expiry','att292RelatedType','att292RelatedId','att292File','cfg_attMaxFile','cfg_attMaxStudent','cfg_attCompress'])node(id);
   nodes.att292Type.value='birthCertificate';nodes.cfg_attMaxFile.value='5';nodes.cfg_attMaxStudent.value='20';
   let ack=()=>Promise.resolve(true),save=()=>true;
-  const db=options.db||{settings:{academicYearId:'Y1',schoolCode:'SCH-TEST'},students:[{id:'S1',name:'Synthetic student',classId:'C1'}],guardians:[],studentAttachments292:[],v12:{operationLedger:[]}};
+  const db=options.db||{settings:{academicYearId:'Y1',schoolCode:'SCH-TEST',attachmentSettings292:{transferPolicy748:'automatic'}},students:[{id:'S1',name:'Synthetic student',classId:'C1'}],guardians:[],studentAttachments292:[],v12:{operationLedger:[]}};
   const user=options.user||{id:'A1',username:'admin',role:'admin',active:true};
   const document={getElementById:id=>nodes[id]||null,querySelector:s=>s==='.cfg-section-error'?nodes.att292Error:null,querySelectorAll:s=>s==='[data-att292-mime]:checked'?[{dataset:{att292Mime:'application/pdf'}}]:s==='[data-att292-type]'?[{querySelector:sel=>{const field=sel.match(/="([^"]+)"/)[1];return {value:field==='id'?'birthCertificate':field==='label'?'Synthetic certificate':'student',checked:['requiresReview','critical','active'].includes(field)};}}]:[],createElement:()=>node('created'+Object.keys(nodes).length),addEventListener:(event,fn)=>handlers[event]=fn};
   const window={db,currentUser:user,__schoolUiGeneration313:1,__schoolNativeHost:options.native!==false,SchoolStudentAttachments292:core,SchoolAttachmentCompression326:{prepareData:async out=>out,prepareFile:async file=>file},SchoolOfflineData:{committed:()=>{commits.push(true);return ack();}},saveDb:label=>{saveCalls.push(label);return save();},toast:message=>toasts.push(message),prompt:()=> 'Synthetic reason',v11OpenStudentProfile:(id,tab)=>refreshes.push({id,tab}),SchoolBack:{enter(){}},setContent(){},schoolAppNavigate(){},SchoolStudentFiles:options.legacy||{}};
@@ -222,4 +222,40 @@ test('Windows uses selected files and confirms each four-file group through the 
  assert.equal(h.saveCalls.length,2);assert.equal(h.commits.length,2);
  assert.equal(h.db.studentAttachments292.length,8);assert.equal(h.db.v12.operationLedger.length,8);
  assert.match(h.nodes.att597Status.textContent,/محفوظ 8/);
+});
+
+test('manual attachment scope stays private through local reopen and releases one class before the whole school',async()=>{
+  const h=harness({realTimers:true}), delta=require('../../Resources/Raw/operation-delta250.js');
+  delete h.db.settings.attachmentSettings292;
+  h.db.classes=[{id:'C1',name:'أ'},{id:'C2',name:'ب'}];
+  h.db.students.push({id:'S2',classId:'C2',name:'Second'});
+  const before=structuredClone(delta.uploadSnapshot346(h.db));
+  await h.select();
+  await h.click('pick',{student:'S2'});
+  await h.window.SchoolStudentFiles.picked({requestId:h.window.__schoolAttachmentRequest.id,...pdf});
+  assert.equal(h.db._localSyncV2.attachmentDrafts748.length,2);
+  assert.deepEqual(delta.uploadSnapshot346(h.db),before);
+  const reopened=harness({db:JSON.parse(JSON.stringify(h.db)),realTimers:true});
+  const draft=reopened.db._localSyncV2.attachmentDrafts748[0].row;
+  await reopened.click('view',{id:draft.id});
+  assert.equal(reopened.window.__schoolAttachmentOpen.data,pdf.data);
+  assert.equal(reopened.window.SchoolStudentFiles.canOpen(),true);
+  const parent=harness({db:reopened.db,user:{id:'P1',role:'parent',studentId:'S1',active:true}});
+  assert.doesNotMatch(parent.window.SchoolStudentFiles.renderTab('S1'),/محفوظ على هذا الجهاز/);
+  const release=async scope=>{reopened.node('att748Class',scope);reopened.node('att748Result');await reopened.click('release-files');};
+  await release('C1');
+  assert.deepEqual(reopened.db.studentAttachments292.map(row=>row.studentId),['S1']);
+  assert.equal(reopened.db._localSyncV2.attachmentDrafts748.length,1);
+  assert.equal(reopened.db.v12.operationLedger.length,1);
+  await release('C1');assert.equal(reopened.db.v12.operationLedger.length,1);
+  await release('*');assert.equal(reopened.db.studentAttachments292.length,2);
+  assert.equal(reopened.db.v12.operationLedger.length,2);
+  assert.deepEqual(Object.keys(reopened.db._localSyncV2.attachmentFiles748),[]);
+});
+test('rejected transfer retains the draft and content on this device',async()=>{
+  const h=harness({realTimers:true});delete h.db.settings.attachmentSettings292;
+  await h.select();h.db.settings.academicYearId='changed-year';
+  h.node('att748Class','*');h.node('att748Result');await h.click('release-files');
+  assert.equal(h.db.studentAttachments292.length,0);assert.equal(h.db._localSyncV2.attachmentDrafts748.length,1);
+  assert.equal(Object.values(h.db._localSyncV2.attachmentFiles748)[0],pdf.data);
 });

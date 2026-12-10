@@ -367,7 +367,7 @@ internal static partial class SchoolSqliteWorkspaceStore
             using var patch = JsonDocument.Parse(request.ToJsonString(CompactOptions));
             return PatchArray403(db, tx, original, patch.RootElement, allowMedia617, allowJournalMedia648);
         }
-        if (value.ValueKind == JsonValueKind.Object && field is "database" or "baseDatabase" or "_localSync302" or "_localSyncAck317" or "v12" or "settings")
+        if (value.ValueKind == JsonValueKind.Object && field is "database" or "baseDatabase" or "_localSync302" or "_localSyncAck317" or "v12" or "settings" or "_localSyncV2" or "attachmentFiles748")
         {
             if (prior is JsonObject oldPart && oldPart.Count == 1 && oldPart["$schoolPart311"] is JsonValue reference && reference.TryGetValue<string>(out var sha))
                 prior = JsonNode.Parse(ReadBoundedUiPage725(db, tx, sha));

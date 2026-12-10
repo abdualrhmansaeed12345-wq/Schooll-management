@@ -72,7 +72,7 @@
     },
     {
       "path": "Resources/Raw/student-attachments292-core.js",
-      "sha256": "297a8c01406746a65fa3944c0ccc6362a40c49fdaef71ee20a8b2bc69fe44639"
+      "sha256": "1a51c39329db52bf6bd6f3f608f51cdc2633fdb19594ad6976613a602d092598"
     },
     {
       "path": "Resources/Raw/accounting-v56-core.js",
@@ -132,7 +132,7 @@
     },
     {
       "path": "Resources/Raw/school-uniform555-core.js",
-      "sha256": "49504ec09eae2d34946ff2bb9c80df9ef55b0e7c258cc6eb68ae8a84f42d176c"
+      "sha256": "623dd152b47b8ae7b3325eec289ce60ebbc5caf3aca9d1c70724c24de4c1ce36"
     },
     {
       "path": "Resources/Raw/academic-year-scope326.js",
@@ -295,6 +295,6 @@
       "sha256": "da6f77d6a2d614e6b047852d6a11c5767789e7c7df22290105a39c030f5ea339"
     }
   ],
-  "sourceDigest": "d2382894dd526ae08589acb77bfe66e0852b95daad089a649f37ca193715fe50",
-  "bundleSha256": "2550d53a87d3df85e47fea67ae671c716f82f8ef882d2ac3c0702aba901b1794"
+  "sourceDigest": "de0334cb26a53d6f5edcf30677b8308881f52aa1cb29fede06fdcf61b0c02518",
+  "bundleSha256": "2791e410a994c8220b2d9d5c8653668d016738ce3246f83b23c63a23d3f57a68"
 }

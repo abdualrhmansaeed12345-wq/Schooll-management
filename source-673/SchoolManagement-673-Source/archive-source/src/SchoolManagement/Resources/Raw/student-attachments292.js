@@ -37,6 +37,91 @@
     }
   }
 
+  // Unreleased files belong to this workspace's private checkpoint. The native
+  // store externalizes their bodies into the same verified document directory.
+  const drafts = db => db._localSyncV2?.attachmentDrafts748 || [];
+  const manual = db => db.settings?.attachmentSettings292?.transferPolicy748 !== 'automatic';
+  const mayManage = () => A().canManageTransfer748(U());
+  function draftBody(db,row) { return {...row,data:db._localSyncV2?.attachmentFiles748?.[row.id]}; }
+  function setDrafts(db, items) {
+    (db._localSyncV2 ||= {}).attachmentDrafts748 = items;
+  }
+  function attachmentView(db, replaceId, contentStudent) {
+    const local = drafts(db);
+    if (!local.length && !replaceId) return {...db, v12: {...db.v12, operationLedger: []}, studentAttachments292: [...(db.studentAttachments292 || [])]};
+    const superseded = new Set(local.map(item => item.replaceId).filter(Boolean));
+    const official = (db.studentAttachments292 || []).map(row => superseded.has(row.id) ? {...row, current:false} : row.id === replaceId ? {...row} : row);
+    return {...db, v12:{...db.v12, operationLedger:[]}, studentAttachments292:official.concat(local.map(item=>contentStudent!=null && String(contentStudent)===String(item.row.studentId)?draftBody(db,item.row):item.row))};
+  }
+  function saveFile(db, actor, input, file, replaceId, bulkItem) {
+    const write = target => bulkItem ? A().bulkCreate597(target,actor,bulkItem,file,input.administrationOnly700)
+      : replaceId ? A().replace(target,actor,replaceId,input,file) : A().create(target,actor,input,file);
+    if (!manual(db) && !drafts(db).length) return write(db);
+    const scoped = attachmentView(db,replaceId,bulkItem?.studentId);
+    const row = write(scoped);
+    if (!manual(db)) return write(db);
+    if (drafts(db).some(item=>item.row.id===row.id)) throw Error('المرفق محفوظ على الجهاز بالفعل.');
+    const meta=A().metadata(row);
+    const local=db._localSyncV2 ||= {};
+    local.attachmentFiles748={...local.attachmentFiles748,[row.id]:row.data};
+    setDrafts(db,[...drafts(db),{row:meta,input:{...input},replaceId:replaceId||'',school:db.settings?.schoolCode||''}]);
+    return row;
+  }
+  function importFile(db,user,item,prepared,visibility) {
+    return saveFile(db,user,{studentId:item.studentId,typeId:item.typeId,slot:item.slot,administrationOnly700:visibility},prepared,'',item);
+  }
+  function privateRows(db,studentId) {
+    const user=U();
+    return drafts(db).filter(item=>item.school===(db.settings?.schoolCode||'') && String(item.row.studentId)===String(studentId) &&
+      A().can(db,user,'view',item.row) && (mayManage() || A().can(db,user,'add',item.row) || A().can(db,user,'edit',item.row))).map(item=>item.row);
+  }
+  function readableFile(id) {
+    const db=D(), item=drafts(db).find(entry=>entry.row.id===id);
+    return A().find(db,id) || (item && privateRows(db,item.row.studentId).some(row=>row.id===id) && draftBody(db,item.row));
+  }
+  function matchesScope(db,item,classId) {
+    if (!classId || item.school!==(db.settings?.schoolCode||'')) return false;
+    const pupil=(db.students||[]).find(p=>String(p.id)===String(item.row.studentId));
+    return !!pupil && (classId==='*' || String(pupil.classId)===classId && String(item.row.classId)===classId);
+  }
+  function releaseFile(db,actor,item,classId) {
+    if (!A().canManageTransfer748(actor) || !drafts(db).includes(item) || !matchesScope(db,item,classId)) throw Error('تغير الفصل أو صلاحية الإرسال.');
+    const row=draftBody(db,item.row);
+    if(String(row.yearId||'')!==String(db.settings?.academicYearId||''))throw Error('اختر السنة الدراسية الخاصة بالمرفق أولاً.');
+    const input={...item.input,yearId:row.yearId,ownerId:row.ownerId,ownerType:row.ownerType};
+    const file={name:row.originalName,mime:row.mime,size:row.size,data:row.data};
+    const saved=item.replaceId ? A().replace(db,actor,item.replaceId,input,file) : A().create(db,actor,input,file);
+    const files={...db._localSyncV2.attachmentFiles748};
+    delete files[row.id];
+    db._localSyncV2.attachmentFiles748=files;
+    setDrafts(db,drafts(db).filter(entry=>entry!==item));
+    return saved;
+  }
+  function transferSettings() {
+    if(!mayManage())return '';
+    const db=D(), options=(db.classes||[]).map(c=>'<option value="'+esc(c.id)+'">'+esc([c.name||c.label||c.id,c.section].filter(Boolean).join(' · '))+'</option>').join('');
+    return '<h3>مزامنة مرفقات الطلاب</h3><div class="cfg-grid"><label>سياسة المدرسة للمرفقات الجديدة<select id="cfg_attTransfer748"><option value="manual">حفظ على الجهاز حتى يختار المدير الإرسال</option><option value="automatic" '+(!manual(db)?'selected':'')+'>إرسال مع المزامنة المعتادة</option></select></label><label>نطاق الإرسال من هذا الجهاز<select id="att748Class"><option value="">اختر الفصل</option>'+options+'<option value="*">جميع فصول المدرسة</option></select></label></div><button type="button" data-att292="release-files">إرسال المرفقات المحفوظة محليًا</button><p id="att748Result" role="status" aria-live="polite">مرفقات بانتظار اختيار الإرسال على هذا الجهاز: '+drafts(db).length+'</p>';
+  }
+  async function releaseSelected(expected) {
+    const classId=$('att748Class')?.value, output=$('att748Result');
+    if(!mayManage() || !classId)throw Error('حدد الفصل أو جميع الفصول بحساب مدير المدرسة.');
+    const db=expected.db, items=drafts(db).filter(item=>matchesScope(db,item,classId));
+    if(!items.length){output.textContent='لا توجد مرفقات محلية لهذا الاختيار.';return;}
+    let completed=0, failed=0, problem='';
+    for(const item of items) {
+      requireCurrent(expected);
+      try {
+        await commitMutation((database,actor)=>releaseFile(database,actor,item,classId),'إتاحة مرفق الطالب للمزامنة',{key:'release:'+item.row.id,kind:'release',authorize:mayManage,studentId:item.row.studentId});
+        completed++;
+      }catch(error){requireCurrent(expected);failed++;problem=error.message;if(activePending())break;}
+      output.textContent='تم تجهيز '+completed+' من '+items.length+' للمزامنة.';
+      await new Promise(resolve=>setTimeout(resolve,0));
+    }
+    requireCurrent(expected);
+    output.textContent='دخل طابور المزامنة: '+completed+'، وبقي على الجهاز: '+drafts(db).length+(failed?'، تعذر إكمال الإرسال: '+problem:'');
+    if(completed && typeof w.SchoolAutoSync?.run==='function')await w.SchoolAutoSync.run(true);
+  }
+
   function snapshotMutation(db = D()) {
     return {
       db, hadAttachments: own(db, 'studentAttachments292'), attachmentValue: db.studentAttachments292,
@@ -87,7 +172,7 @@
     } catch (error) {
       // A rejected local transition has already restored the authoritative
       // preimage. Do not retain a retry handle for a mutation that no longer exists.
-      if (pending.dispatch === 'not-dispatched' && w.SchoolLocalValidation512?.ownsRollback529?.(error, pending.context.db) && pendingMutation === pending) pendingMutation = null;
+      if (pending.dispatch === 'not-dispatched' && w.SchoolLocalValidation512?.ownsRollback529?.(error, pending.context.db) && pendingMutation === pending) { pending.restorePrivate?.(); pendingMutation = null; }
       throw error;
     } finally { pending.saving = false; }
   }
@@ -126,11 +211,18 @@
     }
     saveReady();
     const expected = context(), rollback = prepareRollback(expected.db, options);
+    const local=expected.db._localSyncV2, priorDrafts=local?.attachmentDrafts748, priorFiles=local?.attachmentFiles748;
+    const restorePrivate=()=>{
+      const state=expected.db._localSyncV2;
+      if (!state) return;
+      if(priorDrafts===undefined)delete state.attachmentDrafts748;else state.attachmentDrafts748=priorDrafts;
+      if(priorFiles===undefined)delete state.attachmentFiles748;else state.attachmentFiles748=priorFiles;
+    };
     let result;
     try { result = change(expected.db, expected.user); }
-    catch (error) { rollback(); throw error; }
+    catch (error) { rollback(); restorePrivate(); throw error; }
     if (options.skipEmpty && !result) { rollback(); return result; }
-    pendingMutation = { ...options, context: expected, result, label, saving: false, dispatch: 'not-dispatched' };
+    pendingMutation = { ...options, context: expected, result, label, restorePrivate, saving: false, dispatch: 'not-dispatched' };
     // Once dispatched, a native rejection or lost confirmation must not undo
     // an immutable captured operation. Retrying saves the same row/audit IDs.
     return persistPending(pendingMutation);
@@ -172,7 +264,7 @@
     if(!bulkLive597()||bulk597.id!==id)return;
     const b=bulk597;if(error){bulkStatus597(error);return;}
     if(!Array.isArray(files)||files.length>1000){bulkStatus597('اختر 1000 ملف أو أقل.');return;}
-    b.files=files;b.items=A().bulkPlan597(D(),U(),files,b.typeId);b.completed=new Set();b.totals={saved:0,failed:0,original:0,stored:0};
+    b.files=files;b.items=A().bulkPlan597(drafts(D()).length?attachmentView(D()):D(),U(),files,b.typeId);b.completed=new Set();b.totals={saved:0,failed:0,original:0,stored:0};
     $('att597Rows').innerHTML=b.items.map(i=>'<tr><td>'+esc(i.name)+'</td><td>'+esc(i.studentName||i.number)+'</td><td id="att597Row'+i.index+'">'+esc(i.error||'جاهز للمراجعة')+'</td></tr>').join('');
     $('att597Run').disabled=!b.items.some(i=>!i.error);bulkStatus597('مطابق: '+b.items.filter(i=>!i.error).length+' / '+files.length+' — راجع الأسماء قبل الاعتماد.');
   }
@@ -236,7 +328,7 @@
       const authorize=()=>batch.every(({item})=>A().can(D(),U(),'add',{studentId:item.studentId}));
       const bulkReceipt=bulkReceipt657(b,batch);
       try{
-        await commitMutation((db,user)=>batch.map(({item,prepared})=>A().bulkCreate597(db,user,item,prepared,b.administrationOnly700)),
+        await commitMutation((db,user)=>batch.map(({item,prepared})=>importFile(db,user,item,prepared,b.administrationOnly700)),
           'استيراد مرفقات الطلاب جماعيًا',{key:b.id+':batch:'+batch.map(({item})=>item.index).join(','),kind:'bulk',studentId:batch[0].item.studentId,authorize,bulkReceipt657:bulkReceipt});
         bulkConfirm657(bulkReceipt);
       }catch(error){
@@ -248,7 +340,7 @@
           if(b.stopped||!bulkLive597()||bulk597!==b)break;
           const singleReceipt=bulkReceipt657(b,[{item,prepared}]);
           try{
-            await commitMutation((db,user)=>A().bulkCreate597(db,user,item,prepared,b.administrationOnly700),'استيراد مرفق الطالب جماعيًا',
+            await commitMutation((db,user)=>importFile(db,user,item,prepared,b.administrationOnly700),'استيراد مرفق الطالب جماعيًا',
               {key:b.id+':'+item.index,kind:'bulk',studentId:item.studentId,authorize:()=>A().can(D(),U(),'add',{studentId:item.studentId}),bulkReceipt657:singleReceipt});
             bulkConfirm657(singleReceipt);
           }catch(single){mark(item,single.message);if(activePending())throw single;if(!b.completed.has(item.index)){b.completed.add(item.index);b.totals.failed++;}}
@@ -260,7 +352,7 @@
         if(b.completed.has(item.index))continue;
         if(b.pauseRequested||b.stopped||bulk597!==b||!bulkLive597())break;
         try{
-          const fresh=A().bulkPlan597(D(),U(),[{name:item.name}],b.typeId)[0];if(fresh.error||String(fresh.studentId)!==String(item.studentId))throw Error(fresh.error||'تغيرت مطابقة الطالب.');
+          const fresh=A().bulkPlan597(drafts(D()).length?attachmentView(D()):D(),U(),[{name:item.name}],b.typeId)[0];if(fresh.error||String(fresh.studentId)!==String(item.studentId))throw Error(fresh.error||'تغيرت مطابقة الطالب.');
           mark(item,'جارٍ التجهيز');const out=await bulkRead597(b,item);
           if(!bulkLive597()||bulk597!==b||b.stopped)break;if(out.error)throw Error(out.error);
           const cfg=A().settings(D()),photo=b.typeId==='studentPhoto',mime=String(out.mime||out.file?.type||'');
@@ -437,7 +529,9 @@
     const legacyCount = management ? A().stateRecords(D(), studentId).filter(row => String(row.id).startsWith('student:')).length : 0;
     const legacyImport = legacyCount ? '<div class="alert info">توجد ' + legacyCount + ' وثيقة سابقة يمكن إدراجها في سجل المرفقات مع الاحتفاظ بأصلها. <button type="button" data-att292="migrate" data-student="' + esc(studentId) + '">إدراج المرفقات السابقة</button></div>' : '';
     const pending = activePending(), pendingNotice = pending && pending.kind !== 'settings' ? '<div class="alert warn">يوجد تعديل مرفق لم يتأكد حفظه محليًا. <button type="button" data-att292="retry-save">إعادة محاولة الحفظ المحلي</button></div>' : '';
-    const rows = list.map(row => '<tr data-att292-row="' + esc(row.id) + '"><td><b>' + esc(row.typeLabel || row.typeId) + '</b><small style="display:block">' + esc(row.originalName || row.fileName) + '</small>' + (row.current === false ? '<small class="muted" style="display:block">نسخة سابقة</small>' : '') + '</td><td><span class="badge ' + statusClass(A().effectiveStatus(row)) + '">' + esc(statusLabel(row)) + '</span>' + (row.reviewReason ? '<small style="display:block">' + esc(row.reviewReason) + '</small>' : '') + '</td><td>' + esc(row.version || 1) + '</td><td class="ltr">' + esc(String(row.uploadedAt || '').replace('T', ' ').slice(0, 16) || '—') + '</td><td>' + esc(row.uploadedByName || row.uploadedBy || '—') + '</td><td class="ltr">' + esc(row.expirationDate || '—') + '</td><td><div class="toolbar">' + rowActions(row, management) + '</div></td></tr>').join('');
+    const privateList=privateRows(D(),studentId);
+    const localRows=privateList.map(row=>'<tr><td>'+esc(row.originalName)+'</td><td>محفوظ على هذا الجهاز</td><td>'+esc(row.version)+'</td><td>'+esc(row.uploadedAt.slice(0,10))+'</td><td>'+esc(row.uploadedByName)+'</td><td>'+esc(row.expirationDate||'—')+'</td><td><button type="button" data-att292="view" data-id="'+esc(row.id)+'">عرض</button></td></tr>').join('');
+    const rows = localRows + list.map(row => '<tr data-att292-row="' + esc(row.id) + '"><td><b>' + esc(row.typeLabel || row.typeId) + '</b><small style="display:block">' + esc(row.originalName || row.fileName) + '</small>' + (row.current === false ? '<small class="muted" style="display:block">نسخة سابقة</small>' : '') + '</td><td><span class="badge ' + statusClass(A().effectiveStatus(row)) + '">' + esc(statusLabel(row)) + '</span>' + (row.reviewReason ? '<small style="display:block">' + esc(row.reviewReason) + '</small>' : '') + '</td><td>' + esc(row.version || 1) + '</td><td class="ltr">' + esc(String(row.uploadedAt || '').replace('T', ' ').slice(0, 16) || '—') + '</td><td>' + esc(row.uploadedByName || row.uploadedBy || '—') + '</td><td class="ltr">' + esc(row.expirationDate || '—') + '</td><td><div class="toolbar">' + rowActions(row, management) + '</div></td></tr>').join('');
     return '<div class="v11-profile-section" id="att292Root" data-student="' + esc(studentId) + '"><h3>المرفقات والوثائق — ' + esc(student.fullName || student.name) + '</h3>' + (['approve', 'reject'].some(action => A().can(D(), U(), action, {studentId})) ? '<nav class="toolbar" aria-label="أقسام المرفقات"><button type="button" data-att292="review-back">مرفقات الطالب</button><button type="button" data-att292="review-open">اعتماد الوثائق</button></nav>' : '') + '<section id="att292ReviewPanel" hidden></section><div id="att292StudentPanel"><p class="muted">المرفقات خاصة ولا تفتح إلا بعد التحقق من الحساب والصلاحية. الاستبدال لا يمسح النسخة السابقة.</p>' + (missing.length ? '<div class="alert warn">مرفقات مطلوبة غير مكتملة: ' + missing.map(type => esc(type.label)).join('، ') + '</div>' : '<div class="alert success">المرفقات الإلزامية موجودة أو قيد المراجعة.</div>') + legacyImport + pendingNotice + form(studentId) + (A().can(D(), U(), 'add', {studentId}) ? bulkHtml597() : '') + '<div class="table-wrap"><table class="table compact"><thead><tr><th>المرفق</th><th>الحالة</th><th>الإصدار</th><th>تاريخ الرفع</th><th>رفعه</th><th>الانتهاء</th><th>الإجراءات</th></tr></thead><tbody>' + (rows || '<tr><td colspan="7"><div class="empty">لا توجد مرفقات محفوظة.</div></td></tr>') + '</tbody></table></div></div><p id="att292Error" role="alert"></p></div>';
   }
   function refresh(studentId) { if (typeof w.v11OpenStudentProfile === 'function') w.v11OpenStudentProfile(studentId, 'documents'); else show(studentId); }
@@ -484,7 +578,7 @@
       out = await compressImage(out, { ...A().settings(database), onProgress: text => { if (request === selection && current(expected)) { const node = $('att292Error'); if (node) node.textContent = text; } } });
       requireCurrent(expected);
       if (request !== selection) throw Error('تغير طلب المرفق؛ اختر الملف من الحساب الحالي.');
-      await commitMutation((db, user) => selection.replaceId ? A().replace(db, user, selection.replaceId, selection.input, out) : A().create(db, user, selection.input, out), (selection.replaceId ? 'استبدال' : 'إضافة') + ' مرفق الطالب', { key: 'pick:' + selection.id, kind: 'file', studentId: selection.studentId, authorize: () => A().can(D(), U(), selection.replaceId ? 'edit' : 'add', selection.replaceId ? A().find(D(), selection.replaceId) : { studentId: selection.studentId }) });
+      await commitMutation((db, user) => saveFile(db,user,selection.input,out,selection.replaceId), (selection.replaceId ? 'استبدال' : 'إضافة') + ' مرفق الطالب', { key: 'pick:' + selection.id, kind: 'file', studentId: selection.studentId, authorize: () => A().can(D(), U(), selection.replaceId ? 'edit' : 'add', selection.replaceId ? A().find(D(), selection.replaceId) : { studentId: selection.studentId }) });
       requireCurrent(expected);
       w.toast && w.toast(selection.replaceId ? 'حُفظ الإصدار الجديد وبقيت النسخة السابقة.' : 'تم حفظ المرفق وحالته.'); refresh(selection.studentId);
     } catch (error) { failure(error, expected); }
@@ -492,7 +586,7 @@
   }
   let fetchedFile701=null;
   async function view(id) {
-    const row = A().find(D(), id); if (!row || row.deletedAt || !A().can(D(), U(), 'view', row)) throw Error('المرفق غير متاح لهذا الحساب.');
+    const row = readableFile(id); if (!row || row.deletedAt || !A().can(D(), U(), 'view', row)) throw Error('المرفق غير متاح لهذا الحساب.');
     let data=row.data||row.dataUrl;
     if(!data&&row.familyShared701===true){
       const session=context();data=await w.SchoolPortal.readFamilyFile701(row);requireCurrent(session);
@@ -527,7 +621,7 @@
   function settingsHtml() {
     const config = A().settings(D()), mimeLabels = { 'image/jpeg': 'JPEG', 'image/png': 'PNG', 'image/webp': 'WebP', 'application/pdf': 'PDF', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document': 'Word DOCX' };
     const typeRows = config.types.map(type => typeRow(type)).join('');
-    return '<h3>حماية وتخزين المرفقات</h3><div class="cfg-grid"><label>الحد الأقصى للملف (م.ب)<input id="cfg_attMaxFile" type="number" min="0.25" max="10" step="0.25" value="' + esc(config.maxFileBytes / 1048576) + '"></label><label>إجمالي مرفقات الطالب (م.ب)<input id="cfg_attMaxStudent" type="number" min="1" max="100" step="1" value="' + esc(config.maxStudentBytes / 1048576) + '"></label></div><fieldset><legend>أنواع الملفات المسموحة</legend>' + Object.entries(mimeLabels).map(([mime, label]) => '<label class="cfg-check"><input type="checkbox" data-att292-mime="' + esc(mime) + '" ' + (config.allowedMimes.includes(mime) ? 'checked' : '') + '> ' + label + '</label>').join('') + '</fieldset><label class="cfg-check"><input id="cfg_attCompress" type="checkbox" ' + (config.compressImages ? 'checked' : '') + '> ضغط الصور الكبيرة قبل الحفظ</label><p class="sw-muted">في التطبيق المثبت تُحفظ الملفات في مجلد مرفقات بجوار قاعدة المدرسة، وتُربط بسجلات الطلاب دون تكرار الملف المطابق. تشملها النسخة الاحتياطية الرسمية، وتبقى النسخ السابقة محفوظة عند الاستبدال.</p><h3>أنواع المرفقات ومتطلباتها</h3><div class="table-wrap"><table class="table compact"><thead><tr><th>الرمز</th><th>الاسم</th><th>المالك</th><th>إلزامي</th><th>انتهاء</th><th>مراجعة</th><th>مهم</th><th>متعدد</th><th>فعال</th></tr></thead><tbody id="att292TypeSettings">' + typeRows + '</tbody></table></div><button type="button" data-att292="add-type">إضافة نوع مرفق</button>';
+    return transferSettings()+'<h3>حماية وتخزين المرفقات</h3><div class="cfg-grid"><label>الحد الأقصى للملف (م.ب)<input id="cfg_attMaxFile" type="number" min="0.25" max="10" step="0.25" value="' + esc(config.maxFileBytes / 1048576) + '"></label><label>إجمالي مرفقات الطالب (م.ب)<input id="cfg_attMaxStudent" type="number" min="1" max="100" step="1" value="' + esc(config.maxStudentBytes / 1048576) + '"></label></div><fieldset><legend>أنواع الملفات المسموحة</legend>' + Object.entries(mimeLabels).map(([mime, label]) => '<label class="cfg-check"><input type="checkbox" data-att292-mime="' + esc(mime) + '" ' + (config.allowedMimes.includes(mime) ? 'checked' : '') + '> ' + label + '</label>').join('') + '</fieldset><label class="cfg-check"><input id="cfg_attCompress" type="checkbox" ' + (config.compressImages ? 'checked' : '') + '> ضغط الصور الكبيرة قبل الحفظ</label><p class="sw-muted">في التطبيق المثبت تُحفظ الملفات في مجلد مرفقات بجوار قاعدة المدرسة، وتُربط بسجلات الطلاب دون تكرار الملف المطابق. تشملها النسخة الاحتياطية الرسمية، وتبقى النسخ السابقة محفوظة عند الاستبدال.</p><h3>أنواع المرفقات ومتطلباتها</h3><div class="table-wrap"><table class="table compact"><thead><tr><th>الرمز</th><th>الاسم</th><th>المالك</th><th>إلزامي</th><th>انتهاء</th><th>مراجعة</th><th>مهم</th><th>متعدد</th><th>فعال</th></tr></thead><tbody id="att292TypeSettings">' + typeRows + '</tbody></table></div><button type="button" data-att292="add-type">إضافة نوع مرفق</button>';
   }
   function typeRow(type) {
     return '<tr data-att292-type><td><input data-att292-field="id" maxlength="50" value="' + esc(type.id) + '"></td><td><input data-att292-field="label" maxlength="80" value="' + esc(type.label) + '"></td><td><select data-att292-field="ownerType"><option value="student" ' + (type.ownerType !== 'guardian' ? 'selected' : '') + '>الطالب</option><option value="guardian" ' + (type.ownerType === 'guardian' ? 'selected' : '') + '>ولي الأمر</option></select></td>' + ['required', 'expires', 'requiresReview', 'critical', 'multiple', 'active'].map(field => '<td><input type="checkbox" data-att292-field="' + field + '" ' + (type[field] !== false && (field === 'active' || type[field] === true) ? 'checked' : '') + '></td>').join('') + '</tr>';
@@ -535,6 +629,7 @@
   async function saveSettings() {
     const expected = context();
     const input = { maxFileBytes: Math.round(Number($('cfg_attMaxFile').value) * 1048576), maxStudentBytes: Math.round(Number($('cfg_attMaxStudent').value) * 1048576), compressImages: $('cfg_attCompress').checked, allowedMimes: Array.from(d.querySelectorAll('[data-att292-mime]:checked'), node => node.dataset.att292Mime), types: Array.from(d.querySelectorAll('[data-att292-type]'), row => { const value = field => row.querySelector('[data-att292-field="' + field + '"]'); return { id: value('id').value.trim(), label: value('label').value.trim(), ownerType: value('ownerType').value, required: value('required').checked, expires: value('expires').checked, requiresReview: value('requiresReview').checked, critical: value('critical').checked, multiple: value('multiple').checked, active: value('active').checked }; }) };
+    if($('cfg_attTransfer748'))input.transferPolicy748=$('cfg_attTransfer748').value;
     const key = 'settings:' + JSON.stringify(input), pending = activePending();
     if (pending && pending.kind === 'settings' && pending.key !== key) {
       await persistPending(pending); requireCurrent(expected);
@@ -573,7 +668,7 @@
     const expected = context(); button.disabled = true;
     try {
       const action = button.dataset.att292;
-      if (action === 'review-open') {
+      if (action === 'release-files') { await releaseSelected(expected); } else if (action === 'review-open') {
         if (reviewSession?.running) return;
         reviewSession = {context: expected, selected: new Set(), filters: {}, page: 0, running: false};
         $('att292StudentPanel').hidden = true;
@@ -672,7 +767,7 @@
   w.SchoolStudentFiles = Object.assign({}, legacy, {
     show, renderTab, picked, settingsHtml, saveSettings, fileApprovedRequest, needsRequestDocuments, openAttachment: view, bulkPreview597, bulkNativeAllowed597,
     canPick: () => { try { if (!request) return !!legacy.canPick?.(); if (!current(requestContext) || String(request.userId) !== String(U().id)) return false; const row = request.replaceId ? A().find(D(), request.replaceId) : { studentId: request.studentId }; return !!row && A().can(D(), U(), request.replaceId ? 'edit' : 'add', row); } catch (_) { return false; } },
-    canOpen: () => { try { const opened = w.__schoolAttachmentOpen; if (opened && !opened.attachmentId) return !!legacy.canOpen?.(); const row = opened && A().find(D(), opened.attachmentId); return !!row && !row.deletedAt && A().can(D(), U(), 'view', row) && ((row.data || row.dataUrl) === opened.data || fetchedFile701?.row===row&&fetchedFile701.data===opened.data&&current(fetchedFile701.session)); } catch (_) { return false; } }
+    canOpen: () => { try { const opened = w.__schoolAttachmentOpen; if (opened && !opened.attachmentId) return !!legacy.canOpen?.(); const row = opened && readableFile(opened.attachmentId); return !!row && !row.deletedAt && A().can(D(), U(), 'view', row) && ((row.data || row.dataUrl) === opened.data || fetchedFile701?.row===row&&fetchedFile701.data===opened.data&&current(fetchedFile701.session)); } catch (_) { return false; } }
   });
 })(window, document);
 

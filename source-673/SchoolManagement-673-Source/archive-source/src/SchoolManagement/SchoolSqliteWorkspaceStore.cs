@@ -425,7 +425,7 @@ internal static partial class SchoolSqliteWorkspaceStore
         }
         void WriteSection(Utf8JsonWriter writer,JsonElement node,string key)
         {
-            if(node.ValueKind==JsonValueKind.Object&&key is "database" or "baseDatabase" or "_localSync302" or "_localSyncAck317" or "v12" or "settings")
+            if(node.ValueKind==JsonValueKind.Object&&key is "database" or "baseDatabase" or "_localSync302" or "_localSyncAck317" or "v12" or "settings" or "_localSyncV2" or "attachmentFiles748")
             {
                 writer.WriteStartObject();foreach(var property in Properties(node)){writer.WritePropertyName(property.Name);WriteSection(writer,property.Value,property.Name);}writer.WriteEndObject();return;
             }
@@ -1263,7 +1263,7 @@ internal static partial class SchoolSqliteWorkspaceStore
         }
         JsonNode? PackValue(JsonNode? node,string key)
         {
-            if(node is JsonObject obj && key is "database" or "baseDatabase" or "_localSync302" or "v12" or "settings")
+            if(node is JsonObject obj && key is "database" or "baseDatabase" or "_localSync302" or "v12" or "settings" or "_localSyncV2" or "attachmentFiles748")
             {
                 var section=new JsonObject();foreach(var item in obj)section[item.Key]=PackValue(item.Value,item.Key);return section;
             }

@@ -79,7 +79,17 @@ internal static partial class SchoolSqliteWorkspaceStore
             if (paths.Any(prior => prior.Take(Math.Min(prior.Length, path.Length)).SequenceEqual(path.Take(Math.Min(prior.Length, path.Length))))) throw new InvalidDataException("Overlapping local change paths.");
             paths.Add(path);
             JsonObject parent = database;
-            foreach (var key in path[..^1]) parent = parent[key] as JsonObject ?? throw new InvalidDataException("The local change parent is unavailable.");
+            foreach (var key in path[..^1])
+            {
+                var child = parent[key] as JsonObject ?? throw new InvalidDataException("The local change parent is unavailable.");
+                if (key == "_localSyncV2" && child.Count == 1 && child["$schoolPart311"] is JsonValue oldPart)
+                {
+                    child = JsonNode.Parse(ReadPart311(db, tx, oldPart.GetValue<string>())) as JsonObject
+                        ?? throw new InvalidDataException("Invalid legacy device sync state.");
+                    parent[key] = child;
+                }
+                parent = child;
+            }
             var field = path[^1]; var kind = change.GetProperty("kind").GetString();
             if (kind == "delete") { if (!parent.Remove(field)) throw new InvalidDataException("The deleted local field is missing."); }
             else if (kind == "replace")

@@ -248,7 +248,7 @@ internal static partial class SchoolSqliteWorkspaceStore
         {
             if(value is JsonObject reference&&
                 (reference.Count==1&&reference["$schoolPart311"] is JsonValue||reference.Count==2&&reference["$schoolArray311"] is JsonArray&&reference["$count311"] is JsonValue))return reference.DeepClone();
-            if(value is JsonObject container&&key is "database" or "baseDatabase" or "_localSync302" or "_localSyncAck317" or "v12" or "settings")
+            if(value is JsonObject container&&key is "database" or "baseDatabase" or "_localSync302" or "_localSyncAck317" or "v12" or "settings" or "_localSyncV2" or "attachmentFiles748")
             {
                 var result=new JsonObject();foreach(var field in container)result[field.Key]=Section(field.Value,field.Key);return result;
             }

@@ -1,7 +1,7 @@
 /* Local SQLite save planning only. Never a server operation or a durable ACK. */
 (function(root,factory){const api=factory();if(typeof module==='object'&&module.exports)module.exports=api;else root.SchoolLocalSaveParts403=api;})(typeof globalThis!=='undefined'?globalThis:this,function(){
 'use strict';
-const pageSize=128,containers=new Set(['settings','v12','_localSync302','baseDatabase','database']);
+const pageSize=128,containers=new Set(['settings','v12','_localSync302','baseDatabase','database','_localSyncV2','attachmentFiles748']);
 const plain=value=>value!==null&&typeof value==='object'&&!Array.isArray(value)&&[Object.prototype,null].includes(Object.getPrototypeOf(value));
 function invalid(message,code='LOCAL_PARTS_INVALID'){return Object.assign(Error(message),{code});}
 function safePath(path){if(path.length>20||path.some(key=>typeof key!=='string'||!key.length||key.length>256||['__proto__','constructor','prototype'].includes(key)))throw invalid('Invalid local save path.');}

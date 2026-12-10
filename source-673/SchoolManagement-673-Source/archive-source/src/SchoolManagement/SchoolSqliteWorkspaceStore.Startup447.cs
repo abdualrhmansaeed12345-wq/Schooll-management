@@ -122,7 +122,7 @@ internal static partial class SchoolSqliteWorkspaceStore
     {
         const int maximumEntries = 65536;
         var containers = new HashSet<string>(StringComparer.Ordinal)
-            { "settings", "v12", "_localSync302", "baseDatabase", "database", "_localSyncAck317" };
+            { "settings", "v12", "_localSync302", "baseDatabase", "database", "_localSyncAck317", "_localSyncV2", "attachmentFiles748" };
         var entries = new List<object>(); var entryCount = 0;
         var pageHashes = new Dictionary<string, string>(StringComparer.Ordinal);
         void Add(object entry, int pages = 0)

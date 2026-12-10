@@ -4728,7 +4728,7 @@ function* applySteps635(base,changes){const scoped=true,result=copy(base),maps=n
 return{diff,diffView566,diffSteps635,apply,applyReplay566,applySteps635,equal,operationEqual,ignore,copy,uploadSnapshot346,uploadView719};});
 
 }).call(realm,realm,realm,realm,undefined,undefined,undefined,undefined);
-// SOURCE: Resources/Raw/student-attachments292-core.js SHA256: 297a8c01406746a65fa3944c0ccc6362a40c49fdaef71ee20a8b2bc69fe44639
+// SOURCE: Resources/Raw/student-attachments292-core.js SHA256: 1a51c39329db52bf6bd6f3f608f51cdc2633fdb19594ad6976613a602d092598
 (function(window,globalThis,self,module,exports,require,document){
 (function (root, factory) {
   'use strict';
@@ -4907,7 +4907,9 @@ return{diff,diffView566,diffSteps635,apply,applyReplay566,applySteps635,equal,op
     if (!types.length || new Set(types.map(type => type.id)).size !== types.length || types.some(type => !type.label)) throw Error('تعريفات أنواع المرفقات ناقصة أو مكررة.');
     db.settings = db.settings || {};
     const before = clone(db.settings.attachmentSettings292 || null);
-    db.settings.attachmentSettings292 = { version: 292, maxFileBytes, maxStudentBytes, allowedMimes, storageMode: 'school-snapshot', namingPattern: 'student-type-version', preserveVersions: true, compressImages: input.compressImages !== false, types };
+    const transferPolicy = input.transferPolicy748 ?? before?.transferPolicy748;
+    if (transferPolicy !== undefined && !['manual','automatic'].includes(transferPolicy)) throw Error('سياسة مزامنة المرفقات غير صالحة.');
+    db.settings.attachmentSettings292 = { ...(transferPolicy ? {transferPolicy748: transferPolicy} : {}), version: 292, maxFileBytes, maxStudentBytes, allowedMimes, storageMode: 'school-snapshot', namingPattern: 'student-type-version', preserveVersions: true, compressImages: input.compressImages !== false, types };
     audit(db, actor, 'settings', 'attachmentSettings292', before, db.settings.attachmentSettings292, '', at);
     return db.settings.attachmentSettings292;
   }
@@ -5298,7 +5300,7 @@ return{diff,diffView566,diffSteps635,apply,applyReplay566,applySteps635,equal,op
     return create(db,actor,{studentId:p.id,typeId:item.typeId,slot:item.slot,administrationOnly700},file);
   }
 
-  return { profilePhotoState599, displayPhoto599, photoIndex599, bulkPlan597, bulkCreate597, MIME_EXTENSIONS, STATUS_LABELS, DEFAULT_TYPES, DEFAULT_SETTINGS, settings, saveSettings, typeOf, init, migrate, replayLegacyMigration, can, createReadPermissionChecker495, owns, validateFile, totalBytes, create, replace, review, reviewLookup645, reviewMany645, remove, find, visible, effectiveStatus, approvalExpired, missingRequired, completeness, stateRecords, metadata };
+  return { canManageTransfer748: isAdmin, profilePhotoState599, displayPhoto599, photoIndex599, bulkPlan597, bulkCreate597, MIME_EXTENSIONS, STATUS_LABELS, DEFAULT_TYPES, DEFAULT_SETTINGS, settings, saveSettings, typeOf, init, migrate, replayLegacyMigration, can, createReadPermissionChecker495, owns, validateFile, totalBytes, create, replace, review, reviewLookup645, reviewMany645, remove, find, visible, effectiveStatus, approvalExpired, missingRequired, completeness, stateRecords, metadata };
 });
 
 }).call(realm,realm,realm,realm,undefined,undefined,undefined,undefined);
@@ -7896,7 +7898,7 @@ return {uniformPolicyOnly735,uniformPolicyStockHistory735,receiptPurchaseItem735
 });
 
 }).call(realm,realm,realm,realm,undefined,undefined,undefined,undefined);
-// SOURCE: Resources/Raw/school-uniform555-core.js SHA256: 49504ec09eae2d34946ff2bb9c80df9ef55b0e7c258cc6eb68ae8a84f42d176c
+// SOURCE: Resources/Raw/school-uniform555-core.js SHA256: 623dd152b47b8ae7b3325eec289ce60ebbc5caf3aca9d1c70724c24de4c1ce36
 (function(window,globalThis,self,module,exports,require,document){
 /* Official grade uniforms reuse guarded inventory definitions. School production
  * costs use the existing purchase/settlement ledgers with an explicit 708 marker;
@@ -8004,11 +8006,14 @@ function feeLink(db,user,input){
  if(Array.isArray(p.uniformComponents584)&&(p.tailorCost571==null||!p.tailorSupplierId))throw Error('احفظ خياط التفصيل المباشر وتكلفته أولًا.');
  if(!Core().admin(user)||user.branchId&&user.isFullAdmin!==true||db.settings?.branchScoped===true)throw Error('ربط الزي بالرسوم للمدير العام فقط.');
  const cls=rows(db,'classes').find(r=>same(r.id,input.classId)&&r.active!==false&&!r.deletedAt);
- if(!cls)throw Error('اختر شعبة فعالة.');
- const yearId=String(db.settings.academicYearId),old=rows(db,'feePlans').find(r=>same(r.id,input.feePlanId));
- if(input.feePlanId&&(!old||old.feeType!=='uniform'||!same(old.classId,cls.id)||!same(old.yearId,yearId)||old.deletedAt))throw Error('تعريف الرسوم المحدد لا يخص زي هذا الصف في السنة الحالية.');
- const code='uniform571:'+p.id,existing=rows(db,'feePlans').find(r=>r.active!==false&&!r.deletedAt&&same(r.classId,cls.id)&&same(r.yearId,yearId)&&r.feeType==='uniform'&&!same(r.id,old?.id));
- if(existing)throw Error('يوجد رسم زي للصف؛ اختر تعريفه الحالي للربط بدلاً من إنشاء رسم مكرر.');
+ if(!cls||cls.yearId&&!same(cls.yearId,db.settings.academicYearId)||!classMatchesGrade583(db,cls,input.gradeId))throw Error('اختر شعبة فعالة من صف السياسة في السنة الحالية.');
+ const yearId=String(db.settings.academicYearId),code='uniform571:'+p.id;
+ const plans=rows(db,'feePlans').filter(r=>r.active!==false&&!r.deletedAt&&same(r.classId,cls.id)&&same(r.yearId,yearId)&&r.feeType==='uniform');
+ if(plans.length>1)throw Error('يوجد أكثر من رسم زي فعال لهذه الشعبة؛ راجع التعريفات المكررة في إعدادات الرسوم.');
+ const old=plans[0];
+ if(old&&!input.feePlanId)throw Error('يوجد تعريف رسوم زي لهذه الشعبة. اختر التعريف الحالي لتجنب رسم مكرر.');
+ if(input.feePlanId&&(!old||!same(old.id,input.feePlanId)))throw Error('تعريف الرسوم المحدد لا يخص زي هذا الصف في السنة الحالية.');
+ if(old?.serviceCode?.startsWith('uniform571:')&&old.serviceCode!==code)throw Error('تعريف الرسوم مرتبط بسياسة زي أخرى. راجع السياسة قبل التغيير.');
  return F.saveDefinition(db,user,{...(old||{}),id:old?.id,yearId,classId:cls.id,branchId:cls.branchId||'',feeType:'uniform',serviceCode:code,name:old?.name||'رسوم الزي المدرسي',term:'السنة كاملة',amount:p.salePrice,dueDate:input.dueDate,revenueAccountId:old?.revenueAccountId||'4102-BOOKS',active:true},false);
 }
 const validDoc571=r=>!!r&&r.active!==false&&!r.deletedAt&&!r.cancelled&&!r.cancelledAt&&!['cancelled','canceled','void','voided','deleted','reversed','ملغاة','ملغى','ملغي','محذوف'].includes(String(r.status||'').trim().toLowerCase());
@@ -17232,6 +17237,6 @@ function copyJson639(value, media723) {
 const copy=value=>copyJson639(value,host.SchoolLazyMedia723);
 return function check(input){const detached=copy(input),started=host.Date.now(),iterator=realm.SchoolNativeApi337.validateSteps484(detached);let step;do{step=iterator.next();if(host.Date.now()-started>12000)throw Object.assign(Error('استغرق التحقق من العملية وقتًا طويلًا؛ لم تُحفظ. راجع حجم الدفعة وأعد المحاولة.'),{code:'LOCAL_VALIDATION_TIMEOUT'});}while(!step.done);return {ok:true,canonicalChanges:copy(step.value?.canonicalChanges350||[])};};
 }
-const api=Object.freeze({version:512,sourceDigest:"d2382894dd526ae08589acb77bfe66e0852b95daad089a649f37ca193715fe50",check(input){implementation??=loadRules();return implementation(input);}});
+const api=Object.freeze({version:512,sourceDigest:"de0334cb26a53d6f5edcf30677b8308881f52aa1cb29fede06fdcf61b0c02518",check(input){implementation??=loadRules();return implementation(input);}});
 if(typeof module==='object'&&module.exports)module.exports=api;else host.SchoolLocalBusinessRules512=api;
 })(typeof window!=='undefined'?window:globalThis);

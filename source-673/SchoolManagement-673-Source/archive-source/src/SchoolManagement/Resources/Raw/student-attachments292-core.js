@@ -175,7 +175,9 @@
     if (!types.length || new Set(types.map(type => type.id)).size !== types.length || types.some(type => !type.label)) throw Error('تعريفات أنواع المرفقات ناقصة أو مكررة.');
     db.settings = db.settings || {};
     const before = clone(db.settings.attachmentSettings292 || null);
-    db.settings.attachmentSettings292 = { version: 292, maxFileBytes, maxStudentBytes, allowedMimes, storageMode: 'school-snapshot', namingPattern: 'student-type-version', preserveVersions: true, compressImages: input.compressImages !== false, types };
+    const transferPolicy = input.transferPolicy748 ?? before?.transferPolicy748;
+    if (transferPolicy !== undefined && !['manual','automatic'].includes(transferPolicy)) throw Error('سياسة مزامنة المرفقات غير صالحة.');
+    db.settings.attachmentSettings292 = { ...(transferPolicy ? {transferPolicy748: transferPolicy} : {}), version: 292, maxFileBytes, maxStudentBytes, allowedMimes, storageMode: 'school-snapshot', namingPattern: 'student-type-version', preserveVersions: true, compressImages: input.compressImages !== false, types };
     audit(db, actor, 'settings', 'attachmentSettings292', before, db.settings.attachmentSettings292, '', at);
     return db.settings.attachmentSettings292;
   }
@@ -566,5 +568,5 @@
     return create(db,actor,{studentId:p.id,typeId:item.typeId,slot:item.slot,administrationOnly700},file);
   }
 
-  return { profilePhotoState599, displayPhoto599, photoIndex599, bulkPlan597, bulkCreate597, MIME_EXTENSIONS, STATUS_LABELS, DEFAULT_TYPES, DEFAULT_SETTINGS, settings, saveSettings, typeOf, init, migrate, replayLegacyMigration, can, createReadPermissionChecker495, owns, validateFile, totalBytes, create, replace, review, reviewLookup645, reviewMany645, remove, find, visible, effectiveStatus, approvalExpired, missingRequired, completeness, stateRecords, metadata };
+  return { canManageTransfer748: isAdmin, profilePhotoState599, displayPhoto599, photoIndex599, bulkPlan597, bulkCreate597, MIME_EXTENSIONS, STATUS_LABELS, DEFAULT_TYPES, DEFAULT_SETTINGS, settings, saveSettings, typeOf, init, migrate, replayLegacyMigration, can, createReadPermissionChecker495, owns, validateFile, totalBytes, create, replace, review, reviewLookup645, reviewMany645, remove, find, visible, effectiveStatus, approvalExpired, missingRequired, completeness, stateRecords, metadata };
 });

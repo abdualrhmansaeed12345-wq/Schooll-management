@@ -1,6 +1,17 @@
 /* Offline Arabic source phrases and their English UI text. */
 Object.defineProperty(window,'SchoolEnglish742',{configurable:true,get(){
 const phrases = {
+"مزامنة مرفقات الطلاب": "Student attachment sync",
+"سياسة المدرسة للمرفقات الجديدة": "School policy for new attachments",
+"حفظ على الجهاز حتى يختار المدير الإرسال": "Keep on this device until released by the administrator",
+"إرسال مع المزامنة المعتادة": "Send during regular sync",
+"نطاق الإرسال من هذا الجهاز": "Upload scope for this device",
+"جميع فصول المدرسة": "All school classes",
+"إرسال المرفقات المحفوظة محليًا": "Queue local attachments for sync",
+"مرفقات بانتظار اختيار الإرسال على هذا الجهاز": "Attachments awaiting release on this device",
+"لا توجد مرفقات محلية لهذا الاختيار": "No local attachments match this selection",
+"دخل طابور المزامنة": "Queued for sync",
+"وبقي على الجهاز": "Remaining on this device",
 "آثار سند الكتاب المرتبطة تتجاوز": "The associated book deed effects go beyond",
 "آجل": "Yeah",
 "آخر": "Other",
