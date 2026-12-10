@@ -31,6 +31,9 @@ jobs:
           node --test --test-concurrency=2 Tests/Stability730/*.test.cjs Tests/LocalFirst730/*.test.cjs Tests/Startup731/*.test.cjs Tests/Navigation729/*.test.cjs Tests/Navigation730/*.test.cjs Tests/Performance730/*.test.cjs Tests/RestorePerformance730/*.test.cjs Tests/Reports730/*.test.cjs Tests/Reports709/*.test.cjs Tests/ServerRestore512/restore.test.cjs Tests/ServerRestore512/session.test.cjs Tests/ServerRestore512/journal-fixture.test.cjs
       - name: Verify uniform purchases, transportation balances and immutable audit recovery
         run: |
+          if [ "${SCHOOL_RELEASE_CODE:-}" = "737" ]; then
+            node --test .github/school737/test_reports-browser737.cjs
+          fi
           cd "$APP"
           node --test --test-concurrency=2 Tests/Uniform734/*.test.cjs Tests/Update734/*.test.cjs Tests/Release734/*.test.cjs Tests/Logout735/*.test.cjs
       - name: Prepare disposable browser
@@ -62,7 +65,11 @@ jobs:
         run: |
           cd "$APP"
           node Tests/Uniform734/browser.cjs artifacts/Uniform734
-          node Tests/Update734/reports.browser.cjs artifacts/Reports734
+          if [ "${SCHOOL_RELEASE_CODE:-}" = "737" ]; then
+            node "$GITHUB_WORKSPACE/.github/school737/reports-browser737.cjs" artifacts/Reports734
+          else
+            node Tests/Update734/reports.browser.cjs artifacts/Reports734
+          fi
       - name: Preserve traces and screenshots
         if: always()
         uses: actions/upload-artifact@v4

@@ -9,8 +9,8 @@
   "remoteRetainedHistoricalArchives": [
     "SchoolManagement-734-Complete-Source-Under26MB.zip"
   ],
-  "listedFiles": 3708,
-  "totalBytes": 70916324,
+  "listedFiles": 3710,
+  "totalBytes": 70939493,
   "hashPolicy": "SHA256 for every source file; Git application tree is pinned separately. Redundant per-file Git SHA1 was omitted to keep the full source archive below26MB.",
   "records": [
     {
@@ -220,8 +220,8 @@
     {
       "path": ".github/school725/build-sync725.py",
       "mode": "100644",
-      "sha256": "e2d7da3f0ad093e1dd0b227333e25c3810b4575e2a904144029647d8efa64039",
-      "bytes": 31075
+      "sha256": "d893251b85fc2c8b0a9fe2373d73c161d0f01efecf4a34a8cb9191dfdc00b522",
+      "bytes": 31534
     },
     {
       "path": ".github/school725/build-sync726.py",
@@ -640,20 +640,26 @@
     {
       "path": ".github/school737/http-fixtures737.cjs",
       "mode": "100644",
-      "sha256": "b4183013992f1f87b54458cd5685ae791bb211378209e71f06006510efcc7373",
-      "bytes": 8760
+      "sha256": "137791045c17f767666a4a3cc4ce0a3f268d82ef8fbda0ea548e37f0625759af",
+      "bytes": 8877
     },
     {
       "path": ".github/school737/http-wire737.py",
       "mode": "100644",
-      "sha256": "9780657241c3f6ade79646780d7c7c6907e54aa33146408db79eb6775ce73606",
-      "bytes": 4405
+      "sha256": "c224b229b54c6c83d84cff7a8be2f9b1f0354559374d485494b03caba3877174",
+      "bytes": 11366
     },
     {
       "path": ".github/school737/owner737.py",
       "mode": "100644",
       "sha256": "e0f5f4c07051505e5d6602821bc44bc4cc8360ba716965bceeb680bf246a46d3",
       "bytes": 40263
+    },
+    {
+      "path": ".github/school737/reports-browser737.cjs",
+      "mode": "100644",
+      "sha256": "629afb035285571622555a3f482208f8ef14d331c4860f8fb32cc72cf1947a6d",
+      "bytes": 3465
     },
     {
       "path": ".github/school737/run-source-gate.py",
@@ -670,8 +676,8 @@
     {
       "path": ".github/school737/test_http737.py",
       "mode": "100644",
-      "sha256": "82fdb860d212da5b9b9712406776af77ecc1b1e8630747533477aa9227770688",
-      "bytes": 5008
+      "sha256": "9f8d33c28bc6393a7bf4e1591a29200c3f35a391a70b43bb235b90696388385d",
+      "bytes": 10982
     },
     {
       "path": ".github/school737/test_owner737.py",
@@ -684,6 +690,12 @@
       "mode": "100644",
       "sha256": "0e3d5861b63bd0aeb5fa31c371e5b5c8e10d12a236e185ab9c722bf60e802bff",
       "bytes": 5032
+    },
+    {
+      "path": ".github/school737/test_reports-browser737.cjs",
+      "mode": "100644",
+      "sha256": "2ffb7a196f327df60b6249336e08884044b1a6075f157b0569f5f6461a1d8bd9",
+      "bytes": 3305
     },
     {
       "path": ".github/six-year/desktop-smoke.ps1",
@@ -1216,8 +1228,8 @@
     {
       "path": ".github/workflows/school730-stability.yml",
       "mode": "100644",
-      "sha256": "e78d00b3f64f0452320e0d3c9c7e75bac0506a70d76c87314ecb8bfcb41ff206",
-      "bytes": 3631
+      "sha256": "a0350dc60d7f1890f91ee1608cf4b36281cfa741ff51b23391bcbff8fb30ea7c",
+      "bytes": 3959
     },
     {
       "path": ".github/workflows/school730-sync.yml",
@@ -1384,8 +1396,8 @@
     {
       "path": "BUILD737-README-AR.md",
       "mode": "100644",
-      "sha256": "530fee7129a2403500199206d17b8799f587465f6b66d4c4c6d3b9338da33a95",
-      "bytes": 4435
+      "sha256": "be45cb31d33f1306d9336011e2e8badd97d921c30f1211a388a8b46a75eda21e",
+      "bytes": 5982
     },
     {
       "path": "DELIVERY735-AR.md",
@@ -1462,8 +1474,8 @@
     {
       "path": "SOURCE-PROVENANCE.json",
       "mode": "100644",
-      "sha256": "c1087e4c0be180b6b0dd7ad1539ea56ef7ea7740f70a19c1f7c961e6ab433ec3",
-      "bytes": 125121
+      "sha256": "b5423abf6cabb0c843519280a3e01164611f5b262a4b762754493faaa5fd0699",
+      "bytes": 126134
     },
     {
       "path": "SOURCE736-MANIFEST.json",

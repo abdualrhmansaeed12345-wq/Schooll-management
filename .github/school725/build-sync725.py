@@ -340,10 +340,16 @@ def main():
                     or wire.get('originalRunnerSha256') != sha(app / 'Tests/RegistrationSync510/http510.py')
                     or wire.get('fixtureSha256') != sha(accounting_fixtures)
                     or wire.get('applicationOrServerSourceModified') is not False
-                    or wire.get('storedActorAuthentication') is not True):
+                    or wire.get('storedActorAuthentication') is not True
+                    or wire.get('outerAuthorizationDenied') is not True
+                    or wire.get('internalBranchReplayReached') is not False):
                 raise ValueError('The scoped737 HTTP fixture is not bound to the reviewed source and actual actor.')
-            report['httpAccounting737'] = {**verify_business_http730(accounting_http, accounting_fixtures),
-                'storedScopedActorTested': True, 'sourceFixtureSha256': sha(accounting_fixtures)}
+            wire_spec = importlib.util.spec_from_file_location('school_http737_proof', ROOT / '.github/school737/http-wire737.py')
+            wire_module = importlib.util.module_from_spec(wire_spec)
+            wire_spec.loader.exec_module(wire_module)
+            report['httpAccounting737'] = {**wire_module.verify_report737(accounting_http, accounting_fixtures,
+                area / 'accounting737-business-proof.json', verify_business_http730),
+                'sourceFixtureSha256': sha(accounting_fixtures)}
             shutil.copyfile(accounting_area / 'HTTP_REGISTRATION510.json', proof / 'HTTP_ACCOUNTING737.json')
             shutil.copyfile(accounting_area / 'HTTP_WIRE737.json', proof / 'HTTP_WIRE737.json')
         restore_area = area / 'restore731-private-fixture'

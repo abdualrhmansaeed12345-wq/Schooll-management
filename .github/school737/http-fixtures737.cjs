@@ -13,7 +13,7 @@ function packet(f,before,after,actor=f.actor){const changes=copy(D.diff(before,a
 function append(name,f,before,after,accepted=true,extra={}){
  const input=packet(f,before,after,extra.actor||f.actor);assert(input.changes.some(c=>!c.ensureCollection));
  if(accepted)f.ctx.SchoolNativeApi337.validate(copy(input));else assert.throws(()=>f.ctx.SchoolNativeApi337.validate(copy(input)),name);
- cases.push({name:'accounting737.'+name,accepted,input,verifyTables,...extra.actor?{actorId737:extra.actor.id}: {}});
+ cases.push({name:'accounting737.'+name,accepted,input,verifyTables,...extra.actor?{actorId737:extra.actor.id}: {},...extra.admission?{expectedAdmission737:extra.admission}:{}});
 }
 function book(){const f=bind(books737());f.purchase();return f;}
 function capture(name,f,action){const before=copy(f.db);action();append(name,f,before,f.db);}
@@ -67,7 +67,7 @@ function laterCredit(){
 {
  const f=laterCredit();f.db.students.find(s=>s.id==='S1').branchId='BR2';for(const invoice of f.db.invoices)invoice.branchId='BR2';f.credit.branchId='BR2';for(const line of f.db.v12.journalLines)line.branchId='BR2';
  const actor={id:'SCOPED-HTTP737',username:'scoped-finance737',name:'Synthetic restricted accountant737',role:'accountant',active:true,isFullAdmin:false,officePermissions:{finance:{view:true,edit:true}},roleTemplatePermissions:{finance:{view:true,edit:true}},roleTemplateScope:{branchMode:'selected',branchIds:['BR1'],academicYearMode:'all',financialYearMode:'all',dataScope:'school',dataTypes:['financial']}};
- f.db.users.push(actor);const before=copy(f.db);f.F.applyStudentCredit(f.db,{...actor,isFullAdmin:true},f.application);append('transport-application-stored-role-branch-denied',f,before,f.db,false,{actor});
+ f.db.users.push(actor);const before=copy(f.db);f.F.applyStudentCredit(f.db,{...actor,isFullAdmin:true},f.application);append('transport-application-stored-role-endpoint-denied',f,before,f.db,false,{actor,admission:{httpStatus:403,code:'FULL_ADMIN_REQUIRED'}});
 }
 for(const orphan of [true,false]){
  const f=laterCredit(),before=copy(f.db);f.F.applyStudentCredit(f.db,f.actor,f.application);
