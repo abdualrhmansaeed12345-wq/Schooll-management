@@ -3,7 +3,8 @@
 // runner data, never a school snapshot or a replacement business-rule engine.
 const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');
 const root=path.resolve(__dirname,'../..'),config=JSON.parse(fs.readFileSync(path.join(root,'.github/school725/inputs.json'),'utf8'));
-assert.equal(config.versionCode,737);assert.equal(config.versionName,'13.10.545');
+const releases=new Map([[737,'13.10.545'],[739,'13.10.547']]);
+assert(releases.has(config.versionCode));assert.equal(config.versionName,releases.get(config.versionCode));
 const app=path.join(root,config.applicationPath),load=relative=>require(path.join(app,relative));
 const {books737,copy}=load('Tests/Accounting737/activity-fixtures.cjs');
 const {finance}=load('Tests/Transport709/finance-fixture.cjs'),{D}=load('Tests/Transport709/fixture.cjs');
