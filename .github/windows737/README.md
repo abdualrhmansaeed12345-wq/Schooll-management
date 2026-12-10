@@ -1,7 +1,7 @@
 # Windows x64 delivery for737
 
 This adapter builds **737 /13.10.545** from the frozen application tree
-`f7b7d181ceb4e486ec6125ca359629f74ca8d8cf`. The initial737 source was reviewed in
+`b9b85d1c6f9c0b504d5781277ea751a9535e97b8`. The initial737 source was reviewed in
 commit `2ec25cc3ac295fcf63b2d4b4aa190fb8b8fc6381`. The current frozen tree also includes
 the reviewed corrections found by the first real CI run: strict server admission
 and replay of transport credit applications, rejection of malformed or incomplete

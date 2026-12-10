@@ -8,7 +8,7 @@
   "baseLocalCommit": "066f0b16202b7b9e4cb8fd4563ee9588ba18013e",
   "baseRemoteCommit": "62e0815ed5e378752b66b5f90352963a601d172a",
   "applicationPath": "source-673/SchoolManagement-673-Source/archive-source/src/SchoolManagement",
-  "applicationTree": "f7b7d181ceb4e486ec6125ca359629f74ca8d8cf",
+  "applicationTree": "b9b85d1c6f9c0b504d5781277ea751a9535e97b8",
   "originalApplicationId": "com.alhumairi.schoolmanagement",
   "ownerCertificateSha256": "99e0116fbd587dff38008c65fa9a52c388319980169e3e107fecb2b8f47264dc",
   "signingIdentityChanged": false,
@@ -577,7 +577,7 @@
   "publicationState": "Authorized Android document-delivery correction; exact-source native gates still pending.",
   "androidDocumentCorrection737": {
     "previousApplicationTree": "0959515d8f9e87fdd302591935627026fe6bf654",
-    "applicationTree": "f7b7d181ceb4e486ec6125ca359629f74ca8d8cf",
+    "applicationTree": "b9b85d1c6f9c0b504d5781277ea751a9535e97b8",
     "diagnosticSourceCommit": "10811ca78693be203098e1eec46e62beb5a3281f",
     "diagnosticRun": 48459998819,
     "diagnosticArtifact": 16360483903,
@@ -624,6 +624,63 @@
     "previousSuccessfulJobsTransferredToCurrentTree": false,
     "ownerPrivateKeyUsedForDiagnosis": false,
     "liveSchoolDataChanged": false,
-    "diagnosisEvidencePath": ".github/school737/android-startup-cause737.json"
+    "diagnosisEvidencePath": ".github/school737/android-startup-cause737.json",
+    "priorSourceValidationApplicationTree": "f7b7d181ceb4e486ec6125ca359629f74ca8d8cf"
+  },
+  "logoutAcknowledgement737": {
+    "previousApplicationTree": "f7b7d181ceb4e486ec6125ca359629f74ca8d8cf",
+    "applicationTree": "b9b85d1c6f9c0b504d5781277ea751a9535e97b8",
+    "diagnosticSourceCommit": "54bfd8017cff96cdbac89389d63b7948214deb61",
+    "diagnosticRun": 48468320928,
+    "diagnosticJob": 148889437634,
+    "diagnosticArtifact": 16367572072,
+    "diagnosticArtifactSha256": "efec56e2177ee3ae50887770e9851c59bfe0ac8428b82a181cc3eacde0d680e5",
+    "diagnosticAcceptedRelease": false,
+    "observedFailure": "Normal logout remained authenticated with WORKSPACE_COMMAND_TIMEOUT495 after late durable saves; the request wait was60s while native flush permits5min.",
+    "exactNativeCommandLatencyCaptured": false,
+    "logoutAcknowledgementTimeoutMs": 360000,
+    "nativeFlushCeilingMs": 300000,
+    "productionLogoutUiGateSeconds": 120,
+    "realAckAndManagerSaveRequired": true,
+    "nativeHostAndSaveImplementationsChanged": false,
+    "original75SecondReproductionFailed": true,
+    "sourceTests": {
+      "command": [
+        "node",
+        "--test",
+        "--test-reporter=tap",
+        "Tests/Session737/logout-ack.test.cjs"
+      ],
+      "exitCode": 0,
+      "tests": 8,
+      "pass": 8,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0,
+      "fileSha256": {
+        "source-673/SchoolManagement-673-Source/archive-source/src/SchoolManagement/Resources/Raw/entry-workspace.js": "240b8e21a925e7099043e82b7217577224d5dcb5f5a04c9cf41c0063d1679a59",
+        "source-673/SchoolManagement-673-Source/archive-source/src/SchoolManagement/Tests/Session737/logout-ack.test.cjs": "6dc0a523ec269798f02362fb5884ded0ee5691e6e1927ce531351320f910a467"
+      }
+    },
+    "existingSessionGuards": {
+      "name": "existing-session-guards",
+      "files": [
+        "Tests/ServerRestore512/session.test.cjs",
+        "Tests/Logout735/mounted-login.test.cjs",
+        "Tests/FirstDownload724/native-stage.test.cjs"
+      ],
+      "exitCode": 0,
+      "tests": 36,
+      "pass": 36,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0
+    },
+    "independentReviewPassed": true,
+    "nativeAcceptanceForCurrentTree": "pending",
+    "previousSuccessfulJobsTransferredToCurrentTree": false,
+    "liveSchoolDataChanged": false
   }
 }

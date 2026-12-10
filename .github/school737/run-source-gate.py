@@ -76,6 +76,9 @@ def main():
               'checks': [], 'nativeCompiled': False, 'realHttpPostgreSQLTested': False,
               'androidApplicationTested': False, 'productionSchoolTouched': False}
     env = dict(os.environ, PYTHONDONTWRITEBYTECODE='1')
+    # The optional old-source reproduction selector must never replace the
+    # committed production module in release acceptance.
+    env.pop('SCHOOL_SESSION737_ENTRY', None)
 
     def run(name, command, cwd=app):
         started = time.monotonic()
@@ -125,6 +128,20 @@ def main():
                 or any(startup_totals.get(key) != 0 for key in ('fail', 'cancelled', 'skipped', 'todo'))):
             raise ValueError('The Android packaged-script source regression did not fully pass.')
         report['androidStartupSource'] = startup_totals
+        logout = json.loads((ROOT / 'VALIDATION737.json').read_text(encoding='utf-8')).get('logoutAcknowledgement737', {})
+        logout_command = ['node', '--test', '--test-reporter=tap', 'Tests/Session737/logout-ack.test.cjs']
+        if (logout.get('applicationTree') != config['applicationTree']
+                or logout.get('sourceTests', {}).get('command') != logout_command
+                or logout.get('sourceTests', {}).get('tests') != 8):
+            raise ValueError('The logout acknowledgement regression is not bound to this source.')
+        logout_log = run('logout-acknowledgement737', logout_command)
+        logout_totals = {key: int(count) for key, count in re.findall(
+            r'^#\s+(tests|pass|fail|cancelled|skipped|todo)\s+(\d+)\s*$',
+            logout_log.read_text(encoding='utf-8', errors='replace'), re.M)}
+        if (logout_totals.get('tests') != 8 or logout_totals.get('pass') != 8
+                or any(logout_totals.get(key) != 0 for key in ('fail', 'cancelled', 'skipped', 'todo'))):
+            raise ValueError('The logout acknowledgement source regression did not fully pass.')
+        report['logoutAcknowledgementSource'] = logout_totals
         run('android-system-modal737-contracts', [sys.executable, '-B', str(HERE / 'test_pixel_launcher737.py')], ROOT)
         run('android-runtime-budget737-contracts', [sys.executable, '-B', str(HERE / 'test_runtime_budget737.py')], ROOT)
         run('release737-adapter', [sys.executable, '-B', str(HERE / 'test_release737.py')], ROOT)

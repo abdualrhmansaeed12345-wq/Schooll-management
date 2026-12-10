@@ -4,7 +4,8 @@ const roles=[['admin','مدير النظام','gear'],['teacher','المعلم',
 function message(s){const e=d.getElementById('entryError')||d.getElementById('spLoginError');if(e)e.textContent=s;else w.toast?.(s);}
 function command(action,values={}){return new Promise((resolve,reject)=>{const id='ws'+Date.now()+Math.random().toString(16).slice(2);const streamed=action==='workspace-school-login489'&&w.__workspaceSchoolLogin489?.streamDatabase721===true,staged724=action==='workspace-school-login489'&&!!w.__workspaceSchoolLogin489?.stagedToken724;
  if(streamed)w.SchoolWorkspaceTransfer721.begin(id,w.__workspaceSchoolLogin489.database);
- const timeout=streamed||staged724?600000:60000;
+ // Native logout may await a five-minute flush; retain a bounded minute for bridge overhead.
+ const timeout=streamed||staged724?600000:action==='workspace-logout'?360000:60000;
  function expire(){const left=streamed?w.SchoolWorkspaceTransfer721.lastProgress(id)+timeout-Date.now():0;
   if(left>0&&requests.has(id)){requests.get(id).timer=setTimeout(expire,left);return;}
   if(streamed)w.SchoolWorkspaceTransfer721.close(id);requests.delete(id);reject(Object.assign(Error('تأخر تأكيد خدمة الجهاز. بقيت البيانات محفوظة؛ انتظر اكتمال الحفظ ثم أعد المحاولة.'),{code:'WORKSPACE_COMMAND_TIMEOUT495'}));}const timer=setTimeout(expire,timeout);requests.set(id,{resolve,reject,timer});const query=new URLSearchParams({id,epoch:String(w.__workspaceEpoch||''),...values});if(!w.schoolAppNavigate?.('schoolapp://'+action+'?'+query)){clearTimeout(timer);if(streamed)w.SchoolWorkspaceTransfer721.close(id);requests.delete(id);reject(Error('جسر التطبيق غير جاهز.'));}});}
