@@ -45,8 +45,8 @@ function openChoice635(select){
  function render(){
   if(!live()){close();return;}
   const q=search.value.trim().toLocaleLowerCase(),options=Array.from(select.options),fragment=d.createDocumentFragment();let n=0;optionSnapshots.clear();
-  for(const [i,option] of options.entries()){if(option.hidden||!option.text.toLocaleLowerCase().includes(q))continue;
-   const button=d.createElement('button');button.type='button';button.dataset.dap635Index=String(i);button.textContent=option.text;button.setAttribute('role','option');button.setAttribute('aria-selected',String(i===select.selectedIndex));button.disabled=option.disabled||option.parentElement?.tagName==='OPTGROUP'&&option.parentElement.disabled;
+  for(const [i,option] of options.entries()){if(option.hidden||!(option.text+' '+option.label).toLocaleLowerCase().includes(q))continue;
+   const button=d.createElement('button');button.type='button';button.dataset.dap635Index=String(i);button.textContent=option.label;button.setAttribute('translate','no');button.setAttribute('role','option');button.setAttribute('aria-selected',String(i===select.selectedIndex));button.disabled=option.disabled||option.parentElement?.tagName==='OPTGROUP'&&option.parentElement.disabled;
    optionSnapshots.set(i,{node:option,value:option.value});fragment.append(button);n++;
   }
   list.replaceChildren(fragment);count.textContent=n+' نتيجة';list.scrollTop=0;
@@ -55,7 +55,7 @@ function openChoice635(select){
  dialog.addEventListener('click',e=>{if(e.target.closest('[data-dap635-close]'))return close();const item=e.target.closest('[data-dap635-index]');if(!item||item.disabled)return;
   if(!live())return close();
   const index=Number(item.dataset.dap635Index),option=select.options[index],snapshot=optionSnapshots.get(index);
-  if(!option||!snapshot||snapshot.node!==option||snapshot.value!==option.value||option.disabled||option.hidden||option.text!==item.textContent||option.parentElement?.tagName==='OPTGROUP'&&option.parentElement.disabled){render();return;}
+  if(!option||!snapshot||snapshot.node!==option||snapshot.value!==option.value||option.disabled||option.hidden||option.label!==item.textContent||option.parentElement?.tagName==='OPTGROUP'&&option.parentElement.disabled){render();return;}
   const changed=select.selectedIndex!==index;select.selectedIndex=index;
   close();
   if(changed){select.dispatchEvent(new Event('input',{bubbles:true}));select.dispatchEvent(new Event('change',{bubbles:true}));}

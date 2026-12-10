@@ -558,6 +558,7 @@ public sealed partial class MainPage : ContentPage
                             JsonSerializer.Serialize(nativeDeviceCode) +
                             ";window.__schoolNativeInstallationId=" + JsonSerializer.Serialize(nativeInstallationId) +
                             ";window.__schoolNativeDeviceLabel509=" + JsonSerializer.Serialize(nativeDeviceLabel509) +
+                            ";window.__schoolUiLanguage742=" + JsonSerializer.Serialize(SchoolUiLanguage742.Language) +
                             ";window.__schoolClientVersion=" + JsonSerializer.Serialize(clientVersion) +
                             ";window.__schoolClientBuild=" + JsonSerializer.Serialize(clientBuild) +
                             ";window.__schoolNativeSession=" + nativeSessionJson +
@@ -764,6 +765,11 @@ public sealed partial class MainPage : ContentPage
     private async Task HandleAppCommandAsync(string url)
     {
 #if ANDROID || WINDOWS
+        if (url is "schoolapp://ui-language742/ar" or "schoolapp://ui-language742/en")
+        {
+            SchoolUiLanguage742.Set(url.EndsWith("/en", StringComparison.Ordinal) ? "en" : "ar");
+            return;
+        }
         if (url.StartsWith("schoolapp://bootstrap-cancel724?", StringComparison.OrdinalIgnoreCase))
         {
             CancelNativeBootstrap724(url);
@@ -855,7 +861,7 @@ public sealed partial class MainPage : ContentPage
             var title = GetQueryValue(url, "title");
 #if WINDOWS
             const string preview = "معاينة قبل الطباعة", direct = "طباعة مباشرة (الطابعة الافتراضية)", selectPrinter = "اختيار طابعة", save = "حفظ PDF", share = "مشاركة PDF";
-            var choice = await DisplayActionSheetAsync("إخراج المستند", "إلغاء", null, preview, direct, selectPrinter, save, share);
+            var choice = await LocalizedActions742("إخراج المستند", "إلغاء", null, preview, direct, selectPrinter, save, share);
             if (!await authorize()) return;
             if (choice == direct || choice == preview || choice == selectPrinter)
             {
@@ -870,7 +876,7 @@ public sealed partial class MainPage : ContentPage
                 }
                 catch (Exception error)
                 {
-                    if (await authorize()) await DisplayAlertAsync("تعذر إكمال الطباعة", error.Message, "إغلاق");
+                    if (await authorize()) await LocalizedAlert742("تعذر إكمال الطباعة", error.Message, "إغلاق");
                 }
             }
             else if (choice == save || choice == share)
