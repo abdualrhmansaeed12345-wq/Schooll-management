@@ -16,8 +16,13 @@ function knownBase431(input){
  const entry=knownBases431.get(id);if(!matches(entry))throw Object.assign(Error('The local baseline cache expired.'),{code:'LOCAL_BASE_MISSING431'});
  return {...known,database:entry.database};
 }
+function localRequestId752(){
+ if(typeof root.crypto?.randomUUID==='function')return 'LOCAL403-'+root.crypto.randomUUID();
+ if(typeof root.crypto?.getRandomValues!=='function')throw Object.assign(Error('Secure local request IDs unavailable.'),{code:'LOCAL_RANDOM_UNAVAILABLE752'});
+ return 'LOCAL403-'+Array.from(root.crypto.getRandomValues(new Uint8Array(16)),b=>b.toString(16).padStart(2,'0')).join('');
+}
 async function localPlan403(value,control,onHashedPages725){
- if(control?.enabled!==true||!root.SchoolLocalSaveParts403||typeof root.crypto?.subtle?.digest!=='function'||typeof root.crypto?.randomUUID!=='function')return null;
+ if(control?.enabled!==true||!root.SchoolLocalSaveParts403||typeof root.crypto?.subtle?.digest!=='function')return null;
  planner403(control.streamJournal408===true,control.journalMedia648===true,control.journalPayload650===true,control.stagedSave751===true);
  const schoolId=String(value.settings?.schoolCode||value.v12?.tenant?.schoolId||'').toUpperCase(),isDemo=value.settings?.demoOffline===true,anchor=control.receipt;
  const confirmed=localConfirmed403&&anchor?.sha===localConfirmed403.receipt.sha&&String(anchor.sequence)===String(localConfirmed403.receipt.sequence)&&anchor.schoolId===schoolId&&anchor.isDemo===isDemo?localConfirmed403:null;
@@ -39,7 +44,7 @@ async function localPlan403(value,control,onHashedPages725){
   planBase408=null;
   try{plan=await localPlanner403.prepare(value,null,{onHashedPages725});}catch(fullError){if(fullError.code==='LOCAL_PARTS_LIMIT')return null;throw fullError;}
  }
- const candidateId='LOCAL403-'+root.crypto.randomUUID(),baseSha=planBase408?.receipt.sha||'';
+ const candidateId=localRequestId752(),baseSha=planBase408?.receipt.sha||'';
  while(localCandidates403.size>=4)localCandidates403.delete(localCandidates403.keys().next().value);
  localCandidates403.set(candidateId,{manifest:plan.manifest,schoolId,isDemo});
  return{candidateId,baseSha,kind:planBase408?'parts':'full',...(planBase408?{json:JSON.stringify({version:1,requestId:candidateId,baseSha,schoolId,isDemo,changes:plan.changes})}:{})};
@@ -54,7 +59,7 @@ function validStartup447(seed,guard){
   !!r&&typeof r.sha==='string'&&/^[a-f0-9]{64}$/.test(r.sha)&&typeof r.sequence==='string'&&r.sequence.length>0&&r.sequence.length<=256&&typeof r.schoolId==='string'&&r.schoolId.length>0&&r.schoolId.length<=256&&typeof r.isDemo==='boolean'&&r.schoolId===guard.schoolId&&r.isDemo===guard.isDemo&&sameReceipt447(r,guard.receipt);
 }
 async function seedStartupWorker447({seed,guard}){
- if(!validStartup447(seed,guard)||!root.SchoolLocalSaveParts403||typeof root.crypto?.subtle?.digest!=='function'||typeof root.crypto?.randomUUID!=='function')throw Object.assign(Error('Invalid native startup save anchor.'),{code:'LOCAL_STARTUP_INVALID447'});
+ if(!validStartup447(seed,guard)||!root.SchoolLocalSaveParts403||typeof root.crypto?.subtle?.digest!=='function')throw Object.assign(Error('Invalid native startup save anchor.'),{code:'LOCAL_STARTUP_INVALID447'});
  // Reuse the existing planner's complete manifest validation without copying
  // the school. Its empty candidate is discarded; no new edit or ACK is claimed.
  await planner403(true,guard.journalMedia648===true,guard.journalPayload650===true,guard.stagedSave751===true).prepare({},seed.manifest);
@@ -72,6 +77,8 @@ async function prepare349(input,onHashedPages725){
  if((typeof json!=='string'&&!value)||!D)throw Error('Local background save input is unavailable.');
  input={...input,known:knownBase431(input)};
  const proof=value?root.SchoolSignatureWorker367(value):null;
+ const serializedProjection=!value&&input.localSave403?.enabled&&root.SchoolLazyMedia723?.hasMarkers(json);
+ if(serializedProjection)value=root.SchoolLazyMedia723.hydrate(JSON.parse(json));
  if(input.known?.database){
   value=value||JSON.parse(json);const school=String(value.settings?.schoolCode||value.v12?.tenant?.schoolId||'');
   if(school!==input.schoolId)throw Object.assign(Error('The local save school changed.'),{code:'SESSION_CHANGED'});
@@ -81,14 +88,18 @@ async function prepare349(input,onHashedPages725){
  }
  // Only capable native hosts persist this reversible local representation.
  if(input.localBaseline428===true&&root.SchoolLocalBaseline428){value=root.SchoolLocalBaseline428.pack(value||JSON.parse(json),{officeBaseline447:input.officeBaseline447===true,nativeBaseline725:input.localSave403?.nativeBaseline725,receipt725:input.localSave403?.receipt});json=undefined;}
- const localParts403=value?await localPlan403(value,input.localSave403,onHashedPages725):null;
+ let localParts403=value&&!serializedProjection?await localPlan403(value,input.localSave403,onHashedPages725):null;
  if(localParts403?.kind==='parts')json=localParts403.json;
  else if(typeof json!=='string')json=root.SchoolLazyMedia723?.enabled()?root.SchoolLazyMedia723.stringify(value):JSON.stringify(value);
  let lazyFull723=false;
  if(localParts403?.kind!=='parts'&&root.SchoolLazyMedia723?.hasMarkers(json)){
   const receipt=input.localSave403?.receipt,schoolId=String(value?.settings?.schoolCode||value?.v12?.tenant?.schoolId||'').toUpperCase(),isDemo=value?.settings?.demoOffline===true;
-  if(!localParts403?.candidateId||!receipt||!/^[a-f0-9]{64}$/.test(receipt.sha||'')||receipt.schoolId!==schoolId||receipt.isDemo!==isDemo)throw Object.assign(Error('Missing verified native media save anchor.'),{code:'LOCAL_STARTUP_INVALID447'});
-  json=JSON.stringify({version:1,requestId:localParts403.candidateId,baseSha:receipt.sha,schoolId,isDemo,database:JSON.parse(json)});lazyFull723=true;
+  if(!input.localSave403?.enabled||!schoolId||!receipt||typeof receipt.sequence!=='string'||!receipt.sequence||!/^[a-f0-9]{64}$/.test(receipt.sha||'')||receipt.schoolId!==schoolId||receipt.isDemo!==isDemo)throw Object.assign(Error('Missing verified native media save anchor.'),{code:'LOCAL_STARTUP_INVALID447'});
+  // A page-plan limit does not invalidate the independent native SQLite receipt.
+  // This request earns no planner manifest. SQLite still checks the base and every referenced page.
+  localParts403??={kind:'full'};
+  const header=JSON.stringify({version:1,requestId:localParts403.candidateId||localRequestId752(),baseSha:receipt.sha,schoolId,isDemo});
+  json=header.slice(0,-1)+',"database":'+json+'}';lazyFull723=true;
   localParts403.baseSha=receipt.sha;localParts403.lazyFull723=true;
  }
  const prepared=Date.now();let payload;
@@ -194,6 +205,7 @@ if(!root.document&&typeof root.postMessage==='function'){
      AUDIT_RECORD_INVALID:'تحتاج بنية سجل التدقيق المحلي إلى مراجعة. افتح تفاصيل العملية في مركز المزامنة.',
      OPERATION_TOO_LARGE:'يتجاوز جزء من العملية حجم النقل المسموح. راجع مرفقات العملية قبل إعادة المحاولة.',
      LOCAL_BASE_MISSING431:'تعذر قراءة مرجع النسخة المحلية المؤكدة. افتح مركز المزامنة وأعد المحاولة.',
+     LOCAL_RANDOM_UNAVAILABLE752:'تعذر إنشاء معرّف آمن لمحاولة الحفظ المحلية.',
      LOCAL_STARTUP_INVALID447:'تعذر التحقق من نسخة بدء التشغيل المحلية. أعد فتح مساحة المدرسة قبل المزامنة.',
      SESSION_CHANGED:'تغيرت جلسة المدرسة أثناء تجهيز الحفظ. افتح المدرسة المطلوبة ثم أعد المحاولة.',
      LOCAL_SAVE_SUPERSEDED403:'بدأ حفظ محلي أحدث. انتظر اكتماله ثم راجع حالة المزامنة.',
@@ -364,7 +376,18 @@ function computeStagedNow447(input,task,stillCurrent403){
   })().catch(error=>{clearTimeout(item.timer);pending.delete(id);if(current===worker)current.postMessage({id,task:'stage-cancel368'});reject(error);});
  });
 }
-const prepare=input=>(root.__schoolBackgroundProtocol368===1?computeStaged368:compute)(input,'prepare-save349');
+function nativeSaveControl752(){
+ return {enabled:true,streamJournal408:root.__schoolNativeSaveJournal408===true,journalMedia648:root.__schoolNativeSaveJournal648===true,stagedSave751:root.__schoolStagedSave751===true,journalPayload650:root.__schoolNativeJournalPayload650===true,receipt:root.__schoolLocalPartsReceipt403||root.__schoolNativeMediaReceipt723||null,nativeBaseline725:nativeBaseline725()};
+}
+const prepare=async input=>{
+ if(root.__schoolNativeHost===true&&root.__schoolNativeSaveParts403===true&&root.SchoolLazyMedia723?.hasMarkers(input.json)){
+  // Serialized saves also belong to the mounted document and its last committed receipt.
+  await root.v139EnsureStartup447?.();
+  await root.v139WaitNativeWrite406?.();
+  input={...input,localSave403:nativeSaveControl752()};
+ }
+ return (root.__schoolBackgroundProtocol368===1?computeStaged368:compute)(input,'prepare-save349');
+};
 const business368=database=>{const view={};for(const key of Object.keys(database))if(!['_localSync302','_localSyncAck317','_localSyncV2','_localDeviceCommands326'].includes(key))view[key]=database[key];return view;};
 root.addEventListener?.('school:session',()=>stop());
 root.SchoolBackgroundSync349={available,prepare,nativeBaseline725,saveProgress601:()=>{const p=root.__schoolBackgroundSaveProgress601;return p&&pending.has(p.id)?p:null;},signature367:(database,options)=>(root.__schoolBackgroundProtocol368===1?computeStaged368:compute)({database},'signature367',undefined,options?.localSave===true),stop,
@@ -429,7 +452,7 @@ async function packetAttempt370(input,stillCurrent403){
   reference=baseReferences431.get(known.database);
   if(!reference||reference.worker!==current||reference.schoolId!==input.schoolId||reference.endpoint!==input.endpoint||reference.revision!==known.revision||reference.signature!==known.signature){reference={id:'BASE431-'+(++baseSerial431),worker:current,schoolId:input.schoolId,endpoint:input.endpoint,revision:known.revision,signature:known.signature,accepted:false};baseReferences431.set(known.database,reference);}
  }
- const result=await computeStagedNow447({...input,database,known:reference?(reference.accepted?{revision:known.revision,signature:known.signature,cacheId431:reference.id}:{...known,cacheId431:reference.id,immutable431:true}):known,localBaseline428:root.__schoolNativeBaseline428===true,officeBaseline447:root.__schoolNativeOfficeBaseline447===true,...(root.__schoolNativeSaveParts403===true?{localSave403:{enabled:true,streamJournal408:root.__schoolNativeSaveJournal408===true,journalMedia648:root.__schoolNativeSaveJournal648===true,stagedSave751:root.__schoolStagedSave751===true,journalPayload650:root.__schoolNativeJournalPayload650===true,receipt:root.__schoolLocalPartsReceipt403||root.__schoolNativeMediaReceipt723||null,nativeBaseline725:nativeBaseline725()}}:{})},'prepare-save349',current403);
+ const result=await computeStagedNow447({...input,database,known:reference?(reference.accepted?{revision:known.revision,signature:known.signature,cacheId431:reference.id}:{...known,cacheId431:reference.id,immutable431:true}):known,localBaseline428:root.__schoolNativeBaseline428===true,officeBaseline447:root.__schoolNativeOfficeBaseline447===true,...(root.__schoolNativeSaveParts403===true?{localSave403:nativeSaveControl752()}:{})},'prepare-save349',current403);
  if(reference&&result.knownCached431===reference.id)reference.accepted=true;
  if(result.localParts403?.candidateId){while(nativeBaselineCandidates725.size>=4)nativeBaselineCandidates725.delete(nativeBaselineCandidates725.keys().next().value);nativeBaselineCandidates725.set(result.localParts403.candidateId,{generation:documentGeneration725,origin:result.nativeBaseline725||null});}
  delete result.nativeBaseline725;return result;

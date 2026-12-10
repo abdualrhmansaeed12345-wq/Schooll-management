@@ -141,7 +141,7 @@
     }
     const preview = !cached ? w.SchoolQuery326.preview336?.(request) : null;
     if (cached || preview) renderTable(cached || preview);
-    if (preview && w.SchoolQuery326.view349) { nativeTableView326 = { scope }; host.removeAttribute('aria-busy'); return; }
+    if (cached || preview && w.SchoolQuery326.view349) { nativeTableView326 = { scope }; host.removeAttribute('aria-busy'); return; }
     nativeTableView326 = { scope };
     if (!cached) { host.setAttribute('aria-busy','true'); if (!host.querySelector('table')) tableReadStatus326(host); }
       for (let attempt = 0; attempt < 2; attempt++) {

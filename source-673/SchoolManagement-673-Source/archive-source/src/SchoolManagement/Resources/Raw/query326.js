@@ -30,7 +30,8 @@ function invoiceState326(row,today){
  const remaining=Math.max(0,num(row.total??row.amount)-num(row.paid));
  return{key:remaining<=0?'paid':/^\d{4}-\d{2}-\d{2}$/.test(text(row.dueDate))&&row.dueDate<today?'overdue':num(row.paid)>0?'partial':'pending',remaining};
 }
-function studentGenderCounts487(list){const result={boys:0,girls:0,unknown:0,total:0};for(const row of list||[]){const value=norm(row?.gender||row?.sex);result.total++;if(/female|girl|انث|بنت|بنات|^f$/.test(value))result.girls++;else if(/male|boy|ذكر|ولد|بنين|بنون|^m$/.test(value))result.boys++;else result.unknown++;}return result;}
+function countGender487(result,row){const value=norm(row?.gender||row?.sex);result.total++;if(/female|girl|انث|بنت|بنات|^f$/.test(value))result.girls++;else if(/male|boy|ذكر|ولد|بنين|بنون|^m$/.test(value))result.boys++;else result.unknown++;}
+function studentGenderCounts487(list){const result={boys:0,girls:0,unknown:0,total:0};for(const row of list||[])countGender487(result,row);return result;}
 function fallback(options,complete=false){
  const database=w.db||{},list=rows(database,options.collection),master=['students','guardians','staff','users','suppliers','accounts','financialAccounts','books','inventoryItems','classes','branches','years','cashBoxes','banks'].includes(options.collection),student=options.collection==='students',invoice=options.collection==='invoices',journal=options.collection==='v12.journalEntries',q=norm(options.query),enrollments=student||invoice?rows(database,'enrollments'):[],inYear=new Map(),guardians=new Map(student?rows(database,'guardians').filter(r=>!r.deletedAt&&!r.deleted).map(x=>[text(x.id),x]):[]),classes=new Map(student||invoice?rows(database,'classes').filter(r=>!r.deletedAt&&!r.deleted).map(x=>[text(x.id),x]):[]);
  if(student)for(const e of enrollments){if(!same(e.yearId||e.academicYearId,options.yearId)||!active(e)||options.term&&e.term&&e.term!==options.term)continue;const prior=inYear.get(text(e.studentId));if(!prior||!options.term||prior.term!==options.term||e.term===options.term)inYear.set(text(e.studentId),e);}
@@ -41,7 +42,7 @@ function fallback(options,complete=false){
  const invoiceBranch=row=>row.branchId||classes.get(text(invoiceClass(row)))?.branchId||invoiceEnrollment(row)?.branchId||studentMap.get(text(row.studentId))?.branchId||'';
  const context=row=>{const entry=inYear.get(text(row.id)),classId=entry?.classId||row.classId,klass=classes.get(text(classId)),branch=row.branchId||entry?.branchId||klass?.branchId||'';return{entry,classId,klass,branch};};
  const staffYear532=options.staffYear532===true?new Set(w.SchoolAcademicCore.staffForYear532(database,options.yearId).map(s=>text(s.id))):null;
- let filtered=list.filter(row=>{
+ const matches=row=>{
   if(staffYear532&&!staffYear532.has(text(row?.id)))return false;
   if(!row||row.deletedAt||row.deleted)return false;
   const {entry,classId,branch}=context(row),year=financial?financialYear326(database,row):row.yearId||row.academicYearId||row.toAcademicYearId||row.toYearId||row.after?.yearId||row.after?.academicYearId||row.before?.yearId||row.before?.academicYearId||'';
@@ -64,17 +65,45 @@ function fallback(options,complete=false){
   const date=text(row.date||row.createdAt||row.at).slice(0,10);if(options.dateFrom&&date<options.dateFrom||options.dateTo&&date>options.dateTo)return false;
   if(q){const c=context(row),haystack=student?[searchable(row),searchable(guardians.get(text(row.guardianId))),searchable(c.klass)].join(' '):invoice?[searchable(row),searchable(studentMap.get(text(row.studentId)))].join(' '):searchable(row);if(!haystack.includes(q))return false;}
   return true;
- });
+ };
  const descending=text(options.sort).endsWith('-desc'),numeric=text(options.sort).startsWith('number-'),dateSort=text(options.sort).startsWith('date-'),key=row=>dateSort?row.date||row.createdAt||row.at:numeric?row.studentNo||row.employeeNo||row.number||row.code||row.username||row.id:row.fullName||row.name||row.title||row.username||row.description;
  // Reuse ICU comparators rather than constructing options at every comparison.
  const compareKey=new Intl.Collator('ar',{numeric:true,sensitivity:'base'}).compare,compareId=new Intl.Collator('en',{numeric:true}).compare;
+ // Sort scalar keys, then read the visible rows. Comparing evictable native
+ // row proxies inside sort causes repeated SQLite page reads on large schools.
+ if(student){
+  const records=w.SchoolLazyRecords725,indices=[],genderCounts={boys:0,girls:0,unknown:0,total:0},classIds=new Set();
+  let activeTotal=0,teacherTotal=0;
+  const visit=(row,at)=>{
+   if(!matches(row))return;
+   indices.push({at,key:text(key(row)),id:text(row.id)});
+   countGender487(genderCounts,row);
+   const classId=context(row).classId;if(classId)classIds.add(classId);
+   if(active(row))activeTotal++;if(row.type==='معلم')teacherTotal++;
+  };
+  if(records?.isArray(list))records.scan(list,visit);else list.forEach(visit);
+  indices.sort((a,b)=>(descending?-1:1)*compareKey(a.key,b.key)||compareId(a.id,b.id));
+  const {limit,offset}=windowForRows(indices.length);
+  const selected=indices.slice(offset,offset+limit).map(({at})=>{
+   const row=list[at],c=context(row),guardian=guardians.get(text(row.guardianId));
+   return {...row,_query326:{classId:c.classId||'',className:c.klass?.fullName||c.klass?.name||'',guardianName:guardian?.fullName||guardian?.name||'',inYear:!!c.entry||options.yearId==='*',branchId:c.branch}};
+  });
+  return {ok:true,rows:selected,total:indices.length,genderCounts,activeTotal,classTotal:classIds.size,teacherTotal,offset,limit,schoolId:options.schoolId,yearId:options.yearId,source:'browser-memory',moneyGroups:null,sequence:text(w.__schoolNativeSaveSeq||0)};
+ }
+ const filtered=list.filter(matches);
  filtered.sort((a,b)=>(descending?-1:1)*compareKey(text(key(a)),text(key(b)))||compareId(text(a.id),text(b.id)));
- const limit=complete?Math.max(1,filtered.length):Math.max(1,Math.min(200,Math.trunc(Number(options.limit))||50)),total=filtered.length;let offset=complete?0:Math.max(0,Math.trunc(Number(options.offset))||0);if(offset>=total&&total)offset=Math.floor((total-1)/limit)*limit;
+ function windowForRows(total){
+  const limit=complete?Math.max(1,total):Math.max(1,Math.min(200,Math.trunc(Number(options.limit))||50));
+  let offset=complete?0:Math.max(0,Math.trunc(Number(options.offset))||0);
+  if(offset>=total&&total)offset=Math.floor((total-1)/limit)*limit;
+  return {limit,offset};
+ }
+ const total=filtered.length,{limit,offset}=windowForRows(total);
  const journalTotals=new Map();if(journal)for(const line of rows(database,'v12.journalLines')){if(line.deletedAt||line.deleted)continue;const id=text(line.journalId||line.entryId),sum=journalTotals.get(id)||{debit:0,credit:0};sum.debit+=Number(line.debit)||0;sum.credit+=Number(line.credit)||0;journalTotals.set(id,sum);}
  const groups=new Map();if(invoice)for(const row of filtered){const state=invoiceState326(row,options.today||new Date().toISOString().slice(0,10));if(state.key==='cancelled')continue;const currency=row.currency||row.currencyCode||database.settings?.legacyCurrency||database.settings?.baseCurrency||'YER',g=groups.get(currency)||{currency,total:0,paid:0,remaining:0,overdue:0,count:0};g.total+=Number(row.total??row.amount)||0;g.paid+=Number(row.paid)||0;g.remaining+=state.remaining;g.overdue+=state.key==='overdue'?state.remaining:0;g.count++;groups.set(currency,g);}
  const moneyGroups=invoice?[...groups.values()].map(g=>Object.fromEntries(Object.entries(g).map(([k,v])=>[k,typeof v==='number'?Math.round(v*100)/100:v]))):null;
- const result=filtered.slice(offset,offset+limit).map(row=>{if(invoice){const classId=invoiceClass(row),klass=classes.get(text(classId)),pupil=studentMap.get(text(row.studentId));return{...row,_query326:{classId,className:klass?.fullName||klass?.name||'',studentName:pupil?.fullName||pupil?.name||''}};}if(journal)return{...row,_query326:journalTotals.get(text(row.id))||{debit:0,credit:0}};if(!student)return row;const c=context(row);return{...row,_query326:{classId:c.classId||'',className:c.klass?.fullName||c.klass?.name||'',guardianName:guardians.get(text(row.guardianId))?.fullName||guardians.get(text(row.guardianId))?.name||'',inYear:!!c.entry||options.yearId==='*',branchId:c.branch}};});
- return{ok:true,rows:result,total,genderCounts:student?studentGenderCounts487(filtered):null,activeTotal:filtered.filter(active).length,classTotal:new Set(filtered.map(row=>student?context(row).classId:row.classId).filter(Boolean)).size,teacherTotal:filtered.filter(row=>row.type==='معلم').length,offset,limit,schoolId:options.schoolId,yearId:options.yearId,source:'browser-memory',moneyGroups,sequence:text(w.__schoolNativeSaveSeq||0)};
+ const result=filtered.slice(offset,offset+limit).map(row=>{if(invoice){const classId=invoiceClass(row),klass=classes.get(text(classId)),pupil=studentMap.get(text(row.studentId));return{...row,_query326:{classId,className:klass?.fullName||klass?.name||'',studentName:pupil?.fullName||pupil?.name||''}};}if(journal)return{...row,_query326:journalTotals.get(text(row.id))||{debit:0,credit:0}};return row;});
+ return{ok:true,rows:result,total,genderCounts:null,activeTotal:filtered.filter(active).length,classTotal:new Set(filtered.map(row=>row.classId).filter(Boolean)).size,teacherTotal:filtered.filter(row=>row.type==='معلم').length,offset,limit,schoolId:options.schoolId,yearId:options.yearId,source:'browser-memory',moneyGroups,sequence:text(w.__schoolNativeSaveSeq||0)};
 }
 function validate(options){if(options.invoiceState&&!['paid','partial','pending','overdue','cancelled'].includes(options.invoiceState))throw Error('حالة الفاتورة غير صالحة.');if(options.invoiceCategory&&!['books','transport','activities','tuition'].includes(options.invoiceCategory))throw Error('تصنيف الفاتورة غير صالح.');if(options.today&&!/^\d{4}-\d{2}-\d{2}$/.test(options.today))throw Error('تاريخ تصفية الفاتورة غير صالح.');if(!authorized())throw Error('البحث المحلي الشامل متاح لمدير النظام الكامل فقط.');if(!/^[A-Za-z][A-Za-z0-9]*(?:\.[A-Za-z][A-Za-z0-9]*)?$/.test(options.collection||'')||options.collection==='settings'||options.collection.startsWith('settings.'))throw Error('قائمة البحث غير صالحة.');if(!options.schoolId||options.schoolId!==school())throw Error('تغيّرت المدرسة أثناء البحث.');if(options.enrollment&&!['enrolled','not_enrolled','archived'].includes(options.enrollment))throw Error('حالة القيد غير صالحة.');}
 const snapshot=()=>({identity:identity(),database:w.db,saveSequence:text(w.__schoolNativeSaveSeq||0),saveGeneration:Number(w.__schoolNativeSaveGeneration||0)});

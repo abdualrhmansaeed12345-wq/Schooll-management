@@ -351,6 +351,8 @@ window.v139FlushNativeSave=function(dispatch){
       if(ticket349!==compressionTicket335||written349!==generation)return;
       if(!result||typeof result.payload!=='string'||!result.payload)throw Error('لم تجهز مهمة الخلفية نسخة الحفظ.');
       window.__schoolBackgroundSaveMetrics349={generation:written349,characters:result.characters,prepareMs:result.prepareMs,compressionMs:result.compressionMs};
+      if(result.localParts403&&!window.SchoolBackgroundSync349.localPacketCurrent403(result))throw Error('تغيرت النسخة المحلية أثناء تجهيز الحفظ. أعد المحاولة.');
+      pendingParts403=result.localParts403||null;
       preparedJson='';preparedGeneration=written349;backgroundPrepared349=written349;savedJson='';
       window.__v139DbSaveB64=window.__v138DbSaveB64=result.payload;dispatchSave335();
     }).catch(function(error){
