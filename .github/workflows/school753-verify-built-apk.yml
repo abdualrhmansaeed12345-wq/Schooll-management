@@ -1,0 +1,41 @@
+name: Verify the retained Android 753 package
+on:
+  push:
+    branches: ['build/753-returning-local-login']
+    paths: ['.github/workflows/school753-verify-built-apk.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  phone:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: School-753-signing-inputs
+          run-id: 48666171180
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/inputs753
+      - run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+          python3 -c 'import json,sys; j=json.load(open(sys.argv[1])); assert j["buildCommit"] == "f9f857accea86db2fd84fb52a9b3ddc68d3240ea" and j["versionCode"] == 753' "$RUNNER_TEMP/inputs753/ANDROID_SIGNING_INPUT_REPORT.json"
+          cp "$RUNNER_TEMP/inputs753/placeholder-753.apk.tmp" "$RUNNER_TEMP/School753.apk"
+      - uses: ReactiveCircus/android-emulator-runner@324029e2f414c084d8b15ba075288885e74aef9c
+        with:
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          ram-size: 3072M
+          disk-size: 4096M
+          disable-animations: true
+          emulator-options: -no-metrics -no-snapshot -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          script: |
+            adb install "$RUNNER_TEMP/School753.apk"
+            adb shell monkey -p com.alhumairi.schoolmanagement -c android.intent.category.LAUNCHER 1
+            sleep 15
+            adb shell pidof com.alhumairi.schoolmanagement
+            adb shell dumpsys package com.alhumairi.schoolmanagement | grep 'versionCode=753'
