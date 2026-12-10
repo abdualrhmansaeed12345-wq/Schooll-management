@@ -1,0 +1,175 @@
+name: Build 589 delivery candidates
+on:
+  push:
+    branches: [fix/589-electronic-uniform-approval]
+    paths: ['.github/workflows/delivery589.yml', 'tools/update589/package_hosted589.py']
+permissions:
+  contents: write
+env:
+  SCHOOL_ANDROID_VERSION_CODE: '589'
+  SCHOOL_ANDROID_DISPLAY_VERSION: '13.10.397'
+jobs:
+  network-routes:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - working-directory: archive-source/src/SchoolManagement
+        run: |
+          node --test --test-name-pattern='a selected VPN' Tests/Hybrid435/integration.test.cjs
+          node --test Tests/Network497/*.test.cjs
+  android:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install Android and MAUI dependencies
+        run: |
+          set -euo pipefail
+          SDKMANAGER=$(find "$ANDROID_HOME/cmdline-tools" -type f -path '*/bin/sdkmanager' | sort -V | tail -n 1)
+          "$SDKMANAGER" --install "platforms;android-36" "build-tools;36.0.0"
+          dotnet workload install maui-android --skip-manifest-update
+      - name: Regenerate verified local guard bundle
+        working-directory: archive-source/src/SchoolManagement
+        run: node Tools/LocalValidation512/generate.cjs
+      - name: Run 589 registration, custody and previous regression suites
+        working-directory: archive-source/src/SchoolManagement
+        run: |
+          node Tools/LocalValidation512/generate.cjs --check
+          node --test Tests/Update589/*.test.cjs Tests/Update587/*.test.cjs Tests/Update586/*.test.cjs Tests/Update585/*.test.cjs Tests/Update584/*.test.cjs Tests/Update583/*.test.cjs Tests/Update582/parent-history.test.cjs Tests/Update571/uniform-finance.test.cjs Tests/Update568/tailor-scope.test.cjs Tests/Update562/uniform-policy-visibility.test.cjs Tests/Inventory495/*.test.cjs Tests/RegistrationSync510/registration.test.cjs Tests/YearSync477/year-ui-session477.test.cjs
+      - name: Build Android APK and AAB from exact tested sources
+        run: |
+          set -euo pipefail
+          mkdir work589
+          dotnet publish archive-source/src/SchoolManagement/SchoolManagement.Mobile.csproj -f net10.0-android36.0 -c Release -p:ApplicationVersion=589 -p:ApplicationDisplayVersion=13.10.397 -p:AndroidPackageFormats=apk -p:AndroidKeyStore=false -p:AndroidCreatePackagePerAbi=false -p:SchoolGenericBuild=true -p:UseCurrentRuntimeIdentifier=false -p:UseDefaultPublishRuntimeIdentifier=false
+          APK=$(find archive-source/src/SchoolManagement/bin/Release -type f -name 'com.alhumairi.schoolmanagement.apk' | head -1)
+          test -n "$APK"
+          cp "$APK" work589/unsigned.apk
+          dotnet publish archive-source/src/SchoolManagement/SchoolManagement.Mobile.csproj -f net10.0-android36.0 -c Release -p:ApplicationVersion=589 -p:ApplicationDisplayVersion=13.10.397 -p:AndroidPackageFormats=aab -p:AndroidKeyStore=false -p:SchoolGenericBuild=true -p:UseCurrentRuntimeIdentifier=false -p:UseDefaultPublishRuntimeIdentifier=false
+          AAB=$(find archive-source/src/SchoolManagement/bin/Release -type f -name 'com.alhumairi.schoolmanagement.aab' | head -1)
+          test -n "$AAB"
+          cp "$AAB" work589/unsigned.aab
+          cd work589
+          python3 - <<'PY'
+          import zipfile
+          for ext,prefix in [('apk','lib/'),('aab','base/lib/')]:
+              with zipfile.ZipFile('unsigned.'+ext) as z:
+                  assert z.testzip() is None
+                  abis={n[len(prefix):].split('/')[0] for n in z.namelist() if n.startswith(prefix) and n.endswith('.so')}
+                  assert {'armeabi-v7a','arm64-v8a','x86_64'}<=abis
+                  print('ACTUAL_ABIS',ext,sorted(abis))
+          PY
+          "$ANDROID_HOME/build-tools/36.0.0/aapt" dump badging unsigned.apk | grep -F "package: name='com.alhumairi.schoolmanagement' versionCode='589' versionName='13.10.397'"
+          sha256sum unsigned.apk unsigned.aab > unsigned589.sha256
+          cat unsigned589.sha256
+      - name: Prepare only the exact public signature requests for owner-key signing
+        env:
+          GH_TOKEN: ${{ github.token }}
+        working-directory: work589
+        run: |
+          set -euo pipefail
+          BT="$ANDROID_HOME/build-tools/36.0.0"
+          python3 -c 'import cryptography'
+          keytool -genkeypair -alias dummy -keyalg RSA -keysize 4096 -validity 365 -dname CN=temporary-placeholder -keystore dummy.p12 -storetype PKCS12 -storepass temporary123 -keypass temporary123 >/dev/null 2>&1
+          "$BT/zipalign" -P 16 -f 4 unsigned.apk aligned.apk
+          "$BT/apksigner" sign --ks dummy.p12 --ks-pass pass:temporary123 --ks-key-alias dummy --v1-signing-enabled false --v2-signing-enabled true --v3-signing-enabled true --v4-signing-enabled false --out placeholder-589.apk.tmp aligned.apk
+          jarsigner -keystore dummy.p12 -storepass temporary123 -sigalg SHA256withRSA -digestalg SHA-256 -sigfile SCHOOL -signedjar placeholder-589.aab.tmp unsigned.aab dummy >/dev/null
+          python3 ../tools/release580/detached.py request
+          sha256sum placeholder-589.*.tmp request589.json > intermediate589.sha256
+          cat intermediate589.sha256
+          rm -f dummy.p12
+          tag="qa-589-${GITHUB_RUN_ID}"
+          test "$(gh repo view --json visibility --jq .visibility)" = PRIVATE
+          gh release create "$tag" --target "$GITHUB_SHA" --draft --prerelease --title "Android 589 candidate" --notes "Private QA; unsigned intermediates are not installable. Original-key verification and device smoke test required."
+          mv unsigned.apk SchoolManagement-589-UNSIGNED.apk
+          mv unsigned.aab SchoolManagement-589-UNSIGNED.aab
+          gh release upload "$tag" SchoolManagement-589-UNSIGNED.apk SchoolManagement-589-UNSIGNED.aab unsigned589.sha256 placeholder-589.apk.tmp placeholder-589.aab.tmp request589.json intermediate589.sha256
+  hosted:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.23.x'
+          cache: false
+      - name: Regenerate verified local guard bundle
+        working-directory: archive-source/src/SchoolManagement
+        run: node Tools/LocalValidation512/generate.cjs
+      - name: Run direct tailoring and registration regression tests
+        working-directory: archive-source/src/SchoolManagement
+        run: |
+          node Tools/LocalValidation512/generate.cjs --check
+          node --test Tests/Update589/*.test.cjs Tests/Update587/*.test.cjs Tests/Update586/*.test.cjs Tests/Update585/*.test.cjs Tests/Update584/*.test.cjs Tests/Update583/*.test.cjs Tests/Update571/uniform-finance.test.cjs Tests/Update568/tailor-scope.test.cjs Tests/Update582/parent-history.test.cjs Tests/RegistrationSync510/registration.test.cjs Tests/YearSync477/year-ui-session477.test.cjs
+      - name: Publish server with previous native recovery and new branch guard
+        working-directory: archive-source/src/SchoolManagement
+        run: dotnet publish ServerV2/SchoolManagement.SyncApi/SchoolManagement.SyncApi.csproj -c Release -r linux-x64 --self-contained true -p:IncludeHostedProvisioning489=true -o "$RUNNER_TEMP/sync589"
+      - name: Real PostgreSQL large backup restoration and fresh download
+        working-directory: archive-source/src/SchoolManagement
+        run: |
+          set -euo pipefail
+          dotnet run --project Tests/LoginBackup461/BackupRestore461.csproj -- "$RUNNER_TEMP/portable580"
+          node Tests/Update579/packed-fixture.cjs "$RUNNER_TEMP/portable580/synthetic-credentials578.json" "$RUNNER_TEMP/packed580.json" "$RUNNER_TEMP/tampered580.json"
+          dotnet run --project Tests/LoginBackup461/BackupRestore461.csproj -- --encode578 "$RUNNER_TEMP/packed580.json" "$RUNNER_TEMP/packed580.smedb"
+          dotnet run --project Tests/LoginBackup461/BackupRestore461.csproj -- --encode578 "$RUNNER_TEMP/tampered580.json" "$RUNNER_TEMP/tampered580.smedb"
+          python3 Tests/Update579/hosted-recovery579.py --pg-bin "$(pg_config --bindir)" --server "$RUNNER_TEMP/sync589/SchoolManagement.SyncApi" --source "$PWD/ServerV2/SchoolManagement.SyncApi" --backup "$RUNNER_TEMP/packed580.smedb" --tampered "$RUNNER_TEMP/tampered580.smedb" --output "$RUNNER_TEMP/disaster580-proof"
+      - name: Preserve existing real sync regression
+        working-directory: archive-source/src/SchoolManagement
+        run: |
+          set -euo pipefail
+          node Tests/Update570/portable-http-fixture.cjs prepare "$RUNNER_TEMP/local570.json" "$RUNNER_TEMP/base570.json"
+          dotnet run --project Tests/LoginBackup461/BackupRestore461.csproj -- --roundtrip570 "$RUNNER_TEMP/roundtrip570" "$RUNNER_TEMP/local570.json" "$RUNNER_TEMP/restored570.json"
+          node Tests/Update570/portable-http-fixture.cjs cases "$RUNNER_TEMP/restored570.json" "$RUNNER_TEMP/base570.json" "$RUNNER_TEMP/portable570-http.json"
+          python3 Tests/Update570/prepare-http570.py
+          mkdir "$RUNNER_TEMP/portable580-proof"
+          python3 Tools/Historical566/http566.py --pg-bin "$(pg_config --bindir)" --pg-lib "$(pg_config --libdir)" --server "$RUNNER_TEMP/sync589/SchoolManagement.SyncApi" --source "$PWD/ServerV2/SchoolManagement.SyncApi" --cases "$RUNNER_TEMP/portable570-http.json" --output "$RUNNER_TEMP/portable580-proof"
+      - name: Verify exact HTTP deletion and reject reference outside projected scope
+        working-directory: archive-source/src/SchoolManagement
+        run: |
+          set -euo pipefail
+          node Tests/Update580/branch-http-fixture.cjs "$RUNNER_TEMP/branch580-http.json"
+          mkdir "$RUNNER_TEMP/branch580-proof"
+          python3 Tools/Historical566/http566.py --pg-bin "$(pg_config --bindir)" --pg-lib "$(pg_config --libdir)" --server "$RUNNER_TEMP/sync589/SchoolManagement.SyncApi" --source "$PWD/ServerV2/SchoolManagement.SyncApi" --cases "$RUNNER_TEMP/branch580-http.json" --output "$RUNNER_TEMP/branch580-proof"
+      - name: Verify historical registration on isolated HTTP server
+        working-directory: archive-source/src/SchoolManagement
+        run: |
+          set -euo pipefail
+          node Tests/Update568/registration-after-import.cjs "$RUNNER_TEMP/registration589.json"
+          node Tools/Release535/wire_cases535.cjs "$PWD" "$RUNNER_TEMP/registration589.json"
+          mkdir -p "$RUNNER_TEMP/http589"
+          python3 Tools/Historical566/http566.py --pg-bin "$(pg_config --bindir)" --pg-lib "$(pg_config --libdir)" --server "$RUNNER_TEMP/sync589/SchoolManagement.SyncApi" --source "$PWD/ServerV2/SchoolManagement.SyncApi" --cases "$RUNNER_TEMP/registration589.json" --output "$RUNNER_TEMP/http589"
+      - name: Verify bridge and package exact upgrade from actual 587
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          (cd archive-source/src/SchoolManagement/Tools/Hybrid435/bridge && go test ./... && CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -trimpath -ldflags '-s -w' -o "$RUNNER_TEMP/school-bridge" .)
+          mkdir runtime previous dist
+          tar -czf runtime/SyncApi-589-linux-x64-QA.tar.gz -C "$RUNNER_TEMP/sync589" .
+          git rev-parse HEAD > runtime/SOURCE_COMMIT.txt
+          (cd runtime && sha256sum *.tar.gz > SHA256SUMS.txt)
+          gh api -H 'Accept: application/octet-stream' "repos/$GITHUB_REPOSITORY/releases/assets/798430471" > previous/SchoolManagement.SyncApi-587-linux-x64-QA.zip
+          echo '1605284538e578b1bd57f83ee95a0a63a6b51c69aa08536eb1106bd235c7d160  previous/SchoolManagement.SyncApi-587-linux-x64-QA.zip' | sha256sum -c
+          python3 tools/update589/package_hosted589.py --runtime runtime/SyncApi-589-linux-x64-QA.tar.gz --previous previous/SchoolManagement.SyncApi-587-linux-x64-QA.zip --bridge "$RUNNER_TEMP/school-bridge" --output dist
+          (cd dist && sha256sum -c SHA256SUMS.txt)
+      - name: Publish verified Linux candidate directly to private release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          test "$(gh repo view --json visibility --jq .visibility)" = PRIVATE
+          gh release create v13.10.397-589-sync-qa --target "$GITHUB_SHA" --prerelease --title "SyncApi 589 Linux QA" --notes "Verified package, HTTP and recovery; production VPS upgrade not certified." dist/*.zip dist/SHA256SUMS.txt dist/SYNC589-PACKAGE-REPORT.json

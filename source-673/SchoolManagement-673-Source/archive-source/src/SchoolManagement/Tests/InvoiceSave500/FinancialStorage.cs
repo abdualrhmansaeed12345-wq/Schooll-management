@@ -1,0 +1,31 @@
+using System.Text;
+using System.Text.Json;
+using System.Text.Json.Nodes;
+using Microsoft.Data.Sqlite;
+using SchoolManagement.Mobile;
+var root=Environment.CurrentDirectory;
+var input=Path.Combine(root,"artifacts/Update492/Attendance/Http492-invoice500-r3/financial-storage500.json");
+var fixture=JsonNode.Parse(File.ReadAllBytes(input))!;if(fixture["syntheticOnly"]?.GetValue<bool>()!=true)throw new Exception("Synthetic fixture required");
+var area=Path.Combine(root,"artifacts/InvoiceSave500/FinancialStorage-"+Guid.NewGuid().ToString("N"));Directory.CreateDirectory(area);var file=Path.Combine(area,"workspace.db3");
+var before=fixture["before"]!.AsObject();var after=fixture["after"]!.AsObject();var school=fixture["schoolId"]!.GetValue<string>();var endpoint=fixture["endpoint"]!.GetValue<string>();
+var checks=new List<string>();void Check(bool ok,string name){if(!ok)throw new Exception(name);checks.Add(name);}
+byte[] Encode(JsonNode value)=>Encoding.UTF8.GetBytes(value.ToJsonString());
+var sha=SchoolSqliteWorkspaceStore.Save(file,Encode(before),school,false,"1");
+var expected=after.DeepClone().AsObject();expected["_localSyncAck317"]=new JsonObject{["version"]=1,["schoolId"]=school,["endpoint"]=endpoint,["operations"]=fixture["operations"]!.DeepClone(),["groups"]=new JsonArray()};
+var changes=new JsonArray();foreach(var item in expected)if(!before.TryGetPropertyValue(item.Key,out var value)||!JsonNode.DeepEquals(value,item.Value))changes.Add(new JsonObject{["path"]=new JsonArray(item.Key),["kind"]="replace",["json"]=item.Value?.ToJsonString()??"null"});
+var request=Encode(new JsonObject{["version"]=1,["requestId"]="INVOICE500",["baseSha"]=sha,["schoolId"]=school,["isDemo"]=false,["changes"]=changes});
+bool Valid(JsonElement value)=>value.GetProperty("settings").GetProperty("schoolCode").GetString()==school;
+var receipt=SchoolSqliteWorkspaceStore.SaveParts403(file,request,school,false,"2",Valid);
+Check(JsonNode.DeepEquals(JsonNode.Parse(SchoolSqliteWorkspaceStore.TryRead(file)!),expected),"Offline invoice, payment, two journals and pending originals reopen exactly");
+Check(SchoolSqliteWorkspaceStore.SaveParts403(file,request,school,false,"3",Valid).AlreadyApplied,"Repeated local save has the same invoice and original identities");
+JsonArray States(){using var db=new SqliteConnection(new SqliteConnectionStringBuilder{DataSource=file,Mode=SqliteOpenMode.ReadOnly,Pooling=false}.ToString());db.Open();using var q=db.CreateCommand();q.CommandText="SELECT operation_id,status,payload_hash,hex(payload_json),server_revision FROM SyncAckOutbox317 ORDER BY operation_id";using var r=q.ExecuteReader();var rows=new JsonArray();while(r.Read())rows.Add(new JsonObject{["id"]=r.GetString(0),["status"]=r.GetString(1),["hash"]=r.GetString(2),["payload"]=r.GetString(3),["revision"]=r.IsDBNull(4)?null:r.GetInt64(4)});return rows;}
+var pending=States();Check(pending.Count==fixture["operations"]!.AsArray().Count&&pending.All(x=>x!["status"]!.GetValue<string>()=="Pending"),"New operations stay Pending before a real server ACK");
+var statusRequest=new JsonObject{["action"]="sync_status",["schoolId"]=school,["operationIds"]=new JsonArray(fixture["operations"]!.AsArray().Select(x=>(JsonNode)JsonValue.Create(x!["operationId"]!.GetValue<string>())!).ToArray())};
+var statusResponse=new JsonObject{["ok"]=true,["schoolId"]=school,["operations"]=fixture["receipts"]!.DeepClone()};SchoolSqliteSyncOutbox.Confirm(file,endpoint,statusRequest.ToJsonString(),statusResponse.ToJsonString());
+var ack=States();Check(ack.All(x=>x!["status"]!.GetValue<string>()=="Acknowledged"&&x["revision"]!.GetValue<long>()>1),"Actual TLS server receipts durably acknowledge each exact original");
+for(var i=0;i<ack.Count;i++)Check(ack[i]!["hash"]!.ToJsonString()==pending[i]!["hash"]!.ToJsonString()&&ack[i]!["payload"]!.ToJsonString()==pending[i]!["payload"]!.ToJsonString(),"ACK preserves immutable financial payload "+i);
+var checkpoint=Encode(new JsonObject{["version"]=1,["requestId"]="ACK-CHECKPOINT500",["baseSha"]=receipt.Sha,["schoolId"]=school,["isDemo"]=false,["changes"]=new JsonArray()});
+SchoolSqliteWorkspaceStore.SaveParts403(file,checkpoint,school,false,"4",Valid);Check(JsonNode.DeepEquals(States(),ack),"Stale Pending status in UI cannot rewind committed ACKs");
+SchoolSqliteWorkspaceStore.Save(file,Encode(expected),school,false,"5");Check(JsonNode.DeepEquals(States(),ack),"Full-save fallback also preserves committed ACKs");
+var reopened=JsonNode.Parse(SchoolSqliteWorkspaceStore.TryRead(file)!)!.AsObject();reopened.Remove("_localSyncAck317");Check(JsonNode.DeepEquals(reopened,after),"Retry and ACK leave every financial record and balance identical to the server replica");
+File.WriteAllText(Path.Combine(area,"RESULT.json"),JsonSerializer.Serialize(new{ok=true,count=checks.Count,checks,input,syntheticOnly=true},new JsonSerializerOptions{WriteIndented=true}));Console.WriteLine(JsonSerializer.Serialize(new{ok=true,count=checks.Count,area}));

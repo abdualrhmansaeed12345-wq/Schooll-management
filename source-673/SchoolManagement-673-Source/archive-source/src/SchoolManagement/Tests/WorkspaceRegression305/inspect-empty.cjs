@@ -1,0 +1,21 @@
+'use strict';
+const fs=require('node:fs'),path=require('node:path'),cp=require('node:child_process');
+const root=path.resolve(__dirname,'../..'),nativeMode=global.process.argv.includes('--native'),tag=global.process.argv.find(x=>x.startsWith('--tag='))?.slice(6)||'';
+if(!/^[A-Za-z0-9-]*$/.test(tag))throw Error('Invalid fixture tag');
+const out=path.join(root,'artifacts/WorkspaceRegression305/'+(nativeMode?'EmptyNativeBrowser':'EmptyBrowser')+tag);
+if(fs.existsSync(out))throw Error('Fresh isolated profile required');fs.mkdirSync(out,{recursive:true});
+const process=cp.spawn('C:/Program Files/Google/Chrome/Application/chrome.exe',['--headless=new','--remote-debugging-port=0','--remote-debugging-address=127.0.0.1','--user-data-dir='+path.join(out,'profile'),'--no-first-run','--no-default-browser-check','--disable-background-networking','--disable-component-update','about:blank'],{stdio:'ignore',windowsHide:true});
+let socket,session,seq=0;const pending=new Map(),delay=ms=>new Promise(r=>setTimeout(r,ms));
+async function send(method,params={},id=session){const n=++seq;return new Promise((resolve,reject)=>{const t=setTimeout(()=>{pending.delete(n);reject(Error(method+' timeout'));},20000);pending.set(n,{resolve:x=>{clearTimeout(t);resolve(x);},reject:x=>{clearTimeout(t);reject(x);}});socket.send(JSON.stringify({id:n,method,params,...id?{sessionId:id}:{}}));});}
+(async()=>{try{
+ const active=path.join(out,'profile/DevToolsActivePort');for(let i=0;i<100&&!fs.existsSync(active);i++)await delay(100);
+ const port=fs.readFileSync(active,'utf8').split('\n')[0],info=await(await fetch('http://127.0.0.1:'+port+'/json/version')).json();socket=new WebSocket(info.webSocketDebuggerUrl);
+ await new Promise((r,j)=>{socket.addEventListener('open',r,{once:true});socket.addEventListener('error',j,{once:true});});socket.addEventListener('message',event=>{const x=JSON.parse(event.data),p=pending.get(x.id);if(p){pending.delete(x.id);x.error?p.reject(Error(JSON.stringify(x.error))):p.resolve(x.result);}});
+ const target=await send('Target.createTarget',{url:'about:blank'},null);session=(await send('Target.attachToTarget',{targetId:target.targetId,flatten:true},null)).sessionId;
+ await send('Network.enable');await send('Network.setBlockedURLs',{urls:['http://*','https://*']});await send('Page.enable');await send('Runtime.enable');
+ if(nativeMode)await send('Page.addScriptToEvaluateOnNewDocument',{source:'window.__schoolNativeHost=true;window.__schoolDesktopHost=true;window.__schoolNativeMultiSchool489=true;window.__schoolNativeBaseline428=true;window.__schoolNativeOfficeBaseline447=true;window.__workspaceEpoch="SYNTHETIC-EMPTY305";window.__schoolUiGeneration313="SYNTHETIC-DOC305";window.__schoolNativeDeviceCode="SYNTHETIC-DEVICE305";window.__schoolNativeInstallationId="SYNTHETIC-INSTALL305";window.__schoolPreparedSetup449={protocol:1,schoolId:"SCH-AAAAAA",pristine:true,workspaceEpoch:"SYNTHETIC-EMPTY305",documentGeneration:"SYNTHETIC-DOC305",ownerKeyFingerprint:"a".repeat(64),profile:{version:1,schoolId:"SCH-AAAAAA",authorityId:"LAN435-"+"b".repeat(32),certificateSha256:"c".repeat(64),mode:"local-relay",localEndpoint:"https://192.168.25.55:7443/api/sync",cloudEndpoint:"",privateEndpoint:""}};'});
+ await send('Page.navigate',{url:new URL('file:///'+path.join(root,'Resources/Raw/index.html').replaceAll('\\','/')).href});
+ await delay(3000);const result=await send('Runtime.evaluate',{expression:'JSON.stringify(window.db)',returnByValue:true});if(result.exceptionDetails||!result.result.value)throw Error('Synthetic UI did not initialize');
+ const data=JSON.parse(result.result.value);fs.writeFileSync(path.join(out,'empty.json'),JSON.stringify(data));
+ const arrays=[];function walk(x,p=[]){if(Array.isArray(x)){if(x.length)arrays.push({path:p.join('.'),count:x.length});}else if(x&&typeof x==='object')for(const[k,v]of Object.entries(x))walk(v,p.concat(k));}walk(data);console.log(JSON.stringify({syntheticOnly:true,userCount:data.users?.length,arrays}));
+ }finally{if(socket?.readyState===1){await send('Browser.close',{},null).catch(()=>{});socket.close();}else if(process.exitCode===null)process.kill();}})().catch(error=>{console.error(error);global.process.exitCode=1;});

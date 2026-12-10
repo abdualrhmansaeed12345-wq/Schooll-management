@@ -1,0 +1,6263 @@
+{
+  "settings": {
+    "schoolCode": "SCH-ZCJDACX",
+    "schoolName": "Synthetic legacy490 compatibility",
+    "academicYearId": 1,
+    "baseCurrency": "YER",
+    "academicBoundariesVersion": 1,
+    "term1Start": "2026-09-01",
+    "term1End": "2026-10-31",
+    "term2Start": "2026-11-01",
+    "term2End": "2026-12-31",
+    "passMark": 50,
+    "allowNegativeBookStock": false,
+    "offlineSalesBackorder": true,
+    "allowZeroPriceBookSale": false,
+    "requireSupplierCommercialNo": false,
+    "stockLowThreshold": 5,
+    "allowNegativeFinancialBalance": false,
+    "requireVoucherReference": false,
+    "requireVoucherDescription": false,
+    "allowBackdatedFinancialOperations": true,
+    "defaultFinancialMethod": "cash",
+    "defaultFinancialAccountId": "",
+    "notifyAffectedUsersOnFinancialDelete": true,
+    "permanentDeleteRequiresDoubleConfirmation": true,
+    "legacyCurrency": "YER",
+    "studentNumbering": {
+      "prefix": "ST",
+      "start": 1,
+      "digits": 5
+    },
+    "numbering": {
+      "student": {
+        "prefix": "ST",
+        "start": 1,
+        "digits": 5
+      },
+      "invoice": {
+        "prefix": "INV",
+        "start": 1,
+        "digits": 5
+      },
+      "receipt": {
+        "prefix": "RV",
+        "start": 1,
+        "digits": 5
+      },
+      "payment": {
+        "prefix": "PV",
+        "start": 1,
+        "digits": 5
+      },
+      "purchase": {
+        "prefix": "PUR",
+        "start": 1,
+        "digits": 5
+      },
+      "journal": {
+        "prefix": "JV",
+        "start": 1,
+        "digits": 5
+      },
+      "asset": {
+        "prefix": "AST",
+        "start": 1,
+        "digits": 5
+      },
+      "employee": {
+        "prefix": "EMP",
+        "start": 1,
+        "digits": 5
+      },
+      "supply": {
+        "prefix": "HQ",
+        "start": 1,
+        "digits": 5
+      }
+    },
+    "yearClosingPolicy": {
+      "students": true,
+      "suppliers": true,
+      "salaries": true,
+      "advances": true,
+      "cash": true,
+      "banks": true,
+      "inventory": true,
+      "otherAccounts": true,
+      "creditBalances": true
+    },
+    "financialYearId": "FY1",
+    "syncUrl": "https://legacy490.invalid/api/sync",
+    "attendancePolicy": {
+      "basis": "daily",
+      "mode": "classHead",
+      "autoScore": true
+    },
+    "timezone": "Asia/Aden",
+    "autoSync": false,
+    "syncEnabled": false,
+    "syncApiUrl": "https://legacy490.invalid/api/sync",
+    "syncV6": {
+      "enabled": false,
+      "autoAfterSave": false,
+      "autoOnLogin": false,
+      "endpoint": "https://legacy490.invalid/api/sync",
+      "schoolId": "SCH-ZCJDACX",
+      "token": "SK-ZZAX3WTZF82D-D42VRJC8DGVC",
+      "lastSyncAt": "",
+      "lastStatus": ""
+    },
+    "systemName": "نظام إدارة المدارس المتكامل",
+    "schoolProfile": {
+      "configured": false,
+      "name": "",
+      "schoolCode": "",
+      "schoolType": "government",
+      "educationGender": "mixed",
+      "ownershipName": "",
+      "licenseNo": "",
+      "principalName": "",
+      "deputyName": "",
+      "socialWorkerName": "",
+      "phone": "",
+      "whatsapp": "",
+      "email": "",
+      "website": "",
+      "countryId": 1,
+      "governorateId": "",
+      "directorateId": "",
+      "uzlaId": "",
+      "village": "",
+      "street": "",
+      "postalCode": "",
+      "latitude": "",
+      "longitude": "",
+      "addressDetails": "",
+      "educationOffice": "",
+      "ministry": "وزارة التربية والتعليم",
+      "academicYearLabel": "",
+      "logo": "",
+      "notes": ""
+    },
+    "duplicateStudentScope": "school",
+    "lessonDurationMinutes": 40,
+    "periodDuration": 40,
+    "classDuration": 40,
+    "schoolDayStart": "07:30",
+    "lessonCount": 8,
+    "breakAfterPeriod": 4,
+    "breakMinutes": 20,
+    "autoCreateAccounts": true,
+    "forcePasswordChange": true,
+    "autoAbsenceNotification": true,
+    "countryDialCode": "967",
+    "fixedSchoolCode": "SCH-ZCJDACX",
+    "schoolIdentityVersion": 2,
+    "fixedSecurityCode": "SK-ZZAX3WTZF82D-D42VRJC8DGVC",
+    "syncToken": "SK-ZZAX3WTZF82D-D42VRJC8DGVC"
+  },
+  "users": [
+    {
+      "id": "ADM",
+      "username": "yearadmin",
+      "name": "Synthetic year manager",
+      "role": "مدير",
+      "isFullAdmin": true,
+      "active": true,
+      "permissions": {
+        "dashboard": true,
+        "studentView": false,
+        "studentRegistration": false,
+        "studentTransfer": false,
+        "staffView": false,
+        "staffManage": false,
+        "attendance": false,
+        "monthlyAssessment": false,
+        "termExam": false,
+        "grades": false,
+        "schedule": false,
+        "certificates": false,
+        "reports": false,
+        "fees": false,
+        "communication": false,
+        "sync": false,
+        "schoolSetup": false,
+        "geography": false,
+        "credentials": false,
+        "permissionRequests": false,
+        "termManagement": false
+      }
+    },
+    {
+      "id": "HEAD479",
+      "username": "head479",
+      "role": "classHead",
+      "studentId": "S1",
+      "active": true,
+      "permissions": {
+        "dashboard": true,
+        "studentView": true,
+        "studentRegistration": false,
+        "studentTransfer": false,
+        "staffView": false,
+        "staffManage": false,
+        "attendance": true,
+        "monthlyAssessment": false,
+        "termExam": false,
+        "grades": false,
+        "schedule": true,
+        "certificates": false,
+        "reports": true,
+        "fees": false,
+        "communication": true,
+        "sync": true,
+        "schoolSetup": false,
+        "geography": false,
+        "credentials": false,
+        "permissionRequests": true,
+        "termManagement": false
+      },
+      "name": "Synthetic pupil1",
+      "fullName": "Synthetic pupil1",
+      "classId": "C1",
+      "guardianId": ""
+    }
+  ],
+  "years": [
+    {
+      "id": 1,
+      "name": "Synthetic current year",
+      "start": "2026-09-01",
+      "end": "2027-08-31",
+      "active": true,
+      "status": "active",
+      "financialYearId": "FY1",
+      "gradePolicy": {
+        "assessmentPolicy": {
+          "version": 4,
+          "strictWorkflow": true,
+          "guardianVisibility": "monthly",
+          "monthlyPeriods": 2,
+          "monthlyComponents": [
+            {
+              "key": "practical",
+              "label": "الاختبار التحريري الشهري",
+              "max": 40,
+              "legacyKey": "monitoring"
+            },
+            {
+              "key": "assignments",
+              "label": "الواجبات والأنشطة",
+              "max": 20,
+              "legacyKey": "homework"
+            },
+            {
+              "key": "oral",
+              "label": "الاختبار الشفوي",
+              "max": 20,
+              "legacyKey": "monthlyTest"
+            },
+            {
+              "key": "attendanceScore",
+              "label": "الحضور والمواظبة",
+              "max": 20
+            }
+          ],
+          "termAssessment": {
+            "key": "assessment",
+            "label": "المحصلة",
+            "max": 20,
+            "source": "approved-monthly-average",
+            "allowTeacherOverride": true
+          },
+          "finalExam": {
+            "key": "termExam",
+            "label": "اختبار نهاية الفصل",
+            "max": 30
+          },
+          "termTotal": 50,
+          "responsibilities": {
+            "entryUserId": "",
+            "reviewUserId": "",
+            "approvalUserId": ""
+          },
+          "monthlyMaximum": 100,
+          "allowCustomMonthlyMaximum": false
+        }
+      }
+    },
+    {
+      "id": 2,
+      "name": "Synthetic next year",
+      "start": "2027-09-01",
+      "end": "2028-08-31",
+      "active": false,
+      "status": "future",
+      "financialYearId": "FY2"
+    }
+  ],
+  "financialYears": [
+    {
+      "id": "FY1",
+      "name": "Synthetic FY1",
+      "start": "2026-09-01",
+      "end": "2027-08-31",
+      "status": "active",
+      "active": true,
+      "academicYearIds": [
+        1
+      ]
+    },
+    {
+      "id": "FY2",
+      "name": "Synthetic FY2",
+      "start": "2027-09-01",
+      "end": "2028-08-31",
+      "status": "future",
+      "active": false,
+      "academicYearIds": [
+        2
+      ]
+    }
+  ],
+  "terms": [
+    {
+      "id": "T1",
+      "yearId": 1,
+      "name": "الفصل الأول",
+      "order": 1,
+      "start": "2026-09-01",
+      "end": "2026-10-31",
+      "active": true
+    },
+    {
+      "id": "T2",
+      "yearId": 1,
+      "name": "الفصل الثاني",
+      "order": 2,
+      "start": "2026-11-01",
+      "end": "2026-12-31",
+      "active": true
+    }
+  ],
+  "classes": [
+    {
+      "id": "C1",
+      "name": "Synthetic first grade",
+      "yearId": 1,
+      "gradeOrder": 1,
+      "order": 1,
+      "gradeLevelId": "LEVEL1",
+      "stage": "primary",
+      "active": true
+    },
+    {
+      "id": "C2",
+      "name": "Synthetic second grade",
+      "yearId": 1,
+      "gradeOrder": 2,
+      "order": 2,
+      "gradeLevelId": "LEVEL2",
+      "stage": "primary",
+      "active": true
+    }
+  ],
+  "gradeLevels292": [
+    {
+      "id": "LEVEL1",
+      "name": "Synthetic first grade",
+      "gradeNumber": 1,
+      "order": 1,
+      "stageId": "primary",
+      "yearId": 1,
+      "active": true
+    },
+    {
+      "id": "LEVEL2",
+      "name": "Synthetic second grade",
+      "gradeNumber": 2,
+      "order": 2,
+      "stageId": "primary",
+      "yearId": 1,
+      "active": true
+    }
+  ],
+  "subjects": [
+    {
+      "id": "SUB1",
+      "name": "Synthetic subject",
+      "active": true
+    },
+    {
+      "id": "SUBATT479",
+      "name": "Synthetic unapproved attendance subject",
+      "active": true
+    }
+  ],
+  "classCurricula": [
+    {
+      "id": "CUR1",
+      "yearId": 1,
+      "classId": "C1",
+      "subjectId": "SUB1",
+      "weeklyPeriods": 1,
+      "active": true
+    },
+    {
+      "id": "CUR2",
+      "yearId": 1,
+      "classId": "C2",
+      "subjectId": "SUB1",
+      "weeklyPeriods": 1,
+      "active": true
+    }
+  ],
+  "classSubjects": [
+    {
+      "id": "AS479",
+      "yearId": 1,
+      "classId": "C1",
+      "subjectId": "SUB1",
+      "staffId": "TEACH479",
+      "active": true
+    },
+    {
+      "id": "AS-AUTO479",
+      "yearId": 1,
+      "classId": "C1",
+      "subjectId": "SUBATT479",
+      "staffId": "TEACH479",
+      "active": true
+    }
+  ],
+  "staff": [
+    {
+      "id": "TEACH479",
+      "name": "Synthetic teacher",
+      "active": true
+    }
+  ],
+  "students": [
+    {
+      "id": "S1",
+      "name": "Synthetic pupil1",
+      "classId": "C1",
+      "status": "active",
+      "active": true,
+      "fullName": "Synthetic pupil1",
+      "guardianName": "",
+      "enrollmentType": "new",
+      "userId": "HEAD479"
+    },
+    {
+      "id": "S2",
+      "name": "Synthetic pupil2",
+      "classId": "C1",
+      "status": "active",
+      "active": true,
+      "fullName": "Synthetic pupil2",
+      "guardianName": "",
+      "enrollmentType": "new"
+    },
+    {
+      "id": "S3",
+      "name": "Synthetic legacy pupil 3",
+      "classId": "C1",
+      "status": "active",
+      "active": true,
+      "fullName": "Synthetic legacy pupil 3",
+      "guardianName": "legacy pupil 3",
+      "enrollmentType": "new"
+    },
+    {
+      "id": "S4",
+      "name": "Synthetic legacy pupil 4",
+      "classId": "C1",
+      "status": "active",
+      "active": true,
+      "fullName": "Synthetic legacy pupil 4",
+      "guardianName": "legacy pupil 4",
+      "enrollmentType": "new"
+    },
+    {
+      "id": "S5",
+      "name": "Synthetic legacy pupil 5",
+      "classId": "C1",
+      "status": "active",
+      "active": true,
+      "fullName": "Synthetic legacy pupil 5",
+      "guardianName": "legacy pupil 5",
+      "enrollmentType": "new"
+    },
+    {
+      "id": "S6",
+      "name": "Synthetic legacy pupil 6",
+      "classId": "C1",
+      "status": "active",
+      "active": true,
+      "fullName": "Synthetic legacy pupil 6",
+      "guardianName": "legacy pupil 6",
+      "enrollmentType": "new"
+    },
+    {
+      "id": "S7",
+      "name": "Synthetic legacy pupil 7",
+      "classId": "C1",
+      "status": "active",
+      "active": true,
+      "fullName": "Synthetic legacy pupil 7",
+      "guardianName": "legacy pupil 7",
+      "enrollmentType": "new"
+    },
+    {
+      "id": "S8",
+      "name": "Synthetic legacy pupil 8",
+      "classId": "C1",
+      "status": "active",
+      "active": true,
+      "fullName": "Synthetic legacy pupil 8",
+      "guardianName": "legacy pupil 8",
+      "enrollmentType": "new"
+    },
+    {
+      "id": "S9",
+      "name": "Synthetic legacy pupil 9",
+      "classId": "C1",
+      "status": "active",
+      "active": true,
+      "fullName": "Synthetic legacy pupil 9",
+      "guardianName": "legacy pupil 9",
+      "enrollmentType": "new"
+    },
+    {
+      "id": "S10",
+      "name": "Synthetic legacy pupil 10",
+      "classId": "C1",
+      "status": "active",
+      "active": true,
+      "fullName": "Synthetic legacy pupil 10",
+      "guardianName": "legacy pupil 10",
+      "enrollmentType": "new"
+    },
+    {
+      "id": "S11",
+      "name": "Synthetic legacy pupil 11",
+      "classId": "C1",
+      "status": "active",
+      "active": true,
+      "fullName": "Synthetic legacy pupil 11",
+      "guardianName": "legacy pupil 11",
+      "enrollmentType": "new"
+    },
+    {
+      "id": "S12",
+      "name": "Synthetic legacy pupil 12",
+      "classId": "C1",
+      "status": "active",
+      "active": true,
+      "fullName": "Synthetic legacy pupil 12",
+      "guardianName": "legacy pupil 12",
+      "enrollmentType": "new"
+    },
+    {
+      "id": "S13",
+      "name": "Synthetic legacy pupil 13",
+      "classId": "C1",
+      "status": "active",
+      "active": true,
+      "fullName": "Synthetic legacy pupil 13",
+      "guardianName": "legacy pupil 13",
+      "enrollmentType": "new"
+    },
+    {
+      "id": "S14",
+      "name": "Synthetic legacy pupil 14",
+      "classId": "C1",
+      "status": "active",
+      "active": true,
+      "fullName": "Synthetic legacy pupil 14",
+      "guardianName": "legacy pupil 14",
+      "enrollmentType": "new"
+    },
+    {
+      "id": "S15",
+      "name": "Synthetic legacy pupil 15",
+      "classId": "C1",
+      "status": "active",
+      "active": true,
+      "fullName": "Synthetic legacy pupil 15",
+      "guardianName": "legacy pupil 15",
+      "enrollmentType": "new"
+    },
+    {
+      "id": "S16",
+      "name": "Synthetic legacy pupil 16",
+      "classId": "C1",
+      "status": "active",
+      "active": true,
+      "fullName": "Synthetic legacy pupil 16",
+      "guardianName": "legacy pupil 16",
+      "enrollmentType": "new"
+    },
+    {
+      "id": "S17",
+      "name": "Synthetic legacy pupil 17",
+      "classId": "C1",
+      "status": "active",
+      "active": true,
+      "fullName": "Synthetic legacy pupil 17",
+      "guardianName": "legacy pupil 17",
+      "enrollmentType": "new"
+    },
+    {
+      "id": "S18",
+      "name": "Synthetic legacy pupil 18",
+      "classId": "C1",
+      "status": "active",
+      "active": true,
+      "fullName": "Synthetic legacy pupil 18",
+      "guardianName": "legacy pupil 18",
+      "enrollmentType": "new"
+    },
+    {
+      "id": "S19",
+      "name": "Synthetic legacy pupil 19",
+      "classId": "C1",
+      "status": "active",
+      "active": true,
+      "fullName": "Synthetic legacy pupil 19",
+      "guardianName": "legacy pupil 19",
+      "enrollmentType": "new"
+    },
+    {
+      "id": "S20",
+      "name": "Synthetic legacy pupil 20",
+      "classId": "C1",
+      "status": "active",
+      "active": true,
+      "fullName": "Synthetic legacy pupil 20",
+      "guardianName": "legacy pupil 20",
+      "enrollmentType": "new"
+    }
+  ],
+  "enrollments": [
+    {
+      "id": "E1",
+      "studentId": "S1",
+      "classId": "C1",
+      "yearId": 1,
+      "status": "مسجل",
+      "active": true
+    },
+    {
+      "id": "E2",
+      "studentId": "S2",
+      "classId": "C1",
+      "yearId": 1,
+      "status": "مسجل",
+      "active": true
+    },
+    {
+      "id": "LEG490-EN-3",
+      "studentId": "S3",
+      "classId": "C1",
+      "yearId": 1,
+      "status": "مسجل",
+      "active": true
+    },
+    {
+      "id": "LEG490-EN-4",
+      "studentId": "S4",
+      "classId": "C1",
+      "yearId": 1,
+      "status": "مسجل",
+      "active": true
+    },
+    {
+      "id": "LEG490-EN-5",
+      "studentId": "S5",
+      "classId": "C1",
+      "yearId": 1,
+      "status": "مسجل",
+      "active": true
+    },
+    {
+      "id": "LEG490-EN-6",
+      "studentId": "S6",
+      "classId": "C1",
+      "yearId": 1,
+      "status": "مسجل",
+      "active": true
+    },
+    {
+      "id": "LEG490-EN-7",
+      "studentId": "S7",
+      "classId": "C1",
+      "yearId": 1,
+      "status": "مسجل",
+      "active": true
+    },
+    {
+      "id": "LEG490-EN-8",
+      "studentId": "S8",
+      "classId": "C1",
+      "yearId": 1,
+      "status": "مسجل",
+      "active": true
+    },
+    {
+      "id": "LEG490-EN-9",
+      "studentId": "S9",
+      "classId": "C1",
+      "yearId": 1,
+      "status": "مسجل",
+      "active": true
+    },
+    {
+      "id": "LEG490-EN-10",
+      "studentId": "S10",
+      "classId": "C1",
+      "yearId": 1,
+      "status": "مسجل",
+      "active": true
+    },
+    {
+      "id": "LEG490-EN-11",
+      "studentId": "S11",
+      "classId": "C1",
+      "yearId": 1,
+      "status": "مسجل",
+      "active": true
+    },
+    {
+      "id": "LEG490-EN-12",
+      "studentId": "S12",
+      "classId": "C1",
+      "yearId": 1,
+      "status": "مسجل",
+      "active": true
+    },
+    {
+      "id": "LEG490-EN-13",
+      "studentId": "S13",
+      "classId": "C1",
+      "yearId": 1,
+      "status": "مسجل",
+      "active": true
+    },
+    {
+      "id": "LEG490-EN-14",
+      "studentId": "S14",
+      "classId": "C1",
+      "yearId": 1,
+      "status": "مسجل",
+      "active": true
+    },
+    {
+      "id": "LEG490-EN-15",
+      "studentId": "S15",
+      "classId": "C1",
+      "yearId": 1,
+      "status": "مسجل",
+      "active": true
+    },
+    {
+      "id": "LEG490-EN-16",
+      "studentId": "S16",
+      "classId": "C1",
+      "yearId": 1,
+      "status": "مسجل",
+      "active": true
+    },
+    {
+      "id": "LEG490-EN-17",
+      "studentId": "S17",
+      "classId": "C1",
+      "yearId": 1,
+      "status": "مسجل",
+      "active": true
+    },
+    {
+      "id": "LEG490-EN-18",
+      "studentId": "S18",
+      "classId": "C1",
+      "yearId": 1,
+      "status": "مسجل",
+      "active": true
+    },
+    {
+      "id": "LEG490-EN-19",
+      "studentId": "S19",
+      "classId": "C1",
+      "yearId": 1,
+      "status": "مسجل",
+      "active": true
+    },
+    {
+      "id": "LEG490-EN-20",
+      "studentId": "S20",
+      "classId": "C1",
+      "yearId": 1,
+      "status": "مسجل",
+      "active": true
+    }
+  ],
+  "financialAccounts": [
+    {
+      "id": "CASH1",
+      "name": "Synthetic cash",
+      "type": "cash",
+      "currency": "YER",
+      "active": true,
+      "openingBalance": 0,
+      "glAccountId": "1101-CASH"
+    }
+  ],
+  "schoolBooks": [
+    {
+      "id": "B1",
+      "name": "Synthetic book",
+      "classId": "C1",
+      "subjectId": "SUB1",
+      "active": true,
+      "price": 500
+    }
+  ],
+  "schoolWarehouses": [
+    {
+      "id": "W1",
+      "name": "Synthetic warehouse",
+      "active": true
+    }
+  ],
+  "suppliers": [
+    {
+      "id": "SUP1",
+      "name": "Synthetic supplier",
+      "active": true
+    }
+  ],
+  "bookPurchases": [
+    {
+      "id": "P445",
+      "number": "QA445-PURCHASE",
+      "yearId": 1,
+      "supplierId": "SUP1",
+      "total": 5000,
+      "paid": 0,
+      "status": "posted",
+      "date": "2026-10-01",
+      "currency": "YER",
+      "warehouseId": "W1",
+      "lines": [
+        {
+          "bookId": "B1",
+          "quantity": 20,
+          "unitCost": 250
+        }
+      ]
+    }
+  ],
+  "monthlyAssessments": [
+    {
+      "id": "M-S1-2026-09",
+      "studentId": "S1",
+      "classId": "C1",
+      "subjectId": "SUB1",
+      "yearId": 1,
+      "term": "الفصل الأول",
+      "month": "2026-09",
+      "mode": "monthly",
+      "attendanceScore": 18,
+      "practical": 35,
+      "oral": 15,
+      "assignments": 18,
+      "importSource332": "excel",
+      "workflowVersion326": 1,
+      "draftLocal": false,
+      "draftOwnerId": ""
+    },
+    {
+      "id": "M-S1-2026-10",
+      "studentId": "S1",
+      "classId": "C1",
+      "subjectId": "SUB1",
+      "yearId": 1,
+      "term": "الفصل الأول",
+      "month": "2026-10",
+      "mode": "monthly",
+      "attendanceScore": 18,
+      "practical": 35,
+      "oral": 15,
+      "assignments": 18,
+      "importSource332": "excel",
+      "workflowVersion326": 1,
+      "draftLocal": false,
+      "draftOwnerId": ""
+    },
+    {
+      "id": "M-S1-2026-11",
+      "studentId": "S1",
+      "classId": "C1",
+      "subjectId": "SUB1",
+      "yearId": 1,
+      "term": "الفصل الثاني",
+      "month": "2026-11",
+      "mode": "monthly",
+      "attendanceScore": 18,
+      "practical": 35,
+      "oral": 15,
+      "assignments": 18,
+      "importSource332": "excel",
+      "workflowVersion326": 1,
+      "draftLocal": false,
+      "draftOwnerId": ""
+    },
+    {
+      "id": "M-S1-2026-12",
+      "studentId": "S1",
+      "classId": "C1",
+      "subjectId": "SUB1",
+      "yearId": 1,
+      "term": "الفصل الثاني",
+      "month": "2026-12",
+      "mode": "monthly",
+      "attendanceScore": 18,
+      "practical": 35,
+      "oral": 15,
+      "assignments": 18,
+      "importSource332": "excel",
+      "workflowVersion326": 1,
+      "draftLocal": false,
+      "draftOwnerId": ""
+    },
+    {
+      "id": "M-S2-2026-09",
+      "studentId": "S2",
+      "classId": "C1",
+      "subjectId": "SUB1",
+      "yearId": 1,
+      "term": "الفصل الأول",
+      "month": "2026-09",
+      "mode": "monthly",
+      "attendanceScore": 18,
+      "practical": 35,
+      "oral": 15,
+      "assignments": 18,
+      "importSource332": "excel",
+      "workflowVersion326": 1,
+      "draftLocal": false,
+      "draftOwnerId": ""
+    },
+    {
+      "id": "M-S2-2026-10",
+      "studentId": "S2",
+      "classId": "C1",
+      "subjectId": "SUB1",
+      "yearId": 1,
+      "term": "الفصل الأول",
+      "month": "2026-10",
+      "mode": "monthly",
+      "attendanceScore": 18,
+      "practical": 35,
+      "oral": 15,
+      "assignments": 18,
+      "importSource332": "excel",
+      "workflowVersion326": 1,
+      "draftLocal": false,
+      "draftOwnerId": ""
+    },
+    {
+      "id": "M-S2-2026-11",
+      "studentId": "S2",
+      "classId": "C1",
+      "subjectId": "SUB1",
+      "yearId": 1,
+      "term": "الفصل الثاني",
+      "month": "2026-11",
+      "mode": "monthly",
+      "attendanceScore": 18,
+      "practical": 35,
+      "oral": 15,
+      "assignments": 18,
+      "importSource332": "excel",
+      "workflowVersion326": 1,
+      "draftLocal": false,
+      "draftOwnerId": ""
+    },
+    {
+      "id": "M-S2-2026-12",
+      "studentId": "S2",
+      "classId": "C1",
+      "subjectId": "SUB1",
+      "yearId": 1,
+      "term": "الفصل الثاني",
+      "month": "2026-12",
+      "mode": "monthly",
+      "attendanceScore": 18,
+      "practical": 35,
+      "oral": 15,
+      "assignments": 18,
+      "importSource332": "excel",
+      "workflowVersion326": 1,
+      "draftLocal": false,
+      "draftOwnerId": ""
+    }
+  ],
+  "grades": [
+    {
+      "id": "G-S1-الفصل الأول",
+      "studentId": "S1",
+      "classId": "C1",
+      "subjectId": "SUB1",
+      "yearId": 1,
+      "term": "الفصل الأول",
+      "mode": "term",
+      "termExam": 25,
+      "importSource332": "excel",
+      "workflowVersion326": 1,
+      "draftLocal": false,
+      "draftOwnerId": ""
+    },
+    {
+      "id": "G-S1-الفصل الثاني",
+      "studentId": "S1",
+      "classId": "C1",
+      "subjectId": "SUB1",
+      "yearId": 1,
+      "term": "الفصل الثاني",
+      "mode": "term",
+      "termExam": 25,
+      "importSource332": "excel",
+      "workflowVersion326": 1,
+      "draftLocal": false,
+      "draftOwnerId": ""
+    },
+    {
+      "id": "G-S2-الفصل الأول",
+      "studentId": "S2",
+      "classId": "C1",
+      "subjectId": "SUB1",
+      "yearId": 1,
+      "term": "الفصل الأول",
+      "mode": "term",
+      "termExam": 25,
+      "importSource332": "excel",
+      "workflowVersion326": 1,
+      "draftLocal": false,
+      "draftOwnerId": ""
+    },
+    {
+      "id": "G-S2-الفصل الثاني",
+      "studentId": "S2",
+      "classId": "C1",
+      "subjectId": "SUB1",
+      "yearId": 1,
+      "term": "الفصل الثاني",
+      "mode": "term",
+      "termExam": 25,
+      "importSource332": "excel",
+      "workflowVersion326": 1,
+      "draftLocal": false,
+      "draftOwnerId": ""
+    }
+  ],
+  "v12": {
+    "tenant": {
+      "schoolId": "SCH-ZCJDACX",
+      "endpoint": "https://legacy490.invalid/api/sync",
+      "token": "SK-ZZAX3WTZF82D-D42VRJC8DGVC"
+    },
+    "notifications": [],
+    "operationLedger": [
+      {
+        "id": "FEE-AUDIT-mw20x0ac-5an4h1",
+        "operationId": "FEE-AUDIT-mw20x0ac-5an4h1",
+        "recordId": "FP1",
+        "table": "feePlans",
+        "kind": "feeSettings292",
+        "action": "create",
+        "userId": "ADM",
+        "userName": "Synthetic year manager",
+        "at": "2026-11-04T11:18:37.236Z",
+        "after": {
+          "id": "FP1",
+          "yearId": "1",
+          "branchId": "",
+          "classId": "C1",
+          "type": "tuition",
+          "name": "Synthetic fee",
+          "term": "الفصل الأول",
+          "feeType": "tuition",
+          "serviceCode": "tuition",
+          "schoolType": "all",
+          "amount": 1000,
+          "dueDate": "2026-11-01",
+          "minimumPayment": 0,
+          "revenueAccountId": "4101-FEES",
+          "collectionAccountId": "",
+          "allowDiscount": true,
+          "active": true,
+          "configurationVersion": 1,
+          "createdAt": "2026-11-04T11:18:37.236Z",
+          "createdBy": "ADM",
+          "updatedAt": "2026-11-04T11:18:37.236Z",
+          "updatedBy": "ADM"
+        }
+      },
+      {
+        "yearId": 1,
+        "classId": "C1",
+        "subjectId": "SUB1",
+        "studentId": "S1",
+        "term": "الفصل الأول",
+        "month": "2026-09",
+        "mode": "monthly",
+        "id": "GRADE-WORKFLOW326-APP-M-S1-2026-09-1-import_approve387",
+        "operationId": "GRADE-WORKFLOW326-APP-M-S1-2026-09-1-import_approve387",
+        "recordId": "APP-M-S1-2026-09",
+        "table": "v12.gradeSubmissions",
+        "kind": "gradeWorkflow326",
+        "action": "import_approve387",
+        "userId": "ADM",
+        "userName": "Synthetic year manager",
+        "at": "2026-10-25T00:00:00Z",
+        "reason": "اعتماد مدير المدرسة لدرجات مستوردة بعد التحقق من مكوناتها",
+        "before": null,
+        "after": {
+          "status": "approved",
+          "locked": true,
+          "published": false,
+          "workflowVersion326": 1,
+          "workflowRevision326": 1,
+          "approvedAt": "2026-10-25T00:00:00Z",
+          "approvedBy": "ADM"
+        }
+      },
+      {
+        "yearId": 1,
+        "classId": "C1",
+        "subjectId": "SUB1",
+        "studentId": "S1",
+        "term": "الفصل الأول",
+        "month": "2026-10",
+        "mode": "monthly",
+        "id": "GRADE-WORKFLOW326-APP-M-S1-2026-10-1-import_approve387",
+        "operationId": "GRADE-WORKFLOW326-APP-M-S1-2026-10-1-import_approve387",
+        "recordId": "APP-M-S1-2026-10",
+        "table": "v12.gradeSubmissions",
+        "kind": "gradeWorkflow326",
+        "action": "import_approve387",
+        "userId": "ADM",
+        "userName": "Synthetic year manager",
+        "at": "2026-10-25T00:00:00Z",
+        "reason": "اعتماد مدير المدرسة لدرجات مستوردة بعد التحقق من مكوناتها",
+        "before": null,
+        "after": {
+          "status": "approved",
+          "locked": true,
+          "published": false,
+          "workflowVersion326": 1,
+          "workflowRevision326": 1,
+          "approvedAt": "2026-10-25T00:00:00Z",
+          "approvedBy": "ADM"
+        }
+      },
+      {
+        "yearId": 1,
+        "classId": "C1",
+        "subjectId": "SUB1",
+        "studentId": "S1",
+        "term": "الفصل الأول",
+        "month": "",
+        "mode": "term",
+        "id": "GRADE-WORKFLOW326-APP-G-S1-الفصل الأول-1-import_approve387",
+        "operationId": "GRADE-WORKFLOW326-APP-G-S1-الفصل الأول-1-import_approve387",
+        "recordId": "APP-G-S1-الفصل الأول",
+        "table": "v12.gradeSubmissions",
+        "kind": "gradeWorkflow326",
+        "action": "import_approve387",
+        "userId": "ADM",
+        "userName": "Synthetic year manager",
+        "at": "2026-10-25T00:00:00Z",
+        "reason": "اعتماد مدير المدرسة لدرجات مستوردة بعد التحقق من مكوناتها",
+        "before": null,
+        "after": {
+          "status": "approved",
+          "locked": true,
+          "published": false,
+          "workflowVersion326": 1,
+          "workflowRevision326": 1,
+          "approvedAt": "2026-10-25T00:00:00Z",
+          "approvedBy": "ADM"
+        }
+      },
+      {
+        "yearId": 1,
+        "classId": "C1",
+        "subjectId": "SUB1",
+        "studentId": "S1",
+        "term": "الفصل الثاني",
+        "month": "2026-11",
+        "mode": "monthly",
+        "id": "GRADE-WORKFLOW326-APP-M-S1-2026-11-1-import_approve387",
+        "operationId": "GRADE-WORKFLOW326-APP-M-S1-2026-11-1-import_approve387",
+        "recordId": "APP-M-S1-2026-11",
+        "table": "v12.gradeSubmissions",
+        "kind": "gradeWorkflow326",
+        "action": "import_approve387",
+        "userId": "ADM",
+        "userName": "Synthetic year manager",
+        "at": "2026-10-25T00:00:00Z",
+        "reason": "اعتماد مدير المدرسة لدرجات مستوردة بعد التحقق من مكوناتها",
+        "before": null,
+        "after": {
+          "status": "approved",
+          "locked": true,
+          "published": false,
+          "workflowVersion326": 1,
+          "workflowRevision326": 1,
+          "approvedAt": "2026-10-25T00:00:00Z",
+          "approvedBy": "ADM"
+        }
+      },
+      {
+        "yearId": 1,
+        "classId": "C1",
+        "subjectId": "SUB1",
+        "studentId": "S1",
+        "term": "الفصل الثاني",
+        "month": "2026-12",
+        "mode": "monthly",
+        "id": "GRADE-WORKFLOW326-APP-M-S1-2026-12-1-import_approve387",
+        "operationId": "GRADE-WORKFLOW326-APP-M-S1-2026-12-1-import_approve387",
+        "recordId": "APP-M-S1-2026-12",
+        "table": "v12.gradeSubmissions",
+        "kind": "gradeWorkflow326",
+        "action": "import_approve387",
+        "userId": "ADM",
+        "userName": "Synthetic year manager",
+        "at": "2026-10-25T00:00:00Z",
+        "reason": "اعتماد مدير المدرسة لدرجات مستوردة بعد التحقق من مكوناتها",
+        "before": null,
+        "after": {
+          "status": "approved",
+          "locked": true,
+          "published": false,
+          "workflowVersion326": 1,
+          "workflowRevision326": 1,
+          "approvedAt": "2026-10-25T00:00:00Z",
+          "approvedBy": "ADM"
+        }
+      },
+      {
+        "yearId": 1,
+        "classId": "C1",
+        "subjectId": "SUB1",
+        "studentId": "S1",
+        "term": "الفصل الثاني",
+        "month": "",
+        "mode": "term",
+        "id": "GRADE-WORKFLOW326-APP-G-S1-الفصل الثاني-1-import_approve387",
+        "operationId": "GRADE-WORKFLOW326-APP-G-S1-الفصل الثاني-1-import_approve387",
+        "recordId": "APP-G-S1-الفصل الثاني",
+        "table": "v12.gradeSubmissions",
+        "kind": "gradeWorkflow326",
+        "action": "import_approve387",
+        "userId": "ADM",
+        "userName": "Synthetic year manager",
+        "at": "2026-10-25T00:00:00Z",
+        "reason": "اعتماد مدير المدرسة لدرجات مستوردة بعد التحقق من مكوناتها",
+        "before": null,
+        "after": {
+          "status": "approved",
+          "locked": true,
+          "published": false,
+          "workflowVersion326": 1,
+          "workflowRevision326": 1,
+          "approvedAt": "2026-10-25T00:00:00Z",
+          "approvedBy": "ADM"
+        }
+      },
+      {
+        "yearId": 1,
+        "classId": "C1",
+        "subjectId": "SUB1",
+        "studentId": "S2",
+        "term": "الفصل الأول",
+        "month": "2026-09",
+        "mode": "monthly",
+        "id": "GRADE-WORKFLOW326-APP-M-S2-2026-09-1-import_approve387",
+        "operationId": "GRADE-WORKFLOW326-APP-M-S2-2026-09-1-import_approve387",
+        "recordId": "APP-M-S2-2026-09",
+        "table": "v12.gradeSubmissions",
+        "kind": "gradeWorkflow326",
+        "action": "import_approve387",
+        "userId": "ADM",
+        "userName": "Synthetic year manager",
+        "at": "2026-10-25T00:00:00Z",
+        "reason": "اعتماد مدير المدرسة لدرجات مستوردة بعد التحقق من مكوناتها",
+        "before": null,
+        "after": {
+          "status": "approved",
+          "locked": true,
+          "published": false,
+          "workflowVersion326": 1,
+          "workflowRevision326": 1,
+          "approvedAt": "2026-10-25T00:00:00Z",
+          "approvedBy": "ADM"
+        }
+      },
+      {
+        "yearId": 1,
+        "classId": "C1",
+        "subjectId": "SUB1",
+        "studentId": "S2",
+        "term": "الفصل الأول",
+        "month": "2026-10",
+        "mode": "monthly",
+        "id": "GRADE-WORKFLOW326-APP-M-S2-2026-10-1-import_approve387",
+        "operationId": "GRADE-WORKFLOW326-APP-M-S2-2026-10-1-import_approve387",
+        "recordId": "APP-M-S2-2026-10",
+        "table": "v12.gradeSubmissions",
+        "kind": "gradeWorkflow326",
+        "action": "import_approve387",
+        "userId": "ADM",
+        "userName": "Synthetic year manager",
+        "at": "2026-10-25T00:00:00Z",
+        "reason": "اعتماد مدير المدرسة لدرجات مستوردة بعد التحقق من مكوناتها",
+        "before": null,
+        "after": {
+          "status": "approved",
+          "locked": true,
+          "published": false,
+          "workflowVersion326": 1,
+          "workflowRevision326": 1,
+          "approvedAt": "2026-10-25T00:00:00Z",
+          "approvedBy": "ADM"
+        }
+      },
+      {
+        "yearId": 1,
+        "classId": "C1",
+        "subjectId": "SUB1",
+        "studentId": "S2",
+        "term": "الفصل الأول",
+        "month": "",
+        "mode": "term",
+        "id": "GRADE-WORKFLOW326-APP-G-S2-الفصل الأول-1-import_approve387",
+        "operationId": "GRADE-WORKFLOW326-APP-G-S2-الفصل الأول-1-import_approve387",
+        "recordId": "APP-G-S2-الفصل الأول",
+        "table": "v12.gradeSubmissions",
+        "kind": "gradeWorkflow326",
+        "action": "import_approve387",
+        "userId": "ADM",
+        "userName": "Synthetic year manager",
+        "at": "2026-10-25T00:00:00Z",
+        "reason": "اعتماد مدير المدرسة لدرجات مستوردة بعد التحقق من مكوناتها",
+        "before": null,
+        "after": {
+          "status": "approved",
+          "locked": true,
+          "published": false,
+          "workflowVersion326": 1,
+          "workflowRevision326": 1,
+          "approvedAt": "2026-10-25T00:00:00Z",
+          "approvedBy": "ADM"
+        }
+      },
+      {
+        "yearId": 1,
+        "classId": "C1",
+        "subjectId": "SUB1",
+        "studentId": "S2",
+        "term": "الفصل الثاني",
+        "month": "2026-11",
+        "mode": "monthly",
+        "id": "GRADE-WORKFLOW326-APP-M-S2-2026-11-1-import_approve387",
+        "operationId": "GRADE-WORKFLOW326-APP-M-S2-2026-11-1-import_approve387",
+        "recordId": "APP-M-S2-2026-11",
+        "table": "v12.gradeSubmissions",
+        "kind": "gradeWorkflow326",
+        "action": "import_approve387",
+        "userId": "ADM",
+        "userName": "Synthetic year manager",
+        "at": "2026-10-25T00:00:00Z",
+        "reason": "اعتماد مدير المدرسة لدرجات مستوردة بعد التحقق من مكوناتها",
+        "before": null,
+        "after": {
+          "status": "approved",
+          "locked": true,
+          "published": false,
+          "workflowVersion326": 1,
+          "workflowRevision326": 1,
+          "approvedAt": "2026-10-25T00:00:00Z",
+          "approvedBy": "ADM"
+        }
+      },
+      {
+        "yearId": 1,
+        "classId": "C1",
+        "subjectId": "SUB1",
+        "studentId": "S2",
+        "term": "الفصل الثاني",
+        "month": "2026-12",
+        "mode": "monthly",
+        "id": "GRADE-WORKFLOW326-APP-M-S2-2026-12-1-import_approve387",
+        "operationId": "GRADE-WORKFLOW326-APP-M-S2-2026-12-1-import_approve387",
+        "recordId": "APP-M-S2-2026-12",
+        "table": "v12.gradeSubmissions",
+        "kind": "gradeWorkflow326",
+        "action": "import_approve387",
+        "userId": "ADM",
+        "userName": "Synthetic year manager",
+        "at": "2026-10-25T00:00:00Z",
+        "reason": "اعتماد مدير المدرسة لدرجات مستوردة بعد التحقق من مكوناتها",
+        "before": null,
+        "after": {
+          "status": "approved",
+          "locked": true,
+          "published": false,
+          "workflowVersion326": 1,
+          "workflowRevision326": 1,
+          "approvedAt": "2026-10-25T00:00:00Z",
+          "approvedBy": "ADM"
+        }
+      },
+      {
+        "yearId": 1,
+        "classId": "C1",
+        "subjectId": "SUB1",
+        "studentId": "S2",
+        "term": "الفصل الثاني",
+        "month": "",
+        "mode": "term",
+        "id": "GRADE-WORKFLOW326-APP-G-S2-الفصل الثاني-1-import_approve387",
+        "operationId": "GRADE-WORKFLOW326-APP-G-S2-الفصل الثاني-1-import_approve387",
+        "recordId": "APP-G-S2-الفصل الثاني",
+        "table": "v12.gradeSubmissions",
+        "kind": "gradeWorkflow326",
+        "action": "import_approve387",
+        "userId": "ADM",
+        "userName": "Synthetic year manager",
+        "at": "2026-10-25T00:00:00Z",
+        "reason": "اعتماد مدير المدرسة لدرجات مستوردة بعد التحقق من مكوناتها",
+        "before": null,
+        "after": {
+          "status": "approved",
+          "locked": true,
+          "published": false,
+          "workflowVersion326": 1,
+          "workflowRevision326": 1,
+          "approvedAt": "2026-10-25T00:00:00Z",
+          "approvedBy": "ADM"
+        }
+      }
+    ],
+    "journalEntries": [
+      {
+        "id": "JF-invoice-I445",
+        "number": "JF-invoice-I445",
+        "date": "2026-10-25",
+        "description": "فاتورة INV00001",
+        "sourceType": "invoice",
+        "sourceId": "I445",
+        "status": "posted",
+        "total": 1000,
+        "yearId": 1,
+        "createdBy": "ADM",
+        "createdAt": "2026-11-04T11:18:37.278Z"
+      },
+      {
+        "id": "JF-payment-P-V445",
+        "number": "JF-payment-P-V445",
+        "date": "2026-10-25",
+        "description": "سند قبض QA445-RECEIPT",
+        "sourceType": "payment",
+        "sourceId": "P-V445",
+        "status": "posted",
+        "total": 400,
+        "yearId": 1,
+        "createdBy": "ADM",
+        "createdAt": "2026-11-04T11:18:37.283Z"
+      }
+    ],
+    "journalLines": [
+      {
+        "debit": 1000,
+        "credit": 0,
+        "accountId": "1103-AR",
+        "studentId": "S1",
+        "id": "JF-invoice-I445-0",
+        "journalId": "JF-invoice-I445",
+        "line": 1,
+        "yearId": 1,
+        "memo": "فاتورة INV00001"
+      },
+      {
+        "debit": 0,
+        "credit": 1000,
+        "accountId": "4101-FEES",
+        "studentId": "S1",
+        "id": "JF-invoice-I445-1",
+        "journalId": "JF-invoice-I445",
+        "line": 2,
+        "yearId": 1,
+        "memo": "فاتورة INV00001"
+      },
+      {
+        "debit": 400,
+        "credit": 0,
+        "accountId": "1101-CASH",
+        "financialAccountId": "CASH1",
+        "id": "JF-payment-P-V445-0",
+        "journalId": "JF-payment-P-V445",
+        "line": 1,
+        "yearId": 1,
+        "memo": "سند قبض QA445-RECEIPT"
+      },
+      {
+        "debit": 0,
+        "credit": 400,
+        "accountId": "1103-AR",
+        "studentId": "S1",
+        "costCenterId": "",
+        "originalCurrency326": "YER",
+        "id": "JF-payment-P-V445-1",
+        "journalId": "JF-payment-P-V445",
+        "line": 2,
+        "yearId": 1,
+        "memo": "سند قبض QA445-RECEIPT"
+      }
+    ],
+    "gradeSubmissions": [
+      {
+        "yearId": 1,
+        "classId": "C1",
+        "subjectId": "SUB1",
+        "studentId": "S1",
+        "term": "الفصل الأول",
+        "id": "APP-M-S1-2026-09",
+        "mode": "monthly",
+        "month": "2026-09",
+        "createdAt": "2026-10-25T00:00:00Z",
+        "by": "ADM",
+        "byName": "Synthetic year manager",
+        "workflowVersion326": 1,
+        "workflowRevision326": 1,
+        "status": "approved",
+        "locked": true,
+        "published": false,
+        "teacherTransfer": false,
+        "approvalSource": "manager_import387",
+        "importedBy387": "ADM",
+        "importedAt387": "2026-10-25T00:00:00Z",
+        "approvedAt": "2026-10-25T00:00:00Z",
+        "approvedBy": "ADM",
+        "approvedByName": "Synthetic year manager",
+        "updatedAt": "2026-10-25T00:00:00Z"
+      },
+      {
+        "yearId": 1,
+        "classId": "C1",
+        "subjectId": "SUB1",
+        "studentId": "S1",
+        "term": "الفصل الأول",
+        "id": "APP-M-S1-2026-10",
+        "mode": "monthly",
+        "month": "2026-10",
+        "createdAt": "2026-10-25T00:00:00Z",
+        "by": "ADM",
+        "byName": "Synthetic year manager",
+        "workflowVersion326": 1,
+        "workflowRevision326": 1,
+        "status": "approved",
+        "locked": true,
+        "published": false,
+        "teacherTransfer": false,
+        "approvalSource": "manager_import387",
+        "importedBy387": "ADM",
+        "importedAt387": "2026-10-25T00:00:00Z",
+        "approvedAt": "2026-10-25T00:00:00Z",
+        "approvedBy": "ADM",
+        "approvedByName": "Synthetic year manager",
+        "updatedAt": "2026-10-25T00:00:00Z"
+      },
+      {
+        "yearId": 1,
+        "classId": "C1",
+        "subjectId": "SUB1",
+        "studentId": "S1",
+        "term": "الفصل الأول",
+        "id": "APP-G-S1-الفصل الأول",
+        "mode": "term",
+        "month": "",
+        "createdAt": "2026-10-25T00:00:00Z",
+        "by": "ADM",
+        "byName": "Synthetic year manager",
+        "workflowVersion326": 1,
+        "workflowRevision326": 1,
+        "status": "approved",
+        "locked": true,
+        "published": false,
+        "teacherTransfer": false,
+        "approvalSource": "manager_import387",
+        "importedBy387": "ADM",
+        "importedAt387": "2026-10-25T00:00:00Z",
+        "approvedAt": "2026-10-25T00:00:00Z",
+        "approvedBy": "ADM",
+        "approvedByName": "Synthetic year manager",
+        "updatedAt": "2026-10-25T00:00:00Z"
+      },
+      {
+        "yearId": 1,
+        "classId": "C1",
+        "subjectId": "SUB1",
+        "studentId": "S1",
+        "term": "الفصل الثاني",
+        "id": "APP-M-S1-2026-11",
+        "mode": "monthly",
+        "month": "2026-11",
+        "createdAt": "2026-10-25T00:00:00Z",
+        "by": "ADM",
+        "byName": "Synthetic year manager",
+        "workflowVersion326": 1,
+        "workflowRevision326": 1,
+        "status": "approved",
+        "locked": true,
+        "published": false,
+        "teacherTransfer": false,
+        "approvalSource": "manager_import387",
+        "importedBy387": "ADM",
+        "importedAt387": "2026-10-25T00:00:00Z",
+        "approvedAt": "2026-10-25T00:00:00Z",
+        "approvedBy": "ADM",
+        "approvedByName": "Synthetic year manager",
+        "updatedAt": "2026-10-25T00:00:00Z"
+      },
+      {
+        "yearId": 1,
+        "classId": "C1",
+        "subjectId": "SUB1",
+        "studentId": "S1",
+        "term": "الفصل الثاني",
+        "id": "APP-M-S1-2026-12",
+        "mode": "monthly",
+        "month": "2026-12",
+        "createdAt": "2026-10-25T00:00:00Z",
+        "by": "ADM",
+        "byName": "Synthetic year manager",
+        "workflowVersion326": 1,
+        "workflowRevision326": 1,
+        "status": "approved",
+        "locked": true,
+        "published": false,
+        "teacherTransfer": false,
+        "approvalSource": "manager_import387",
+        "importedBy387": "ADM",
+        "importedAt387": "2026-10-25T00:00:00Z",
+        "approvedAt": "2026-10-25T00:00:00Z",
+        "approvedBy": "ADM",
+        "approvedByName": "Synthetic year manager",
+        "updatedAt": "2026-10-25T00:00:00Z"
+      },
+      {
+        "yearId": 1,
+        "classId": "C1",
+        "subjectId": "SUB1",
+        "studentId": "S1",
+        "term": "الفصل الثاني",
+        "id": "APP-G-S1-الفصل الثاني",
+        "mode": "term",
+        "month": "",
+        "createdAt": "2026-10-25T00:00:00Z",
+        "by": "ADM",
+        "byName": "Synthetic year manager",
+        "workflowVersion326": 1,
+        "workflowRevision326": 1,
+        "status": "approved",
+        "locked": true,
+        "published": false,
+        "teacherTransfer": false,
+        "approvalSource": "manager_import387",
+        "importedBy387": "ADM",
+        "importedAt387": "2026-10-25T00:00:00Z",
+        "approvedAt": "2026-10-25T00:00:00Z",
+        "approvedBy": "ADM",
+        "approvedByName": "Synthetic year manager",
+        "updatedAt": "2026-10-25T00:00:00Z"
+      },
+      {
+        "yearId": 1,
+        "classId": "C1",
+        "subjectId": "SUB1",
+        "studentId": "S2",
+        "term": "الفصل الأول",
+        "id": "APP-M-S2-2026-09",
+        "mode": "monthly",
+        "month": "2026-09",
+        "createdAt": "2026-10-25T00:00:00Z",
+        "by": "ADM",
+        "byName": "Synthetic year manager",
+        "workflowVersion326": 1,
+        "workflowRevision326": 1,
+        "status": "approved",
+        "locked": true,
+        "published": false,
+        "teacherTransfer": false,
+        "approvalSource": "manager_import387",
+        "importedBy387": "ADM",
+        "importedAt387": "2026-10-25T00:00:00Z",
+        "approvedAt": "2026-10-25T00:00:00Z",
+        "approvedBy": "ADM",
+        "approvedByName": "Synthetic year manager",
+        "updatedAt": "2026-10-25T00:00:00Z"
+      },
+      {
+        "yearId": 1,
+        "classId": "C1",
+        "subjectId": "SUB1",
+        "studentId": "S2",
+        "term": "الفصل الأول",
+        "id": "APP-M-S2-2026-10",
+        "mode": "monthly",
+        "month": "2026-10",
+        "createdAt": "2026-10-25T00:00:00Z",
+        "by": "ADM",
+        "byName": "Synthetic year manager",
+        "workflowVersion326": 1,
+        "workflowRevision326": 1,
+        "status": "approved",
+        "locked": true,
+        "published": false,
+        "teacherTransfer": false,
+        "approvalSource": "manager_import387",
+        "importedBy387": "ADM",
+        "importedAt387": "2026-10-25T00:00:00Z",
+        "approvedAt": "2026-10-25T00:00:00Z",
+        "approvedBy": "ADM",
+        "approvedByName": "Synthetic year manager",
+        "updatedAt": "2026-10-25T00:00:00Z"
+      },
+      {
+        "yearId": 1,
+        "classId": "C1",
+        "subjectId": "SUB1",
+        "studentId": "S2",
+        "term": "الفصل الأول",
+        "id": "APP-G-S2-الفصل الأول",
+        "mode": "term",
+        "month": "",
+        "createdAt": "2026-10-25T00:00:00Z",
+        "by": "ADM",
+        "byName": "Synthetic year manager",
+        "workflowVersion326": 1,
+        "workflowRevision326": 1,
+        "status": "approved",
+        "locked": true,
+        "published": false,
+        "teacherTransfer": false,
+        "approvalSource": "manager_import387",
+        "importedBy387": "ADM",
+        "importedAt387": "2026-10-25T00:00:00Z",
+        "approvedAt": "2026-10-25T00:00:00Z",
+        "approvedBy": "ADM",
+        "approvedByName": "Synthetic year manager",
+        "updatedAt": "2026-10-25T00:00:00Z"
+      },
+      {
+        "yearId": 1,
+        "classId": "C1",
+        "subjectId": "SUB1",
+        "studentId": "S2",
+        "term": "الفصل الثاني",
+        "id": "APP-M-S2-2026-11",
+        "mode": "monthly",
+        "month": "2026-11",
+        "createdAt": "2026-10-25T00:00:00Z",
+        "by": "ADM",
+        "byName": "Synthetic year manager",
+        "workflowVersion326": 1,
+        "workflowRevision326": 1,
+        "status": "approved",
+        "locked": true,
+        "published": false,
+        "teacherTransfer": false,
+        "approvalSource": "manager_import387",
+        "importedBy387": "ADM",
+        "importedAt387": "2026-10-25T00:00:00Z",
+        "approvedAt": "2026-10-25T00:00:00Z",
+        "approvedBy": "ADM",
+        "approvedByName": "Synthetic year manager",
+        "updatedAt": "2026-10-25T00:00:00Z"
+      },
+      {
+        "yearId": 1,
+        "classId": "C1",
+        "subjectId": "SUB1",
+        "studentId": "S2",
+        "term": "الفصل الثاني",
+        "id": "APP-M-S2-2026-12",
+        "mode": "monthly",
+        "month": "2026-12",
+        "createdAt": "2026-10-25T00:00:00Z",
+        "by": "ADM",
+        "byName": "Synthetic year manager",
+        "workflowVersion326": 1,
+        "workflowRevision326": 1,
+        "status": "approved",
+        "locked": true,
+        "published": false,
+        "teacherTransfer": false,
+        "approvalSource": "manager_import387",
+        "importedBy387": "ADM",
+        "importedAt387": "2026-10-25T00:00:00Z",
+        "approvedAt": "2026-10-25T00:00:00Z",
+        "approvedBy": "ADM",
+        "approvedByName": "Synthetic year manager",
+        "updatedAt": "2026-10-25T00:00:00Z"
+      },
+      {
+        "yearId": 1,
+        "classId": "C1",
+        "subjectId": "SUB1",
+        "studentId": "S2",
+        "term": "الفصل الثاني",
+        "id": "APP-G-S2-الفصل الثاني",
+        "mode": "term",
+        "month": "",
+        "createdAt": "2026-10-25T00:00:00Z",
+        "by": "ADM",
+        "byName": "Synthetic year manager",
+        "workflowVersion326": 1,
+        "workflowRevision326": 1,
+        "status": "approved",
+        "locked": true,
+        "published": false,
+        "teacherTransfer": false,
+        "approvalSource": "manager_import387",
+        "importedBy387": "ADM",
+        "importedAt387": "2026-10-25T00:00:00Z",
+        "approvedAt": "2026-10-25T00:00:00Z",
+        "approvedBy": "ADM",
+        "approvedByName": "Synthetic year manager",
+        "updatedAt": "2026-10-25T00:00:00Z"
+      }
+    ],
+    "gradeReopenGrants": [],
+    "accounts": [
+      {
+        "id": "1101-CASH",
+        "code": "1101",
+        "name": "الصناديق والنقدية",
+        "type": "asset",
+        "active": true,
+        "system": true,
+        "level": 5,
+        "parentId": "G250-1.01.01.01",
+        "posting": true,
+        "legacyCode": "1101"
+      },
+      {
+        "id": "1102-BANK",
+        "code": "1102",
+        "name": "البنوك",
+        "type": "asset",
+        "active": true,
+        "system": true,
+        "level": 5,
+        "parentId": "G250-1.01.01.01",
+        "posting": true,
+        "legacyCode": "1102"
+      },
+      {
+        "id": "1103-AR",
+        "code": "1103",
+        "name": "ذمم الطلاب وأولياء الأمور",
+        "type": "asset",
+        "active": true,
+        "system": true,
+        "level": 5,
+        "parentId": "G250-1.01.01.01",
+        "posting": true,
+        "legacyCode": "1103"
+      },
+      {
+        "id": "1104-BOOKS",
+        "code": "1104",
+        "name": "مخزون الكتب والمواد",
+        "type": "asset",
+        "active": true,
+        "system": true,
+        "level": 5,
+        "parentId": "G250-1.01.01.01",
+        "posting": true,
+        "legacyCode": "1104"
+      },
+      {
+        "id": "1105-ADVANCES",
+        "code": "1105",
+        "name": "سلف الموظفين",
+        "type": "asset",
+        "active": true,
+        "system": true,
+        "level": 5,
+        "parentId": "G250-1.01.01.01",
+        "posting": true,
+        "legacyCode": "1105"
+      },
+      {
+        "id": "1301-ASSETS",
+        "code": "1301",
+        "name": "الأصول الثابتة",
+        "type": "asset",
+        "active": true,
+        "system": true,
+        "level": 5,
+        "parentId": "G250-1.01.01.01",
+        "posting": true,
+        "legacyCode": "1301"
+      },
+      {
+        "id": "1391-DEPRECIATION",
+        "code": "1391",
+        "name": "مجمع الإهلاك",
+        "type": "contraAsset",
+        "active": true,
+        "system": true,
+        "level": 5,
+        "parentId": "G250-1.01.01.01",
+        "posting": true,
+        "legacyCode": "1391"
+      },
+      {
+        "id": "2101-AP",
+        "code": "2101",
+        "name": "ذمم الموردين",
+        "type": "liability",
+        "active": true,
+        "system": true,
+        "level": 5,
+        "parentId": "G250-2.01.01.01",
+        "posting": true,
+        "legacyCode": "2101"
+      },
+      {
+        "id": "2102-SALARY",
+        "code": "2102",
+        "name": "رواتب مستحقة",
+        "type": "liability",
+        "active": true,
+        "system": true,
+        "level": 5,
+        "parentId": "G250-2.01.01.01",
+        "posting": true,
+        "legacyCode": "2102"
+      },
+      {
+        "id": "3101-CAPITAL",
+        "code": "3101",
+        "name": "رأس مال وحقوق المدرسة",
+        "type": "equity",
+        "active": true,
+        "system": true,
+        "level": 5,
+        "parentId": "G250-3.01.01.01",
+        "posting": true,
+        "legacyCode": "3101"
+      },
+      {
+        "id": "3201-RETAINED",
+        "code": "3201",
+        "name": "الأرباح المرحلة",
+        "type": "equity",
+        "active": true,
+        "system": true,
+        "level": 5,
+        "parentId": "G250-3.01.01.01",
+        "posting": true,
+        "legacyCode": "3201"
+      },
+      {
+        "id": "4101-FEES",
+        "code": "4101",
+        "name": "إيرادات الرسوم الدراسية",
+        "type": "revenue",
+        "active": true,
+        "system": true,
+        "level": 5,
+        "parentId": "G250-4.01.01.01",
+        "posting": true,
+        "legacyCode": "4101"
+      },
+      {
+        "id": "4102-BOOKS",
+        "code": "4102",
+        "name": "إيرادات الكتب والزي",
+        "type": "revenue",
+        "active": true,
+        "system": true,
+        "level": 5,
+        "parentId": "G250-4.01.01.01",
+        "posting": true,
+        "legacyCode": "4102"
+      },
+      {
+        "id": "4103-OTHER",
+        "code": "4103",
+        "name": "إيرادات أخرى",
+        "type": "revenue",
+        "active": true,
+        "system": true,
+        "level": 5,
+        "parentId": "G250-4.01.01.01",
+        "posting": true,
+        "legacyCode": "4103"
+      },
+      {
+        "id": "4104-FX-GAIN",
+        "code": "4104",
+        "name": "أرباح فروق صرف محققة",
+        "type": "revenue",
+        "active": true,
+        "system": true,
+        "level": 5,
+        "parentId": "G250-4.01.01.01",
+        "posting": true,
+        "legacyCode": "4104"
+      },
+      {
+        "id": "5101-SALARY",
+        "code": "5101",
+        "name": "مصروف الرواتب",
+        "type": "expense",
+        "active": true,
+        "system": true,
+        "level": 5,
+        "parentId": "G250-5.01.01.01",
+        "posting": true,
+        "legacyCode": "5101"
+      },
+      {
+        "id": "5102-GENERAL",
+        "code": "5102",
+        "name": "مصروفات مدرسية عامة",
+        "type": "expense",
+        "active": true,
+        "system": true,
+        "level": 5,
+        "parentId": "G250-5.01.01.01",
+        "posting": true,
+        "legacyCode": "5102"
+      },
+      {
+        "id": "5103-DISCOUNT",
+        "code": "5103",
+        "name": "خصومات ومنح الطلاب",
+        "type": "expense",
+        "active": true,
+        "system": true,
+        "level": 5,
+        "parentId": "G250-5.01.01.01",
+        "posting": true,
+        "legacyCode": "5103"
+      },
+      {
+        "id": "5104-FX-LOSS",
+        "code": "5104",
+        "name": "خسائر فروق صرف محققة",
+        "type": "expense",
+        "active": true,
+        "system": true,
+        "level": 5,
+        "parentId": "G250-5.01.01.01",
+        "posting": true,
+        "legacyCode": "5104"
+      },
+      {
+        "id": "5201-DEPRECIATION",
+        "code": "5201",
+        "name": "مصروف إهلاك الأصول",
+        "type": "expense",
+        "active": true,
+        "system": true,
+        "level": 5,
+        "parentId": "G250-5.01.01.01",
+        "posting": true,
+        "legacyCode": "5201"
+      },
+      {
+        "id": "2103-PARTNERS",
+        "code": "2103",
+        "name": "أرباح مستحقة للشركاء",
+        "type": "liability",
+        "active": true,
+        "system": true,
+        "level": 5,
+        "parentId": "G250-2.01.01.01",
+        "posting": true,
+        "legacyCode": "2103"
+      },
+      {
+        "id": "1201-HQ-CURRENT",
+        "code": "1201",
+        "name": "جاري الإدارة العليا / مبالغ موردة",
+        "type": "asset",
+        "active": true,
+        "system": true,
+        "level": 5,
+        "parentId": "G250-1.01.01.01",
+        "posting": true,
+        "legacyCode": "1201"
+      },
+      {
+        "id": "G250-1",
+        "code": "1",
+        "name": "الأصول",
+        "type": "asset",
+        "level": 1,
+        "parentId": "",
+        "posting": false,
+        "active": true,
+        "system": true
+      },
+      {
+        "id": "G250-1.01",
+        "code": "1.01",
+        "name": "مجموعات الأصول",
+        "type": "asset",
+        "level": 2,
+        "parentId": "G250-1",
+        "posting": false,
+        "active": true,
+        "system": true
+      },
+      {
+        "id": "G250-1.01.01",
+        "code": "1.01.01",
+        "name": "حسابات الأصول",
+        "type": "asset",
+        "level": 3,
+        "parentId": "G250-1.01",
+        "posting": false,
+        "active": true,
+        "system": true
+      },
+      {
+        "id": "G250-1.01.01.01",
+        "code": "1.01.01.01",
+        "name": "تفاصيل الأصول",
+        "type": "asset",
+        "level": 4,
+        "parentId": "G250-1.01.01",
+        "posting": false,
+        "active": true,
+        "system": true
+      },
+      {
+        "id": "G250-2",
+        "code": "2",
+        "name": "الالتزامات",
+        "type": "liability",
+        "level": 1,
+        "parentId": "",
+        "posting": false,
+        "active": true,
+        "system": true
+      },
+      {
+        "id": "G250-2.01",
+        "code": "2.01",
+        "name": "مجموعات الالتزامات",
+        "type": "liability",
+        "level": 2,
+        "parentId": "G250-2",
+        "posting": false,
+        "active": true,
+        "system": true
+      },
+      {
+        "id": "G250-2.01.01",
+        "code": "2.01.01",
+        "name": "حسابات الالتزامات",
+        "type": "liability",
+        "level": 3,
+        "parentId": "G250-2.01",
+        "posting": false,
+        "active": true,
+        "system": true
+      },
+      {
+        "id": "G250-2.01.01.01",
+        "code": "2.01.01.01",
+        "name": "تفاصيل الالتزامات",
+        "type": "liability",
+        "level": 4,
+        "parentId": "G250-2.01.01",
+        "posting": false,
+        "active": true,
+        "system": true
+      },
+      {
+        "id": "G250-3",
+        "code": "3",
+        "name": "حقوق الملكية",
+        "type": "equity",
+        "level": 1,
+        "parentId": "",
+        "posting": false,
+        "active": true,
+        "system": true
+      },
+      {
+        "id": "G250-3.01",
+        "code": "3.01",
+        "name": "مجموعات حقوق الملكية",
+        "type": "equity",
+        "level": 2,
+        "parentId": "G250-3",
+        "posting": false,
+        "active": true,
+        "system": true
+      },
+      {
+        "id": "G250-3.01.01",
+        "code": "3.01.01",
+        "name": "حسابات حقوق الملكية",
+        "type": "equity",
+        "level": 3,
+        "parentId": "G250-3.01",
+        "posting": false,
+        "active": true,
+        "system": true
+      },
+      {
+        "id": "G250-3.01.01.01",
+        "code": "3.01.01.01",
+        "name": "تفاصيل حقوق الملكية",
+        "type": "equity",
+        "level": 4,
+        "parentId": "G250-3.01.01",
+        "posting": false,
+        "active": true,
+        "system": true
+      },
+      {
+        "id": "G250-4",
+        "code": "4",
+        "name": "الإيرادات",
+        "type": "revenue",
+        "level": 1,
+        "parentId": "",
+        "posting": false,
+        "active": true,
+        "system": true
+      },
+      {
+        "id": "G250-4.01",
+        "code": "4.01",
+        "name": "مجموعات الإيرادات",
+        "type": "revenue",
+        "level": 2,
+        "parentId": "G250-4",
+        "posting": false,
+        "active": true,
+        "system": true
+      },
+      {
+        "id": "G250-4.01.01",
+        "code": "4.01.01",
+        "name": "حسابات الإيرادات",
+        "type": "revenue",
+        "level": 3,
+        "parentId": "G250-4.01",
+        "posting": false,
+        "active": true,
+        "system": true
+      },
+      {
+        "id": "G250-4.01.01.01",
+        "code": "4.01.01.01",
+        "name": "تفاصيل الإيرادات",
+        "type": "revenue",
+        "level": 4,
+        "parentId": "G250-4.01.01",
+        "posting": false,
+        "active": true,
+        "system": true
+      },
+      {
+        "id": "G250-5",
+        "code": "5",
+        "name": "المصروفات",
+        "type": "expense",
+        "level": 1,
+        "parentId": "",
+        "posting": false,
+        "active": true,
+        "system": true
+      },
+      {
+        "id": "G250-5.01",
+        "code": "5.01",
+        "name": "مجموعات المصروفات",
+        "type": "expense",
+        "level": 2,
+        "parentId": "G250-5",
+        "posting": false,
+        "active": true,
+        "system": true
+      },
+      {
+        "id": "G250-5.01.01",
+        "code": "5.01.01",
+        "name": "حسابات المصروفات",
+        "type": "expense",
+        "level": 3,
+        "parentId": "G250-5.01",
+        "posting": false,
+        "active": true,
+        "system": true
+      },
+      {
+        "id": "G250-5.01.01.01",
+        "code": "5.01.01.01",
+        "name": "تفاصيل المصروفات",
+        "type": "expense",
+        "level": 4,
+        "parentId": "G250-5.01.01",
+        "posting": false,
+        "active": true,
+        "system": true
+      }
+    ],
+    "ledger250": {
+      "analytics": [],
+      "version": 2,
+      "periods": [],
+      "partners": [],
+      "contributions": [],
+      "distributions": [],
+      "adminSupplies": []
+    },
+    "complaints": [],
+    "suggestions": [],
+    "yearClosings": [],
+    "yearClosingReports": [],
+    "yearReopenings": [],
+    "inventoryCarryForwards": [],
+    "feeSettingsAudit292": [
+      {
+        "id": "FEE-AUDIT-mw20x0ac-5an4h1",
+        "at": "2026-11-04T11:18:37.236Z",
+        "action": "create",
+        "table": "feePlans",
+        "recordId": "FP1",
+        "yearId": "1",
+        "branchId": "",
+        "actorId": "ADM",
+        "actorName": "Synthetic year manager",
+        "after": {
+          "id": "FP1",
+          "yearId": "1",
+          "branchId": "",
+          "classId": "C1",
+          "type": "tuition",
+          "name": "Synthetic fee",
+          "term": "الفصل الأول",
+          "feeType": "tuition",
+          "serviceCode": "tuition",
+          "schoolType": "all",
+          "amount": 1000,
+          "dueDate": "2026-11-01",
+          "minimumPayment": 0,
+          "revenueAccountId": "4101-FEES",
+          "collectionAccountId": "",
+          "allowDiscount": true,
+          "active": true,
+          "configurationVersion": 1,
+          "createdAt": "2026-11-04T11:18:37.236Z",
+          "createdBy": "ADM",
+          "updatedAt": "2026-11-04T11:18:37.236Z",
+          "updatedBy": "ADM"
+        }
+      }
+    ],
+    "portalQueue": [],
+    "version": "12.0.0",
+    "createdAt": "2026-11-04T11:18:41.779Z",
+    "roleTemplates": {
+      "admin": {
+        "dashboard": {
+          "view": true,
+          "add": true,
+          "edit": true,
+          "delete": true,
+          "approve": true,
+          "import": true,
+          "export": true
+        },
+        "students": {
+          "view": true,
+          "add": true,
+          "edit": true,
+          "delete": true,
+          "approve": true,
+          "import": true,
+          "export": true
+        },
+        "guardians": {
+          "view": true,
+          "add": true,
+          "edit": true,
+          "delete": true,
+          "approve": true,
+          "import": true,
+          "export": true
+        },
+        "studentAccounts": {
+          "view": true,
+          "add": true,
+          "edit": true,
+          "delete": true,
+          "approve": true,
+          "import": true,
+          "export": true
+        },
+        "promotion": {
+          "view": true,
+          "add": true,
+          "edit": true,
+          "delete": true,
+          "approve": true,
+          "import": true,
+          "export": true
+        },
+        "staff": {
+          "view": true,
+          "add": true,
+          "edit": true,
+          "delete": true,
+          "approve": true,
+          "import": true,
+          "export": true
+        },
+        "staffAttendance": {
+          "view": true,
+          "add": true,
+          "edit": true,
+          "delete": true,
+          "approve": true,
+          "import": true,
+          "export": true
+        },
+        "qualifications": {
+          "view": true,
+          "add": true,
+          "edit": true,
+          "delete": true,
+          "approve": true,
+          "import": true,
+          "export": true
+        },
+        "subjects": {
+          "view": true,
+          "add": true,
+          "edit": true,
+          "delete": true,
+          "approve": true,
+          "import": true,
+          "export": true
+        },
+        "classes": {
+          "view": true,
+          "add": true,
+          "edit": true,
+          "delete": true,
+          "approve": true,
+          "import": true,
+          "export": true
+        },
+        "teaching": {
+          "view": true,
+          "add": true,
+          "edit": true,
+          "delete": true,
+          "approve": true,
+          "import": true,
+          "export": true
+        },
+        "timetable": {
+          "view": true,
+          "add": true,
+          "edit": true,
+          "delete": true,
+          "approve": true,
+          "import": true,
+          "export": true
+        },
+        "examSchedule": {
+          "view": true,
+          "add": true,
+          "edit": true,
+          "delete": true,
+          "approve": true,
+          "import": true,
+          "export": true
+        },
+        "grades": {
+          "view": true,
+          "add": true,
+          "edit": true,
+          "delete": true,
+          "approve": true,
+          "import": true,
+          "export": true
+        },
+        "attendance": {
+          "view": true,
+          "add": true,
+          "edit": true,
+          "delete": true,
+          "approve": true,
+          "import": true,
+          "export": true
+        },
+        "leaveRequests": {
+          "view": true,
+          "add": true,
+          "edit": true,
+          "delete": true,
+          "approve": true,
+          "import": true,
+          "export": true
+        },
+        "finance": {
+          "view": true,
+          "add": true,
+          "edit": true,
+          "delete": true,
+          "approve": true,
+          "import": true,
+          "export": true
+        },
+        "invoices": {
+          "view": true,
+          "add": true,
+          "edit": true,
+          "delete": true,
+          "approve": true,
+          "import": true,
+          "export": true
+        },
+        "textbooks": {
+          "view": true,
+          "add": true,
+          "edit": true,
+          "delete": true,
+          "approve": true,
+          "import": true,
+          "export": true
+        },
+        "notifications": {
+          "view": true,
+          "add": true,
+          "edit": true,
+          "delete": true,
+          "approve": true,
+          "import": true,
+          "export": true
+        },
+        "complaints": {
+          "view": true,
+          "add": true,
+          "edit": true,
+          "delete": true,
+          "approve": true,
+          "import": true,
+          "export": true
+        },
+        "appointments": {
+          "view": true,
+          "add": true,
+          "edit": true,
+          "delete": true,
+          "approve": true,
+          "import": true,
+          "export": true
+        },
+        "holidays": {
+          "view": true,
+          "add": true,
+          "edit": true,
+          "delete": true,
+          "approve": true,
+          "import": true,
+          "export": true
+        },
+        "reports": {
+          "view": true,
+          "add": true,
+          "edit": true,
+          "delete": true,
+          "approve": true,
+          "import": true,
+          "export": true
+        },
+        "academicYears": {
+          "view": true,
+          "add": true,
+          "edit": true,
+          "delete": true,
+          "approve": true,
+          "import": true,
+          "export": true
+        },
+        "schoolSetup": {
+          "view": true,
+          "add": true,
+          "edit": true,
+          "delete": true,
+          "approve": true,
+          "import": true,
+          "export": true
+        },
+        "appearance": {
+          "view": true,
+          "add": true,
+          "edit": true,
+          "delete": true,
+          "approve": true,
+          "import": true,
+          "export": true
+        },
+        "users": {
+          "view": true,
+          "add": true,
+          "edit": true,
+          "delete": true,
+          "approve": true,
+          "import": true,
+          "export": true
+        },
+        "roleTemplates": {
+          "view": true,
+          "add": true,
+          "edit": true,
+          "delete": true,
+          "approve": true,
+          "import": true,
+          "export": true
+        },
+        "sync": {
+          "view": true,
+          "add": true,
+          "edit": true,
+          "delete": true,
+          "approve": true,
+          "import": true,
+          "export": true
+        },
+        "backup": {
+          "view": true,
+          "add": true,
+          "edit": true,
+          "delete": true,
+          "approve": true,
+          "import": true,
+          "export": true
+        },
+        "activation": {
+          "view": true,
+          "add": true,
+          "edit": true,
+          "delete": true,
+          "approve": true,
+          "import": true,
+          "export": true
+        },
+        "audit": {
+          "view": true,
+          "add": true,
+          "edit": true,
+          "delete": true,
+          "approve": true,
+          "import": true,
+          "export": true
+        },
+        "transport": {
+          "view": true,
+          "add": true,
+          "edit": true,
+          "delete": true,
+          "approve": true,
+          "import": true,
+          "export": true
+        },
+        "dataRequests": {
+          "view": true,
+          "add": true,
+          "edit": true,
+          "delete": true,
+          "approve": true,
+          "import": true,
+          "export": true
+        }
+      },
+      "manager": {
+        "dashboard": {
+          "view": true,
+          "add": true,
+          "edit": true,
+          "delete": true,
+          "approve": true,
+          "import": true,
+          "export": true
+        },
+        "students": {
+          "view": true,
+          "add": true,
+          "edit": true,
+          "delete": true,
+          "approve": true,
+          "import": true,
+          "export": true
+        },
+        "guardians": {
+          "view": true,
+          "add": true,
+          "edit": true,
+          "delete": true,
+          "approve": true,
+          "import": true,
+          "export": true
+        },
+        "studentAccounts": {
+          "view": true,
+          "add": true,
+          "edit": true,
+          "delete": true,
+          "approve": true,
+          "import": true,
+          "export": true
+        },
+        "promotion": {
+          "view": true,
+          "add": true,
+          "edit": true,
+          "delete": true,
+          "approve": true,
+          "import": true,
+          "export": true
+        },
+        "staff": {
+          "view": true,
+          "add": true,
+          "edit": true,
+          "delete": true,
+          "approve": true,
+          "import": true,
+          "export": true
+        },
+        "staffAttendance": {
+          "view": true,
+          "add": true,
+          "edit": true,
+          "delete": true,
+          "approve": true,
+          "import": true,
+          "export": true
+        },
+        "qualifications": {
+          "view": true,
+          "add": true,
+          "edit": true,
+          "delete": true,
+          "approve": true,
+          "import": true,
+          "export": true
+        },
+        "subjects": {
+          "view": true,
+          "add": true,
+          "edit": true,
+          "delete": true,
+          "approve": true,
+          "import": true,
+          "export": true
+        },
+        "classes": {
+          "view": true,
+          "add": true,
+          "edit": true,
+          "delete": true,
+          "approve": true,
+          "import": true,
+          "export": true
+        },
+        "teaching": {
+          "view": true,
+          "add": true,
+          "edit": true,
+          "delete": true,
+          "approve": true,
+          "import": true,
+          "export": true
+        },
+        "timetable": {
+          "view": true,
+          "add": true,
+          "edit": true,
+          "delete": true,
+          "approve": true,
+          "import": true,
+          "export": true
+        },
+        "examSchedule": {
+          "view": true,
+          "add": true,
+          "edit": true,
+          "delete": true,
+          "approve": true,
+          "import": true,
+          "export": true
+        },
+        "grades": {
+          "view": true,
+          "add": true,
+          "edit": true,
+          "delete": true,
+          "approve": true,
+          "import": true,
+          "export": true
+        },
+        "attendance": {
+          "view": true,
+          "add": true,
+          "edit": true,
+          "delete": true,
+          "approve": true,
+          "import": true,
+          "export": true
+        },
+        "leaveRequests": {
+          "view": true,
+          "add": true,
+          "edit": true,
+          "delete": true,
+          "approve": true,
+          "import": true,
+          "export": true
+        },
+        "finance": {
+          "view": true,
+          "add": true,
+          "edit": true,
+          "delete": true,
+          "approve": true,
+          "import": true,
+          "export": true
+        },
+        "invoices": {
+          "view": true,
+          "add": true,
+          "edit": true,
+          "delete": true,
+          "approve": true,
+          "import": true,
+          "export": true
+        },
+        "textbooks": {
+          "view": true,
+          "add": true,
+          "edit": true,
+          "delete": true,
+          "approve": true,
+          "import": true,
+          "export": true
+        },
+        "notifications": {
+          "view": true,
+          "add": true,
+          "edit": true,
+          "delete": true,
+          "approve": true,
+          "import": true,
+          "export": true
+        },
+        "complaints": {
+          "view": true,
+          "add": true,
+          "edit": true,
+          "delete": true,
+          "approve": true,
+          "import": true,
+          "export": true
+        },
+        "appointments": {
+          "view": true,
+          "add": true,
+          "edit": true,
+          "delete": true,
+          "approve": true,
+          "import": true,
+          "export": true
+        },
+        "holidays": {
+          "view": true,
+          "add": true,
+          "edit": true,
+          "delete": true,
+          "approve": true,
+          "import": true,
+          "export": true
+        },
+        "reports": {
+          "view": true,
+          "add": true,
+          "edit": true,
+          "delete": true,
+          "approve": true,
+          "import": true,
+          "export": true
+        },
+        "academicYears": {
+          "view": true,
+          "add": true,
+          "edit": true,
+          "delete": true,
+          "approve": true,
+          "import": true,
+          "export": true
+        },
+        "schoolSetup": {
+          "view": true,
+          "add": true,
+          "edit": true,
+          "delete": true,
+          "approve": true,
+          "import": true,
+          "export": true
+        },
+        "appearance": {
+          "view": true,
+          "add": true,
+          "edit": true,
+          "delete": true,
+          "approve": true,
+          "import": true,
+          "export": true
+        },
+        "users": {
+          "view": true,
+          "add": true,
+          "edit": true,
+          "delete": true,
+          "approve": true,
+          "import": true,
+          "export": true
+        },
+        "roleTemplates": {
+          "view": true,
+          "add": true,
+          "edit": true,
+          "delete": true,
+          "approve": true,
+          "import": true,
+          "export": true
+        },
+        "sync": {
+          "view": true,
+          "add": true,
+          "edit": true,
+          "delete": true,
+          "approve": true,
+          "import": true,
+          "export": true
+        },
+        "backup": {
+          "view": true,
+          "add": true,
+          "edit": true,
+          "delete": true,
+          "approve": true,
+          "import": true,
+          "export": true
+        },
+        "activation": {
+          "view": true,
+          "add": true,
+          "edit": true,
+          "delete": true,
+          "approve": true,
+          "import": true,
+          "export": true
+        },
+        "audit": {
+          "view": true,
+          "add": true,
+          "edit": true,
+          "delete": true,
+          "approve": true,
+          "import": true,
+          "export": true
+        },
+        "transport": {
+          "view": true,
+          "add": true,
+          "edit": true,
+          "delete": true,
+          "approve": true,
+          "import": true,
+          "export": true
+        },
+        "dataRequests": {
+          "view": true,
+          "add": true,
+          "edit": true,
+          "delete": true,
+          "approve": true,
+          "import": true,
+          "export": true
+        }
+      },
+      "vicePrincipal": {
+        "dashboard": {
+          "view": true,
+          "add": true,
+          "edit": true,
+          "delete": false,
+          "approve": true,
+          "import": true,
+          "export": true
+        },
+        "students": {
+          "view": true,
+          "add": true,
+          "edit": true,
+          "delete": true,
+          "approve": true,
+          "import": true,
+          "export": true
+        },
+        "guardians": {
+          "view": true,
+          "add": true,
+          "edit": true,
+          "delete": false,
+          "approve": true,
+          "import": true,
+          "export": true
+        },
+        "studentAccounts": {
+          "view": true,
+          "add": true,
+          "edit": true,
+          "delete": false,
+          "approve": true,
+          "import": true,
+          "export": true
+        },
+        "promotion": {
+          "view": true,
+          "add": true,
+          "edit": true,
+          "delete": false,
+          "approve": true,
+          "import": true,
+          "export": true
+        },
+        "staff": {
+          "view": true,
+          "add": true,
+          "edit": true,
+          "delete": true,
+          "approve": true,
+          "import": true,
+          "export": true
+        },
+        "staffAttendance": {
+          "view": true,
+          "add": true,
+          "edit": true,
+          "delete": false,
+          "approve": true,
+          "import": true,
+          "export": true
+        },
+        "qualifications": {
+          "view": true,
+          "add": true,
+          "edit": true,
+          "delete": false,
+          "approve": true,
+          "import": true,
+          "export": true
+        },
+        "subjects": {
+          "view": true,
+          "add": true,
+          "edit": true,
+          "delete": false,
+          "approve": true,
+          "import": true,
+          "export": true
+        },
+        "classes": {
+          "view": true,
+          "add": true,
+          "edit": true,
+          "delete": false,
+          "approve": true,
+          "import": true,
+          "export": true
+        },
+        "teaching": {
+          "view": true,
+          "add": true,
+          "edit": true,
+          "delete": false,
+          "approve": true,
+          "import": true,
+          "export": true
+        },
+        "timetable": {
+          "view": true,
+          "add": true,
+          "edit": true,
+          "delete": false,
+          "approve": true,
+          "import": true,
+          "export": true
+        },
+        "examSchedule": {
+          "view": true,
+          "add": true,
+          "edit": true,
+          "delete": false,
+          "approve": true,
+          "import": true,
+          "export": true
+        },
+        "grades": {
+          "view": true,
+          "add": true,
+          "edit": true,
+          "delete": false,
+          "approve": true,
+          "import": true,
+          "export": true
+        },
+        "attendance": {
+          "view": true,
+          "add": true,
+          "edit": true,
+          "delete": false,
+          "approve": true,
+          "import": true,
+          "export": true
+        },
+        "leaveRequests": {
+          "view": true,
+          "add": true,
+          "edit": true,
+          "delete": false,
+          "approve": true,
+          "import": true,
+          "export": true
+        },
+        "finance": {
+          "view": true,
+          "add": true,
+          "edit": true,
+          "delete": false,
+          "approve": true,
+          "import": true,
+          "export": true
+        },
+        "invoices": {
+          "view": true,
+          "add": true,
+          "edit": true,
+          "delete": false,
+          "approve": true,
+          "import": true,
+          "export": true
+        },
+        "textbooks": {
+          "view": true,
+          "add": true,
+          "edit": true,
+          "delete": false,
+          "approve": true,
+          "import": true,
+          "export": true
+        },
+        "notifications": {
+          "view": true,
+          "add": true,
+          "edit": true,
+          "delete": true,
+          "approve": true,
+          "import": true,
+          "export": true
+        },
+        "complaints": {
+          "view": true,
+          "add": true,
+          "edit": true,
+          "delete": false,
+          "approve": true,
+          "import": true,
+          "export": true
+        },
+        "appointments": {
+          "view": true,
+          "add": true,
+          "edit": true,
+          "delete": false,
+          "approve": true,
+          "import": true,
+          "export": true
+        },
+        "holidays": {
+          "view": true,
+          "add": true,
+          "edit": true,
+          "delete": false,
+          "approve": true,
+          "import": true,
+          "export": true
+        },
+        "reports": {
+          "view": true,
+          "add": true,
+          "edit": true,
+          "delete": false,
+          "approve": true,
+          "import": true,
+          "export": true
+        },
+        "academicYears": {
+          "view": true,
+          "add": true,
+          "edit": true,
+          "delete": false,
+          "approve": true,
+          "import": true,
+          "export": true
+        },
+        "schoolSetup": {
+          "view": true,
+          "add": true,
+          "edit": true,
+          "delete": false,
+          "approve": true,
+          "import": true,
+          "export": true
+        },
+        "appearance": {
+          "view": true,
+          "add": true,
+          "edit": true,
+          "delete": false,
+          "approve": true,
+          "import": true,
+          "export": true
+        },
+        "users": {
+          "view": true,
+          "add": true,
+          "edit": true,
+          "delete": false,
+          "approve": true,
+          "import": true,
+          "export": true
+        },
+        "roleTemplates": {
+          "view": true,
+          "add": true,
+          "edit": true,
+          "delete": false,
+          "approve": true,
+          "import": true,
+          "export": true
+        },
+        "sync": {
+          "view": true,
+          "add": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "import": false,
+          "export": false
+        },
+        "backup": {
+          "view": true,
+          "add": true,
+          "edit": true,
+          "delete": false,
+          "approve": true,
+          "import": true,
+          "export": true
+        },
+        "activation": {
+          "view": true,
+          "add": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "import": false,
+          "export": false
+        },
+        "audit": {
+          "view": true,
+          "add": true,
+          "edit": true,
+          "delete": false,
+          "approve": true,
+          "import": true,
+          "export": true
+        },
+        "transport": {
+          "view": true,
+          "add": true,
+          "edit": true,
+          "delete": false,
+          "approve": true,
+          "import": true,
+          "export": true
+        },
+        "dataRequests": {
+          "view": true,
+          "add": true,
+          "edit": true,
+          "delete": false,
+          "approve": true,
+          "import": true,
+          "export": true
+        }
+      },
+      "teacher": {
+        "dashboard": {
+          "view": true,
+          "add": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "import": false,
+          "export": false
+        },
+        "students": {
+          "view": true,
+          "add": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "import": false,
+          "export": false
+        },
+        "guardians": {
+          "view": false,
+          "add": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "import": false,
+          "export": false
+        },
+        "studentAccounts": {
+          "view": false,
+          "add": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "import": false,
+          "export": false
+        },
+        "promotion": {
+          "view": false,
+          "add": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "import": false,
+          "export": false
+        },
+        "staff": {
+          "view": false,
+          "add": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "import": false,
+          "export": false
+        },
+        "staffAttendance": {
+          "view": false,
+          "add": true,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "import": false,
+          "export": false
+        },
+        "qualifications": {
+          "view": false,
+          "add": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "import": false,
+          "export": false
+        },
+        "subjects": {
+          "view": true,
+          "add": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "import": false,
+          "export": false
+        },
+        "classes": {
+          "view": false,
+          "add": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "import": false,
+          "export": false
+        },
+        "teaching": {
+          "view": false,
+          "add": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "import": false,
+          "export": false
+        },
+        "timetable": {
+          "view": true,
+          "add": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "import": false,
+          "export": false
+        },
+        "examSchedule": {
+          "view": true,
+          "add": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "import": false,
+          "export": false
+        },
+        "grades": {
+          "view": true,
+          "add": true,
+          "edit": true,
+          "delete": false,
+          "approve": false,
+          "import": false,
+          "export": false
+        },
+        "attendance": {
+          "view": true,
+          "add": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "import": false,
+          "export": false
+        },
+        "leaveRequests": {
+          "view": true,
+          "add": true,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "import": false,
+          "export": false
+        },
+        "finance": {
+          "view": false,
+          "add": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "import": false,
+          "export": false
+        },
+        "invoices": {
+          "view": false,
+          "add": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "import": false,
+          "export": false
+        },
+        "textbooks": {
+          "view": false,
+          "add": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "import": false,
+          "export": false
+        },
+        "notifications": {
+          "view": true,
+          "add": true,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "import": false,
+          "export": false
+        },
+        "complaints": {
+          "view": true,
+          "add": true,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "import": false,
+          "export": false
+        },
+        "appointments": {
+          "view": false,
+          "add": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "import": false,
+          "export": false
+        },
+        "holidays": {
+          "view": false,
+          "add": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "import": false,
+          "export": false
+        },
+        "reports": {
+          "view": true,
+          "add": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "import": false,
+          "export": false
+        },
+        "academicYears": {
+          "view": false,
+          "add": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "import": false,
+          "export": false
+        },
+        "schoolSetup": {
+          "view": false,
+          "add": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "import": false,
+          "export": false
+        },
+        "appearance": {
+          "view": false,
+          "add": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "import": false,
+          "export": false
+        },
+        "users": {
+          "view": false,
+          "add": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "import": false,
+          "export": false
+        },
+        "roleTemplates": {
+          "view": false,
+          "add": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "import": false,
+          "export": false
+        },
+        "sync": {
+          "view": false,
+          "add": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "import": false,
+          "export": false
+        },
+        "backup": {
+          "view": false,
+          "add": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "import": false,
+          "export": false
+        },
+        "activation": {
+          "view": false,
+          "add": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "import": false,
+          "export": false
+        },
+        "audit": {
+          "view": false,
+          "add": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "import": false,
+          "export": false
+        },
+        "transport": {
+          "view": false,
+          "add": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "import": false,
+          "export": false
+        },
+        "dataRequests": {
+          "view": true,
+          "add": true,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "import": false,
+          "export": false
+        }
+      },
+      "classHead": {
+        "dashboard": {
+          "view": true,
+          "add": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "import": false,
+          "export": false
+        },
+        "students": {
+          "view": true,
+          "add": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "import": false,
+          "export": false
+        },
+        "guardians": {
+          "view": false,
+          "add": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "import": false,
+          "export": false
+        },
+        "studentAccounts": {
+          "view": false,
+          "add": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "import": false,
+          "export": false
+        },
+        "promotion": {
+          "view": false,
+          "add": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "import": false,
+          "export": false
+        },
+        "staff": {
+          "view": false,
+          "add": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "import": false,
+          "export": false
+        },
+        "staffAttendance": {
+          "view": false,
+          "add": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "import": false,
+          "export": false
+        },
+        "qualifications": {
+          "view": false,
+          "add": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "import": false,
+          "export": false
+        },
+        "subjects": {
+          "view": false,
+          "add": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "import": false,
+          "export": false
+        },
+        "classes": {
+          "view": false,
+          "add": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "import": false,
+          "export": false
+        },
+        "teaching": {
+          "view": false,
+          "add": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "import": false,
+          "export": false
+        },
+        "timetable": {
+          "view": true,
+          "add": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "import": false,
+          "export": false
+        },
+        "examSchedule": {
+          "view": true,
+          "add": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "import": false,
+          "export": false
+        },
+        "grades": {
+          "view": false,
+          "add": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "import": false,
+          "export": false
+        },
+        "attendance": {
+          "view": true,
+          "add": true,
+          "edit": true,
+          "delete": false,
+          "approve": false,
+          "import": false,
+          "export": false
+        },
+        "leaveRequests": {
+          "view": true,
+          "add": true,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "import": false,
+          "export": false
+        },
+        "finance": {
+          "view": false,
+          "add": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "import": false,
+          "export": false
+        },
+        "invoices": {
+          "view": false,
+          "add": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "import": false,
+          "export": false
+        },
+        "textbooks": {
+          "view": false,
+          "add": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "import": false,
+          "export": false
+        },
+        "notifications": {
+          "view": true,
+          "add": true,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "import": false,
+          "export": false
+        },
+        "complaints": {
+          "view": false,
+          "add": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "import": false,
+          "export": false
+        },
+        "appointments": {
+          "view": false,
+          "add": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "import": false,
+          "export": false
+        },
+        "holidays": {
+          "view": false,
+          "add": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "import": false,
+          "export": false
+        },
+        "reports": {
+          "view": true,
+          "add": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "import": false,
+          "export": false
+        },
+        "academicYears": {
+          "view": false,
+          "add": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "import": false,
+          "export": false
+        },
+        "schoolSetup": {
+          "view": false,
+          "add": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "import": false,
+          "export": false
+        },
+        "appearance": {
+          "view": false,
+          "add": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "import": false,
+          "export": false
+        },
+        "users": {
+          "view": false,
+          "add": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "import": false,
+          "export": false
+        },
+        "roleTemplates": {
+          "view": false,
+          "add": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "import": false,
+          "export": false
+        },
+        "sync": {
+          "view": false,
+          "add": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "import": false,
+          "export": false
+        },
+        "backup": {
+          "view": false,
+          "add": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "import": false,
+          "export": false
+        },
+        "activation": {
+          "view": false,
+          "add": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "import": false,
+          "export": false
+        },
+        "audit": {
+          "view": false,
+          "add": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "import": false,
+          "export": false
+        },
+        "transport": {
+          "view": false,
+          "add": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "import": false,
+          "export": false
+        },
+        "dataRequests": {
+          "view": true,
+          "add": true,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "import": false,
+          "export": false
+        }
+      },
+      "parent": {
+        "dashboard": {
+          "view": true,
+          "add": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "import": false,
+          "export": false
+        },
+        "students": {
+          "view": true,
+          "add": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "import": false,
+          "export": false
+        },
+        "guardians": {
+          "view": false,
+          "add": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "import": false,
+          "export": false
+        },
+        "studentAccounts": {
+          "view": false,
+          "add": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "import": false,
+          "export": false
+        },
+        "promotion": {
+          "view": false,
+          "add": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "import": false,
+          "export": false
+        },
+        "staff": {
+          "view": false,
+          "add": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "import": false,
+          "export": false
+        },
+        "staffAttendance": {
+          "view": false,
+          "add": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "import": false,
+          "export": false
+        },
+        "qualifications": {
+          "view": false,
+          "add": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "import": false,
+          "export": false
+        },
+        "subjects": {
+          "view": false,
+          "add": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "import": false,
+          "export": false
+        },
+        "classes": {
+          "view": false,
+          "add": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "import": false,
+          "export": false
+        },
+        "teaching": {
+          "view": false,
+          "add": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "import": false,
+          "export": false
+        },
+        "timetable": {
+          "view": false,
+          "add": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "import": false,
+          "export": false
+        },
+        "examSchedule": {
+          "view": true,
+          "add": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "import": false,
+          "export": false
+        },
+        "grades": {
+          "view": true,
+          "add": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "import": false,
+          "export": false
+        },
+        "attendance": {
+          "view": true,
+          "add": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "import": false,
+          "export": false
+        },
+        "leaveRequests": {
+          "view": true,
+          "add": true,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "import": false,
+          "export": false
+        },
+        "finance": {
+          "view": true,
+          "add": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "import": false,
+          "export": false
+        },
+        "invoices": {
+          "view": false,
+          "add": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "import": false,
+          "export": false
+        },
+        "textbooks": {
+          "view": false,
+          "add": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "import": false,
+          "export": false
+        },
+        "notifications": {
+          "view": true,
+          "add": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "import": false,
+          "export": false
+        },
+        "complaints": {
+          "view": true,
+          "add": true,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "import": false,
+          "export": false
+        },
+        "appointments": {
+          "view": false,
+          "add": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "import": false,
+          "export": false
+        },
+        "holidays": {
+          "view": false,
+          "add": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "import": false,
+          "export": false
+        },
+        "reports": {
+          "view": true,
+          "add": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "import": false,
+          "export": false
+        },
+        "academicYears": {
+          "view": false,
+          "add": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "import": false,
+          "export": false
+        },
+        "schoolSetup": {
+          "view": false,
+          "add": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "import": false,
+          "export": false
+        },
+        "appearance": {
+          "view": false,
+          "add": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "import": false,
+          "export": false
+        },
+        "users": {
+          "view": false,
+          "add": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "import": false,
+          "export": false
+        },
+        "roleTemplates": {
+          "view": false,
+          "add": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "import": false,
+          "export": false
+        },
+        "sync": {
+          "view": false,
+          "add": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "import": false,
+          "export": false
+        },
+        "backup": {
+          "view": false,
+          "add": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "import": false,
+          "export": false
+        },
+        "activation": {
+          "view": false,
+          "add": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "import": false,
+          "export": false
+        },
+        "audit": {
+          "view": false,
+          "add": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "import": false,
+          "export": false
+        },
+        "transport": {
+          "view": false,
+          "add": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "import": false,
+          "export": false
+        },
+        "dataRequests": {
+          "view": true,
+          "add": true,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "import": false,
+          "export": false
+        }
+      },
+      "student": {
+        "dashboard": {
+          "view": true,
+          "add": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "import": false,
+          "export": false
+        },
+        "students": {
+          "view": true,
+          "add": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "import": false,
+          "export": false
+        },
+        "guardians": {
+          "view": false,
+          "add": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "import": false,
+          "export": false
+        },
+        "studentAccounts": {
+          "view": false,
+          "add": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "import": false,
+          "export": false
+        },
+        "promotion": {
+          "view": false,
+          "add": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "import": false,
+          "export": false
+        },
+        "staff": {
+          "view": false,
+          "add": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "import": false,
+          "export": false
+        },
+        "staffAttendance": {
+          "view": false,
+          "add": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "import": false,
+          "export": false
+        },
+        "qualifications": {
+          "view": false,
+          "add": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "import": false,
+          "export": false
+        },
+        "subjects": {
+          "view": false,
+          "add": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "import": false,
+          "export": false
+        },
+        "classes": {
+          "view": false,
+          "add": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "import": false,
+          "export": false
+        },
+        "teaching": {
+          "view": false,
+          "add": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "import": false,
+          "export": false
+        },
+        "timetable": {
+          "view": false,
+          "add": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "import": false,
+          "export": false
+        },
+        "examSchedule": {
+          "view": true,
+          "add": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "import": false,
+          "export": false
+        },
+        "grades": {
+          "view": true,
+          "add": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "import": false,
+          "export": false
+        },
+        "attendance": {
+          "view": true,
+          "add": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "import": false,
+          "export": false
+        },
+        "leaveRequests": {
+          "view": true,
+          "add": true,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "import": false,
+          "export": false
+        },
+        "finance": {
+          "view": true,
+          "add": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "import": false,
+          "export": false
+        },
+        "invoices": {
+          "view": false,
+          "add": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "import": false,
+          "export": false
+        },
+        "textbooks": {
+          "view": false,
+          "add": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "import": false,
+          "export": false
+        },
+        "notifications": {
+          "view": true,
+          "add": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "import": false,
+          "export": false
+        },
+        "complaints": {
+          "view": false,
+          "add": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "import": false,
+          "export": false
+        },
+        "appointments": {
+          "view": false,
+          "add": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "import": false,
+          "export": false
+        },
+        "holidays": {
+          "view": false,
+          "add": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "import": false,
+          "export": false
+        },
+        "reports": {
+          "view": true,
+          "add": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "import": false,
+          "export": false
+        },
+        "academicYears": {
+          "view": false,
+          "add": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "import": false,
+          "export": false
+        },
+        "schoolSetup": {
+          "view": false,
+          "add": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "import": false,
+          "export": false
+        },
+        "appearance": {
+          "view": false,
+          "add": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "import": false,
+          "export": false
+        },
+        "users": {
+          "view": false,
+          "add": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "import": false,
+          "export": false
+        },
+        "roleTemplates": {
+          "view": false,
+          "add": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "import": false,
+          "export": false
+        },
+        "sync": {
+          "view": false,
+          "add": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "import": false,
+          "export": false
+        },
+        "backup": {
+          "view": false,
+          "add": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "import": false,
+          "export": false
+        },
+        "activation": {
+          "view": false,
+          "add": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "import": false,
+          "export": false
+        },
+        "audit": {
+          "view": false,
+          "add": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "import": false,
+          "export": false
+        },
+        "transport": {
+          "view": false,
+          "add": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "import": false,
+          "export": false
+        },
+        "dataRequests": {
+          "view": true,
+          "add": true,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "import": false,
+          "export": false
+        }
+      },
+      "accountant": {
+        "dashboard": {
+          "view": true,
+          "add": true,
+          "edit": true,
+          "delete": false,
+          "approve": false,
+          "import": false,
+          "export": true
+        },
+        "students": {
+          "view": true,
+          "add": true,
+          "edit": true,
+          "delete": false,
+          "approve": false,
+          "import": false,
+          "export": true
+        },
+        "guardians": {
+          "view": true,
+          "add": true,
+          "edit": true,
+          "delete": false,
+          "approve": false,
+          "import": false,
+          "export": true
+        },
+        "studentAccounts": {
+          "view": false,
+          "add": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "import": false,
+          "export": false
+        },
+        "promotion": {
+          "view": false,
+          "add": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "import": false,
+          "export": false
+        },
+        "staff": {
+          "view": false,
+          "add": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "import": false,
+          "export": false
+        },
+        "staffAttendance": {
+          "view": false,
+          "add": true,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "import": false,
+          "export": false
+        },
+        "qualifications": {
+          "view": false,
+          "add": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "import": false,
+          "export": false
+        },
+        "subjects": {
+          "view": false,
+          "add": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "import": false,
+          "export": false
+        },
+        "classes": {
+          "view": false,
+          "add": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "import": false,
+          "export": false
+        },
+        "teaching": {
+          "view": false,
+          "add": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "import": false,
+          "export": false
+        },
+        "timetable": {
+          "view": false,
+          "add": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "import": false,
+          "export": false
+        },
+        "examSchedule": {
+          "view": false,
+          "add": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "import": false,
+          "export": false
+        },
+        "grades": {
+          "view": false,
+          "add": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "import": false,
+          "export": false
+        },
+        "attendance": {
+          "view": false,
+          "add": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "import": false,
+          "export": false
+        },
+        "leaveRequests": {
+          "view": false,
+          "add": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "import": false,
+          "export": false
+        },
+        "finance": {
+          "view": true,
+          "add": true,
+          "edit": true,
+          "delete": false,
+          "approve": false,
+          "import": false,
+          "export": true
+        },
+        "invoices": {
+          "view": true,
+          "add": true,
+          "edit": true,
+          "delete": false,
+          "approve": false,
+          "import": false,
+          "export": true
+        },
+        "textbooks": {
+          "view": true,
+          "add": true,
+          "edit": true,
+          "delete": false,
+          "approve": false,
+          "import": false,
+          "export": true
+        },
+        "notifications": {
+          "view": false,
+          "add": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "import": false,
+          "export": false
+        },
+        "complaints": {
+          "view": false,
+          "add": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "import": false,
+          "export": false
+        },
+        "appointments": {
+          "view": false,
+          "add": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "import": false,
+          "export": false
+        },
+        "holidays": {
+          "view": false,
+          "add": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "import": false,
+          "export": false
+        },
+        "reports": {
+          "view": true,
+          "add": true,
+          "edit": true,
+          "delete": false,
+          "approve": false,
+          "import": false,
+          "export": true
+        },
+        "academicYears": {
+          "view": false,
+          "add": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "import": false,
+          "export": false
+        },
+        "schoolSetup": {
+          "view": false,
+          "add": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "import": false,
+          "export": false
+        },
+        "appearance": {
+          "view": false,
+          "add": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "import": false,
+          "export": false
+        },
+        "users": {
+          "view": false,
+          "add": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "import": false,
+          "export": false
+        },
+        "roleTemplates": {
+          "view": false,
+          "add": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "import": false,
+          "export": false
+        },
+        "sync": {
+          "view": false,
+          "add": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "import": false,
+          "export": false
+        },
+        "backup": {
+          "view": true,
+          "add": true,
+          "edit": true,
+          "delete": false,
+          "approve": false,
+          "import": false,
+          "export": true
+        },
+        "activation": {
+          "view": false,
+          "add": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "import": false,
+          "export": false
+        },
+        "audit": {
+          "view": false,
+          "add": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "import": false,
+          "export": false
+        },
+        "transport": {
+          "view": false,
+          "add": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "import": false,
+          "export": false
+        },
+        "dataRequests": {
+          "view": false,
+          "add": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "import": false,
+          "export": false
+        }
+      },
+      "employee": {
+        "dashboard": {
+          "view": true,
+          "add": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "import": false,
+          "export": false
+        },
+        "students": {
+          "view": false,
+          "add": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "import": false,
+          "export": false
+        },
+        "guardians": {
+          "view": false,
+          "add": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "import": false,
+          "export": false
+        },
+        "studentAccounts": {
+          "view": false,
+          "add": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "import": false,
+          "export": false
+        },
+        "promotion": {
+          "view": false,
+          "add": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "import": false,
+          "export": false
+        },
+        "staff": {
+          "view": false,
+          "add": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "import": false,
+          "export": false
+        },
+        "staffAttendance": {
+          "view": false,
+          "add": true,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "import": false,
+          "export": false
+        },
+        "qualifications": {
+          "view": false,
+          "add": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "import": false,
+          "export": false
+        },
+        "subjects": {
+          "view": false,
+          "add": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "import": false,
+          "export": false
+        },
+        "classes": {
+          "view": false,
+          "add": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "import": false,
+          "export": false
+        },
+        "teaching": {
+          "view": false,
+          "add": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "import": false,
+          "export": false
+        },
+        "timetable": {
+          "view": false,
+          "add": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "import": false,
+          "export": false
+        },
+        "examSchedule": {
+          "view": false,
+          "add": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "import": false,
+          "export": false
+        },
+        "grades": {
+          "view": false,
+          "add": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "import": false,
+          "export": false
+        },
+        "attendance": {
+          "view": false,
+          "add": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "import": false,
+          "export": false
+        },
+        "leaveRequests": {
+          "view": false,
+          "add": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "import": false,
+          "export": false
+        },
+        "finance": {
+          "view": false,
+          "add": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "import": false,
+          "export": false
+        },
+        "invoices": {
+          "view": false,
+          "add": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "import": false,
+          "export": false
+        },
+        "textbooks": {
+          "view": false,
+          "add": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "import": false,
+          "export": false
+        },
+        "notifications": {
+          "view": true,
+          "add": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "import": false,
+          "export": false
+        },
+        "complaints": {
+          "view": false,
+          "add": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "import": false,
+          "export": false
+        },
+        "appointments": {
+          "view": false,
+          "add": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "import": false,
+          "export": false
+        },
+        "holidays": {
+          "view": false,
+          "add": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "import": false,
+          "export": false
+        },
+        "reports": {
+          "view": false,
+          "add": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "import": false,
+          "export": false
+        },
+        "academicYears": {
+          "view": false,
+          "add": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "import": false,
+          "export": false
+        },
+        "schoolSetup": {
+          "view": false,
+          "add": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "import": false,
+          "export": false
+        },
+        "appearance": {
+          "view": false,
+          "add": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "import": false,
+          "export": false
+        },
+        "users": {
+          "view": false,
+          "add": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "import": false,
+          "export": false
+        },
+        "roleTemplates": {
+          "view": false,
+          "add": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "import": false,
+          "export": false
+        },
+        "sync": {
+          "view": false,
+          "add": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "import": false,
+          "export": false
+        },
+        "backup": {
+          "view": false,
+          "add": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "import": false,
+          "export": false
+        },
+        "activation": {
+          "view": false,
+          "add": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "import": false,
+          "export": false
+        },
+        "audit": {
+          "view": false,
+          "add": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "import": false,
+          "export": false
+        },
+        "transport": {
+          "view": false,
+          "add": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "import": false,
+          "export": false
+        },
+        "dataRequests": {
+          "view": true,
+          "add": true,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "import": false,
+          "export": false
+        }
+      }
+    },
+    "qualifications": [
+      {
+        "id": 1,
+        "name": "بكالوريوس تربية",
+        "active": true
+      },
+      {
+        "id": 2,
+        "name": "بكالوريوس",
+        "active": true
+      },
+      {
+        "id": 3,
+        "name": "دبلوم تربية",
+        "active": true
+      },
+      {
+        "id": 4,
+        "name": "دبلوم",
+        "active": true
+      },
+      {
+        "id": 5,
+        "name": "ماجستير",
+        "active": true
+      },
+      {
+        "id": 6,
+        "name": "دكتوراه",
+        "active": true
+      },
+      {
+        "id": 7,
+        "name": "ثانوية عامة",
+        "active": true
+      }
+    ],
+    "holidays": [],
+    "examSchedules": [],
+    "leaveRequests": [],
+    "attendanceSubmissions": [],
+    "unlockRequests": [],
+    "textbooks": [],
+    "bookIssues": [],
+    "appointments": [],
+    "dataChangeRequests": [],
+    "readReceipts": [],
+    "operationCount": 0,
+    "license": null,
+    "auditChain": [
+      {
+        "id": "AUD-e86003649cb4f8a234f9c4fd9576e4de",
+        "at": "2026-11-04T11:18:41.783Z",
+        "userId": "ADM",
+        "user": "Synthetic year manager",
+        "username": "yearadmin",
+        "role": "مدير النظام",
+        "action": "تهيئة رمز المدرسة ورمز الأمان الثابتين",
+        "detail": "",
+        "entity": "",
+        "entityId": "",
+        "prev": "",
+        "hash": "10196025"
+      }
+    ],
+    "schoolStages": [
+      {
+        "id": "primary",
+        "name": "المرحلة الابتدائية",
+        "from": 1,
+        "to": 6
+      },
+      {
+        "id": "middle",
+        "name": "المرحلة الإعدادية",
+        "from": 7,
+        "to": 9
+      },
+      {
+        "id": "secondary",
+        "name": "المرحلة الثانوية",
+        "from": 10,
+        "to": 12
+      }
+    ],
+    "sections": [
+      {
+        "id": 1,
+        "name": "أ",
+        "active": true
+      },
+      {
+        "id": 2,
+        "name": "ب",
+        "active": true
+      },
+      {
+        "id": 3,
+        "name": "ج",
+        "active": true
+      }
+    ],
+    "schoolCalendar": {
+      "weekStart": "sunday",
+      "weekDays": [
+        "الأحد",
+        "الاثنين",
+        "الثلاثاء",
+        "الأربعاء",
+        "الخميس"
+      ],
+      "weekend": [
+        "الجمعة",
+        "السبت"
+      ],
+      "dayStart": "07:30",
+      "lessonMinutes": 40,
+      "breakAfter": 3,
+      "breakMinutes": 20,
+      "lessonsPerDay": 8
+    },
+    "gradeConfig": {
+      "homework": 10,
+      "attendance": 5,
+      "behavior": 5,
+      "monthlyTests": 10,
+      "finalExam": 20,
+      "total": 50
+    },
+    "schoolProfile": {
+      "name": "Synthetic legacy490 compatibility",
+      "logo": "",
+      "header": "",
+      "phone": "",
+      "address": "",
+      "configured": true
+    },
+    "accountingReconciledAt": "2026-11-04T11:18:41.781Z",
+    "schoolLicenseUsage": {
+      "version": 2,
+      "schoolId": "SCH-ZCJDACX",
+      "trialUsed": 0,
+      "licenseUsed": 0,
+      "licenseId": "",
+      "history": [],
+      "updatedAt": "2026-11-04T11:18:41.803Z"
+    }
+  },
+  "purchaseReturns": [],
+  "studentInvoiceReturns": [],
+  "stockTransfers": [],
+  "stockAdjustments": [],
+  "feePlans": [
+    {
+      "id": "FP1",
+      "yearId": "1",
+      "branchId": "",
+      "classId": "C1",
+      "type": "tuition",
+      "name": "Synthetic fee",
+      "term": "الفصل الأول",
+      "feeType": "tuition",
+      "serviceCode": "tuition",
+      "schoolType": "all",
+      "amount": 1000,
+      "dueDate": "2026-11-01",
+      "minimumPayment": 0,
+      "revenueAccountId": "4101-FEES",
+      "collectionAccountId": "",
+      "allowDiscount": true,
+      "active": true,
+      "configurationVersion": 1,
+      "createdAt": "2026-11-04T11:18:37.236Z",
+      "createdBy": "ADM",
+      "updatedAt": "2026-11-04T11:18:37.236Z",
+      "updatedBy": "ADM"
+    }
+  ],
+  "feeRangePlans": [],
+  "bookPriceRules": [],
+  "currencies": [
+    {
+      "id": "YER",
+      "code": "YER",
+      "symbol": "ر.ي",
+      "name": "ريال يمني",
+      "rate": 1,
+      "active": true
+    },
+    {
+      "id": "SAR",
+      "code": "SAR",
+      "symbol": "ر.س",
+      "name": "ريال سعودي",
+      "rate": null,
+      "active": true
+    }
+  ],
+  "schoolLibrary": [],
+  "libraryLoans": [],
+  "schoolSupplies": [],
+  "supplyMovements": [],
+  "examSeats": [],
+  "radioSegments": [],
+  "radioPrograms": [],
+  "lessonPlans": [],
+  "bookDistributions": [],
+  "termStates": [],
+  "guardianLinks": [],
+  "buses": [],
+  "routes": [],
+  "transportAssignments": [],
+  "schoolAssets": [],
+  "openingBalances": [],
+  "academicHistory": [],
+  "inventoryOpeningBalances": [],
+  "invoices": [
+    {
+      "id": "I445",
+      "number": "INV00001",
+      "studentId": "S1",
+      "classId": "C1",
+      "date": "2026-10-25",
+      "term": "الفصل الأول",
+      "items": [
+        {
+          "type": "fee",
+          "feePlanId": "FP1",
+          "name": "Synthetic fee",
+          "definitionName": "",
+          "routeId": "",
+          "term": "الفصل الأول",
+          "quantity": 1,
+          "unitPrice": 1000,
+          "feeDefinitionVersion": 1,
+          "feeType": "tuition",
+          "serviceCode": "tuition",
+          "revenueAccountId": "4101-FEES",
+          "collectionAccountId": "",
+          "minimumPayment": 0,
+          "dueDate": "2026-11-01",
+          "allowDiscount": true,
+          "feeYearId": "1",
+          "feeBranchId": "",
+          "feeSchoolType": "all"
+        }
+      ],
+      "request": {
+        "id": "I445",
+        "number": "QA445-FEE",
+        "studentId": "S1",
+        "classId": "C1",
+        "date": "2026-10-25",
+        "term": "الفصل الأول",
+        "items": [
+          {
+            "type": "fee",
+            "feePlanId": "FP1",
+            "quantity": 1,
+            "unitPrice": 1000
+          }
+        ]
+      },
+      "studentName": "Synthetic pupil1",
+      "amount": 1000,
+      "discount": 0,
+      "total": 1000,
+      "minimumPayment": 0,
+      "paid": 400,
+      "currency": "YER",
+      "yearId": 1,
+      "branchId": "",
+      "status": "posted",
+      "source": "erp",
+      "description": "Synthetic fee",
+      "feeSettingsSnapshotAt": "2026-11-04T11:18:37.277Z",
+      "createdAt": "2026-11-04T11:18:37.277Z",
+      "updatedAt": "2026-11-04T11:18:37.283Z",
+      "createdBy": "ADM",
+      "updatedBy": "ADM",
+      "cancelled": false,
+      "deletedAt": "",
+      "stockShortages": [],
+      "stockPending": false,
+      "fulfillmentStatus": "ready",
+      "stockCheckedAt": "2026-11-04T11:18:37.278Z",
+      "stockNote": "",
+      "paidCash": 400,
+      "paidBank": 0,
+      "remaining": 600,
+      "paymentStatus": "partial"
+    }
+  ],
+  "financialVouchers": [
+    {
+      "id": "V445",
+      "number": "QA445-RECEIPT",
+      "type": "receipt",
+      "amount": 400,
+      "baseAmount": 400,
+      "accountAmount": 400,
+      "currency": "YER",
+      "receivedCurrency": "YER",
+      "receivedAmount": 400,
+      "exchangeRate": 1,
+      "invoiceExchangeRate": 1,
+      "accountCurrency": "YER",
+      "accountExchangeRate": 1,
+      "date": "2026-10-25",
+      "accountId": "CASH1",
+      "financialAccountId": "CASH1",
+      "costCenterId": "",
+      "paymentMethod": "cash",
+      "paymentMethodCode": "cash",
+      "method": "نقدي",
+      "partyType": "student",
+      "partyName": "Synthetic pupil1",
+      "partyId": "S1",
+      "studentId": "S1",
+      "staffId": "",
+      "supplierId": "",
+      "invoiceId": "I445",
+      "purchaseId": "",
+      "category": "",
+      "receiptKind": "",
+      "expenseKind": "",
+      "expensePeriod": "",
+      "description": "Synthetic receipt",
+      "reference": "",
+      "yearId": 1,
+      "status": "posted",
+      "createdAt": "2026-11-04T11:18:37.283Z",
+      "updatedAt": "2026-11-04T11:18:37.283Z",
+      "createdBy": "ADM",
+      "createdByName": "Synthetic year manager",
+      "settlementVersion326": 1,
+      "settledBaseAmount326": 400,
+      "realizedFx326": 0,
+      "journalSourceType": "payment",
+      "journalSourceId": "P-V445"
+    }
+  ],
+  "payments": [
+    {
+      "id": "P-V445",
+      "number": "QA445-RECEIPT",
+      "type": "receipt",
+      "amount": 400,
+      "baseAmount": 400,
+      "accountAmount": 400,
+      "currency": "YER",
+      "receivedCurrency": "YER",
+      "receivedAmount": 400,
+      "exchangeRate": 1,
+      "invoiceExchangeRate": 1,
+      "accountCurrency": "YER",
+      "accountExchangeRate": 1,
+      "date": "2026-10-25",
+      "accountId": "CASH1",
+      "financialAccountId": "CASH1",
+      "costCenterId": "",
+      "paymentMethod": "cash",
+      "paymentMethodCode": "cash",
+      "method": "نقدي",
+      "partyType": "student",
+      "partyName": "Synthetic pupil1",
+      "partyId": "S1",
+      "studentId": "S1",
+      "staffId": "",
+      "supplierId": "",
+      "invoiceId": "I445",
+      "purchaseId": "",
+      "category": "",
+      "receiptKind": "",
+      "expenseKind": "",
+      "expensePeriod": "",
+      "description": "Synthetic receipt",
+      "reference": "",
+      "yearId": 1,
+      "status": "posted",
+      "createdAt": "2026-11-04T11:18:37.283Z",
+      "updatedAt": "2026-11-04T11:18:37.283Z",
+      "createdBy": "ADM",
+      "createdByName": "Synthetic year manager",
+      "settlementVersion326": 1,
+      "settledBaseAmount326": 400,
+      "realizedFx326": 0,
+      "voucherId": "V445"
+    }
+  ],
+  "expenses": [],
+  "salaryTransactions": [],
+  "attendance": [
+    {
+      "id": "LEG490-ATT-S1",
+      "studentId": "S1",
+      "classId": "C1",
+      "yearId": 1,
+      "date": "2026-11-04",
+      "status": "حاضر",
+      "note": "",
+      "source": "admin",
+      "submitted": false,
+      "updatedBy": "ADM",
+      "updatedAt": "2026-11-04T11:18:37.299Z"
+    },
+    {
+      "id": "LEG490-ATT-S2",
+      "studentId": "S2",
+      "classId": "C1",
+      "yearId": 1,
+      "date": "2026-11-04",
+      "status": "حاضر",
+      "note": "",
+      "source": "admin",
+      "submitted": false,
+      "updatedBy": "ADM",
+      "updatedAt": "2026-11-04T11:18:37.299Z"
+    },
+    {
+      "id": "LEG490-ATT-S3",
+      "studentId": "S3",
+      "classId": "C1",
+      "yearId": 1,
+      "date": "2026-11-04",
+      "status": "حاضر",
+      "note": "",
+      "source": "admin",
+      "submitted": false,
+      "updatedBy": "ADM",
+      "updatedAt": "2026-11-04T11:18:37.299Z"
+    },
+    {
+      "id": "LEG490-ATT-S4",
+      "studentId": "S4",
+      "classId": "C1",
+      "yearId": 1,
+      "date": "2026-11-04",
+      "status": "حاضر",
+      "note": "",
+      "source": "admin",
+      "submitted": false,
+      "updatedBy": "ADM",
+      "updatedAt": "2026-11-04T11:18:37.299Z"
+    },
+    {
+      "id": "LEG490-ATT-S5",
+      "studentId": "S5",
+      "classId": "C1",
+      "yearId": 1,
+      "date": "2026-11-04",
+      "status": "حاضر",
+      "note": "",
+      "source": "admin",
+      "submitted": false,
+      "updatedBy": "ADM",
+      "updatedAt": "2026-11-04T11:18:37.299Z"
+    },
+    {
+      "id": "LEG490-ATT-S6",
+      "studentId": "S6",
+      "classId": "C1",
+      "yearId": 1,
+      "date": "2026-11-04",
+      "status": "حاضر",
+      "note": "",
+      "source": "admin",
+      "submitted": false,
+      "updatedBy": "ADM",
+      "updatedAt": "2026-11-04T11:18:37.299Z"
+    },
+    {
+      "id": "LEG490-ATT-S7",
+      "studentId": "S7",
+      "classId": "C1",
+      "yearId": 1,
+      "date": "2026-11-04",
+      "status": "حاضر",
+      "note": "",
+      "source": "admin",
+      "submitted": false,
+      "updatedBy": "ADM",
+      "updatedAt": "2026-11-04T11:18:37.299Z"
+    },
+    {
+      "id": "LEG490-ATT-S8",
+      "studentId": "S8",
+      "classId": "C1",
+      "yearId": 1,
+      "date": "2026-11-04",
+      "status": "حاضر",
+      "note": "",
+      "source": "admin",
+      "submitted": false,
+      "updatedBy": "ADM",
+      "updatedAt": "2026-11-04T11:18:37.299Z"
+    },
+    {
+      "id": "LEG490-ATT-S9",
+      "studentId": "S9",
+      "classId": "C1",
+      "yearId": 1,
+      "date": "2026-11-04",
+      "status": "حاضر",
+      "note": "",
+      "source": "admin",
+      "submitted": false,
+      "updatedBy": "ADM",
+      "updatedAt": "2026-11-04T11:18:37.299Z"
+    },
+    {
+      "id": "LEG490-ATT-S10",
+      "studentId": "S10",
+      "classId": "C1",
+      "yearId": 1,
+      "date": "2026-11-04",
+      "status": "حاضر",
+      "note": "",
+      "source": "admin",
+      "submitted": false,
+      "updatedBy": "ADM",
+      "updatedAt": "2026-11-04T11:18:37.299Z"
+    },
+    {
+      "id": "LEG490-ATT-S11",
+      "studentId": "S11",
+      "classId": "C1",
+      "yearId": 1,
+      "date": "2026-11-04",
+      "status": "حاضر",
+      "note": "",
+      "source": "admin",
+      "submitted": false,
+      "updatedBy": "ADM",
+      "updatedAt": "2026-11-04T11:18:37.299Z"
+    },
+    {
+      "id": "LEG490-ATT-S12",
+      "studentId": "S12",
+      "classId": "C1",
+      "yearId": 1,
+      "date": "2026-11-04",
+      "status": "حاضر",
+      "note": "",
+      "source": "admin",
+      "submitted": false,
+      "updatedBy": "ADM",
+      "updatedAt": "2026-11-04T11:18:37.299Z"
+    },
+    {
+      "id": "LEG490-ATT-S13",
+      "studentId": "S13",
+      "classId": "C1",
+      "yearId": 1,
+      "date": "2026-11-04",
+      "status": "حاضر",
+      "note": "",
+      "source": "admin",
+      "submitted": false,
+      "updatedBy": "ADM",
+      "updatedAt": "2026-11-04T11:18:37.299Z"
+    },
+    {
+      "id": "LEG490-ATT-S14",
+      "studentId": "S14",
+      "classId": "C1",
+      "yearId": 1,
+      "date": "2026-11-04",
+      "status": "حاضر",
+      "note": "",
+      "source": "admin",
+      "submitted": false,
+      "updatedBy": "ADM",
+      "updatedAt": "2026-11-04T11:18:37.299Z"
+    },
+    {
+      "id": "LEG490-ATT-S15",
+      "studentId": "S15",
+      "classId": "C1",
+      "yearId": 1,
+      "date": "2026-11-04",
+      "status": "حاضر",
+      "note": "",
+      "source": "admin",
+      "submitted": false,
+      "updatedBy": "ADM",
+      "updatedAt": "2026-11-04T11:18:37.299Z"
+    },
+    {
+      "id": "LEG490-ATT-S16",
+      "studentId": "S16",
+      "classId": "C1",
+      "yearId": 1,
+      "date": "2026-11-04",
+      "status": "حاضر",
+      "note": "",
+      "source": "admin",
+      "submitted": false,
+      "updatedBy": "ADM",
+      "updatedAt": "2026-11-04T11:18:37.299Z"
+    },
+    {
+      "id": "LEG490-ATT-S17",
+      "studentId": "S17",
+      "classId": "C1",
+      "yearId": 1,
+      "date": "2026-11-04",
+      "status": "حاضر",
+      "note": "",
+      "source": "admin",
+      "submitted": false,
+      "updatedBy": "ADM",
+      "updatedAt": "2026-11-04T11:18:37.299Z"
+    },
+    {
+      "id": "LEG490-ATT-S18",
+      "studentId": "S18",
+      "classId": "C1",
+      "yearId": 1,
+      "date": "2026-11-04",
+      "status": "حاضر",
+      "note": "",
+      "source": "admin",
+      "submitted": false,
+      "updatedBy": "ADM",
+      "updatedAt": "2026-11-04T11:18:37.299Z"
+    },
+    {
+      "id": "LEG490-ATT-S19",
+      "studentId": "S19",
+      "classId": "C1",
+      "yearId": 1,
+      "date": "2026-11-04",
+      "status": "حاضر",
+      "note": "",
+      "source": "admin",
+      "submitted": false,
+      "updatedBy": "ADM",
+      "updatedAt": "2026-11-04T11:18:37.299Z"
+    },
+    {
+      "id": "LEG490-ATT-S20",
+      "studentId": "S20",
+      "classId": "C1",
+      "yearId": 1,
+      "date": "2026-11-04",
+      "status": "حاضر",
+      "note": "",
+      "source": "admin",
+      "submitted": false,
+      "updatedBy": "ADM",
+      "updatedAt": "2026-11-04T11:18:37.299Z"
+    }
+  ],
+  "attendanceLocks": [],
+  "attendancePeriods": [],
+  "attendancePeriodLocks": [],
+  "timetable": [
+    {
+      "id": "TT479",
+      "yearId": 1,
+      "classId": "C1",
+      "subjectId": "SUB1",
+      "staffId": "TEACH479",
+      "period": 1,
+      "day": "الاثنين",
+      "active": true
+    }
+  ],
+  "countries": [
+    {
+      "id": 1,
+      "name": "اليمن",
+      "code": "YE",
+      "dialCode": "967",
+      "active": true
+    }
+  ],
+  "governorates": [
+    {
+      "id": 1,
+      "countryId": 1,
+      "name": "أمانة العاصمة",
+      "active": true
+    },
+    {
+      "id": 2,
+      "countryId": 1,
+      "name": "صنعاء",
+      "active": true
+    },
+    {
+      "id": 3,
+      "countryId": 1,
+      "name": "عدن",
+      "active": true
+    },
+    {
+      "id": 4,
+      "countryId": 1,
+      "name": "تعز",
+      "active": true
+    },
+    {
+      "id": 5,
+      "countryId": 1,
+      "name": "الحديدة",
+      "active": true
+    },
+    {
+      "id": 6,
+      "countryId": 1,
+      "name": "إب",
+      "active": true
+    },
+    {
+      "id": 7,
+      "countryId": 1,
+      "name": "ذمار",
+      "active": true
+    },
+    {
+      "id": 8,
+      "countryId": 1,
+      "name": "حضرموت",
+      "active": true
+    },
+    {
+      "id": 9,
+      "countryId": 1,
+      "name": "لحج",
+      "active": true
+    },
+    {
+      "id": 10,
+      "countryId": 1,
+      "name": "أبين",
+      "active": true
+    },
+    {
+      "id": 11,
+      "countryId": 1,
+      "name": "شبوة",
+      "active": true
+    },
+    {
+      "id": 12,
+      "countryId": 1,
+      "name": "مأرب",
+      "active": true
+    },
+    {
+      "id": 13,
+      "countryId": 1,
+      "name": "الجوف",
+      "active": true
+    },
+    {
+      "id": 14,
+      "countryId": 1,
+      "name": "صعدة",
+      "active": true
+    },
+    {
+      "id": 15,
+      "countryId": 1,
+      "name": "عمران",
+      "active": true
+    },
+    {
+      "id": 16,
+      "countryId": 1,
+      "name": "المحويت",
+      "active": true
+    },
+    {
+      "id": 17,
+      "countryId": 1,
+      "name": "حجة",
+      "active": true
+    },
+    {
+      "id": 18,
+      "countryId": 1,
+      "name": "البيضاء",
+      "active": true
+    },
+    {
+      "id": 19,
+      "countryId": 1,
+      "name": "الضالع",
+      "active": true
+    },
+    {
+      "id": 20,
+      "countryId": 1,
+      "name": "ريمة",
+      "active": true
+    },
+    {
+      "id": 21,
+      "countryId": 1,
+      "name": "المهرة",
+      "active": true
+    },
+    {
+      "id": 22,
+      "countryId": 1,
+      "name": "أرخبيل سقطرى",
+      "active": true
+    }
+  ],
+  "directorates": [
+    {
+      "id": 1,
+      "governorateId": 12,
+      "name": "مدينة مأرب",
+      "active": true
+    },
+    {
+      "id": 2,
+      "governorateId": 12,
+      "name": "مأرب الوادي",
+      "active": true
+    },
+    {
+      "id": 3,
+      "governorateId": 12,
+      "name": "صرواح",
+      "active": true
+    },
+    {
+      "id": 4,
+      "governorateId": 12,
+      "name": "الجوبة",
+      "active": true
+    },
+    {
+      "id": 5,
+      "governorateId": 12,
+      "name": "حريب",
+      "active": true
+    },
+    {
+      "id": 6,
+      "governorateId": 12,
+      "name": "رحبة",
+      "active": true
+    },
+    {
+      "id": 7,
+      "governorateId": 4,
+      "name": "المظفر",
+      "active": true
+    },
+    {
+      "id": 8,
+      "governorateId": 4,
+      "name": "القاهرة",
+      "active": true
+    },
+    {
+      "id": 9,
+      "governorateId": 4,
+      "name": "صالة",
+      "active": true
+    },
+    {
+      "id": 10,
+      "governorateId": 4,
+      "name": "مقبنة",
+      "active": true
+    },
+    {
+      "id": 11,
+      "governorateId": 4,
+      "name": "جبل حبشي",
+      "active": true
+    },
+    {
+      "id": 12,
+      "governorateId": 4,
+      "name": "الشمايتين",
+      "active": true
+    },
+    {
+      "id": 13,
+      "governorateId": 4,
+      "name": "المواسط",
+      "active": true
+    },
+    {
+      "id": 14,
+      "governorateId": 2,
+      "name": "سنحان وبني بهلول",
+      "active": true
+    },
+    {
+      "id": 15,
+      "governorateId": 2,
+      "name": "بني حشيش",
+      "active": true
+    },
+    {
+      "id": 16,
+      "governorateId": 1,
+      "name": "الوحدة",
+      "active": true
+    },
+    {
+      "id": 17,
+      "governorateId": 1,
+      "name": "السبعين",
+      "active": true
+    },
+    {
+      "id": 18,
+      "governorateId": 1,
+      "name": "شعوب",
+      "active": true
+    },
+    {
+      "id": 19,
+      "governorateId": 3,
+      "name": "المنصورة",
+      "active": true
+    },
+    {
+      "id": 20,
+      "governorateId": 3,
+      "name": "الشيخ عثمان",
+      "active": true
+    },
+    {
+      "id": 21,
+      "governorateId": 3,
+      "name": "خور مكسر",
+      "active": true
+    }
+  ],
+  "uzlas": [],
+  "guardians": [],
+  "schoolNotifications": [],
+  "permissionRequests": [],
+  "studentDocuments": [],
+  "v6AuditLog": [
+    {
+      "id": 58132510376274,
+      "action": "تهيئة رمز المدرسة ورمز الأمان الثابتين",
+      "details": "",
+      "entityType": "",
+      "entityId": "",
+      "userId": "ADM",
+      "username": "yearadmin",
+      "userName": "Synthetic year manager",
+      "userRole": "مدير النظام",
+      "createdAt": "2026-11-04T11:18:41.793Z"
+    }
+  ],
+  "v6NotifiedAbsenceKeys": [],
+  "lessonPeriods": [
+    {
+      "id": 1,
+      "number": 1,
+      "start": "07:30",
+      "end": "08:10",
+      "duration": 40
+    },
+    {
+      "id": 2,
+      "number": 2,
+      "start": "08:10",
+      "end": "08:50",
+      "duration": 40
+    },
+    {
+      "id": 3,
+      "number": 3,
+      "start": "08:50",
+      "end": "09:30",
+      "duration": 40
+    },
+    {
+      "id": 4,
+      "number": 4,
+      "start": "09:30",
+      "end": "10:10",
+      "duration": 40
+    },
+    {
+      "id": 5,
+      "number": 5,
+      "start": "10:30",
+      "end": "11:10",
+      "duration": 40
+    },
+    {
+      "id": 6,
+      "number": 6,
+      "start": "11:10",
+      "end": "11:50",
+      "duration": 40
+    },
+    {
+      "id": 7,
+      "number": 7,
+      "start": "11:50",
+      "end": "12:30",
+      "duration": 40
+    },
+    {
+      "id": 8,
+      "number": 8,
+      "start": "12:30",
+      "end": "13:10",
+      "duration": 40
+    }
+  ]
+}

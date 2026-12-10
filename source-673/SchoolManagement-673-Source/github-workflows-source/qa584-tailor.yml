@@ -1,0 +1,27 @@
+name: QA 584 direct tailor service
+on:
+  push:
+    branches: [fix/584-tailor-direct-service]
+    paths: ['archive-source/src/SchoolManagement/**','.github/workflows/qa584-tailor.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: qa584
+  cancel-in-progress: true
+jobs:
+  checks:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Check direct service and previous procurement, registration and uniform regressions
+        working-directory: archive-source/src/SchoolManagement
+        run: |
+          set -euo pipefail
+          node Tools/LocalValidation512/generate.cjs
+          node Tools/LocalValidation512/generate.cjs --check
+          for f in school-uniform555-core.js inventory-management292-core.js inventory-management292.js fee-settings292-core.js workspace.js erp.js portal.js; do node --check "Resources/Raw/$f"; done
+          node --test Tests/Update584/*.test.cjs Tests/Update583/*.test.cjs Tests/Update571/uniform-finance.test.cjs Tests/Update568/tailor-scope.test.cjs Tests/Update562/uniform-policy-visibility.test.cjs Tests/Update582/parent-history.test.cjs Tests/Inventory495/*.test.cjs Tests/RegistrationSync510/registration.test.cjs

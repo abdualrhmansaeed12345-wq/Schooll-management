@@ -1,0 +1,97 @@
+name: 569 actual tailor login and uniform PostgreSQL acceptance
+on:
+  push:
+    branches: [fix/569-tailor-live-sync]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  tailor-http:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      - name: Retest account scope and actual uniform save
+        working-directory: archive-source/src/SchoolManagement
+        run: |
+          set -euo pipefail
+          node Tools/LocalValidation512/generate.cjs --check
+          node --test Tests/Update568/tailor-scope.test.cjs Tests/Update568/branch-uniform.test.cjs Tests/Update567/background-inventory-archive.test.cjs Tests/Update555/uniform-due.test.cjs Tests/Update562/uniform-policy-visibility.test.cjs
+          node Tests/Update569/tailor-http-fixtures.cjs "$RUNNER_TEMP/tailor569.json"
+          node Tools/Release535/wire_cases535.cjs "$PWD" "$RUNNER_TEMP/tailor569.json"
+          python3 Tests/Update569/prepare-http569.py
+      - name: Publish server candidate
+        working-directory: archive-source/src/SchoolManagement
+        run: dotnet publish ServerV2/SchoolManagement.SyncApi/SchoolManagement.SyncApi.csproj -c Release -r linux-x64 --self-contained true -p:IncludeHostedProvisioning489=true -o "$RUNNER_TEMP/sync569"
+      - name: Real HTTP and PostgreSQL test
+        working-directory: archive-source/src/SchoolManagement
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/http569-evidence"
+          python3 Tools/Historical566/http566.py --pg-bin "$(pg_config --bindir)" --pg-lib "$(pg_config --libdir)" --server "$RUNNER_TEMP/sync569/SchoolManagement.SyncApi" --source "$PWD/ServerV2/SchoolManagement.SyncApi" --cases "$RUNNER_TEMP/tailor569.json" --output "$RUNNER_TEMP/http569-evidence" | tee "$RUNNER_TEMP/http569.log"
+      - name: Archive only tested runtime
+        run: |
+          mkdir -p sync-dist
+          tar -czf sync-dist/SyncApi-569-linux-x64-QA.tar.gz -C "$RUNNER_TEMP/sync569" .
+          git rev-parse HEAD > sync-dist/SOURCE_COMMIT.txt
+          (cd sync-dist && sha256sum *.tar.gz > SHA256SUMS.txt)
+      - uses: actions/upload-artifact@v4
+        with:
+          name: SyncApi-569-tested-runtime
+          path: sync-dist/
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: tailor569-evidence
+          path: |
+            ${{ runner.temp }}/http569-evidence/*.json
+            ${{ runner.temp }}/http569.log
+
+  hosted-package:
+    needs: [tailor-http]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      actions: read
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.23.x'
+          cache: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: SyncApi-569-tested-runtime
+          path: runtime
+      - uses: actions/download-artifact@v4
+        with:
+          name: SyncApi568-Complete-Hosted-QA
+          run-id: 45523809670
+          github-token: ${{ github.token }}
+          path: previous
+      - name: Check previous package hash
+        run: (cd previous && sha256sum -c SHA256SUMS.txt)
+      - name: Build and test bridge
+        working-directory: archive-source/src/SchoolManagement/Tools/Hybrid435/bridge
+        run: |
+          set -euo pipefail
+          go test ./...
+          CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -trimpath -ldflags '-s -w' -o "$RUNNER_TEMP/school-bridge" .
+      - name: Assemble and verify exact tested Linux package with original guarded update
+        run: |
+          set -euo pipefail
+          python3 tools/update569/package_hosted569.py --runtime runtime/SyncApi-569-linux-x64-QA.tar.gz --previous previous/SchoolManagement.SyncApi-568-linux-x64-QA.zip --bridge "$RUNNER_TEMP/school-bridge" --output dist-hosted
+          (cd dist-hosted && sha256sum -c SHA256SUMS.txt)
+      - uses: actions/upload-artifact@v4
+        with:
+          name: SyncApi569-Complete-Hosted-QA
+          path: dist-hosted/
+          if-no-files-found: error

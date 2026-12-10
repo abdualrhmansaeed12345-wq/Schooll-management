@@ -1,0 +1,106 @@
+name: Package 615 SyncApi
+on:
+  push:
+    branches: ['fix/615-large-school-save-and-financial-close']
+    paths: ['.github/workflows/hosted615.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  hosted:
+    permissions:
+      contents: write
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.23.x'
+          cache: false
+      - name: Regenerate verified local guard bundle
+        working-directory: archive-source/src/SchoolManagement
+        run: node Tools/LocalValidation512/generate.cjs
+      - name: Run direct tailoring and registration regression tests
+        working-directory: archive-source/src/SchoolManagement
+        run: |
+          node Tools/LocalValidation512/generate.cjs --check
+          node --test Tests/Update615/*.test.cjs Tests/Sync447/worker-admission.test.cjs
+          node --test Tests/SyncMedia454/attachments454.test.cjs
+          node --test Tests/Sync461/rejected-workflow.test.cjs Tests/Sync461/repair-commit.test.cjs Tests/SyncSelfService472/*.test.cjs Tests/Update611/*.test.cjs Tests/Update610/*.test.cjs Tests/Update609/*.test.cjs Tests/Design554/*.test.cjs Tests/Update608/*.test.cjs Tests/Problem499/*.test.cjs Tests/Update607/*.test.cjs Tests/Update606/*.test.cjs
+      - name: Publish server with previous native recovery and new branch guard
+        working-directory: archive-source/src/SchoolManagement
+        run: dotnet publish ServerV2/SchoolManagement.SyncApi/SchoolManagement.SyncApi.csproj -c Release -r linux-x64 --self-contained true -p:IncludeHostedProvisioning489=true -o "$RUNNER_TEMP/sync615"
+      - name: Real PostgreSQL large backup restoration and fresh download
+        working-directory: archive-source/src/SchoolManagement
+        run: |
+          set -euo pipefail
+          dotnet run --project Tests/LoginBackup461/BackupRestore461.csproj -- "$RUNNER_TEMP/portable580"
+          node Tests/Update579/packed-fixture.cjs "$RUNNER_TEMP/portable580/synthetic-credentials578.json" "$RUNNER_TEMP/packed580.json" "$RUNNER_TEMP/tampered580.json"
+          dotnet run --project Tests/LoginBackup461/BackupRestore461.csproj -- --encode578 "$RUNNER_TEMP/packed580.json" "$RUNNER_TEMP/packed580.smedb"
+          dotnet run --project Tests/LoginBackup461/BackupRestore461.csproj -- --encode578 "$RUNNER_TEMP/tampered580.json" "$RUNNER_TEMP/tampered580.smedb"
+          python3 Tests/Update579/hosted-recovery579.py --pg-bin "$(pg_config --bindir)" --server "$RUNNER_TEMP/sync615/SchoolManagement.SyncApi" --source "$PWD/ServerV2/SchoolManagement.SyncApi" --backup "$RUNNER_TEMP/packed580.smedb" --tampered "$RUNNER_TEMP/tampered580.smedb" --output "$RUNNER_TEMP/disaster580-proof"
+      - name: Preserve existing real sync regression
+        working-directory: archive-source/src/SchoolManagement
+        run: |
+          set -euo pipefail
+          node Tests/Update570/portable-http-fixture.cjs prepare "$RUNNER_TEMP/local570.json" "$RUNNER_TEMP/base570.json"
+          dotnet run --project Tests/LoginBackup461/BackupRestore461.csproj -- --roundtrip570 "$RUNNER_TEMP/roundtrip570" "$RUNNER_TEMP/local570.json" "$RUNNER_TEMP/restored570.json"
+          node Tests/Update570/portable-http-fixture.cjs cases "$RUNNER_TEMP/restored570.json" "$RUNNER_TEMP/base570.json" "$RUNNER_TEMP/portable570-http.json"
+          python3 Tests/Update570/prepare-http570.py
+          mkdir "$RUNNER_TEMP/portable580-proof"
+          python3 Tools/Historical566/http566.py --pg-bin "$(pg_config --bindir)" --pg-lib "$(pg_config --libdir)" --server "$RUNNER_TEMP/sync615/SchoolManagement.SyncApi" --source "$PWD/ServerV2/SchoolManagement.SyncApi" --cases "$RUNNER_TEMP/portable570-http.json" --output "$RUNNER_TEMP/portable580-proof"
+      - name: Verify exact HTTP deletion and reject reference outside projected scope
+        working-directory: archive-source/src/SchoolManagement
+        run: |
+          set -euo pipefail
+          node Tests/Update580/branch-http-fixture.cjs "$RUNNER_TEMP/branch580-http.json"
+          mkdir "$RUNNER_TEMP/branch580-proof"
+          python3 Tools/Historical566/http566.py --pg-bin "$(pg_config --bindir)" --pg-lib "$(pg_config --libdir)" --server "$RUNNER_TEMP/sync615/SchoolManagement.SyncApi" --source "$PWD/ServerV2/SchoolManagement.SyncApi" --cases "$RUNNER_TEMP/branch580-http.json" --output "$RUNNER_TEMP/branch580-proof"
+      - name: Verify historical registration on isolated HTTP server
+        working-directory: archive-source/src/SchoolManagement
+        run: |
+          set -euo pipefail
+          node Tests/Update568/registration-after-import.cjs "$RUNNER_TEMP/registration598.json"
+          node Tools/Release535/wire_cases535.cjs "$PWD" "$RUNNER_TEMP/registration598.json"
+          mkdir -p "$RUNNER_TEMP/http598"
+          python3 Tools/Historical566/http566.py --pg-bin "$(pg_config --bindir)" --pg-lib "$(pg_config --libdir)" --server "$RUNNER_TEMP/sync615/SchoolManagement.SyncApi" --source "$PWD/ServerV2/SchoolManagement.SyncApi" --cases "$RUNNER_TEMP/registration598.json" --output "$RUNNER_TEMP/http598"
+      - name: Real authenticated tailor measurement, readiness, notifications and durable receipts
+        working-directory: archive-source/src/SchoolManagement
+        run: |
+          set -euo pipefail
+          git restore -- Tests/RegistrationSync510/http510.py
+          node Tests/Update591/http-fixture.cjs "$RUNNER_TEMP/tailor598.json"
+          node Tools/Release535/wire_cases535.cjs "$PWD" "$RUNNER_TEMP/tailor598.json"
+          python3 Tests/Update591/prepare-http591.py
+          mkdir -p "$RUNNER_TEMP/tailor598-proof"
+          python3 Tools/Historical566/http566.py --pg-bin "$(pg_config --bindir)" --pg-lib "$(pg_config --libdir)" --server "$RUNNER_TEMP/sync615/SchoolManagement.SyncApi" --source "$PWD/ServerV2/SchoolManagement.SyncApi" --cases "$RUNNER_TEMP/tailor598.json" --output "$RUNNER_TEMP/tailor598-proof"
+          git restore -- Tests/RegistrationSync510/http510.py
+      - name: Real family login and pull after bulk photo import
+        working-directory: archive-source/src/SchoolManagement
+        run: |
+          set -euo pipefail
+          git restore -- Tests/RegistrationSync510/http510.py
+          node Tests/Update598/photo-http-fixture.cjs "$RUNNER_TEMP/photo598.json"
+          node Tools/Release535/wire_cases535.cjs "$PWD" "$RUNNER_TEMP/photo598.json"
+          python3 Tests/Update598/prepare-http598.py
+          mkdir -p "$RUNNER_TEMP/photo598-proof"
+          python3 Tools/Historical566/http566.py --pg-bin "$(pg_config --bindir)" --pg-lib "$(pg_config --libdir)" --server "$RUNNER_TEMP/sync615/SchoolManagement.SyncApi" --source "$PWD/ServerV2/SchoolManagement.SyncApi" --cases "$RUNNER_TEMP/photo598.json" --output "$RUNNER_TEMP/photo598-proof"
+          git restore -- Tests/RegistrationSync510/http510.py
+      - name: Package tested Linux runtime
+        run: |
+          mkdir dist
+          tar -czf dist/SchoolManagement.SyncApi-615-linux-x64-QA.tar.gz -C "$RUNNER_TEMP/sync615" .
+          git rev-parse HEAD > dist/SOURCE_COMMIT.txt
+          (cd dist && sha256sum *.tar.gz > SHA256SUMS.txt)
+      - uses: actions/upload-artifact@v4
+        with:
+          name: SyncApi-615-tested-runtime
+          path: dist/
+          if-no-files-found: error

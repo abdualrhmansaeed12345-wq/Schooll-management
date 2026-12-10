@@ -1,0 +1,59 @@
+name: Transfer original Windows prerequisites for release730
+on:
+  push:
+    branches: ['transfer/730-windows-base']
+    paths: ['.github/transfer-windows730/receive.py', '.github/workflows/windows730-transfer.yml']
+permissions:
+  contents: read
+concurrency:
+  group: windows730-prerequisites-${{ github.ref }}
+  cancel-in-progress: false
+env:
+  PYTHONDONTWRITEBYTECODE: '1'
+jobs:
+  transfer:
+    if: github.repository == 'abdu2053lrahman-a11y/School-managment' && github.ref == 'refs/heads/transfer/730-windows-base'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - run: python -m pip install --disable-pip-version-check cryptography
+      - name: Create temporary transport receiver
+        run: python .github/transfer-windows730/receive.py init
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Windows730-receiver-${{ github.run_id }}
+          path: ${{ runner.temp }}/windows725-transfer/public/receiver.json
+          if-no-files-found: error
+          retention-days: 1
+      - name: Receive encrypted links and verify original installer bytes
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python .github/transfer-windows730/receive.py receive
+      - uses: actions/upload-artifact@v4
+        with:
+          name: SchoolSetup-722-base-x64
+          path: ${{ runner.temp }}/windows725-transfer/x64/SchoolSetup.exe
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 14
+      - uses: actions/upload-artifact@v4
+        with:
+          name: SchoolSetup-722-base-x86
+          path: ${{ runner.temp }}/windows725-transfer/x86/SchoolSetup.exe
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 14
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Windows730-prerequisites-proof
+          path: ${{ runner.temp }}/windows725-transfer/TRANSFER-VERIFIED.json
+          if-no-files-found: error
+          retention-days: 14
+      - name: Remove temporary private transport key
+        if: always()
+        run: rm -f -- "$RUNNER_TEMP/windows725-transfer/transport-private.pem"
+

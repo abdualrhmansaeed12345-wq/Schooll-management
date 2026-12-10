@@ -1,0 +1,30 @@
+name: Refresh and test the six-year school validation bundle
+on:
+  push:
+    branches: [feature/six-year-school-verification]
+    paths:
+      - '**/Resources/Raw/attendance-core.js'
+      - '**/Resources/Raw/student-identity-core.js'
+      - '**/Resources/Raw/year-registration292.js'
+      - '.github/workflows/six-year-rules.yml'
+permissions:
+  contents: write
+jobs:
+  rules:
+    runs-on: ubuntu-24.04
+    env:
+      APP: source-673/SchoolManagement-673-Source/archive-source/src/SchoolManagement
+    steps:
+      - uses: actions/checkout@v4
+      - name: Rebuild and verify the same client and service rules
+        working-directory: ${{ env.APP }}
+        run: |
+          set -euo pipefail
+          node Tools/LocalValidation512/generate.cjs
+          node Tools/LocalValidation512/generate.cjs --check
+          node --test Tests/SixYearSchool/rosters.test.cjs
+          git add -- Resources/Raw/local-business-rules512.js Tools/LocalValidation512/sources512.json
+          if ! git diff --cached --quiet; then
+            git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'Regenerate shared rules for the six-year school source'
+            git push origin HEAD:refs/heads/feature/six-year-school-verification
+          fi

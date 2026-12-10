@@ -1,0 +1,58 @@
+.school-save-success {
+  position: fixed;
+  z-index: 2147483646;
+  top: calc(env(safe-area-inset-top, 0px) + 14px);
+  left: 50%;
+  width: min(360px, calc(100vw - 28px));
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 13px 18px;
+  border: 1px solid rgba(255, 255, 255, .38);
+  border-radius: 16px;
+  background: linear-gradient(135deg, #087f5b, #0b9b70);
+  color: #fff;
+  box-shadow: 0 14px 34px rgba(4, 74, 53, .3);
+  font-family: Tahoma, Arial, sans-serif;
+  font-size: 16px;
+  font-weight: 800;
+  line-height: 1.4;
+  direction: rtl;
+  text-align: center;
+  opacity: 0;
+  pointer-events: none;
+  transform: translate(-50%, -14px) scale(.96);
+  transition: opacity .18s ease, transform .18s ease;
+}
+
+.school-save-success.show {
+  opacity: 1;
+  transform: translate(-50%, 0) scale(1);
+}
+
+.school-save-success__icon {
+  width: 27px;
+  height: 27px;
+  flex: 0 0 27px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: #fff;
+  color: #087f5b;
+  font-size: 18px;
+  font-weight: 900;
+}
+
+@media (min-width: 850px) {
+  .school-save-success {
+    top: 18px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .school-save-success {
+    transition: none;
+  }
+}

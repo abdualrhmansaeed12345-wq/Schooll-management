@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../../../SchoolSqliteWorkspaceStore*.cs" />
+    <Compile Include="../../../SchoolSqliteSyncOutbox.cs" />
+    <Compile Include="../../../WorkspacePolicy.cs" />
+    <Compile Include="../../../BackupCodec.cs" />
+    <Compile Include="../../../SchoolNativeSaveCodec335.cs" />
+    <Compile Include="../../../PortableProofBackup406.cs" />
+    <Compile Include="../../../RecoveryArchive387.cs" />
+    <Compile Include="../../../LegacyRecovery387.cs" />
+    <Compile Include="../../../RecoveryCredentials576.cs" />
+    <Compile Include="../../../PortableRestoreIdentity461.cs" />
+    <Compile Include="../../../VerifiedDocumentWrite461.cs" />
+    <PackageReference Include="Microsoft.Data.Sqlite.Core" Version="10.0.12" />
+    <PackageReference Include="SQLitePCLRaw.bundle_e_sqlite3" Version="3.0.5" />
+  </ItemGroup>
+</Project>

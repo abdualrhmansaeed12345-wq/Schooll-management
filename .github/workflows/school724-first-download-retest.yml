@@ -1,0 +1,85 @@
+name: Retest first download with exact existing Android 723 artifacts
+on:
+  push:
+    branches: [ci/724-first-download]
+    paths:
+      - .github/workflows/school724-first-download-retest.yml
+      - .github/school723/prepare-first-download724.py
+      - .github/school723/run-first-download724.py
+      - .github/school723/network_preflight724.py
+      - .github/school723/install-test-ca724.py
+      - .github/school723/adb_inspection724.py
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: school724-first-download-retest-${{ github.ref }}-${{ github.sha }}
+  cancel-in-progress: false
+env:
+  APP: source-673/SchoolManagement-673-Source/archive-source/src/SchoolManagement
+  SCHOOL724_SOURCE_COMMIT: fdaf6e01b7d7bd7e4ce510f18c2fa95863582d78
+  SCHOOL724_BUILD_RUN: '47484651908'
+jobs:
+  first_download:
+    name: Actual APK first download above one GiB, manager UI edit and offline reopen
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - name: Reserve emulator, real PostgreSQL and school document space
+        shell: bash
+        run: bash .github/school723/prepare-runner-disk.sh android 24
+      - uses: actions/setup-java@v4
+        with: {distribution: temurin, java-version: '21'}
+      - name: Ensure fixed tools for the read-only Android HTTPS health probe
+        shell: bash
+        run: |
+          set -euo pipefail
+          sdk=$(find "$ANDROID_HOME/cmdline-tools" -type f -path '*/bin/sdkmanager' | sort -V | tail -1)
+          "$sdk" --install 'build-tools;36.0.0' 'platforms;android-35'
+      - uses: actions/download-artifact@v4
+        with:
+          name: School-723-detached-signing-inputs
+          run-id: ${{ env.SCHOOL724_BUILD_RUN }}
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/phone724/inputs
+      - uses: actions/download-artifact@v4
+        with:
+          name: School-723-SyncApi-owner-files
+          run-id: ${{ env.SCHOOL724_BUILD_RUN }}
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/phone724/server-inputs
+      - name: Prepare the exact APK and real packaged SyncApi with an isolated synthetic school
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 .github/school723/prepare-first-download724.py
+      - name: Use normal hosted setup, credentials and server-issued manager admission in the actual APK
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          disk-size: 12288M
+          ram-size: 3072M
+          disable-animations: true
+          emulator-options: -no-metrics -no-snapshot -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          script: |
+            python3 .github/school723/install-test-ca724.py
+            python3 .github/school723/run-first-download724.py
+      - name: Stop only this job's private server and PostgreSQL processes
+        if: always()
+        shell: bash
+        run: python3 .github/school723/prepare-first-download724.py cleanup
+      - name: Retain public size, checksum, UI and provenance evidence without test credentials
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: School-724-Android-first-download-proof
+          path: |
+            ${{ runner.temp }}/phone724/proof/
+            ${{ runner.temp }}/phone724/diagnostics/
+          if-no-files-found: warn
+          retention-days: 14

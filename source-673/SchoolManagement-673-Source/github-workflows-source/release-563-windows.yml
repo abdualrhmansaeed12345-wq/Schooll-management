@@ -1,0 +1,85 @@
+name: Release 563 Windows installer after real first-step installation test
+on:
+  push:
+    branches: [release/563-tested-candidate]
+    paths: [.github/workflows/release-563-windows.yml]
+  workflow_dispatch:
+permissions:
+  contents: write
+  actions: read
+jobs:
+  publish-verified-windows:
+    runs-on: windows-latest
+    timeout-minutes: 75
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Require full Windows 563 build to complete successfully
+        shell: pwsh
+        run: |
+          gh run watch 45263158534 --repo ${{ github.repository }} --exit-status --interval 20
+          if($LASTEXITCODE -ne 0){throw 'Windows 563 build failed; refusing release'}
+      - uses: actions/download-artifact@v4
+        with:
+          name: SchoolSetup-563-OFFLINE-CANDIDATE-WINDOWS
+          run-id: 45263158534
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: verified563
+      - name: Verify actual 563 installer and run the same InstallFiles step on clean Windows
+        shell: pwsh
+        run: |
+          $ErrorActionPreference='Stop'
+          $exe=(Resolve-Path 'verified563/SchoolSetup.exe').Path
+          $actual=(Get-FileHash -LiteralPath $exe -Algorithm SHA256).Hash.ToLowerInvariant()
+          $expected=([IO.File]::ReadAllText((Resolve-Path 'verified563/SchoolSetup.sha256')) -split '\s+')[0].ToLowerInvariant()
+          if($expected -ne $actual){throw 'Installer SHA256 mismatch'}
+          if((Get-Item $exe).Length -lt 350MB){throw 'Truncated installer'}
+          # SchoolSetup is a WinExe GUI-subsystem program. '& SchoolSetup.exe' from
+          # PowerShell does not reliably WAIT, and $LASTEXITCODE can be stale.
+          # Start-Process -Wait is mandatory for every verification.
+          $check=Start-Process -FilePath $exe -ArgumentList '--verify-self-payload' -Wait -PassThru -WindowStyle Hidden
+          if($check.ExitCode -ne 0){throw ('Embedded payload invalid: '+$check.ExitCode)}
+          $scratch=Join-Path $env:RUNNER_TEMP ('school563-install-'+[Guid]::NewGuid().ToString('N'))
+          try {
+            $extract=Start-Process -FilePath $exe -ArgumentList @('--extract-test', ('"'+$scratch+'"')) -Wait -PassThru -WindowStyle Hidden
+            if($extract.ExitCode -ne 0){throw ('Extraction step failed: '+$extract.ExitCode)}
+            if(!(Test-Path -LiteralPath (Join-Path $scratch 'payload-manifest.json') -PathType Leaf)){
+              throw 'Extraction did not create payload-manifest.json'
+            }
+            $verify=Start-Process -FilePath $exe -ArgumentList @('--verify-package', ('"'+$scratch+'"')) -Wait -PassThru -WindowStyle Hidden
+            if($verify.ExitCode -ne 0){throw ('Extracted files invalid: '+$verify.ExitCode)}
+            $step=Start-Process -FilePath $exe -ArgumentList @('--validate-install-files', ('"'+$scratch+'"')) -Wait -PassThru -WindowStyle Hidden
+            if($step.ExitCode -ne 0){throw ('Installer first-step preflight failed: '+$step.ExitCode)}
+            $script=Join-Path $scratch 'Tools/SchoolSetup/Runtime.ps1'
+            $ps=Join-Path $env:WINDIR 'System32/WindowsPowerShell/v1.0/powershell.exe'
+            & $ps -NoLogo -NoProfile -NonInteractive -ExecutionPolicy Bypass -File $script -Action InstallFiles
+            if($LASTEXITCODE -ne 0){throw 'Actual first-step InstallFiles failed'}
+            if(!(Test-Path (Join-Path $scratch 'Client/SchoolData') -PathType Container)){
+              throw 'InstallFiles did not initialize client data folder'
+            }
+            Write-Host ('WINDOWS_563_FIRST_STEP_ACTUAL_INSTALL_SUCCESS SHA256='+$actual)
+          }finally{
+            if(Test-Path -LiteralPath $scratch){Remove-Item -LiteralPath $scratch -Recurse -Force -ErrorAction SilentlyContinue}
+          }
+      - name: Publish Windows 563 pre-release with tested asset
+        shell: pwsh
+        run: |
+          $tag='v13.10.371-563-windows-rc2'
+          $note=@'
+          SchoolManagement 563 Windows candidate (13.10.371), from release/563-tested-candidate.
+          The exact SchoolSetup.exe was checked for appended ZIP integrity, SHA-256, extraction,
+          manifest, runtimes and actual InstallFiles step on an ephemeral windows-latest runner.
+          NOT Authenticode-signed. NOT YET tested end-to-end school registration on a customer PC,
+          existing-school data upgrade, real LAN/VPN/HTTPS connectivity.
+          No school databases or production services were modified by these tests.
+          No signed APK or AAB included in this Windows-only pre-release.
+          '@
+          if(gh release view $tag --repo ${{ github.repository }} --json tagName 2>$null){
+            throw 'Refusing to silently overwrite existing version/tag'
+          }
+          $note | Set-Content release-notes.txt -Encoding UTF8
+          gh release create $tag 'verified563/SchoolSetup.exe' 'verified563/SchoolSetup.sha256' --repo ${{ github.repository }} --target ${{ github.sha }} --title 'SchoolManagement 563 Windows candidate - tested first step' --notes-file release-notes.txt --prerelease
+          if($LASTEXITCODE -ne 0){throw 'GitHub Release upload failed'}
+          gh release view $tag --repo ${{ github.repository }} --json assets,url
+          if($LASTEXITCODE -ne 0){throw 'Unable to verify release'}

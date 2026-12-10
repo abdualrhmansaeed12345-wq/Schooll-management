@@ -1,0 +1,35 @@
+name: Windows setup compile smoke (not a release)
+on:
+  push:
+    branches: [fix/563-installer-sync-release-audit]
+  workflow_dispatch:
+jobs:
+  setup-compile:
+    runs-on: windows-latest
+    permissions:
+      contents: read
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Extract inspected source archive
+        shell: pwsh
+        run: |
+          Expand-Archive -LiteralPath 'Schoolmanagement563.zip' -DestinationPath 'unpacked' -Force
+          if (!(Test-Path 'unpacked/src/SchoolManagement/Tools/SchoolSetup/SchoolSetup.csproj')) { throw 'SchoolSetup project missing from archive' }
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      - name: Compile installer executable without embedded production payload
+        shell: pwsh
+        run: |
+          dotnet publish 'unpacked/src/SchoolManagement/Tools/SchoolSetup/SchoolSetup.csproj' -c Release -r win-x64 --self-contained true -p:SetupPayload= -o 'smoke-output'
+          if ($LASTEXITCODE -ne 0) { throw "Installer compile failed" }
+          $exe = Get-Item 'smoke-output/SchoolSetup.exe' -ErrorAction Stop
+          $sha = Get-FileHash $exe.FullName -Algorithm SHA256
+          Write-Output ("SMOKE_ONLY_NO_EMBEDDED_PAYLOAD SIZE=" + $exe.Length + " SHA256=" + $sha.Hash)
+      - name: Publish smoke-build diagnostic artifact
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: windows-setup-compile-no-payload-NOT-FOR-DISTRIBUTION
+          path: smoke-output/

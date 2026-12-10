@@ -1,0 +1,23 @@
+/* Android WebView: keep the real login controls above decoration layers and allow native text focus. */
+body.sp-login-modern #loginView,#spLoginPanel,#spLoginPanel .sp-login-form-panel,#spLoginPanel .sd-login-card,#spLoginForm{pointer-events:auto!important}
+#spLoginPanel .sp-login-form-panel{position:relative!important;z-index:5!important;isolation:isolate}
+#spLoginPanel .sd-login-card{position:relative!important;z-index:6!important}
+#spLoginForm>label{position:relative!important;z-index:7!important}
+#spLoginForm #spLoginUsername,#spLoginForm #spLoginPassword{position:relative!important;z-index:8!important;display:block!important;visibility:visible!important;opacity:1!important;pointer-events:auto!important;touch-action:manipulation!important;user-select:text!important;-webkit-user-select:text!important;-webkit-touch-callout:default!important;caret-color:#063f82!important}
+#spLoginForm #spLoginUsername:focus,#spLoginForm #spLoginPassword:focus{outline:2px solid #1b86dc!important;outline-offset:2px!important;background:#fff!important}
+#spLoginForm .sp-password-wrap{position:relative!important;z-index:7!important}
+#spLoginForm #spTogglePassword{z-index:9!important;pointer-events:auto!important}
+@media(max-width:680px){
+ body.sp-login-modern #loginView{align-items:flex-start!important;justify-content:flex-start!important;overflow-y:auto!important;-webkit-overflow-scrolling:touch!important}
+ #spLoginPanel{position:relative!important;z-index:2!important;overflow:visible!important;max-height:none!important}
+ #spLoginPanel .sp-login-form-panel{min-height:0!important;overflow:visible!important}
+ #spLoginForm #spLoginUsername,#spLoginForm #spLoginPassword{min-height:48px!important;height:48px!important;font-size:16px!important;line-height:22px!important}
+}
+
+#spLoginHelp687{width:100%;text-align:start;font-size:.84rem}
+#spLoginHelp687 summary{cursor:pointer;color:#13566b;padding:.4rem .15rem;font-weight:600}
+#spLoginHelp687 button{display:block;width:100%;min-height:36px;margin:2px 0;padding:.3rem .65rem;text-align:start;background:#f5fafb;color:#18485b;border:1px solid #c6dce1;border-radius:6px;font:inherit}
+@media(max-width:600px){#spLoginPanel .sp-login-brand-panel{padding-block:.65rem}#spLoginPanel #spLoginForm{row-gap:.4rem}#spLoginPanel .sp-bio-hint{margin-block:.25rem}}
+#spLoginDemo687 summary{cursor:pointer;font-size:.84rem;color:#13566b;padding:.35rem}
+#spLoginDemo687 .entry-demo-heading h3{display:none}
+#spLoginHelp687 button[hidden]{display:none}

@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework><OutputType>Exe</OutputType>
+    <ImplicitUsings>enable</ImplicitUsings><Nullable>enable</Nullable>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+  </PropertyGroup>
+  <Target Name="RequireExistingOwnerSource" BeforeTargets="PrepareForBuild" Condition="'$(OwnerSourceRoot)' == ''">
+    <Error Text="Supply OwnerSourceRoot pointing to the existing owner application source. No signer is created." />
+  </Target>
+  <ItemGroup>
+    <Compile Include="OwnerGrantProgram.cs" />
+    <Compile Include="../../SchoolSignedGrant417.cs" Link="SchoolSignedGrant417.cs" />
+    <Compile Include="../../SchoolLicenseClock476.cs" Link="SchoolLicenseClock476.cs" />
+    <Compile Include="$(OwnerSourceRoot)/Tools/SchoolLicenseIssuer413/IssuerCore.cs" Link="IssuerCore.cs" />
+    <Compile Include="$(OwnerSourceRoot)/Tools/SchoolActivation.Shared/OwnerPortable420.cs" Link="OwnerPortable420.cs" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,15 @@
+'use strict';
+const fs=require('fs'),assert=require('node:assert/strict'),B=require('../../Resources/Raw/local-baseline428.js');
+const src=JSON.parse(fs.readFileSync(process.argv[2],'utf8'));
+assert.equal(src.settings.schoolCode,'SCH-BACKUPAB');
+src.studentDocuments=[{id:'SYNTHETIC-PHOTO578',fileData:'عربي😀'.repeat(1000)+'A'.repeat(700000)}];
+const baseline=structuredClone(src);
+baseline.invoices[0].paid=20;
+src._localSync302={baseDatabase:baseline};
+const packed=B.pack(src);
+assert.ok(packed._localSync302.basePatch428);
+assert.equal(B.restore(packed)._localSync302.baseDatabase.invoices[0].paid,20);
+fs.writeFileSync(process.argv[3],JSON.stringify(packed));
+packed._localSync302.basePatch428.base='0000000000000000';
+assert.throws(()=>B.restore(packed));
+fs.writeFileSync(process.argv[4],JSON.stringify(packed));

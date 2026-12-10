@@ -1,0 +1,25 @@
+name: Windows 597 school identity and route QA
+on:
+  push:
+    branches: [fix/597-bulk-student-attachments]
+    paths: ['.github/workflows/windows597-provisioning-qa.yml', 'archive-source/src/SchoolManagement/Tests/Independent488/Program.cs', 'archive-source/src/SchoolManagement/Tests/Hybrid435/integration.test.cjs']
+permissions:
+  contents: read
+jobs:
+  provisioning:
+    runs-on: windows-latest
+    defaults:
+      run:
+        working-directory: archive-source/src/SchoolManagement
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Create isolated school identities through the installer provisioning code
+        run: dotnet run --project Tests/Independent488/Independent488.csproj -c Release -- (Join-Path $env:RUNNER_TEMP ('SchoolIdentity-' + [guid]::NewGuid()))
+      - name: Verify VPN selection and external HTTPS route rules
+        run: node --test --test-name-pattern='a selected VPN|public|HTTPS' Tests/Hybrid435/integration.test.cjs Tests/PublicAccess469/public-route.test.cjs

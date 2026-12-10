@@ -1,0 +1,63 @@
+name: Administrative registration and offline attachment regression
+on:
+  push:
+    branches: [fix/635-historical-memory]
+    paths: ['.github/workflows/administrative-offline635.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  rules:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    defaults:
+      run:
+        working-directory: archive-source/src/SchoolManagement
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify syntax, usage policies, family scoping and offline file matching
+        run: |
+          set -euo pipefail
+          for f in online-registration-core year-registration292 student-attachments292 admin-auto-sync; do node --check "Resources/Raw/$f.js"; done
+          node --check ServerV2/SchoolManagement.SyncApi/BusinessRules/native-api337-registration.js
+          node Tools/LocalValidation512/generate.cjs
+          node Tools/LocalValidation512/generate.cjs --check
+          node --test Tests/Update617/sync-indicator635.test.cjs Tests/Update617/administrative635.test.cjs Tests/Update617/usage-policy.test.cjs Tests/Academic489/promotion.test.cjs Tests/Update597/bulk-attachments.test.cjs Tests/SyncMedia454/attachments454.test.cjs Tests/AttachmentSave453/*.test.cjs
+  native:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: archive-source/src/SchoolManagement
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      - name: Compile real Sync API
+        run: dotnet build ServerV2/SchoolManagement.SyncApi/SchoolManagement.SyncApi.csproj -c Release
+      - name: Exercise real SQLite blob storage, bounded local save and restart
+        run: dotnet run --project Tests/StartupManifest447/StartupManifest447.csproj -c Release
+      - name: Run actual bounded Jint attachment approval engine
+        run: |
+          node Tests/Update618/fixture.cjs "$RUNNER_TEMP/review635.json"
+          dotnet run --project Tests/Update618/Review618.csproj -c Release -- "$RUNNER_TEMP/review635.json"
+  concurrent:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: archive-source/src/SchoolManagement
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Exercise concurrent local edits during sync and durable acknowledgement
+        run: SCHOOL_SOURCE515="$PWD" node --test Tests/SaveCheckpoint515/coordinator.test.cjs

@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType><TargetFramework>net10.0-windows</TargetFramework><UseWindowsForms>true</UseWindowsForms>
+    <ImplicitUsings>enable</ImplicitUsings><Nullable>enable</Nullable><NuGetAudit>false</NuGetAudit>
+    <ApplicationManifest>app.manifest</ApplicationManifest><AssemblyName>SchoolDeviceAuthorizer476</AssemblyName>
+    <Version>1.0.497</Version><ApplicationHighDpiMode>PerMonitorV2</ApplicationHighDpiMode>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../../SchoolDeviceGrant476.cs" Link="SchoolDeviceGrant476.cs" />
+    <Compile Include="../../SchoolAppApproval481.cs" Link="SchoolAppApproval481.cs" />
+  </ItemGroup>
+</Project>
+

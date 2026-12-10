@@ -1,0 +1,78 @@
+/* Shared Windows / Android settings, filter sizes and daily attendance actions. */
+.settings-accordions{display:grid;gap:9px;margin:12px 0;min-width:0}
+body details.settings-fold{display:block!important;min-width:0;max-width:100%;margin:8px 0;padding:0!important;border:1px solid #ccdfe9;border-radius:12px;background:#fff;box-shadow:0 2px 8px #17436108;overflow:visible}
+body details.settings-fold>summary{display:flex!important;align-items:center;justify-content:space-between;gap:8px;cursor:pointer;list-style:none;min-height:46px;padding:11px 13px;color:#173f5b;background:#f4f9fc;border-radius:11px;font:600 13px/1.6 var(--app-font-family,Tahoma,Arial,sans-serif)}
+body details.settings-fold>summary::-webkit-details-marker{display:none}
+body details.settings-fold>summary:before{content:'＋';font-size:18px;color:#087f8d;flex:0 0 20px;text-align:center}
+body details.settings-fold[open]>summary:before{content:'−'}
+body details.settings-fold>summary>span{flex:1;min-width:0;overflow-wrap:anywhere}
+body details.settings-fold>summary>small{font-size:10px;font-weight:400;color:#647e90}
+body details.settings-fold>summary:focus-visible{outline:2px solid #128e9c;outline-offset:2px}
+body details.settings-fold:not([open])>.settings-fold-body{display:none!important}
+body details.settings-fold[open]>.settings-fold-body{display:block!important;padding:12px;min-width:0;max-width:100%;box-sizing:border-box}
+.settings-fold-body>form.sw-card,.settings-fold-body>.v60-form{margin:0!important;border:0!important;padding:0!important;box-shadow:none!important}
+.settings-fold-body>fieldset{margin:0!important;min-width:0}.settings-fold-body .cfg-grid,.settings-fold-body .v60-grid{gap:9px}
+.compact-redundant-title{display:none!important}
+body .compact-tabs-search{display:grid;gap:6px;margin:9px 0;font-size:12px;color:#24475e;max-width:520px}
+body .compact-tabs-search input{width:100%!important;min-width:0!important;box-sizing:border-box;font:14px var(--app-font-family,Tahoma,Arial,sans-serif);padding:9px 12px;min-height:40px;border:1px solid #bcd5e1;border-radius:9px;background:#fff}
+body .compact-tabs-search small{font-size:11px;color:#58758b}
+body #srDesktopBottom>label.compact-search-hidden{display:none!important}
+body .compact-sized-field{width:min(100%,var(--compact-field-width,9rem))!important;min-width:0!important;max-width:100%!important;justify-self:start;box-sizing:border-box}
+body .compact-sized-field .compact-sized-control{width:100%!important;min-width:0!important;max-width:100%!important;box-sizing:border-box;min-height:36px;padding:7px 8px!important;font-size:12px!important}
+body .compact-filter-flow{display:flex!important;flex-wrap:wrap!important;align-items:flex-end!important;gap:8px!important;min-width:0!important}
+body .compact-filter-flow>label:not([hidden]){flex:0 1 210px;min-width:0!important;width:210px;max-width:100%;box-sizing:border-box}
+body .compact-filter-flow>label.compact-sized-field:not([hidden]){flex:0 0 auto!important}
+body .compact-filter-flow>[hidden]{display:none!important}
+body .compact-date-pair{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:7px;width:19rem;max-width:100%;min-width:0;flex:0 1 19rem;align-items:end;box-sizing:border-box}
+body .compact-date-pair>label.compact-sized-field{width:100%!important;min-width:0!important;margin:0!important;font-size:11px!important;box-sizing:border-box}
+body .compact-date-pair input{font-family:Tahoma,Arial,sans-serif!important;font-size:12px!important;min-height:36px;max-width:100%;direction:ltr}
+body .staff-day-buttons{display:flex;gap:7px;flex-wrap:wrap;align-items:center}.staff-day-buttons button{min-height:40px!important;padding:8px 12px!important;border-radius:9px;border:1px solid #bcd6e2;font:600 12px var(--app-font-family,Tahoma,Arial,sans-serif);cursor:pointer;background:#fff;color:#194864}
+body .staff-day-buttons button:disabled{opacity:.45;cursor:not-allowed}.staff-day-buttons .staff-day-reset{background:#fff6f3;color:#9b4229;border-color:#ebc4b6}.staff-day-buttons .staff-day-save{background:#eaf8f7;color:#086f72}.staff-day-buttons .staff-day-post{background:#0b7f90;color:#fff}.staff-day-buttons .staff-day-unpost{background:#fff8e8;color:#795009}
+.v56-staff-final{flex-wrap:wrap!important;gap:10px!important;min-height:0!important;padding:12px!important}.v56-staff-final>div:first-child{flex:1 1 180px}.v56-staff-final small{display:block;line-height:1.6}.cfg-section-error{color:#a3293e;font-size:12px;margin:8px 0}
+#cfgPage .settings-accordions .cfg-check{display:flex;align-items:center;gap:7px;min-height:34px}#cfgPage .settings-accordions input[type=checkbox]{width:17px!important;height:17px!important;flex:0 0 17px}
+@media(max-width:650px){body details.settings-fold>summary{padding:10px;font-size:12px;min-height:44px}body details.settings-fold>summary>small{font-size:9px}body details.settings-fold[open]>.settings-fold-body{padding:10px}.staff-day-buttons{width:100%}.staff-day-buttons button{flex:1 1 calc(50% - 7px);font-size:12px!important}.compact-date-pair{flex-basis:100%!important}#cfgPage .sw-hero{padding:12px!important}#cfgPage .sw-hero h2{font-size:18px!important}body .compact-sized-field .compact-sized-control{min-height:38px}}
+@media print{details.settings-fold>summary{background:#fff!important}body details.settings-fold>.settings-fold-body{display:block!important}.staff-day-buttons,.compact-tabs-search{display:none!important}}
+/* Report themes may span the last field across columns; date pairs remain two equal cells. */
+body .compact-date-pair>label.compact-sized-field{grid-column:auto!important;grid-row:auto!important;order:initial!important;flex:none!important;float:none!important;align-self:end!important}
+/* Keep action names visible: the older icon-only decorator must not hide save/post labels. */
+body .staff-day-buttons button.sr-icon-action,body #cfgPage [type=submit].sr-icon-action,body #apLayout button.sr-icon-action,body #compactSystemSettings button.sr-icon-action{display:inline-flex!important;align-items:center!important;justify-content:center!important;gap:6px!important;width:auto!important;min-width:0!important;height:auto!important;min-height:40px!important;padding:8px 12px!important;font-size:12px!important;line-height:1.5!important}
+body .staff-day-buttons .sr-action-label,body #cfgPage .sr-action-label,body #apLayout .sr-action-label,body #compactSystemSettings .sr-action-label{display:inline!important;font-size:12px!important;white-space:normal!important}
+body .settings-accordions>details.settings-fold{margin:0!important}
+body .v56-staff-stats{display:grid!important;grid-template-columns:repeat(6,minmax(0,1fr))!important;gap:7px!important}
+body .v56-staff-stats>article{min-height:58px!important;padding:8px!important;border-radius:10px!important}body .v56-staff-stats small{font-size:11px!important;line-height:1.5}body .v56-staff-stats b{font-size:20px!important}
+@media(max-width:760px){body .v56-staff-stats{grid-template-columns:repeat(3,minmax(0,1fr))!important}body .staff-day-buttons button.sr-icon-action{flex:1 1 calc(50% - 7px)!important}.v56-staff-hero h1{font-size:20px!important}.v56-staff-hero p{font-size:12px!important}.v56-staff-hero{padding:13px!important}.v56-staff-hero>span{white-space:nowrap;font-size:11px}.settings-accordions{gap:7px}}
+
+/* Requested department layout: one column, no duplicated side panel or tab rail. */
+#schoolSettingsDepartments326{max-width:1040px;margin-inline:auto;direction:rtl}
+#schoolSettingsDepartments326 .sh-fold-search{display:grid;gap:6px;max-width:100%;margin:14px 0}
+#schoolSettingsDepartments326 .sh-fold-search input{width:100%;min-height:44px;box-sizing:border-box}
+#schoolSettingsDepartments326 .sh-fold-actions{display:flex;flex-wrap:wrap;gap:8px}
+#schoolSettingsDepartments326 .sh-fold-actions button{min-height:44px;padding:8px 14px;white-space:normal}
+#schoolSettingsDepartments326 details[hidden]{display:none!important}
+#schoolSettingsDepartments326 .sh-setting-fold>summary{background:#fff}
+#schoolSettingsDepartments326 h1{font-size:clamp(19px,3vw,27px)}
+#schoolSettingsDepartments326 p{line-height:1.8}
+#schoolSettingsDepartments326 .settings-accordions{gap:3px;margin:4px 0}
+#schoolSettingsDepartments326 details.settings-fold{margin:3px 0}
+#schoolSettingsDepartments326 details.settings-fold>summary{padding:6px 9px;min-height:44px;gap:4px}
+#schoolSettingsDepartments326 details.settings-fold[open]>.settings-fold-body{padding:6px}
+#schoolSettingsDepartments326 .sh-setting-block373{margin:0;padding:5px 0;border-bottom:1px solid #dbe7ed;min-width:0}
+#schoolSettingsDepartments326 .sh-setting-block373[hidden]{display:none!important}
+#schoolSettingsDepartments326 .sh-setting-block373 h3{font-size:14px;margin:2px 0 4px}
+#schoolSettingsDepartments326 .sh-fold-actions{gap:4px}
+#schoolSettingsDepartments326 .sh-fold-actions button{padding:5px 9px;min-height:44px}
+#schoolSettingsDepartments326 .cfg-grid,#schoolSettingsDepartments326 .v60-grid{gap:4px;margin:5px 0}
+#schoolSettingsDepartments326 [data-cfg-form],#schoolSettingsDepartments326 .v60-form{padding:6px;margin:4px 0;border:1px solid #dbe7ed;border-radius:8px}
+#schoolSettingsDepartments326 label{margin:2px 0;gap:2px;line-height:1.4;min-width:0}
+#schoolSettingsDepartments326 label input,#schoolSettingsDepartments326 label select{min-height:38px;padding:5px 7px;box-sizing:border-box;max-width:100%}
+#schoolSettingsDepartments326 h2{font-size:17px;margin:4px 0}
+#schoolSettingsDepartments326 p{margin:4px 0;font-size:12px;line-height:1.6}
+#schoolSettingsDepartments326 .term-state-grid{gap:5px;margin:5px 0}
+#schoolSettingsDepartments326 .term-state-card{padding:8px;margin:0}
+#schoolSettingsDepartments326 .cfg-inline373{min-width:0}
+
+/* Deeper settings sections retain their original controls and begin collapsed. */
+#schoolSettingsDepartments326 details.compact-group>summary{background:#f3f8fc;min-height:36px;font-size:12px}
+#schoolSettingsDepartments326 details.compact-group details.compact-group>summary{background:#fff;border-inline-start:3px solid #2397a4}
+#schoolSettingsDepartments326 .settings-fold-body>fieldset[data-compact-wrapped]{border:0;padding:0;margin:0}
+@media(max-width:760px),(pointer:coarse){#schoolSettingsDepartments326 details.compact-group>summary{min-height:44px}}

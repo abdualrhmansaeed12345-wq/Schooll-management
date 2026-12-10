@@ -1,0 +1,84 @@
+name: 576 corrected hosted recovery package
+on:
+  push:
+    branches: [fix/576-disaster-recovery-credentials]
+    paths: ['.github/workflows/package576-hosted.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  hosted:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Publish exact 576 Linux hosted server
+        working-directory: archive-source/src/SchoolManagement
+        run: dotnet publish ServerV2/SchoolManagement.SyncApi/SchoolManagement.SyncApi.csproj -c Release -r linux-x64 --self-contained true -p:IncludeHostedProvisioning489=true -o "$RUNNER_TEMP/sync576"
+      - name: Exercise portable backup and real PostgreSQL sync on isolated database
+        working-directory: archive-source/src/SchoolManagement
+        run: |
+          set -euo pipefail
+          node Tests/Update570/portable-http-fixture.cjs prepare "$RUNNER_TEMP/local570.json" "$RUNNER_TEMP/base570.json"
+          dotnet run --project Tests/LoginBackup461/BackupRestore461.csproj -- --roundtrip570 "$RUNNER_TEMP/roundtrip570" "$RUNNER_TEMP/local570.json" "$RUNNER_TEMP/restored570.json"
+          node Tests/Update570/portable-http-fixture.cjs cases "$RUNNER_TEMP/restored570.json" "$RUNNER_TEMP/base570.json" "$RUNNER_TEMP/portable570-http.json"
+          python3 Tests/Update570/prepare-http570.py
+          mkdir "$RUNNER_TEMP/portable576-proof"
+          python3 Tools/Historical566/http566.py --pg-bin "$(pg_config --bindir)" --pg-lib "$(pg_config --libdir)" --server "$RUNNER_TEMP/sync576/SchoolManagement.SyncApi" --source "$PWD/ServerV2/SchoolManagement.SyncApi" --cases "$RUNNER_TEMP/portable570-http.json" --output "$RUNNER_TEMP/portable576-proof"
+      - name: Repeat real lost-server PostgreSQL recovery on published runtime
+        working-directory: archive-source/src/SchoolManagement
+        run: |
+          set -euo pipefail
+          dotnet run --project Tests/LoginBackup461/BackupRestore461.csproj -- "$RUNNER_TEMP/portable576"
+          python3 Tests/Update576/recover-hosted576.py --pg-bin "$(pg_config --bindir)" --server "$RUNNER_TEMP/sync576/SchoolManagement.SyncApi" --source "$PWD/ServerV2/SchoolManagement.SyncApi" --backup "$RUNNER_TEMP/portable576/credential576.smedb" --output "$RUNNER_TEMP/disaster576-proof"
+      - name: Package runtime
+        run: |
+          set -euo pipefail
+          mkdir -p runtime
+          tar -czf runtime/SyncApi-576-linux-x64-QA.tar.gz -C "$RUNNER_TEMP/sync576" .
+          git rev-parse HEAD > runtime/SOURCE_COMMIT.txt
+          (cd runtime && sha256sum *.tar.gz > SHA256SUMS.txt)
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.23.x'
+          cache: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: SyncApi575-Complete-Hosted-QA
+          run-id: 45728224210
+          github-token: ${{ github.token }}
+          path: previous
+      - name: Verify and build bridge
+        working-directory: archive-source/src/SchoolManagement/Tools/Hybrid435/bridge
+        run: |
+          set -euo pipefail
+          go test ./...
+          CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -trimpath -ldflags '-s -w' -o "$RUNNER_TEMP/school-bridge" .
+      - name: Assemble and verify update from previous 575 package
+        run: |
+          set -euo pipefail
+          (cd previous && sha256sum -c SHA256SUMS.txt)
+          python3 tools/update576/package_hosted576.py --runtime runtime/SyncApi-576-linux-x64-QA.tar.gz --previous previous/SchoolManagement.SyncApi-575-linux-x64-QA.zip --bridge "$RUNNER_TEMP/school-bridge" --output dist-hosted
+          (cd dist-hosted && sha256sum -c SHA256SUMS.txt)
+      - uses: actions/upload-artifact@v4
+        with:
+          name: SyncApi576-Complete-Hosted-QA
+          path: dist-hosted/
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: portable576-http-evidence
+          path: ${{ runner.temp }}/portable576-proof/*.json

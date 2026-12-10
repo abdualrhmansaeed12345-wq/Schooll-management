@@ -1,0 +1,36 @@
+name: Rule parity 652 QA
+on:
+  push:
+    branches: ['fix/652-rule-parity']
+permissions:
+  contents: write
+jobs:
+  parity:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Regenerate exact ordered local rules
+        working-directory: archive-source/src/SchoolManagement
+        run: |
+          node Tools/LocalValidation512/generate.cjs
+          node Tools/LocalValidation512/generate.cjs --check
+          node Tests/AcademicSync510/year-ui-extract.cjs
+      - name: Run year close and local authorization regression
+        working-directory: archive-source/src/SchoolManagement
+        run: |
+          node --test Tests/YearCycle518/preview-stability635.test.cjs Tests/YearCycle518/cycle.test.cjs Tests/Update651/opening-balances.test.cjs Tests/LocalValidation512/academic-parity.test.cjs Tests/LocalValidation512/ack-regression.test.cjs Tests/LocalValidation512/preflight.test.cjs Tests/LocalValidation512/server-baseline.test.cjs
+      - name: Commit only generated rule outputs on this development branch
+        if: github.ref == 'refs/heads/fix/652-rule-parity'
+        working-directory: archive-source/src/SchoolManagement
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add Resources/Raw/local-business-rules512.js Tools/LocalValidation512/sources512.json Tests/AcademicSync510/year-ui.fixture.json
+          if ! git diff --cached --quiet; then
+            git commit -m "Regenerate verified local rule bundle from ordered server sources (652)"
+            git push origin HEAD:refs/heads/fix/652-rule-parity
+          fi

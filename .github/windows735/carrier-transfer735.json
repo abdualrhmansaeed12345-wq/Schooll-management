@@ -1,0 +1,16 @@
+{
+  "format": 1,
+  "route": "verified-saved-windows734-carrier-v1",
+  "repository": "abdualrhmansaeed12345-wq/Schooll-management",
+  "repositoryId": 1489506690,
+  "run": 48284506665,
+  "attempt": 1,
+  "sourceCommit": "82614cad9f1fad4cee1f5d82a9665e1ec8eb1b37",
+  "branch": "transfer/735-windows-carrier-20261209",
+  "workflow": ".github/workflows/windows735-carrier-receiver.yml",
+  "artifactId": 16273992051,
+  "artifactName": "School-734-Windows-Carrier-Verified-48284506665-1",
+  "archiveBytes": 601720131,
+  "archiveSha256": "636003081b785a5d164172aa882d4e188a767b38c47dcefaad6d1ca2e4952101",
+  "receiptSha256": "1aa625cb73e886c5a0f10c3343bd9d3cef637ee040f5c1dc5eef90820a72af43"
+}

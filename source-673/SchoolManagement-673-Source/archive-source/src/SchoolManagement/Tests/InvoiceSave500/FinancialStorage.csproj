@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup><OutputType>Exe</OutputType><TargetFramework>net10.0</TargetFramework><ImplicitUsings>enable</ImplicitUsings><Nullable>enable</Nullable><NuGetAudit>false</NuGetAudit><EnableDefaultCompileItems>false</EnableDefaultCompileItems></PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Data.Sqlite" Version="10.0.4" />
+    <Compile Include="../../SchoolSqliteWorkspaceStore.cs" />
+    <Compile Include="../../SchoolSqliteWorkspaceStore.History725.cs" />
+    <Compile Include="../../SchoolSqliteWorkspaceStore.Parts403.cs" />
+    <Compile Include="../../SchoolSqliteSyncOutbox.cs" />
+    <Compile Include="FinancialStorage.cs" />
+  </ItemGroup>
+</Project>

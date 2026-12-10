@@ -1,0 +1,68 @@
+{
+  "format": 1,
+  "release": 512,
+  "files": [
+    {
+      "path": "Resources/Raw/local-business-rules512.js",
+      "bytes": 1901015,
+      "sha256": "f3f4f728129d9a71691642ba0fa2841f3799d11b9d8af105764c02e56d3d7451",
+      "parts": [
+        {
+          "path": "ci/source-parts/local-business-rules512/part-001.txt",
+          "bytes": 180000,
+          "sha256": "20ffb316bee68b938534962a8a47909214e06781490809a3362f773718f97822"
+        },
+        {
+          "path": "ci/source-parts/local-business-rules512/part-002.txt",
+          "bytes": 180000,
+          "sha256": "6f3236a0b5ceb4e2f21f3e160581e8ccb0b37cc9f8434546c340d60385487927"
+        },
+        {
+          "path": "ci/source-parts/local-business-rules512/part-003.txt",
+          "bytes": 180000,
+          "sha256": "ee5c7b966b22e5572a719ec41f3c3ecc640ee44aa59e3bd60c7c702a37b8f115"
+        },
+        {
+          "path": "ci/source-parts/local-business-rules512/part-004.txt",
+          "bytes": 180000,
+          "sha256": "5744b2cf475d65fd92943eb0fa22efa66f667423dae2ebf5683b7063ad60bf88"
+        },
+        {
+          "path": "ci/source-parts/local-business-rules512/part-005.txt",
+          "bytes": 180000,
+          "sha256": "bd3d9ea72d6dc630f348a52ba8588bb2faa98e686723158aebc6fbbf52ffc1db"
+        },
+        {
+          "path": "ci/source-parts/local-business-rules512/part-006.txt",
+          "bytes": 179999,
+          "sha256": "54c04a62a1f3f94e970c818c0164209991c9293a69755ee25a00049cb14ed810"
+        },
+        {
+          "path": "ci/source-parts/local-business-rules512/part-007.txt",
+          "bytes": 180000,
+          "sha256": "600735b54b94638e902308edba16c2d41880e139f30ddf03969f018dffd0fb72"
+        },
+        {
+          "path": "ci/source-parts/local-business-rules512/part-008.txt",
+          "bytes": 180000,
+          "sha256": "f09e9628b0f626a224735f64375d6c9a46aa3566a12738d8b7334da45b49148b"
+        },
+        {
+          "path": "ci/source-parts/local-business-rules512/part-009.txt",
+          "bytes": 180000,
+          "sha256": "dd0e57987a73693d2d3af78cfcab594546acb57fa35f21410a38deffc66f01ee"
+        },
+        {
+          "path": "ci/source-parts/local-business-rules512/part-010.txt",
+          "bytes": 180000,
+          "sha256": "68f7abfa155a7048885aae5c888b6cb9abd3bc6925d9836a8bb99d1faf069c22"
+        },
+        {
+          "path": "ci/source-parts/local-business-rules512/part-011.txt",
+          "bytes": 101016,
+          "sha256": "168f067113450bee36ed5c954fba40281f626466dd87a94dc3d7cd0006e85c2f"
+        }
+      ]
+    }
+  ]
+}

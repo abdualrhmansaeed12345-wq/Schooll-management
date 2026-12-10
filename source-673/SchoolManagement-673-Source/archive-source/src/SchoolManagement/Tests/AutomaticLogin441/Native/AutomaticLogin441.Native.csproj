@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup><OutputType>Exe</OutputType><TargetFramework>net10.0</TargetFramework><ImplicitUsings>enable</ImplicitUsings><Nullable>enable</Nullable></PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../../../MainPage.Hybrid435.cs" Link="MainPage.Hybrid435.cs" />
+    <Compile Include="../../../HybridProfile435.cs" Link="HybridProfile435.cs" />
+    <Compile Include="../../../PackagedSchoolConnection435.cs" Link="PackagedSchoolConnection435.cs" />
+    <Compile Include="../../../HybridConnectionProblem436.cs" Link="HybridConnectionProblem436.cs" />
+    <Compile Include="../../../SyncHttpTransport.cs" Link="SyncHttpTransport.cs" />
+    <Compile Include="../../../SyncTlsDiagnostics.cs" Link="SyncTlsDiagnostics.cs" />
+    <Compile Include="../../../SyncEndpointConnector.cs" Link="SyncEndpointConnector.cs" />
+    <EmbeddedResource Include="packaged-school.public.json" LogicalName="SchoolPackaged/school-connection.public.json" Condition="'$(AutomaticLogin441Malformed)' != 'true'" />
+    <EmbeddedResource Include="malformed-school.public.json" LogicalName="SchoolPackaged/school-connection.public.json" Condition="'$(AutomaticLogin441Malformed)' == 'true'" />
+  </ItemGroup>
+</Project>

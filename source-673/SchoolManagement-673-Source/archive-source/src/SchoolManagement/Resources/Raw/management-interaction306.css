@@ -1,0 +1,6 @@
+/* Scale only administration content: navigation and controls stay reachable. */
+html body>#schoolScale307{position:fixed!important;top:88px!important;left:18px!important;right:auto!important;bottom:auto!important;z-index:160!important;display:flex!important;align-items:center!important;gap:3px!important;width:auto!important;max-width:240px!important;height:34px!important;padding:3px!important;background:#fff!important;border:1px solid #b9d6ed!important;border-radius:9px!important;box-shadow:0 2px 7px #123c6218!important;direction:ltr!important}
+html body>#schoolScale307 button,html body>#schoolScale307 select{margin:0!important;min-width:28px!important;width:auto!important;max-width:80px!important;min-height:26px!important;height:26px!important;padding:2px 5px!important;font:13px/1 Arial,sans-serif!important;color:#124a7e!important;background:#f1f7ff!important;border:1px solid #d6e5f3!important;border-radius:5px!important;white-space:nowrap!important;cursor:pointer}
+html body>#schoolScale307 button:focus-visible,html body>#schoolScale307 select:focus-visible{outline:2px solid #0078df;outline-offset:1px}html body>#schoolScale307 button:disabled{opacity:.4}
+@media(max-width:700px){html body>#schoolScale307{display:none!important}}
+@media print{html body>#schoolScale307{display:none!important}html body #content{zoom:1!important}}

@@ -1,0 +1,28 @@
+'use strict';
+const fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypto'),vm=require('node:vm');
+module.exports=async h=>{
+ const input=await require('../Academic489/legacy-replay.cjs').legacySecondaryReplay(),before=h.copy(input.before),originalChanges=h.sha(JSON.stringify(input.changes));
+ h.check(input.changes.length===113,'Previous release runtime emits the reviewed 113 immutable changes');
+ const school='SCH-LEGACY489'+crypto.randomBytes(4).toString('hex').toUpperCase(),accounts=await h.imported(before,school),initial=await h.post({...accounts.a,action:'pull'});
+ h.check(initial.ok,'Legacy secondary fixture has an authenticated baseline');
+ const expected=h.D.apply(initial.database,input.changes),oldRaw=path.join(h.root,'artifacts/Update489/BeforeAll/Resources/Raw');
+ const oldWindow={db:expected,currentUser:expected.users.find(u=>u.username===accounts.a.username),crypto:crypto.webcrypto,SchoolDelta250:require(path.join(oldRaw,'operation-delta250.js')),SchoolOperationBatch305:require(path.join(oldRaw,'operation-batch305.js')),SchoolSyncMerge:require(path.join(oldRaw,'sync-merge.js')),navigator:{onLine:true},localStorage:{setItem(){},getItem:()=>null},SchoolSyncProfileCore:{config:()=>({endpoint:h.api,schoolId:school,token:accounts.a.token}),schoolValid:()=>true}};
+ vm.runInNewContext(fs.readFileSync(path.join(oldRaw,'sync-ack317.js'),'utf8'),{window:oldWindow,TextEncoder,TextDecoder,Uint8Array,setTimeout,clearTimeout});
+ const originalJournal=await oldWindow.SchoolSyncAck317.createJournal(h.api,accounts.a,{database:initial.database,revision:initial.revision},expected),operations=originalJournal.operations.map(oldWindow.SchoolSyncAck317.wireOperation),original=JSON.stringify(operations),replies=[];
+ h.check(operations.length>0,'Previous release ACK planner creates its own valid immutable wire originals');
+ for(const packet of oldWindow.SchoolSyncAck317.operationPackets(originalJournal.operations))replies.push(await h.post({...accounts.a,action:'sync_push',operations:packet.map(oldWindow.SchoolSyncAck317.wireOperation)}));
+ const pushed={ok:replies.every(r=>r.ok),rejectedOperations:replies.flatMap(r=>r.rejectedOperations||[])};
+ if(pushed.rejectedOperations.length)fs.writeFileSync(path.join(h.area,'legacy-rejection489.json'),JSON.stringify(pushed.rejectedOperations.map(r=>({operationId:r.operationId,code:r.code||r.errorCode,message:r.message||r.errorMessage})),null,2));
+ h.check(pushed.ok&&!(pushed.rejectedOperations||[]).length,'Actual HTTP server accepts the unchanged previous-release secondary-school operation group');
+ const other=await h.post({...accounts.b,action:'pull'}),delta=h.D.diff(expected,other.database);
+ if(delta.length)fs.writeFileSync(path.join(h.area,'legacy-convergence-diff489.json'),JSON.stringify(delta,null,2));
+ h.check(other.ok&&delta.length===0,'Second installation converges the complete previous-release year-creation result');
+ h.check(h.sha(JSON.stringify(input.changes))===originalChanges&&JSON.stringify(operations)===original,'No original payload change or ID regeneration is needed for legacy replay');
+ const status=await h.post({...accounts.a,action:'sync_status',operationIds:operations.map(o=>o.operationId)});
+ h.check(status.ok&&operations.every(o=>status.operations.some(r=>r.operationId===o.operationId&&r.payloadHash===o.payloadHash&&r.status==='Applied'&&r.phase==='Applied')),'Every legacy fragment has a matching final server receipt');
+ const repeat=await h.post({...accounts.a,action:'sync_push',operations});
+ h.check(repeat.ok&&repeat.serverRevision===other.revision&&repeat.operations.every(o=>o.alreadyApplied),'Exact original legacy retry adds no revision or school effects');
+ const final=await h.post({...accounts.b,action:'pull'});
+ h.check(final.revision===other.revision&&h.D.diff(other.database,final.database).length===0,'Legacy replay leaves the approved snapshot unchanged');
+ return {ok:true,previousReleaseRuntime:true,changes:input.changes.length,operations:operations.length,wireHash:h.sha(original),revision:other.revision,scenarios:[{name:'immutable-previous-release-secondary-year-creation',changes:input.changes.length,operations:operations.length}]};
+};

@@ -1,0 +1,159 @@
+name: Build full Windows installer from reviewed current source
+on:
+  push:
+    branches: ['build/725-windows-*']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: windows725-full-${{ github.sha }}
+  cancel-in-progress: false
+env:
+  SCHOOL_APP: source-673/SchoolManagement-673-Source/archive-source/src/SchoolManagement
+jobs:
+  regression:
+    uses: ./.github/workflows/school725-native.yml
+  browser:
+    uses: ./.github/workflows/school730-stability.yml
+  sync:
+    uses: ./.github/workflows/school730-sync.yml
+  windows:
+    needs: [regression, browser, sync]
+    name: Full installer and real upgrade (${{ matrix.arch }})
+    runs-on: windows-2025
+    timeout-minutes: 100
+    strategy:
+      fail-fast: false
+      matrix:
+        arch: [x64]
+    env:
+      SCHOOL_ARCH: ${{ matrix.arch }}
+    steps:
+      - name: Preserve committed LF bytes and long paths
+        shell: pwsh
+        run: |
+          git config --global core.autocrlf false
+          git config --global core.longpaths true
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: ${{ env.SCHOOL_APP }}/Tools/Hybrid435/bridge/go.mod
+          cache: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Verify the reviewed application tree and version
+        shell: pwsh
+        run: |
+          python .github/school725/verify_inputs.py --github-env
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+      - name: Resolve exact prerequisite transfer from this repository
+        id: base
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python .github/windows725/previous_inputs732.py --verify-transfer --json-only
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          python .github/windows725/base_inputs.py
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+      - name: Download the exact verified 722 installer for prerequisites and upgrade evidence
+        uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: ${{ steps.base.outputs.run }}
+          name: ${{ steps.base.outputs.name }}
+          path: ${{ runner.temp }}/windows725-base
+      - name: Require the exact previously delivered 731 installer for release732
+        id: previous
+        shell: pwsh
+        run: |
+          python .github/windows725/previous_inputs732.py
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+      - name: Download the previous installer for the real 731 to 732 upgrade check
+        uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: ${{ steps.previous.outputs.run }}
+          name: ${{ steps.previous.outputs.name }}
+          path: ${{ runner.temp }}/windows-previous
+      - name: Bind the downloaded predecessor to its verified transfer receipt
+        shell: pwsh
+        run: |
+          python .github/windows725/previous_inputs732.py --json-only --verify-receipt "$env:RUNNER_TEMP/windows-previous/WINDOWS_TRANSFER732.json"
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+      - name: Compile all current components, package and verify fresh install and upgrade
+        shell: pwsh
+        run: ./.github/windows725/build.ps1
+      - name: Start and cold reopen the exact installed desktop application
+        shell: powershell
+        run: >-
+          ./.github/windows725/desktop-smoke.ps1
+          -Installation "$env:RUNNER_TEMP/windows725-source/artifacts/SchoolSetup/Windows725-Fresh"
+          -Reports "$env:RUNNER_TEMP/windows725-delivery/Reports"
+      - name: Bind passed checks to the exact executable and split without rebuilding
+        id: delivery
+        shell: pwsh
+        run: |
+          python ./.github/windows725/split_delivery.py --directory "$env:RUNNER_TEMP/windows725-delivery" --architecture "$env:SCHOOL_ARCH" --source "$env:GITHUB_SHA" --application-tree "$env:SCHOOL_EXPECTED_APP_TREE" --run "$env:GITHUB_RUN_ID"
+          if ($LASTEXITCODE) { throw 'Final Windows delivery validation failed.' }
+      - name: Retain the complete tested installer
+        uses: actions/upload-artifact@v4
+        with:
+          name: SchoolSetup-${{ env.SCHOOL_RELEASE_CODE }}-${{ matrix.arch }}
+          path: |
+            ${{ runner.temp }}/windows725-delivery/SchoolSetup-${{ env.SCHOOL_RELEASE_CODE }}-${{ matrix.arch }}.exe
+            ${{ runner.temp }}/windows725-delivery/SHA256SUMS.txt
+            ${{ runner.temp }}/windows725-delivery/WINDOWS725_DELIVERY.json
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 14
+      - name: Retain exact first 300 MiB segment
+        uses: actions/upload-artifact@v4
+        with:
+          name: SchoolSetup-${{ env.SCHOOL_RELEASE_CODE }}-${{ matrix.arch }}-part00
+          path: |
+            ${{ runner.temp }}/windows725-delivery/Parts/*.part00
+            ${{ runner.temp }}/windows725-delivery/WINDOWS725_DELIVERY.json
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 14
+      - name: Retain exact second segment
+        if: ${{ steps.delivery.outputs.part01 == 'true' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: SchoolSetup-${{ env.SCHOOL_RELEASE_CODE }}-${{ matrix.arch }}-part01
+          path: |
+            ${{ runner.temp }}/windows725-delivery/Parts/*.part01
+            ${{ runner.temp }}/windows725-delivery/WINDOWS725_DELIVERY.json
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 14
+      - name: Retain exact third segment if the new payload grows
+        if: ${{ steps.delivery.outputs.part02 == 'true' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: SchoolSetup-${{ env.SCHOOL_RELEASE_CODE }}-${{ matrix.arch }}-part02
+          path: |
+            ${{ runner.temp }}/windows725-delivery/Parts/*.part02
+            ${{ runner.temp }}/windows725-delivery/WINDOWS725_DELIVERY.json
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 14
+      - name: Retain actual checks and failure diagnostics
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: SchoolSetup-${{ env.SCHOOL_RELEASE_CODE }}-${{ matrix.arch }}-verification
+          path: ${{ runner.temp }}/windows725-delivery/Reports/
+          if-no-files-found: warn
+          retention-days: 14

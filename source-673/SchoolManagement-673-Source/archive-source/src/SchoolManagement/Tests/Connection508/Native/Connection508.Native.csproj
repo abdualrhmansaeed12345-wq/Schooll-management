@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <NoWarn>CS0649;CS0414</NoWarn>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="Program.cs" />
+    <Compile Include="../../HostedDiscovery507/ClientNative/ClientNativeBoundaries507.cs" Link="ClientNativeBoundaries507.cs" />
+    <Compile Include="../../../WorkspacePolicy.cs" Link="WorkspacePolicy.cs" />
+    <Compile Include="../../../HostedSchoolProfile489.cs" Link="HostedSchoolProfile489.cs" />
+    <Compile Include="../../../MainPage.Hosted489.cs" Link="MainPage.Hosted489.cs" />
+  </ItemGroup>
+</Project>

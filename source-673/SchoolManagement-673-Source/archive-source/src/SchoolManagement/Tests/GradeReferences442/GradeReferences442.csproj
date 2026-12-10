@@ -1,0 +1,7 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup><OutputType>Exe</OutputType><TargetFramework>net10.0</TargetFramework><ImplicitUsings>enable</ImplicitUsings><Nullable>enable</Nullable></PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../../ServerV2/SchoolManagement.SyncApi/Services/NativeSyncService.GradeReferences442.cs" Link="NativeSyncService.GradeReferences442.cs" />
+    <Compile Include="../../ServerV2/SchoolManagement.SyncApi/Infrastructure/ApiErrors.cs" Link="ApiErrors.cs" />
+  </ItemGroup>
+</Project>

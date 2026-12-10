@@ -1,0 +1,32 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <OutputType>WinExe</OutputType>
+    <UseWindowsForms>true</UseWindowsForms>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <DefaultItemExcludes>$(DefaultItemExcludes);BundleRefresh/**;NetworkTests722/**;HostCompatibilityTests722/**</DefaultItemExcludes>
+    <AssemblyName>SchoolSetup</AssemblyName>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <PublishSingleFile>true</PublishSingleFile>
+    <IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>
+    <SelfContained>true</SelfContained>
+    <RuntimeIdentifier Condition="'$(RuntimeIdentifier)' == ''">win-x64</RuntimeIdentifier>
+    <EnableCompressionInSingleFile>true</EnableCompressionInSingleFile>
+  </PropertyGroup>
+  <ItemGroup><PackageReference Include="System.ServiceProcess.ServiceController" Version="10.0.0" /></ItemGroup>
+  <ItemGroup>
+    <Compile Include="..\..\SchoolDirectoryAuthority449.cs" Link="SchoolDirectoryAuthority449.cs" />
+    <Compile Include="..\..\SchoolInstallationProof476.cs" Link="SchoolInstallationProof476.cs" />
+    <Compile Include="..\..\SchoolHostAuthorization476.cs" Link="SchoolHostAuthorization476.cs" />
+    <Compile Include="..\..\SchoolDeviceGrant476.cs" Link="SchoolDeviceGrant476.cs" />
+    <Compile Include="..\..\SchoolHostRoute492.cs" Link="SchoolHostRoute492.cs" />
+    <Compile Include="..\..\SchoolHostRouteAuthorization492.cs" Link="SchoolHostRouteAuthorization492.cs" />
+    <Compile Include="..\..\SchoolAppApproval481.cs" Link="SchoolAppApproval481.cs" />
+    <Compile Include="..\..\SchoolRouteAttestation449.cs" Link="SchoolRouteAttestation449.cs" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(SetupPayload)' != ''">
+    <EmbeddedResource Include="$(SetupPayload)" LogicalName="SchoolSetup.Payload.zip" />
+  </ItemGroup>
+</Project>
+

@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <DefineConstants>WINDOWS</DefineConstants>
+    <NoWarn>CS0649;CS0414</NoWarn>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="NativeBoundaries494.cs" />
+    <Compile Include="NativeProgram494.cs" />
+    <Compile Include="../../WorkspacePolicy.cs" Link="WorkspacePolicy.cs" />
+    <Compile Include="../../HostedSchoolProfile489.cs" Link="HostedSchoolProfile489.cs" />
+    <Compile Include="../../MainPage.Hosted489.cs" Link="MainPage.Hosted489.cs" />
+    <Compile Include="../../MainPage.SqliteWorkspace292.cs" Link="MainPage.SqliteWorkspace292.cs" />
+    <Compile Include="../../WorkspaceHost.MultiSchool489.cs" Link="WorkspaceHost.MultiSchool489.cs" />
+  </ItemGroup>
+</Project>

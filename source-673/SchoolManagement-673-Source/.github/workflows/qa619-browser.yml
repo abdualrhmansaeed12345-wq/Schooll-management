@@ -1,0 +1,30 @@
+name: Real browser 619 academic print and sync interaction
+on:
+  push:
+    branches: ['fix/619-academic-print-sync-ui']
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    defaults:
+      run:
+        working-directory: archive-source/src/SchoolManagement
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Prepare browser and page-count verification
+        run: |
+          npm install --prefix "$RUNNER_TEMP/browser619" playwright@1.51.1 --no-audit --no-fund
+          "$RUNNER_TEMP/browser619/node_modules/.bin/playwright" install chromium
+          command -v pdfinfo || (sudo apt-get update && sudo apt-get install -y poppler-utils)
+      - name: Check actual academic report PDFs and live sync page
+        run: NODE_PATH="$RUNNER_TEMP/browser619/node_modules" node Tests/Update619/browser619.cjs "$RUNNER_TEMP/report619"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Synthetic-619-print-proof
+          path: ${{ runner.temp }}/report619/
+          if-no-files-found: error

@@ -1,0 +1,1 @@
+{"version":1,"schoolId":"SCH-REMOTEAB","authorityId":"LAN435-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","localEndpoint":"https://192.168.73.2:7443/api/sync","cloudEndpoint":"","privateEndpoint":"https://100.73.8.9:7443/api/sync","certificateSha256":"bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb","mode":"local-relay"}

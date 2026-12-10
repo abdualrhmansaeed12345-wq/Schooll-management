@@ -1,0 +1,39 @@
+name: Diagnose Windows canonical test temporary roots
+on:
+  push:
+    branches: ['probe/725-canonical-*']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  canonical-temp:
+    runs-on: windows-2025
+    timeout-minutes: 25
+    steps:
+      - name: Keep committed bytes and long paths
+        shell: pwsh
+        run: |
+          git config --global core.autocrlf false
+          git config --global core.longpaths true
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      - name: Run unchanged canonical checks with original and short temporary roots
+        shell: pwsh
+        run: |
+          python .github/school725/probe-canonical-temp.py
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+      - name: Retain both raw results and safe path-length evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: School725-canonical-temp-${{ github.run_id }}
+          path: ${{ runner.temp }}/school725-canonical-temp-probe/
+          if-no-files-found: error
+          retention-days: 14

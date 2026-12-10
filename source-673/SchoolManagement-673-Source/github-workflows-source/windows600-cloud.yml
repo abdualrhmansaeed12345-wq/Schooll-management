@@ -1,0 +1,127 @@
+name: Windows 600 cloud installer
+on:
+  push:
+    branches: [fix/600-family-portrait-display]
+    paths: ['.github/workflows/windows600-cloud.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  full-installer:
+    runs-on: windows-latest
+    timeout-minutes: 180
+    defaults:
+      run:
+        shell: pwsh
+        working-directory: archive-source/src/SchoolManagement
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify family portrait regression and previous picture behavior
+        run: |
+          node --check Resources/Raw/portal.js
+          if($LASTEXITCODE -ne 0){throw 'Portal syntax failed'}
+          node --test Tests/Update600/*.test.cjs Tests/Update599/*.test.cjs Tests/Update598/*.test.cjs Tests/Update582/parent-history.test.cjs
+          if($LASTEXITCODE -ne 0){throw 'Portrait regression failed'}
+      - name: Regenerate verified local rules
+        run: node Tools/LocalValidation512/generate.cjs
+      - name: Verify protected device binding and hosted authentication
+        run: |
+          dotnet run --project Tests/HostedAdmission588/HostedAdmission588.csproj -c Release
+          if($LASTEXITCODE -ne 0){throw 'Hosted account proof tests failed'}
+          $trial=Join-Path $env:RUNNER_TEMP ('Binding600-'+[Guid]::NewGuid().ToString('N'))
+          dotnet run --project Tests/Workspace489/Binding489.csproj -c Release -- $trial
+          if($LASTEXITCODE -ne 0){throw 'Protected Windows binding tests failed'}
+          dotnet run --project Tests/Problem499/ManagerTrust499.csproj -c Release
+          if($LASTEXITCODE -ne 0){throw 'Original manager trust tests failed'}
+      - name: Verify isolated school provisioning and external route policy
+        run: |
+          dotnet run --project Tests/Independent488/Independent488.csproj -c Release -- (Join-Path $env:RUNNER_TEMP ('SchoolIdentity600-' + [guid]::NewGuid()))
+          if($LASTEXITCODE -ne 0){throw 'School identity provisioning tests failed'}
+          node --test --test-name-pattern='a selected VPN|public|HTTPS' Tests/Hybrid435/integration.test.cjs Tests/PublicAccess469/public-route.test.cjs
+          if($LASTEXITCODE -ne 0){throw 'VPN and HTTPS route policy tests failed'}
+      - name: Install MAUI Windows build support
+        run: |
+          dotnet --version
+          dotnet workload install maui-windows --skip-manifest-update --disable-parallel
+          if($LASTEXITCODE -ne 0){throw 'maui-windows workload install failed'}
+      - name: Download and verify all five OFFLINE redistributables (exact publisher hashes)
+        run: |
+          & ./ci/windows508-prerequisites.ps1 -ProjectRoot (Get-Location).Path
+          if($LASTEXITCODE -ne 0){throw 'Prerequisite verification failed'}
+      - name: Build full MAUI Windows application and self-contained SyncApi
+        run: |
+          New-Item -ItemType Directory -Force 'artifacts/Build600/Windows','artifacts/Build600/Backend' | Out-Null
+          dotnet publish SchoolManagement.Mobile.csproj -c Release -p:ApplicationVersion=600 -p:ApplicationDisplayVersion=13.10.408 -p:SchoolDesktop=true -p:SchoolGenericBuild=true -p:UseSharedCompilation=false -p:DebugType=None -p:DebugSymbols=false -p:PublishReadyToRun=false -o 'artifacts/Build600/Windows' -m:1 -nr:false
+          if($LASTEXITCODE -ne 0){throw 'Desktop client publish failed'}
+          dotnet publish ServerV2/SchoolManagement.SyncApi/SchoolManagement.SyncApi.csproj -c Release -r win-x64 --self-contained true -p:UseAppHost=true -p:IncludeHostedProvisioning489=false -o 'artifacts/Build600/Backend' -m:1 -nr:false
+          if($LASTEXITCODE -ne 0){throw 'Backend win-x64 publish failed'}
+          foreach($p in @('artifacts/Build600/Windows/SchoolManagement.Mobile.exe','artifacts/Build600/Windows/SchoolManagement.Mobile.dll','artifacts/Build600/Backend/SchoolManagement.SyncApi.exe')){
+            if(!(Test-Path $p)){throw ('Missing built runtime '+$p)}
+          }
+      - name: Build original network bridge from source
+        run: |
+          Push-Location 'Tools/Hybrid435/bridge'
+          try{
+            $env:GOOS='windows';$env:GOARCH='amd64';$env:CGO_ENABLED='0'
+            go build -trimpath -ldflags '-s -w' -o '../../../artifacts/Build600/school-bridge-windows-x64.exe' .
+            if($LASTEXITCODE -ne 0){throw 'Bridge build failed'}
+          }finally{Pop-Location}
+      - name: Assemble and locally verify full offline school installer (scratch path only)
+        run: |
+          $root=(Get-Location).Path
+          $nodeRoot=Join-Path $root 'artifacts/Windows508/Node/node-v24.22.2-win-x64'
+          if(!(Test-Path (Join-Path $nodeRoot 'node.exe'))){throw 'Verified Node runtime not found'}
+          $env:PATH=$nodeRoot+[IO.Path]::PathSeparator+$env:PATH
+          & ./Tools/SchoolSetup/Build-Setup.ps1 -WindowsBuild 'artifacts/Build600/Windows' -BackendBuild 'artifacts/Build600/Backend' -WebViewInstaller 'artifacts/Downloads435/WebView2.exe' -VcRuntimeInstaller 'artifacts/Downloads435/vc_redist.x64.exe' -TailscaleInstaller 'artifacts/Downloads435/tailscale-setup-1.104.2-amd64.msi' -BridgeBinary 'artifacts/Build600/school-bridge-windows-x64.exe' -PackageRoot 'artifacts/Build600/Offline' -ReleaseNumber 600 -ClientDisplayVersion '13.10.408'
+          if($LASTEXITCODE -ne 0){throw 'Offline setup packaging failed'}
+          $exe=Join-Path $root 'artifacts/Build600/Offline/Delivery/SchoolSetup.exe'
+          if(!(Test-Path $exe)){throw 'Offline setup exe missing'}
+          $p=Start-Process -FilePath $exe -ArgumentList '--verify-self-payload' -WindowStyle Hidden -Wait -PassThru
+          if($p.ExitCode -ne 0){throw 'Final executable payload verification failed'}
+          $size=(Get-Item $exe).Length
+          if($size -lt 350MB){throw ('Installer suspiciously small: '+$size)}
+          $sha=(Get-FileHash $exe -Algorithm SHA256).Hash.ToLowerInvariant()
+          $manifest=Get-Content 'artifacts/Build600/Offline/Delivery/SchoolSetup.sha256' -Raw
+          if(!$manifest.StartsWith($sha)){throw 'Final installer checksum mismatch'}
+          Write-Host ("FULL_OFFLINE_INSTALLER_CANDIDATE_VERIFIED BYTES="+$size+" SHA256="+$sha)
+          # Inspect step 1 safely using the full executable in a fresh directory.
+          # This executes the same ValidateInstallFiles action used by the wizard,
+          # but does not install services, register a school, or touch existing data.
+          $trial=Join-Path $env:RUNNER_TEMP ('school600-first-step-'+[Guid]::NewGuid().ToString('N'))
+          try{
+            foreach($mode in @('--extract-test','--verify-package','--validate-install-files')){
+              $p=Start-Process -FilePath $exe -ArgumentList @($mode,('"'+$trial+'"')) -WindowStyle Hidden -Wait -PassThru
+              if($p.ExitCode -ne 0){throw ('Installer validation failed: '+$mode)}
+            }
+            $script=Join-Path $trial 'Tools/SchoolSetup/Runtime.ps1'
+            $ps=Join-Path $env:WINDIR 'System32/WindowsPowerShell/v1.0/powershell.exe'
+            & $ps -NoLogo -NoProfile -NonInteractive -ExecutionPolicy Bypass -File $script -Action InstallFiles
+            if($LASTEXITCODE -ne 0){throw 'Actual first-step InstallFiles failed'}
+            if(!(Test-Path (Join-Path $trial 'Client/SchoolData') -PathType Container)){throw 'Missing installed client data folder'}
+            Write-Host 'SCHOOL600_FIRST_STEP_VALIDATION_PASSED'
+            $client=Join-Path $trial 'Client/SchoolManagement.Mobile.exe'
+            $app=Start-Process -FilePath $client -WorkingDirectory (Split-Path $client) -PassThru
+            try {
+              Start-Sleep -Seconds 20
+              $app.Refresh()
+              if($app.HasExited){throw "Desktop client exited during startup: $($app.ExitCode)"}
+              Write-Host 'DESKTOP_STARTUP_PROCESS_CHECK_PASSED'
+            }finally{if(!$app.HasExited){Stop-Process -Id $app.Id -Force}}
+          }finally{
+            if(Test-Path -LiteralPath $trial){Remove-Item -LiteralPath $trial -Recurse -Force -ErrorAction SilentlyContinue}
+          }
+      - name: Save tested installer to private QA release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $repo=gh repo view --json visibility --jq .visibility
+          if($LASTEXITCODE -ne 0 -or $repo -ne 'PRIVATE'){throw 'Expected private repository'}
+          $dir='artifacts/Build600/Offline/Delivery'
+          gh release create "qa-600-windows-$env:GITHUB_RUN_ID" --target "$env:GITHUB_SHA" --draft --prerelease --title 'Windows 600 QA' --notes 'Verified package, InstallFiles and desktop startup on cloud Windows. Isolated school identity and route policy tested; actual VPN/tunnel activation and external access pending.' "$dir/SchoolSetup.exe" "$dir/SchoolSetup.sha256"
+          if($LASTEXITCODE -ne 0){throw 'Private delivery failed'}

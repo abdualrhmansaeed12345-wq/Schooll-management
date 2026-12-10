@@ -1,0 +1,19 @@
+{
+  "version": 1,
+  "sourceCommit": "1ca9430ee4e4f2877aa16c90f5c022103ca2ad04",
+  "originalHarnessSha256": "87a4296244d15257265633eae7d4f8e38fdd368ad20c136a201db214d3196c7a",
+  "untouchedAstSha256": "d404ba0ae0804b9f24fc26f0d178629a9268831f0f1a0ef2100047bde1279e72",
+  "waitArgumentsAstSha256": "cb9e7554948681b7f3d29d43dff0479af36f11a49773e63c7d7e13478a79c3c4",
+  "homePredicateAstSha256": "a374e71284a510e436b6063c68760499b0f6b01409da26e948bf1b823523b707",
+  "homeAcceptanceConditionAstSha256": "9f2ebddec5c54ece6e62f0dd6b04c51e1827a7cf39ce22de5b3d2b6bdd9b9a2f",
+  "homeAcceptanceAssertionsAstSha256": [
+    "2781367f02e80ca3aa411d2e6e903547f29e214a1dec188e6954fa8cd5d66164",
+    "9ddd46d155fe6f2e6b072f99f8ace99615624b25264b9b1b15f55446301b6a18"
+  ],
+  "baselineKind": "Exact 1ca runner plus independently reviewed stopped-app document transport changes; UI changes excluded",
+  "approvedTransportHarnessSha256": "a408bdd52a77cef719b37c9ee1920d3d334ad1006dead552ba080870641f5be5",
+  "approvedTransportFunctions": [
+    "snapshot",
+    "stopped_snapshot_token724"
+  ]
+}

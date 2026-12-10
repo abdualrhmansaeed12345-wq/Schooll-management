@@ -1,0 +1,1912 @@
+{
+  "version": 514,
+  "realPostgreSQL": true,
+  "realHttp": true,
+  "syntheticOnly": true,
+  "passed": 414,
+  "checks": [
+    {
+      "name": "UPGRADE currency rate exact synthetic import",
+      "passed": true
+    },
+    {
+      "name": "UPGRADE currency rate original payload hash OP-REGISTRATION510-UPGRADE-0001",
+      "passed": true
+    },
+    {
+      "name": "UPGRADE currency rate reproduced unchanged513 failure",
+      "passed": true
+    },
+    {
+      "name": "UPGRADE currency rate baseline failure leaves revision zero",
+      "passed": true
+    },
+    {
+      "name": "UPGRADE currency rate baseline stores original Failed hash",
+      "passed": true
+    },
+    {
+      "name": "UPGRADE first empty trial scope binding exact synthetic import",
+      "passed": true
+    },
+    {
+      "name": "UPGRADE first empty trial scope binding original payload hash OP-REGISTRATION510-UPGRADE-0015",
+      "passed": true
+    },
+    {
+      "name": "UPGRADE first empty trial scope binding reproduced unchanged513 failure",
+      "passed": true
+    },
+    {
+      "name": "UPGRADE first empty trial scope binding baseline failure leaves revision zero",
+      "passed": true
+    },
+    {
+      "name": "UPGRADE first empty trial scope binding baseline stores original Failed hash",
+      "passed": true
+    },
+    {
+      "name": "only owned513 API stopped before candidate upgrade",
+      "passed": true
+    },
+    {
+      "name": "UPGRADE currency rate submitted original bytes and IDs unchanged",
+      "passed": true
+    },
+    {
+      "name": "UPGRADE currency rate repaired capability preserves original Failed receipt",
+      "passed": true
+    },
+    {
+      "name": "UPGRADE currency rate same ID with changed payload cannot replace failed original",
+      "passed": true
+    },
+    {
+      "name": "UPGRADE currency rate changed payload probe leaves revision zero",
+      "passed": true
+    },
+    {
+      "name": "UPGRADE currency rate real Applied ACK",
+      "passed": true
+    },
+    {
+      "name": "UPGRADE currency rate revision committed",
+      "passed": true
+    },
+    {
+      "name": "UPGRADE currency rate hash-bound durable Applied receipts",
+      "passed": true
+    },
+    {
+      "name": "UPGRADE currency rate exact retry does not duplicate",
+      "passed": true
+    },
+    {
+      "name": "UPGRADE currency rate second device obtains committed revision",
+      "passed": true
+    },
+    {
+      "name": "UPGRADE currency rate second device exact currencies",
+      "passed": true
+    },
+    {
+      "name": "UPGRADE currency rate second device exact settings.inventoryCurrencyCode",
+      "passed": true
+    },
+    {
+      "name": "UPGRADE currency rate second device exact invoices",
+      "passed": true
+    },
+    {
+      "name": "UPGRADE currency rate second device exact financialVouchers",
+      "passed": true
+    },
+    {
+      "name": "UPGRADE currency rate second device exact payments",
+      "passed": true
+    },
+    {
+      "name": "UPGRADE currency rate second device exact v12.journalEntries",
+      "passed": true
+    },
+    {
+      "name": "UPGRADE currency rate second device exact v12.journalLines",
+      "passed": true
+    },
+    {
+      "name": "UPGRADE currency rate exact durable operation count",
+      "passed": true
+    },
+    {
+      "name": "UPGRADE first empty trial scope binding submitted original bytes and IDs unchanged",
+      "passed": true
+    },
+    {
+      "name": "UPGRADE first empty trial scope binding repaired capability preserves original Failed receipt",
+      "passed": true
+    },
+    {
+      "name": "UPGRADE first empty trial scope binding same ID with changed payload cannot replace failed original",
+      "passed": true
+    },
+    {
+      "name": "UPGRADE first empty trial scope binding changed payload probe leaves revision zero",
+      "passed": true
+    },
+    {
+      "name": "UPGRADE first empty trial scope binding real Applied ACK",
+      "passed": true
+    },
+    {
+      "name": "UPGRADE first empty trial scope binding revision committed",
+      "passed": true
+    },
+    {
+      "name": "UPGRADE first empty trial scope binding hash-bound durable Applied receipts",
+      "passed": true
+    },
+    {
+      "name": "UPGRADE first empty trial scope binding exact retry does not duplicate",
+      "passed": true
+    },
+    {
+      "name": "UPGRADE first empty trial scope binding second device obtains committed revision",
+      "passed": true
+    },
+    {
+      "name": "UPGRADE first empty trial scope binding second device exact v12.schoolLicenseUsage",
+      "passed": true
+    },
+    {
+      "name": "UPGRADE first empty trial scope binding second device exact v12.operationCount",
+      "passed": true
+    },
+    {
+      "name": "UPGRADE first empty trial scope binding second device exact invoices",
+      "passed": true
+    },
+    {
+      "name": "UPGRADE first empty trial scope binding second device exact financialVouchers",
+      "passed": true
+    },
+    {
+      "name": "UPGRADE first empty trial scope binding second device exact payments",
+      "passed": true
+    },
+    {
+      "name": "UPGRADE first empty trial scope binding second device exact v12.journalEntries",
+      "passed": true
+    },
+    {
+      "name": "UPGRADE first empty trial scope binding second device exact v12.journalLines",
+      "passed": true
+    },
+    {
+      "name": "UPGRADE first empty trial scope binding exact durable operation count",
+      "passed": true
+    },
+    {
+      "name": "CURRENT currency create exact synthetic import",
+      "passed": true
+    },
+    {
+      "name": "CURRENT currency create original payload hash OP-REGISTRATION510-CURRENT-0000",
+      "passed": true
+    },
+    {
+      "name": "CURRENT currency create submitted original bytes and IDs unchanged",
+      "passed": true
+    },
+    {
+      "name": "CURRENT currency create real Applied ACK",
+      "passed": true
+    },
+    {
+      "name": "CURRENT currency create revision committed",
+      "passed": true
+    },
+    {
+      "name": "CURRENT currency create hash-bound durable Applied receipts",
+      "passed": true
+    },
+    {
+      "name": "CURRENT currency create exact retry does not duplicate",
+      "passed": true
+    },
+    {
+      "name": "CURRENT currency create second device obtains committed revision",
+      "passed": true
+    },
+    {
+      "name": "CURRENT currency create second device exact currencies",
+      "passed": true
+    },
+    {
+      "name": "CURRENT currency create second device exact settings.inventoryCurrencyCode",
+      "passed": true
+    },
+    {
+      "name": "CURRENT currency create second device exact invoices",
+      "passed": true
+    },
+    {
+      "name": "CURRENT currency create second device exact financialVouchers",
+      "passed": true
+    },
+    {
+      "name": "CURRENT currency create second device exact payments",
+      "passed": true
+    },
+    {
+      "name": "CURRENT currency create second device exact v12.journalEntries",
+      "passed": true
+    },
+    {
+      "name": "CURRENT currency create second device exact v12.journalLines",
+      "passed": true
+    },
+    {
+      "name": "CURRENT currency create exact durable operation count",
+      "passed": true
+    },
+    {
+      "name": "CURRENT currency rate exact synthetic import",
+      "passed": true
+    },
+    {
+      "name": "CURRENT currency rate original payload hash OP-REGISTRATION510-CURRENT-0001",
+      "passed": true
+    },
+    {
+      "name": "CURRENT currency rate submitted original bytes and IDs unchanged",
+      "passed": true
+    },
+    {
+      "name": "CURRENT currency rate real Applied ACK",
+      "passed": true
+    },
+    {
+      "name": "CURRENT currency rate revision committed",
+      "passed": true
+    },
+    {
+      "name": "CURRENT currency rate hash-bound durable Applied receipts",
+      "passed": true
+    },
+    {
+      "name": "CURRENT currency rate exact retry does not duplicate",
+      "passed": true
+    },
+    {
+      "name": "CURRENT currency rate second device obtains committed revision",
+      "passed": true
+    },
+    {
+      "name": "CURRENT currency rate second device exact currencies",
+      "passed": true
+    },
+    {
+      "name": "CURRENT currency rate second device exact settings.inventoryCurrencyCode",
+      "passed": true
+    },
+    {
+      "name": "CURRENT currency rate second device exact invoices",
+      "passed": true
+    },
+    {
+      "name": "CURRENT currency rate second device exact financialVouchers",
+      "passed": true
+    },
+    {
+      "name": "CURRENT currency rate second device exact payments",
+      "passed": true
+    },
+    {
+      "name": "CURRENT currency rate second device exact v12.journalEntries",
+      "passed": true
+    },
+    {
+      "name": "CURRENT currency rate second device exact v12.journalLines",
+      "passed": true
+    },
+    {
+      "name": "CURRENT currency rate exact durable operation count",
+      "passed": true
+    },
+    {
+      "name": "CURRENT currency name exact synthetic import",
+      "passed": true
+    },
+    {
+      "name": "CURRENT currency name original payload hash OP-REGISTRATION510-CURRENT-0002",
+      "passed": true
+    },
+    {
+      "name": "CURRENT currency name submitted original bytes and IDs unchanged",
+      "passed": true
+    },
+    {
+      "name": "CURRENT currency name real Applied ACK",
+      "passed": true
+    },
+    {
+      "name": "CURRENT currency name revision committed",
+      "passed": true
+    },
+    {
+      "name": "CURRENT currency name hash-bound durable Applied receipts",
+      "passed": true
+    },
+    {
+      "name": "CURRENT currency name exact retry does not duplicate",
+      "passed": true
+    },
+    {
+      "name": "CURRENT currency name second device obtains committed revision",
+      "passed": true
+    },
+    {
+      "name": "CURRENT currency name second device exact currencies",
+      "passed": true
+    },
+    {
+      "name": "CURRENT currency name second device exact settings.inventoryCurrencyCode",
+      "passed": true
+    },
+    {
+      "name": "CURRENT currency name second device exact invoices",
+      "passed": true
+    },
+    {
+      "name": "CURRENT currency name second device exact financialVouchers",
+      "passed": true
+    },
+    {
+      "name": "CURRENT currency name second device exact payments",
+      "passed": true
+    },
+    {
+      "name": "CURRENT currency name second device exact v12.journalEntries",
+      "passed": true
+    },
+    {
+      "name": "CURRENT currency name second device exact v12.journalLines",
+      "passed": true
+    },
+    {
+      "name": "CURRENT currency name exact durable operation count",
+      "passed": true
+    },
+    {
+      "name": "CURRENT currency inventory exact synthetic import",
+      "passed": true
+    },
+    {
+      "name": "CURRENT currency inventory original payload hash OP-REGISTRATION510-CURRENT-0003",
+      "passed": true
+    },
+    {
+      "name": "CURRENT currency inventory submitted original bytes and IDs unchanged",
+      "passed": true
+    },
+    {
+      "name": "CURRENT currency inventory real Applied ACK",
+      "passed": true
+    },
+    {
+      "name": "CURRENT currency inventory revision committed",
+      "passed": true
+    },
+    {
+      "name": "CURRENT currency inventory hash-bound durable Applied receipts",
+      "passed": true
+    },
+    {
+      "name": "CURRENT currency inventory exact retry does not duplicate",
+      "passed": true
+    },
+    {
+      "name": "CURRENT currency inventory second device obtains committed revision",
+      "passed": true
+    },
+    {
+      "name": "CURRENT currency inventory second device exact currencies",
+      "passed": true
+    },
+    {
+      "name": "CURRENT currency inventory second device exact settings.inventoryCurrencyCode",
+      "passed": true
+    },
+    {
+      "name": "CURRENT currency inventory second device exact invoices",
+      "passed": true
+    },
+    {
+      "name": "CURRENT currency inventory second device exact financialVouchers",
+      "passed": true
+    },
+    {
+      "name": "CURRENT currency inventory second device exact payments",
+      "passed": true
+    },
+    {
+      "name": "CURRENT currency inventory second device exact v12.journalEntries",
+      "passed": true
+    },
+    {
+      "name": "CURRENT currency inventory second device exact v12.journalLines",
+      "passed": true
+    },
+    {
+      "name": "CURRENT currency inventory exact durable operation count",
+      "passed": true
+    },
+    {
+      "name": "CURRENT currency two-edits exact synthetic import",
+      "passed": true
+    },
+    {
+      "name": "CURRENT currency two-edits original payload hash OP-REGISTRATION510-CURRENT-0004",
+      "passed": true
+    },
+    {
+      "name": "CURRENT currency two-edits submitted original bytes and IDs unchanged",
+      "passed": true
+    },
+    {
+      "name": "CURRENT currency two-edits real Applied ACK",
+      "passed": true
+    },
+    {
+      "name": "CURRENT currency two-edits revision committed",
+      "passed": true
+    },
+    {
+      "name": "CURRENT currency two-edits hash-bound durable Applied receipts",
+      "passed": true
+    },
+    {
+      "name": "CURRENT currency two-edits exact retry does not duplicate",
+      "passed": true
+    },
+    {
+      "name": "CURRENT currency two-edits second device obtains committed revision",
+      "passed": true
+    },
+    {
+      "name": "CURRENT currency two-edits second device exact currencies",
+      "passed": true
+    },
+    {
+      "name": "CURRENT currency two-edits second device exact settings.inventoryCurrencyCode",
+      "passed": true
+    },
+    {
+      "name": "CURRENT currency two-edits second device exact invoices",
+      "passed": true
+    },
+    {
+      "name": "CURRENT currency two-edits second device exact financialVouchers",
+      "passed": true
+    },
+    {
+      "name": "CURRENT currency two-edits second device exact payments",
+      "passed": true
+    },
+    {
+      "name": "CURRENT currency two-edits second device exact v12.journalEntries",
+      "passed": true
+    },
+    {
+      "name": "CURRENT currency two-edits second device exact v12.journalLines",
+      "passed": true
+    },
+    {
+      "name": "CURRENT currency two-edits exact durable operation count",
+      "passed": true
+    },
+    {
+      "name": "CURRENT fee edit exact synthetic import",
+      "passed": true
+    },
+    {
+      "name": "CURRENT fee edit original payload hash OP-REGISTRATION510-CURRENT-0005",
+      "passed": true
+    },
+    {
+      "name": "CURRENT fee edit submitted original bytes and IDs unchanged",
+      "passed": true
+    },
+    {
+      "name": "CURRENT fee edit real Applied ACK",
+      "passed": true
+    },
+    {
+      "name": "CURRENT fee edit revision committed",
+      "passed": true
+    },
+    {
+      "name": "CURRENT fee edit hash-bound durable Applied receipts",
+      "passed": true
+    },
+    {
+      "name": "CURRENT fee edit exact retry does not duplicate",
+      "passed": true
+    },
+    {
+      "name": "CURRENT fee edit second device obtains committed revision",
+      "passed": true
+    },
+    {
+      "name": "CURRENT fee edit second device exact feePlans",
+      "passed": true
+    },
+    {
+      "name": "CURRENT fee edit second device exact invoices",
+      "passed": true
+    },
+    {
+      "name": "CURRENT fee edit second device exact financialVouchers",
+      "passed": true
+    },
+    {
+      "name": "CURRENT fee edit second device exact payments",
+      "passed": true
+    },
+    {
+      "name": "CURRENT fee edit second device exact v12.journalEntries",
+      "passed": true
+    },
+    {
+      "name": "CURRENT fee edit second device exact v12.journalLines",
+      "passed": true
+    },
+    {
+      "name": "CURRENT fee edit exact durable operation count",
+      "passed": true
+    },
+    {
+      "name": "CURRENT fee twice exact synthetic import",
+      "passed": true
+    },
+    {
+      "name": "CURRENT fee twice original payload hash OP-REGISTRATION510-CURRENT-0006",
+      "passed": true
+    },
+    {
+      "name": "CURRENT fee twice submitted original bytes and IDs unchanged",
+      "passed": true
+    },
+    {
+      "name": "CURRENT fee twice real Applied ACK",
+      "passed": true
+    },
+    {
+      "name": "CURRENT fee twice revision committed",
+      "passed": true
+    },
+    {
+      "name": "CURRENT fee twice hash-bound durable Applied receipts",
+      "passed": true
+    },
+    {
+      "name": "CURRENT fee twice exact retry does not duplicate",
+      "passed": true
+    },
+    {
+      "name": "CURRENT fee twice second device obtains committed revision",
+      "passed": true
+    },
+    {
+      "name": "CURRENT fee twice second device exact feePlans",
+      "passed": true
+    },
+    {
+      "name": "CURRENT fee twice second device exact invoices",
+      "passed": true
+    },
+    {
+      "name": "CURRENT fee twice second device exact financialVouchers",
+      "passed": true
+    },
+    {
+      "name": "CURRENT fee twice second device exact payments",
+      "passed": true
+    },
+    {
+      "name": "CURRENT fee twice second device exact v12.journalEntries",
+      "passed": true
+    },
+    {
+      "name": "CURRENT fee twice second device exact v12.journalLines",
+      "passed": true
+    },
+    {
+      "name": "CURRENT fee twice exact durable operation count",
+      "passed": true
+    },
+    {
+      "name": "CURRENT fee deactivate exact synthetic import",
+      "passed": true
+    },
+    {
+      "name": "CURRENT fee deactivate original payload hash OP-REGISTRATION510-CURRENT-0007",
+      "passed": true
+    },
+    {
+      "name": "CURRENT fee deactivate submitted original bytes and IDs unchanged",
+      "passed": true
+    },
+    {
+      "name": "CURRENT fee deactivate real Applied ACK",
+      "passed": true
+    },
+    {
+      "name": "CURRENT fee deactivate revision committed",
+      "passed": true
+    },
+    {
+      "name": "CURRENT fee deactivate hash-bound durable Applied receipts",
+      "passed": true
+    },
+    {
+      "name": "CURRENT fee deactivate exact retry does not duplicate",
+      "passed": true
+    },
+    {
+      "name": "CURRENT fee deactivate second device obtains committed revision",
+      "passed": true
+    },
+    {
+      "name": "CURRENT fee deactivate second device exact feePlans",
+      "passed": true
+    },
+    {
+      "name": "CURRENT fee deactivate second device exact invoices",
+      "passed": true
+    },
+    {
+      "name": "CURRENT fee deactivate second device exact financialVouchers",
+      "passed": true
+    },
+    {
+      "name": "CURRENT fee deactivate second device exact payments",
+      "passed": true
+    },
+    {
+      "name": "CURRENT fee deactivate second device exact v12.journalEntries",
+      "passed": true
+    },
+    {
+      "name": "CURRENT fee deactivate second device exact v12.journalLines",
+      "passed": true
+    },
+    {
+      "name": "CURRENT fee deactivate exact durable operation count",
+      "passed": true
+    },
+    {
+      "name": "CURRENT fee remove exact synthetic import",
+      "passed": true
+    },
+    {
+      "name": "CURRENT fee remove original payload hash OP-REGISTRATION510-CURRENT-0008",
+      "passed": true
+    },
+    {
+      "name": "CURRENT fee remove submitted original bytes and IDs unchanged",
+      "passed": true
+    },
+    {
+      "name": "CURRENT fee remove real Applied ACK",
+      "passed": true
+    },
+    {
+      "name": "CURRENT fee remove revision committed",
+      "passed": true
+    },
+    {
+      "name": "CURRENT fee remove hash-bound durable Applied receipts",
+      "passed": true
+    },
+    {
+      "name": "CURRENT fee remove exact retry does not duplicate",
+      "passed": true
+    },
+    {
+      "name": "CURRENT fee remove second device obtains committed revision",
+      "passed": true
+    },
+    {
+      "name": "CURRENT fee remove second device exact feePlans",
+      "passed": true
+    },
+    {
+      "name": "CURRENT fee remove second device exact invoices",
+      "passed": true
+    },
+    {
+      "name": "CURRENT fee remove second device exact financialVouchers",
+      "passed": true
+    },
+    {
+      "name": "CURRENT fee remove second device exact payments",
+      "passed": true
+    },
+    {
+      "name": "CURRENT fee remove second device exact v12.journalEntries",
+      "passed": true
+    },
+    {
+      "name": "CURRENT fee remove second device exact v12.journalLines",
+      "passed": true
+    },
+    {
+      "name": "CURRENT fee remove exact durable operation count",
+      "passed": true
+    },
+    {
+      "name": "CURRENT installment create exact synthetic import",
+      "passed": true
+    },
+    {
+      "name": "CURRENT installment create original payload hash OP-REGISTRATION510-CURRENT-0009",
+      "passed": true
+    },
+    {
+      "name": "CURRENT installment create submitted original bytes and IDs unchanged",
+      "passed": true
+    },
+    {
+      "name": "CURRENT installment create real Applied ACK",
+      "passed": true
+    },
+    {
+      "name": "CURRENT installment create revision committed",
+      "passed": true
+    },
+    {
+      "name": "CURRENT installment create hash-bound durable Applied receipts",
+      "passed": true
+    },
+    {
+      "name": "CURRENT installment create exact retry does not duplicate",
+      "passed": true
+    },
+    {
+      "name": "CURRENT installment create second device obtains committed revision",
+      "passed": true
+    },
+    {
+      "name": "CURRENT installment create second device exact v12.feePolicies250",
+      "passed": true
+    },
+    {
+      "name": "CURRENT installment create second device exact invoices",
+      "passed": true
+    },
+    {
+      "name": "CURRENT installment create second device exact financialVouchers",
+      "passed": true
+    },
+    {
+      "name": "CURRENT installment create second device exact payments",
+      "passed": true
+    },
+    {
+      "name": "CURRENT installment create second device exact v12.journalEntries",
+      "passed": true
+    },
+    {
+      "name": "CURRENT installment create second device exact v12.journalLines",
+      "passed": true
+    },
+    {
+      "name": "CURRENT installment create exact durable operation count",
+      "passed": true
+    },
+    {
+      "name": "CURRENT installment edit exact synthetic import",
+      "passed": true
+    },
+    {
+      "name": "CURRENT installment edit original payload hash OP-REGISTRATION510-CURRENT-0010",
+      "passed": true
+    },
+    {
+      "name": "CURRENT installment edit submitted original bytes and IDs unchanged",
+      "passed": true
+    },
+    {
+      "name": "CURRENT installment edit real Applied ACK",
+      "passed": true
+    },
+    {
+      "name": "CURRENT installment edit revision committed",
+      "passed": true
+    },
+    {
+      "name": "CURRENT installment edit hash-bound durable Applied receipts",
+      "passed": true
+    },
+    {
+      "name": "CURRENT installment edit exact retry does not duplicate",
+      "passed": true
+    },
+    {
+      "name": "CURRENT installment edit second device obtains committed revision",
+      "passed": true
+    },
+    {
+      "name": "CURRENT installment edit second device exact v12.feePolicies250",
+      "passed": true
+    },
+    {
+      "name": "CURRENT installment edit second device exact invoices",
+      "passed": true
+    },
+    {
+      "name": "CURRENT installment edit second device exact financialVouchers",
+      "passed": true
+    },
+    {
+      "name": "CURRENT installment edit second device exact payments",
+      "passed": true
+    },
+    {
+      "name": "CURRENT installment edit second device exact v12.journalEntries",
+      "passed": true
+    },
+    {
+      "name": "CURRENT installment edit second device exact v12.journalLines",
+      "passed": true
+    },
+    {
+      "name": "CURRENT installment edit exact durable operation count",
+      "passed": true
+    },
+    {
+      "name": "CURRENT installment remove exact synthetic import",
+      "passed": true
+    },
+    {
+      "name": "CURRENT installment remove original payload hash OP-REGISTRATION510-CURRENT-0011",
+      "passed": true
+    },
+    {
+      "name": "CURRENT installment remove submitted original bytes and IDs unchanged",
+      "passed": true
+    },
+    {
+      "name": "CURRENT installment remove real Applied ACK",
+      "passed": true
+    },
+    {
+      "name": "CURRENT installment remove revision committed",
+      "passed": true
+    },
+    {
+      "name": "CURRENT installment remove hash-bound durable Applied receipts",
+      "passed": true
+    },
+    {
+      "name": "CURRENT installment remove exact retry does not duplicate",
+      "passed": true
+    },
+    {
+      "name": "CURRENT installment remove second device obtains committed revision",
+      "passed": true
+    },
+    {
+      "name": "CURRENT installment remove second device exact v12.feePolicies250",
+      "passed": true
+    },
+    {
+      "name": "CURRENT installment remove second device exact invoices",
+      "passed": true
+    },
+    {
+      "name": "CURRENT installment remove second device exact financialVouchers",
+      "passed": true
+    },
+    {
+      "name": "CURRENT installment remove second device exact payments",
+      "passed": true
+    },
+    {
+      "name": "CURRENT installment remove second device exact v12.journalEntries",
+      "passed": true
+    },
+    {
+      "name": "CURRENT installment remove second device exact v12.journalLines",
+      "passed": true
+    },
+    {
+      "name": "CURRENT installment remove exact durable operation count",
+      "passed": true
+    },
+    {
+      "name": "CURRENT staff name exact synthetic import",
+      "passed": true
+    },
+    {
+      "name": "CURRENT staff name original payload hash OP-REGISTRATION510-CURRENT-0012",
+      "passed": true
+    },
+    {
+      "name": "CURRENT staff name submitted original bytes and IDs unchanged",
+      "passed": true
+    },
+    {
+      "name": "CURRENT staff name real Applied ACK",
+      "passed": true
+    },
+    {
+      "name": "CURRENT staff name revision committed",
+      "passed": true
+    },
+    {
+      "name": "CURRENT staff name hash-bound durable Applied receipts",
+      "passed": true
+    },
+    {
+      "name": "CURRENT staff name exact retry does not duplicate",
+      "passed": true
+    },
+    {
+      "name": "CURRENT staff name second device obtains committed revision",
+      "passed": true
+    },
+    {
+      "name": "CURRENT staff name second device exact staff",
+      "passed": true
+    },
+    {
+      "name": "CURRENT staff name second device exact teachers",
+      "passed": true
+    },
+    {
+      "name": "CURRENT staff name second device exact invoices",
+      "passed": true
+    },
+    {
+      "name": "CURRENT staff name second device exact financialVouchers",
+      "passed": true
+    },
+    {
+      "name": "CURRENT staff name second device exact payments",
+      "passed": true
+    },
+    {
+      "name": "CURRENT staff name second device exact v12.journalEntries",
+      "passed": true
+    },
+    {
+      "name": "CURRENT staff name second device exact v12.journalLines",
+      "passed": true
+    },
+    {
+      "name": "CURRENT staff name exact durable operation count",
+      "passed": true
+    },
+    {
+      "name": "CURRENT staff phone exact synthetic import",
+      "passed": true
+    },
+    {
+      "name": "CURRENT staff phone original payload hash OP-REGISTRATION510-CURRENT-0013",
+      "passed": true
+    },
+    {
+      "name": "CURRENT staff phone submitted original bytes and IDs unchanged",
+      "passed": true
+    },
+    {
+      "name": "CURRENT staff phone real Applied ACK",
+      "passed": true
+    },
+    {
+      "name": "CURRENT staff phone revision committed",
+      "passed": true
+    },
+    {
+      "name": "CURRENT staff phone hash-bound durable Applied receipts",
+      "passed": true
+    },
+    {
+      "name": "CURRENT staff phone exact retry does not duplicate",
+      "passed": true
+    },
+    {
+      "name": "CURRENT staff phone second device obtains committed revision",
+      "passed": true
+    },
+    {
+      "name": "CURRENT staff phone second device exact staff",
+      "passed": true
+    },
+    {
+      "name": "CURRENT staff phone second device exact teachers",
+      "passed": true
+    },
+    {
+      "name": "CURRENT staff phone second device exact invoices",
+      "passed": true
+    },
+    {
+      "name": "CURRENT staff phone second device exact financialVouchers",
+      "passed": true
+    },
+    {
+      "name": "CURRENT staff phone second device exact payments",
+      "passed": true
+    },
+    {
+      "name": "CURRENT staff phone second device exact v12.journalEntries",
+      "passed": true
+    },
+    {
+      "name": "CURRENT staff phone second device exact v12.journalLines",
+      "passed": true
+    },
+    {
+      "name": "CURRENT staff phone exact durable operation count",
+      "passed": true
+    },
+    {
+      "name": "CURRENT staff teacher exact synthetic import",
+      "passed": true
+    },
+    {
+      "name": "CURRENT staff teacher original payload hash OP-REGISTRATION510-CURRENT-0014",
+      "passed": true
+    },
+    {
+      "name": "CURRENT staff teacher submitted original bytes and IDs unchanged",
+      "passed": true
+    },
+    {
+      "name": "CURRENT staff teacher real Applied ACK",
+      "passed": true
+    },
+    {
+      "name": "CURRENT staff teacher revision committed",
+      "passed": true
+    },
+    {
+      "name": "CURRENT staff teacher hash-bound durable Applied receipts",
+      "passed": true
+    },
+    {
+      "name": "CURRENT staff teacher exact retry does not duplicate",
+      "passed": true
+    },
+    {
+      "name": "CURRENT staff teacher second device obtains committed revision",
+      "passed": true
+    },
+    {
+      "name": "CURRENT staff teacher second device exact staff",
+      "passed": true
+    },
+    {
+      "name": "CURRENT staff teacher second device exact teachers",
+      "passed": true
+    },
+    {
+      "name": "CURRENT staff teacher second device exact invoices",
+      "passed": true
+    },
+    {
+      "name": "CURRENT staff teacher second device exact financialVouchers",
+      "passed": true
+    },
+    {
+      "name": "CURRENT staff teacher second device exact payments",
+      "passed": true
+    },
+    {
+      "name": "CURRENT staff teacher second device exact v12.journalEntries",
+      "passed": true
+    },
+    {
+      "name": "CURRENT staff teacher second device exact v12.journalLines",
+      "passed": true
+    },
+    {
+      "name": "CURRENT staff teacher exact durable operation count",
+      "passed": true
+    },
+    {
+      "name": "CURRENT first empty trial scope binding exact synthetic import",
+      "passed": true
+    },
+    {
+      "name": "CURRENT first empty trial scope binding original payload hash OP-REGISTRATION510-CURRENT-0015",
+      "passed": true
+    },
+    {
+      "name": "CURRENT first empty trial scope binding submitted original bytes and IDs unchanged",
+      "passed": true
+    },
+    {
+      "name": "CURRENT first empty trial scope binding real Applied ACK",
+      "passed": true
+    },
+    {
+      "name": "CURRENT first empty trial scope binding revision committed",
+      "passed": true
+    },
+    {
+      "name": "CURRENT first empty trial scope binding hash-bound durable Applied receipts",
+      "passed": true
+    },
+    {
+      "name": "CURRENT first empty trial scope binding exact retry does not duplicate",
+      "passed": true
+    },
+    {
+      "name": "CURRENT first empty trial scope binding second device obtains committed revision",
+      "passed": true
+    },
+    {
+      "name": "CURRENT first empty trial scope binding second device exact v12.schoolLicenseUsage",
+      "passed": true
+    },
+    {
+      "name": "CURRENT first empty trial scope binding second device exact v12.operationCount",
+      "passed": true
+    },
+    {
+      "name": "CURRENT first empty trial scope binding second device exact invoices",
+      "passed": true
+    },
+    {
+      "name": "CURRENT first empty trial scope binding second device exact financialVouchers",
+      "passed": true
+    },
+    {
+      "name": "CURRENT first empty trial scope binding second device exact payments",
+      "passed": true
+    },
+    {
+      "name": "CURRENT first empty trial scope binding second device exact v12.journalEntries",
+      "passed": true
+    },
+    {
+      "name": "CURRENT first empty trial scope binding second device exact v12.journalLines",
+      "passed": true
+    },
+    {
+      "name": "CURRENT first empty trial scope binding exact durable operation count",
+      "passed": true
+    },
+    {
+      "name": "CURRENT reject scope other-school exact synthetic import",
+      "passed": true
+    },
+    {
+      "name": "CURRENT reject scope other-school original payload hash OP-REGISTRATION510-CURRENT-0016",
+      "passed": true
+    },
+    {
+      "name": "CURRENT reject scope other-school submitted original bytes and IDs unchanged",
+      "passed": true
+    },
+    {
+      "name": "CURRENT reject scope other-school typed rejection has no ACK",
+      "passed": true
+    },
+    {
+      "name": "CURRENT reject scope other-school rejection keeps revision unchanged",
+      "passed": true
+    },
+    {
+      "name": "CURRENT reject scope other-school exact Failed receipt",
+      "passed": true
+    },
+    {
+      "name": "CURRENT reject scope other-school rejected original remains readable with zero revision",
+      "passed": true
+    },
+    {
+      "name": "CURRENT reject scope other-school rejection has no business effect invoices",
+      "passed": true
+    },
+    {
+      "name": "CURRENT reject scope other-school rejection has no business effect financialVouchers",
+      "passed": true
+    },
+    {
+      "name": "CURRENT reject scope other-school rejection has no business effect payments",
+      "passed": true
+    },
+    {
+      "name": "CURRENT reject scope other-school rejection has no business effect v12.journalEntries",
+      "passed": true
+    },
+    {
+      "name": "CURRENT reject scope other-school rejection has no business effect v12.journalLines",
+      "passed": true
+    },
+    {
+      "name": "CURRENT reject scope used-trial exact synthetic import",
+      "passed": true
+    },
+    {
+      "name": "CURRENT reject scope used-trial original payload hash OP-REGISTRATION510-CURRENT-0017",
+      "passed": true
+    },
+    {
+      "name": "CURRENT reject scope used-trial submitted original bytes and IDs unchanged",
+      "passed": true
+    },
+    {
+      "name": "CURRENT reject scope used-trial typed rejection has no ACK",
+      "passed": true
+    },
+    {
+      "name": "CURRENT reject scope used-trial rejection keeps revision unchanged",
+      "passed": true
+    },
+    {
+      "name": "CURRENT reject scope used-trial exact Failed receipt",
+      "passed": true
+    },
+    {
+      "name": "CURRENT reject scope used-trial rejected original remains readable with zero revision",
+      "passed": true
+    },
+    {
+      "name": "CURRENT reject scope used-trial rejection has no business effect invoices",
+      "passed": true
+    },
+    {
+      "name": "CURRENT reject scope used-trial rejection has no business effect financialVouchers",
+      "passed": true
+    },
+    {
+      "name": "CURRENT reject scope used-trial rejection has no business effect payments",
+      "passed": true
+    },
+    {
+      "name": "CURRENT reject scope used-trial rejection has no business effect v12.journalEntries",
+      "passed": true
+    },
+    {
+      "name": "CURRENT reject scope used-trial rejection has no business effect v12.journalLines",
+      "passed": true
+    },
+    {
+      "name": "CURRENT reject scope used-counter exact synthetic import",
+      "passed": true
+    },
+    {
+      "name": "CURRENT reject scope used-counter original payload hash OP-REGISTRATION510-CURRENT-0018",
+      "passed": true
+    },
+    {
+      "name": "CURRENT reject scope used-counter submitted original bytes and IDs unchanged",
+      "passed": true
+    },
+    {
+      "name": "CURRENT reject scope used-counter typed rejection has no ACK",
+      "passed": true
+    },
+    {
+      "name": "CURRENT reject scope used-counter rejection keeps revision unchanged",
+      "passed": true
+    },
+    {
+      "name": "CURRENT reject scope used-counter exact Failed receipt",
+      "passed": true
+    },
+    {
+      "name": "CURRENT reject scope used-counter rejected original remains readable with zero revision",
+      "passed": true
+    },
+    {
+      "name": "CURRENT reject scope used-counter rejection has no business effect invoices",
+      "passed": true
+    },
+    {
+      "name": "CURRENT reject scope used-counter rejection has no business effect financialVouchers",
+      "passed": true
+    },
+    {
+      "name": "CURRENT reject scope used-counter rejection has no business effect payments",
+      "passed": true
+    },
+    {
+      "name": "CURRENT reject scope used-counter rejection has no business effect v12.journalEntries",
+      "passed": true
+    },
+    {
+      "name": "CURRENT reject scope used-counter rejection has no business effect v12.journalLines",
+      "passed": true
+    },
+    {
+      "name": "CURRENT reject scope existing-license exact synthetic import",
+      "passed": true
+    },
+    {
+      "name": "CURRENT reject scope existing-license original payload hash OP-REGISTRATION510-CURRENT-0019",
+      "passed": true
+    },
+    {
+      "name": "CURRENT reject scope existing-license submitted original bytes and IDs unchanged",
+      "passed": true
+    },
+    {
+      "name": "CURRENT reject scope existing-license typed rejection has no ACK",
+      "passed": true
+    },
+    {
+      "name": "CURRENT reject scope existing-license rejection keeps revision unchanged",
+      "passed": true
+    },
+    {
+      "name": "CURRENT reject scope existing-license exact Failed receipt",
+      "passed": true
+    },
+    {
+      "name": "CURRENT reject scope existing-license rejected original remains readable with zero revision",
+      "passed": true
+    },
+    {
+      "name": "CURRENT reject scope existing-license rejection has no business effect invoices",
+      "passed": true
+    },
+    {
+      "name": "CURRENT reject scope existing-license rejection has no business effect financialVouchers",
+      "passed": true
+    },
+    {
+      "name": "CURRENT reject scope existing-license rejection has no business effect payments",
+      "passed": true
+    },
+    {
+      "name": "CURRENT reject scope existing-license rejection has no business effect v12.journalEntries",
+      "passed": true
+    },
+    {
+      "name": "CURRENT reject scope existing-license rejection has no business effect v12.journalLines",
+      "passed": true
+    },
+    {
+      "name": "CURRENT reject currency missing-audit exact synthetic import",
+      "passed": true
+    },
+    {
+      "name": "CURRENT reject currency missing-audit original payload hash OP-REGISTRATION510-CURRENT-0020",
+      "passed": true
+    },
+    {
+      "name": "CURRENT reject currency missing-audit submitted original bytes and IDs unchanged",
+      "passed": true
+    },
+    {
+      "name": "CURRENT reject currency missing-audit typed rejection has no ACK",
+      "passed": true
+    },
+    {
+      "name": "CURRENT reject currency missing-audit rejection keeps revision unchanged",
+      "passed": true
+    },
+    {
+      "name": "CURRENT reject currency missing-audit exact Failed receipt",
+      "passed": true
+    },
+    {
+      "name": "CURRENT reject currency missing-audit rejected original remains readable with zero revision",
+      "passed": true
+    },
+    {
+      "name": "CURRENT reject currency missing-audit rejection has no business effect invoices",
+      "passed": true
+    },
+    {
+      "name": "CURRENT reject currency missing-audit rejection has no business effect financialVouchers",
+      "passed": true
+    },
+    {
+      "name": "CURRENT reject currency missing-audit rejection has no business effect payments",
+      "passed": true
+    },
+    {
+      "name": "CURRENT reject currency missing-audit rejection has no business effect v12.journalEntries",
+      "passed": true
+    },
+    {
+      "name": "CURRENT reject currency missing-audit rejection has no business effect v12.journalLines",
+      "passed": true
+    },
+    {
+      "name": "CURRENT reject currency changed-prior exact synthetic import",
+      "passed": true
+    },
+    {
+      "name": "CURRENT reject currency changed-prior original payload hash OP-REGISTRATION510-CURRENT-0021",
+      "passed": true
+    },
+    {
+      "name": "CURRENT reject currency changed-prior submitted original bytes and IDs unchanged",
+      "passed": true
+    },
+    {
+      "name": "CURRENT reject currency changed-prior typed rejection has no ACK",
+      "passed": true
+    },
+    {
+      "name": "CURRENT reject currency changed-prior rejection keeps revision unchanged",
+      "passed": true
+    },
+    {
+      "name": "CURRENT reject currency changed-prior exact Failed receipt",
+      "passed": true
+    },
+    {
+      "name": "CURRENT reject currency changed-prior rejected original remains readable with zero revision",
+      "passed": true
+    },
+    {
+      "name": "CURRENT reject currency changed-prior rejection has no business effect invoices",
+      "passed": true
+    },
+    {
+      "name": "CURRENT reject currency changed-prior rejection has no business effect financialVouchers",
+      "passed": true
+    },
+    {
+      "name": "CURRENT reject currency changed-prior rejection has no business effect payments",
+      "passed": true
+    },
+    {
+      "name": "CURRENT reject currency changed-prior rejection has no business effect v12.journalEntries",
+      "passed": true
+    },
+    {
+      "name": "CURRENT reject currency changed-prior rejection has no business effect v12.journalLines",
+      "passed": true
+    },
+    {
+      "name": "CURRENT reject currency old-invoice exact synthetic import",
+      "passed": true
+    },
+    {
+      "name": "CURRENT reject currency old-invoice original payload hash OP-REGISTRATION510-CURRENT-0022",
+      "passed": true
+    },
+    {
+      "name": "CURRENT reject currency old-invoice submitted original bytes and IDs unchanged",
+      "passed": true
+    },
+    {
+      "name": "CURRENT reject currency old-invoice typed rejection has no ACK",
+      "passed": true
+    },
+    {
+      "name": "CURRENT reject currency old-invoice rejection keeps revision unchanged",
+      "passed": true
+    },
+    {
+      "name": "CURRENT reject currency old-invoice exact Failed receipt",
+      "passed": true
+    },
+    {
+      "name": "CURRENT reject currency old-invoice rejected original remains readable with zero revision",
+      "passed": true
+    },
+    {
+      "name": "CURRENT reject currency old-invoice rejection has no business effect invoices",
+      "passed": true
+    },
+    {
+      "name": "CURRENT reject currency old-invoice rejection has no business effect financialVouchers",
+      "passed": true
+    },
+    {
+      "name": "CURRENT reject currency old-invoice rejection has no business effect payments",
+      "passed": true
+    },
+    {
+      "name": "CURRENT reject currency old-invoice rejection has no business effect v12.journalEntries",
+      "passed": true
+    },
+    {
+      "name": "CURRENT reject currency old-invoice rejection has no business effect v12.journalLines",
+      "passed": true
+    },
+    {
+      "name": "CURRENT reject currency base-rate exact synthetic import",
+      "passed": true
+    },
+    {
+      "name": "CURRENT reject currency base-rate original payload hash OP-REGISTRATION510-CURRENT-0023",
+      "passed": true
+    },
+    {
+      "name": "CURRENT reject currency base-rate submitted original bytes and IDs unchanged",
+      "passed": true
+    },
+    {
+      "name": "CURRENT reject currency base-rate typed rejection has no ACK",
+      "passed": true
+    },
+    {
+      "name": "CURRENT reject currency base-rate rejection keeps revision unchanged",
+      "passed": true
+    },
+    {
+      "name": "CURRENT reject currency base-rate exact Failed receipt",
+      "passed": true
+    },
+    {
+      "name": "CURRENT reject currency base-rate rejected original remains readable with zero revision",
+      "passed": true
+    },
+    {
+      "name": "CURRENT reject currency base-rate rejection has no business effect invoices",
+      "passed": true
+    },
+    {
+      "name": "CURRENT reject currency base-rate rejection has no business effect financialVouchers",
+      "passed": true
+    },
+    {
+      "name": "CURRENT reject currency base-rate rejection has no business effect payments",
+      "passed": true
+    },
+    {
+      "name": "CURRENT reject currency base-rate rejection has no business effect v12.journalEntries",
+      "passed": true
+    },
+    {
+      "name": "CURRENT reject currency base-rate rejection has no business effect v12.journalLines",
+      "passed": true
+    },
+    {
+      "name": "CURRENT reject currency remove-currency exact synthetic import",
+      "passed": true
+    },
+    {
+      "name": "CURRENT reject currency remove-currency original payload hash OP-REGISTRATION510-CURRENT-0024",
+      "passed": true
+    },
+    {
+      "name": "CURRENT reject currency remove-currency submitted original bytes and IDs unchanged",
+      "passed": true
+    },
+    {
+      "name": "CURRENT reject currency remove-currency typed rejection has no ACK",
+      "passed": true
+    },
+    {
+      "name": "CURRENT reject currency remove-currency rejection keeps revision unchanged",
+      "passed": true
+    },
+    {
+      "name": "CURRENT reject currency remove-currency exact Failed receipt",
+      "passed": true
+    },
+    {
+      "name": "CURRENT reject currency remove-currency rejected original remains readable with zero revision",
+      "passed": true
+    },
+    {
+      "name": "CURRENT reject currency remove-currency rejection has no business effect invoices",
+      "passed": true
+    },
+    {
+      "name": "CURRENT reject currency remove-currency rejection has no business effect financialVouchers",
+      "passed": true
+    },
+    {
+      "name": "CURRENT reject currency remove-currency rejection has no business effect payments",
+      "passed": true
+    },
+    {
+      "name": "CURRENT reject currency remove-currency rejection has no business effect v12.journalEntries",
+      "passed": true
+    },
+    {
+      "name": "CURRENT reject currency remove-currency rejection has no business effect v12.journalLines",
+      "passed": true
+    },
+    {
+      "name": "CURRENT reject retrospective invoice repricing exact synthetic import",
+      "passed": true
+    },
+    {
+      "name": "CURRENT reject retrospective invoice repricing original payload hash OP-REGISTRATION510-CURRENT-0025",
+      "passed": true
+    },
+    {
+      "name": "CURRENT reject retrospective invoice repricing submitted original bytes and IDs unchanged",
+      "passed": true
+    },
+    {
+      "name": "CURRENT reject retrospective invoice repricing typed rejection has no ACK",
+      "passed": true
+    },
+    {
+      "name": "CURRENT reject retrospective invoice repricing rejection keeps revision unchanged",
+      "passed": true
+    },
+    {
+      "name": "CURRENT reject retrospective invoice repricing exact Failed receipt",
+      "passed": true
+    },
+    {
+      "name": "CURRENT reject retrospective invoice repricing rejected original remains readable with zero revision",
+      "passed": true
+    },
+    {
+      "name": "CURRENT reject retrospective invoice repricing rejection has no business effect invoices",
+      "passed": true
+    },
+    {
+      "name": "CURRENT reject retrospective invoice repricing rejection has no business effect financialVouchers",
+      "passed": true
+    },
+    {
+      "name": "CURRENT reject retrospective invoice repricing rejection has no business effect payments",
+      "passed": true
+    },
+    {
+      "name": "CURRENT reject retrospective invoice repricing rejection has no business effect v12.journalEntries",
+      "passed": true
+    },
+    {
+      "name": "CURRENT reject retrospective invoice repricing rejection has no business effect v12.journalLines",
+      "passed": true
+    }
+  ],
+  "failures": [],
+  "workDirectory": "/home/runner/work/SchoolManagement-Mobile/SchoolManagement-Mobile/http514/synthetic-registration510-tb5kty5t",
+  "processesStopped": true,
+  "operationProofs": [
+    {
+      "name": "UPGRADE currency rate",
+      "schoolId": "SCH-REGISTRATION510-UPGRADE-001",
+      "upgradedSameOriginal": true,
+      "operationIds": [
+        "OP-REGISTRATION510-UPGRADE-0001"
+      ],
+      "payloadHashes": [
+        "5cbd547ecdc737db7245365b1a980f448242e86392f7795cc1ed33e6525c9c3d"
+      ],
+      "revision": 1,
+      "retryNoDuplicate": true
+    },
+    {
+      "name": "UPGRADE first empty trial scope binding",
+      "schoolId": "SCH-REGISTRATION510-UPGRADE-015",
+      "upgradedSameOriginal": true,
+      "operationIds": [
+        "OP-REGISTRATION510-UPGRADE-0015"
+      ],
+      "payloadHashes": [
+        "e25cd98d5acf2c0cfcf2a6597e3820ccdd421c695317505aeead4b71c6d69bff"
+      ],
+      "revision": 1,
+      "retryNoDuplicate": true
+    },
+    {
+      "name": "CURRENT currency create",
+      "schoolId": "SCH-REGISTRATION510-CURRENT-000",
+      "upgradedSameOriginal": false,
+      "operationIds": [
+        "OP-REGISTRATION510-CURRENT-0000"
+      ],
+      "payloadHashes": [
+        "66a9ddc615c2aa048b872cdf08e62013cac118c2048bda107c7fd016fbb5ba92"
+      ],
+      "revision": 1,
+      "retryNoDuplicate": true
+    },
+    {
+      "name": "CURRENT currency rate",
+      "schoolId": "SCH-REGISTRATION510-CURRENT-001",
+      "upgradedSameOriginal": false,
+      "operationIds": [
+        "OP-REGISTRATION510-CURRENT-0001"
+      ],
+      "payloadHashes": [
+        "5cbd547ecdc737db7245365b1a980f448242e86392f7795cc1ed33e6525c9c3d"
+      ],
+      "revision": 1,
+      "retryNoDuplicate": true
+    },
+    {
+      "name": "CURRENT currency name",
+      "schoolId": "SCH-REGISTRATION510-CURRENT-002",
+      "upgradedSameOriginal": false,
+      "operationIds": [
+        "OP-REGISTRATION510-CURRENT-0002"
+      ],
+      "payloadHashes": [
+        "7b480590c28e9dfd60279cbc435570265088875e7d5d65193aec875f24635fda"
+      ],
+      "revision": 1,
+      "retryNoDuplicate": true
+    },
+    {
+      "name": "CURRENT currency inventory",
+      "schoolId": "SCH-REGISTRATION510-CURRENT-003",
+      "upgradedSameOriginal": false,
+      "operationIds": [
+        "OP-REGISTRATION510-CURRENT-0003"
+      ],
+      "payloadHashes": [
+        "8f1b0dec26f017cd8cded7ce543d63f91b781eaf9e7811b593fe5845b7c8620e"
+      ],
+      "revision": 1,
+      "retryNoDuplicate": true
+    },
+    {
+      "name": "CURRENT currency two-edits",
+      "schoolId": "SCH-REGISTRATION510-CURRENT-004",
+      "upgradedSameOriginal": false,
+      "operationIds": [
+        "OP-REGISTRATION510-CURRENT-0004"
+      ],
+      "payloadHashes": [
+        "518e59b9ca9e55830cd886ba8c9b23c4eed5010359f66fff807c3149d6115fa8"
+      ],
+      "revision": 1,
+      "retryNoDuplicate": true
+    },
+    {
+      "name": "CURRENT fee edit",
+      "schoolId": "SCH-REGISTRATION510-CURRENT-005",
+      "upgradedSameOriginal": false,
+      "operationIds": [
+        "OP-REGISTRATION510-CURRENT-0005"
+      ],
+      "payloadHashes": [
+        "38abf7a02f8dd77e5fad06e2fc14279031c1565e595bbd410c2a0f7fd71fc1af"
+      ],
+      "revision": 1,
+      "retryNoDuplicate": true
+    },
+    {
+      "name": "CURRENT fee twice",
+      "schoolId": "SCH-REGISTRATION510-CURRENT-006",
+      "upgradedSameOriginal": false,
+      "operationIds": [
+        "OP-REGISTRATION510-CURRENT-0006"
+      ],
+      "payloadHashes": [
+        "4c40e8c352d077ea2b840b945595c107a01daadcf4dce93ece4a7928ea8269e6"
+      ],
+      "revision": 1,
+      "retryNoDuplicate": true
+    },
+    {
+      "name": "CURRENT fee deactivate",
+      "schoolId": "SCH-REGISTRATION510-CURRENT-007",
+      "upgradedSameOriginal": false,
+      "operationIds": [
+        "OP-REGISTRATION510-CURRENT-0007"
+      ],
+      "payloadHashes": [
+        "4fe0816d4235b6f0c501dbaca8ef7fe8d754490770f9520816464fe51a4408f3"
+      ],
+      "revision": 1,
+      "retryNoDuplicate": true
+    },
+    {
+      "name": "CURRENT fee remove",
+      "schoolId": "SCH-REGISTRATION510-CURRENT-008",
+      "upgradedSameOriginal": false,
+      "operationIds": [
+        "OP-REGISTRATION510-CURRENT-0008"
+      ],
+      "payloadHashes": [
+        "a527ea822ded7eac57f3bbc0a2ef3ce0ac36a628632451b043fab279151644cb"
+      ],
+      "revision": 1,
+      "retryNoDuplicate": true
+    },
+    {
+      "name": "CURRENT installment create",
+      "schoolId": "SCH-REGISTRATION510-CURRENT-009",
+      "upgradedSameOriginal": false,
+      "operationIds": [
+        "OP-REGISTRATION510-CURRENT-0009"
+      ],
+      "payloadHashes": [
+        "1f15af670a79b3f2230c873ceae5c4533e5c5bc5e8c2b46c4c0eeae17a6de622"
+      ],
+      "revision": 1,
+      "retryNoDuplicate": true
+    },
+    {
+      "name": "CURRENT installment edit",
+      "schoolId": "SCH-REGISTRATION510-CURRENT-010",
+      "upgradedSameOriginal": false,
+      "operationIds": [
+        "OP-REGISTRATION510-CURRENT-0010"
+      ],
+      "payloadHashes": [
+        "c5bba07883657047539aa8137d74017890506d47dd8571ac043a1c2473ff5a64"
+      ],
+      "revision": 1,
+      "retryNoDuplicate": true
+    },
+    {
+      "name": "CURRENT installment remove",
+      "schoolId": "SCH-REGISTRATION510-CURRENT-011",
+      "upgradedSameOriginal": false,
+      "operationIds": [
+        "OP-REGISTRATION510-CURRENT-0011"
+      ],
+      "payloadHashes": [
+        "849de53f40717f9d404fd89fce421cc31b4680b628f58ced581ac19a922d7907"
+      ],
+      "revision": 1,
+      "retryNoDuplicate": true
+    },
+    {
+      "name": "CURRENT staff name",
+      "schoolId": "SCH-REGISTRATION510-CURRENT-012",
+      "upgradedSameOriginal": false,
+      "operationIds": [
+        "OP-REGISTRATION510-CURRENT-0012"
+      ],
+      "payloadHashes": [
+        "8847550639b61ec392c081fcb4ee7f7bb27da24c90b05d9d32ad1a2bdc2edc5b"
+      ],
+      "revision": 1,
+      "retryNoDuplicate": true
+    },
+    {
+      "name": "CURRENT staff phone",
+      "schoolId": "SCH-REGISTRATION510-CURRENT-013",
+      "upgradedSameOriginal": false,
+      "operationIds": [
+        "OP-REGISTRATION510-CURRENT-0013"
+      ],
+      "payloadHashes": [
+        "7275f8833ad4616f6dea331e76d61535d81b27886d03164187876aa6df69f6c0"
+      ],
+      "revision": 1,
+      "retryNoDuplicate": true
+    },
+    {
+      "name": "CURRENT staff teacher",
+      "schoolId": "SCH-REGISTRATION510-CURRENT-014",
+      "upgradedSameOriginal": false,
+      "operationIds": [
+        "OP-REGISTRATION510-CURRENT-0014"
+      ],
+      "payloadHashes": [
+        "8847550639b61ec392c081fcb4ee7f7bb27da24c90b05d9d32ad1a2bdc2edc5b"
+      ],
+      "revision": 1,
+      "retryNoDuplicate": true
+    },
+    {
+      "name": "CURRENT first empty trial scope binding",
+      "schoolId": "SCH-REGISTRATION510-CURRENT-015",
+      "upgradedSameOriginal": false,
+      "operationIds": [
+        "OP-REGISTRATION510-CURRENT-0015"
+      ],
+      "payloadHashes": [
+        "ba5dd7833b6228345ce4a254c027b239afb90e898308b6ac5151bb8e860415e2"
+      ],
+      "revision": 1,
+      "retryNoDuplicate": true
+    }
+  ],
+  "ruleSha256": {
+    "native-api337-registration.js": "7ed71e8cf06fa6c812302b7d30aef91ee4681e5f15ee3e0b60e95707565f2605",
+    "native-api337-financial.js": "99bc9293226ebf3105982c9ffd2a7867968935c50e79cbca603a3ed9307765ac",
+    "online-registration-core.js": "748b5eeb0d878af2d2c58f70c3188b9dd022e9a93a1730d7c1ee8afed4d7a26b"
+  },
+  "baselineServerAssemblySha256": "8af0f1948af43035dee6159c150a454a068b03a0e2a5f6d0ca96f030fb589768",
+  "serverSha256": "660bbcd489978d9c447861762b7e9afa27ea2f7f7f0c15bfb45256c273b4e722",
+  "serverAssemblySha256": "a1a5f2e6f5dd6c44fec0a27064e448612351e2e37d116e7297e56db0c2b7d0b2"
+}

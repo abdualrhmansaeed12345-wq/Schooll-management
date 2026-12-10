@@ -1,0 +1,48 @@
+{
+  "format": 518,
+  "baselineRelease": 517,
+  "baselineArchiveSha256": "4502ec303a9623e2a912f790b2574f047fcc7857e3685b60b83e0351686199f4",
+  "files": [
+    {
+      "path": "Resources/Raw/local-validation512.js",
+      "beforeSha256": "47e30c134c36a68e3d476e3deb20fc153e1f04ba0b6450df26390b91f6226518",
+      "sha256": "5d5eb567033d5f98ed478a31f585c02f63b68f1730f79def320b725748532241",
+      "beforeBytes": 11591,
+      "bytes": 12000
+    },
+    {
+      "path": "Resources/Raw/year-closing292.js",
+      "beforeSha256": "8d3a5edc3317f2a277bec057dacee9e4a6fb03457776957fc63e2e53ea490ff8",
+      "sha256": "aa40904bd51d2446e95396552d0a1481e3938398b4381ee35b1bf7877e3856b8",
+      "beforeBytes": 44034,
+      "bytes": 44367
+    },
+    {
+      "path": "ServerV2/SchoolManagement.SyncApi/BusinessRules/native-api337-year-create.js",
+      "beforeSha256": "8faeaae30aa92577684a1d74a8af1a6f5a1ff766d2f233253ad9acb0f684d31b",
+      "sha256": "d7d5bdc0df6a53a0d86f99e9d7c9e5ee89f69f2a09e43f09f7482d8b132cf1dc",
+      "beforeBytes": 35419,
+      "bytes": 35790
+    },
+    {
+      "path": "Resources/Raw/local-business-rules512.js",
+      "beforeSha256": "4ab049431d20f216aac7bff9beb2a63545acf225d00f4360eb277d8bc881e567",
+      "sha256": "d15c00866d15f36838a077e7236ef5fc09f778ed4948a552dbc614e4add5176a",
+      "beforeBytes": 1912672,
+      "bytes": 1913043,
+      "generated": true
+    },
+    {
+      "path": "Tools/LocalValidation512/sources512.json",
+      "beforeSha256": "3939fa72f9505eead86ff10c4efb8915aa87a8acae81764db2ff1b5278a472d7",
+      "sha256": "7a50b2e77ec196e291415e454ab6dfb74ca9bd3a9e85719812d1581b3d9d6a5b",
+      "beforeBytes": 10336,
+      "bytes": 10336,
+      "generated": true
+    }
+  ],
+  "serverValidationUnchanged": false,
+  "sqlChanged": false,
+  "productionTouched": false,
+  "isReleasedApplication": false
+}

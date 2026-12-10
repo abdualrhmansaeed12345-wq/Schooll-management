@@ -1,0 +1,120 @@
+name: Verify original Android 723 signatures and deliver tested packages
+on:
+  push:
+    branches: [fix/723-large-school-capacity]
+    paths: [.github/school723/release-request.json]
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: school723-delivery-${{ github.ref }}
+  cancel-in-progress: false
+env:
+  APP: source-673/SchoolManagement-673-Source/archive-source/src/SchoolManagement
+jobs:
+  assemble:
+    name: Validate source provenance and the original owner signature
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    outputs:
+      source: ${{ steps.provenance.outputs.source }}
+      build_run: ${{ steps.provenance.outputs.build_run }}
+      capacity_run: ${{ steps.provenance.outputs.capacity_run }}
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - uses: actions/setup-java@v4
+        with: {distribution: temurin, java-version: '21'}
+      - name: Validate successful builds and download their exact signing inputs
+        id: provenance
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 .github/school723/verify-delivery.py prepare
+      - name: Assemble externally signed binaries and verify both Android formats
+        shell: bash
+        run: bash .github/school723/finish-signed.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: School-723-owner-signed-candidate
+          path: ${{ runner.temp }}/delivery723/
+          if-no-files-found: error
+          retention-days: 14
+          compression-level: 0
+  signed-device:
+    name: Install exact signed APK and upgrade the original signed application
+    needs: assemble
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - uses: actions/download-artifact@v4
+        with:
+          name: School-723-owner-signed-candidate
+          path: ${{ runner.temp }}/delivery723/
+      - uses: actions/setup-java@v4
+        with: {distribution: temurin, java-version: '21'}
+      - name: Prepare exact signed APKs without access to a private key
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash .github/school723/prepare-device.sh signed
+      - name: Verify fresh launch, cold restart and data-preserving owner-signed upgrade
+        uses: reactivecircus/android-emulator-runner@v2
+        env:
+          SCHOOL723_DEVICE_MODE: signed
+          SCHOOL723_PREVIOUS_VERSION: '715'
+          SCHOOL723_PREVIOUS_DISPLAY: '13.10.523'
+        with:
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          disk-size: 4096M
+          ram-size: 3072M
+          disable-animations: true
+          emulator-options: -no-metrics -no-snapshot -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          script: bash .github/school723/launch-android.sh
+      - name: Retain exact signed-APK device evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: School-723-owner-signed-device-proof
+          path: |
+            ${{ runner.temp }}/phone723/diagnostics/
+            ${{ runner.temp }}/phone723/proof/
+          if-no-files-found: warn
+          retention-days: 14
+  publish:
+    name: Publish verified private download links without replacing existing assets
+    needs: [assemble, signed-device]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - uses: actions/download-artifact@v4
+        with:
+          name: School-723-owner-signed-candidate
+          path: ${{ runner.temp }}/delivery723/
+      - uses: actions/download-artifact@v4
+        with:
+          name: School-723-owner-signed-device-proof
+          path: ${{ runner.temp }}/signed-device-proof723/
+      - name: Verify gate results and publish immutable download bytes
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 .github/school723/verify-delivery.py publish
+      - name: Retain exact files and verified stable download addresses
+        uses: actions/upload-artifact@v4
+        with:
+          name: School-723-verified-owner-delivery
+          path: ${{ runner.temp }}/delivery723/
+          if-no-files-found: error
+          retention-days: 30
+          compression-level: 0

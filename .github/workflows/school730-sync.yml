@@ -1,0 +1,48 @@
+name: Verify the current SyncApi package over real HTTP and PostgreSQL
+on:
+  push:
+    branches: ['ci/730-sync-*']
+  workflow_dispatch:
+  workflow_call:
+permissions:
+  contents: read
+concurrency:
+  group: school730-sync-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  sync:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - name: Require the reviewed source, original application ID and current version
+        run: python3 .github/school725/verify_inputs.py --github-env
+      - uses: actions/setup-dotnet@v4
+        with: {dotnet-version: '10.0.x'}
+      - uses: actions/setup-node@v4
+        with: {node-version: '22'}
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: ${{ env.APP }}/Tools/Hybrid435/bridge/go.mod
+          cache: false
+      - name: Compile and test the exact server, original operations and package
+        run: python3 .github/school725/build-sync725.py
+      - name: Preserve the exact accepted server package
+        uses: actions/upload-artifact@v4
+        with:
+          name: SchoolManagement-SyncApi-${{ env.SCHOOL_RELEASE_CODE }}-linux-x64-${{ github.run_id }}
+          path: ${{ runner.temp }}/school725-sync/delivery/
+          if-no-files-found: error
+          retention-days: 3
+          compression-level: 0
+      - name: Preserve actual server and HTTP diagnostics
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: School-${{ env.SCHOOL_RELEASE_CODE }}-sync-http-proof-${{ github.run_id }}
+          path: ${{ runner.temp }}/school725-sync/proof/
+          if-no-files-found: warn
+          retention-days: 3

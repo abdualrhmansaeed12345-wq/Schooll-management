@@ -1,0 +1,12 @@
+/* Per-school ID card appearance. Presentation data only: no pupil / payroll / audit mutation. */
+(function(root,factory){const api=factory();if(typeof module==='object'&&module.exports)module.exports=api;else root.SchoolCardTheme554=api;})(typeof window==='undefined'?globalThis:window,function(){
+'use strict';
+const DEFAULTS=Object.freeze({student:{primary:'#1858aa',accent:'#3aa8bf',template:'waves',background:'#ffffff',border:'standard',title:'',showPhoto:true,showYear:true,showPhone:true},staff:{primary:'#08776f',accent:'#c8a04c',template:'arches',background:'#ffffff',border:'standard',title:'',showPhoto:true,showYear:false,showPhone:true}});
+const colors=/^#[0-9a-fA-F]{6}$/;
+function schoolId(db){const x=String(db?.v12?.tenant?.schoolId||db?.settings?.schoolCode||db?.settings?.fixedSchoolCode||'').trim().toUpperCase();if(!/^SCH-[A-Z0-9-]{5,64}$/.test(x))throw Error('افتح مدرسة ذات رمز معتمد قبل حفظ تصميم البطاقات.');return x;}
+function normalize(kind,input){if(!['student','staff'].includes(kind))throw Error('نوع البطاقة غير صحيح.');const original=DEFAULTS[kind],a={...original,...(input&&typeof input==='object'?input:{})};if(!colors.test(a.primary)||!colors.test(a.accent)||!colors.test(a.background))throw Error('اختر لوناً صحيحاً للبطاقة.');if(!['waves','arches','plain'].includes(a.template))throw Error('قالب البطاقة غير معتمد.');if(!['standard','double','square','none'].includes(a.border)||typeof a.title!=='string'||a.title.length>45)throw Error('عنوان أو إطار البطاقة غير صالح.');for(const k of ['showPhoto','showYear','showPhone'])if(typeof a[k]!=='boolean')throw Error('خيارات البطاقة غير صحيحة.');return Object.fromEntries(Object.keys(original).map(k=>[k,a[k]]));}
+function key(db){return 'school.card-theme554.'+schoolId(db);}
+function read(db,storage){const s=storage||(typeof localStorage!=='undefined'?localStorage:null);if(!s)throw Error('خدمة حفظ القالب غير متاحة.');let original;try{original=JSON.parse(s.getItem(key(db))||'{}');}catch(_){original={};}return{student:normalize('student',original?.student),staff:normalize('staff',original?.staff)};}
+function write(db,storage,kind,theme){const s=storage||(typeof localStorage!=='undefined'?localStorage:null);if(!s)throw Error('خدمة حفظ القالب غير متاحة.');const value=read(db,s);value[kind]=normalize(kind,theme);s.setItem(key(db),JSON.stringify(value));return value[kind];}
+return Object.freeze({DEFAULTS,schoolId,normalize,key,read,write});
+});

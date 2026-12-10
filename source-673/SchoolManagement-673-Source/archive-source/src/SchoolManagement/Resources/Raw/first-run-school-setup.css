@@ -1,0 +1,18 @@
+#schoolFirstRunSetup{position:fixed;inset:0;z-index:2147483646;display:grid;place-items:center;padding:18px;background:linear-gradient(145deg,rgba(3,28,61,.97),rgba(5,80,135,.96));direction:rtl;overflow:auto}
+#schoolFirstRunSetup *{box-sizing:border-box}
+#schoolFirstRunSetup .frs-card{width:min(720px,100%);max-height:calc(100dvh - 36px);overflow:auto;background:#fff;border-radius:26px;padding:22px;box-shadow:0 30px 90px #00152d99;color:#0a2d59}
+#schoolFirstRunSetup .frs-head{display:grid;grid-template-columns:68px 1fr;gap:14px;align-items:center;margin-bottom:18px}
+#schoolFirstRunSetup .frs-logo{width:68px;height:68px;border-radius:20px;display:grid;place-items:center;font-size:36px;background:linear-gradient(145deg,#e8f4ff,#fff4cf);border:1px solid #cae0f5}
+#schoolFirstRunSetup h1,#schoolFirstRunSetup p{margin:0}
+#schoolFirstRunSetup h1{font-size:24px}
+#schoolFirstRunSetup p{font-size:13px;line-height:1.8;color:#617086;margin-top:4px}
+#schoolFirstRunSetup .frs-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+#schoolFirstRunSetup label{display:grid;gap:6px;font-size:12px;font-weight:800;color:#163d6d}
+#schoolFirstRunSetup label.frs-wide{grid-column:1/-1}
+#schoolFirstRunSetup input,#schoolFirstRunSetup select{width:100%;min-height:48px;border:1px solid #cad9e7;border-radius:12px;background:#fbfdff;padding:10px 12px;font:inherit;color:#082e55;outline:none}
+#schoolFirstRunSetup input:focus,#schoolFirstRunSetup select:focus{border-color:#0b71d9;box-shadow:0 0 0 3px #0b71d91d}
+#schoolFirstRunSetup .frs-error{min-height:24px;padding-top:8px;color:#b42318;font-size:12px;font-weight:800}
+#schoolFirstRunSetup button{width:100%;min-height:50px;border:0;border-radius:13px;background:linear-gradient(135deg,#0874df,#0750aa);color:#fff;font:inherit;font-weight:900;font-size:15px;cursor:pointer}
+#schoolFirstRunSetup button:disabled{opacity:.65;cursor:wait}
+body.school-first-run-open{overflow:hidden!important}
+@media(max-width:560px){#schoolFirstRunSetup{padding:10px;align-items:start}#schoolFirstRunSetup .frs-card{max-height:calc(100dvh - 20px);border-radius:20px;padding:16px}#schoolFirstRunSetup .frs-head{grid-template-columns:54px 1fr;gap:10px}#schoolFirstRunSetup .frs-logo{width:54px;height:54px;border-radius:16px;font-size:29px}#schoolFirstRunSetup h1{font-size:19px}#schoolFirstRunSetup p{font-size:11px}#schoolFirstRunSetup .frs-grid{grid-template-columns:1fr}#schoolFirstRunSetup label.frs-wide{grid-column:auto}}

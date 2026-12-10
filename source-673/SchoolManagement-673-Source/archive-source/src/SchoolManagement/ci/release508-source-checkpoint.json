@@ -1,0 +1,372 @@
+{
+  "format": 1,
+  "release": 508,
+  "build_commit": "02e9b07eab3e6e79d1d58581a8279b5ad56b4e70",
+  "build_source_aggregate_sha256": "0b928e5aabd7844f4cb7b7c2725901dfc39923d9d5ae5d4fdda1e780edcef16d",
+  "purpose": "Additional reviewed source, operator documentation and synthetic tests. No live school data, credentials or generated artifacts. The exact Windows CI manifest remains on build/windows508.",
+  "files": [
+    {
+      "path": "Deployment/Hosted495/hosted_contract494.py",
+      "bytes": 26102,
+      "sha256": "db07241695d3b0f405e047797f8442f7a26d4ab28a962f2d8110acdf4e03f686",
+      "git_blob_sha": "e2d9e7e790003c7d9d8dbbfacbd306895f6ab824"
+    },
+    {
+      "path": "Deployment/Hosted495/legacy492-manifest.json",
+      "bytes": 10308,
+      "sha256": "775e6e9524fdb9f47c7d50d09fd08601810cdf85154370184de210c75675f101",
+      "git_blob_sha": "678d479080fa717b8e853c211ab5f097c0524404"
+    },
+    {
+      "path": "Deployment/Hosted503/hosted_contract494.py",
+      "bytes": 26492,
+      "sha256": "c6f79dcc03bbfaa4f46132eda2658ff5613e32d27ea6f2dfc88833056cc04522",
+      "git_blob_sha": "966ce8bee83548bb778a75d025e06a4f11462e44"
+    },
+    {
+      "path": "Deployment/Hosted508/.dockerignore",
+      "bytes": 71,
+      "sha256": "bb022b93eb423c8c76b76bed60f18d083a30511e567257af5708eb321e6f7103",
+      "git_blob_sha": "db4fd2d2d262757d8f2b15b604a4df8d5be58712"
+    },
+    {
+      "path": "Deployment/Hosted508/.railwayignore",
+      "bytes": 71,
+      "sha256": "bb022b93eb423c8c76b76bed60f18d083a30511e567257af5708eb321e6f7103",
+      "git_blob_sha": "db4fd2d2d262757d8f2b15b604a4df8d5be58712"
+    },
+    {
+      "path": "Deployment/Hosted508/Dockerfile",
+      "bytes": 357,
+      "sha256": "536e666743f1484d36b55fd021f55020a07b7e10830698f7c83c8e62c26a3d90",
+      "git_blob_sha": "a771e5e35534309b4b96055aea8f5d771de96228"
+    },
+    {
+      "path": "Deployment/Hosted508/Hosted-Windows508.ps1",
+      "bytes": 410,
+      "sha256": "6a5c401444144d9e9b760fbf6f0735d1cb847ffd4c6ac9304eef0739a8610d33",
+      "git_blob_sha": "20d5aaf97a00b466f7cdc8de42d146c8bceb40c6"
+    },
+    {
+      "path": "Deployment/Hosted508/README_AR.md",
+      "bytes": 13791,
+      "sha256": "0cfaf36dc30dbf01a1a4123a06bed3d37f6ecd9d96b69f98d3777ebd38c6d2cd",
+      "git_blob_sha": "98719b6bce30b4fb824385e708da9b0b4ca039cb"
+    },
+    {
+      "path": "Deployment/Hosted508/backup-ubuntu.sh",
+      "bytes": 125,
+      "sha256": "f9de73563aad0efc8336d977dc2d6bfbfeb2bf0a7606004f39d15bb11a94afe5",
+      "git_blob_sha": "b7fc7754051939b257d7799febd235cf46c923fe"
+    },
+    {
+      "path": "Deployment/Hosted508/bootstrap_secret508.py",
+      "bytes": 5086,
+      "sha256": "e3bb6ce112a8c49e59e07bbd2d2e47eeccf593024d9f8bad516e27e09fc7c151",
+      "git_blob_sha": "713cf076e8bf36c2eeb09c6187f176c8ea68c28b"
+    },
+    {
+      "path": "Deployment/Hosted508/check-https.py",
+      "bytes": 2260,
+      "sha256": "318747e2393ddc02e875d640f551e93853e53769a057a26b34468cdc73003bf8",
+      "git_blob_sha": "ce3dca8c348d8c3e8099625054e13f8b80bf731c"
+    },
+    {
+      "path": "Deployment/Hosted508/configure-login-ubuntu.py",
+      "bytes": 4150,
+      "sha256": "88ea51131ba1d11efc69c5722c83d579872b5196d5f894cf7886234a978d4acf",
+      "git_blob_sha": "0f7409d95d096b3eebabb240076be1e7bde4f313"
+    },
+    {
+      "path": "Deployment/Hosted508/container.py",
+      "bytes": 1442,
+      "sha256": "ee0455b470433ea3a58257df05700f7544346dc416e8142def4bcab494106841",
+      "git_blob_sha": "b05cee0dc626cacbd1e423863005f13ce9f7899b"
+    },
+    {
+      "path": "Deployment/Hosted508/hosted-operator508.py",
+      "bytes": 5702,
+      "sha256": "7f4827359b047b9b3faa0963b2f72766ddd70a4f6fd0cdb3d2b142ed4bab8182",
+      "git_blob_sha": "545b023a2065483e028b83f71cbdce36eb119b57"
+    },
+    {
+      "path": "Deployment/Hosted508/hosted-windows508.py",
+      "bytes": 18110,
+      "sha256": "a7e1d518449a6ec221ddd7ace6c6210d4f65c65aad11856917d44562e4a3e19d",
+      "git_blob_sha": "56341e0dafcd3fac3b1a01e33815f6dc55fbfa78"
+    },
+    {
+      "path": "Deployment/Hosted508/hosted_contract494.py",
+      "bytes": 28878,
+      "sha256": "e3d719b616bfd4b430aae78d8f7e8cab8fb43e9ec8196d5c1afc44012bb2c928",
+      "git_blob_sha": "9d14e6df8a2014f80c5df18d9ec92e8189f236ca"
+    },
+    {
+      "path": "Deployment/Hosted508/install-ubuntu.sh",
+      "bytes": 6531,
+      "sha256": "5cd1d8eb5009a698c8b786da364bd446f0759e979c8157b0da3114e5993a2f49",
+      "git_blob_sha": "77d340fb4b4cb8e7577f74061076c9f2080c4ea1"
+    },
+    {
+      "path": "Deployment/Hosted508/issue-invite-ubuntu.sh",
+      "bytes": 125,
+      "sha256": "f764b18a8d16879ba5ee5b21a04ede0138915940a143bb8c199a6950b2821f65",
+      "git_blob_sha": "daad6a4f2eeb61bb731e51e39b54102b0bf9f433"
+    },
+    {
+      "path": "Deployment/Hosted508/legacy492-manifest.json",
+      "bytes": 10308,
+      "sha256": "775e6e9524fdb9f47c7d50d09fd08601810cdf85154370184de210c75675f101",
+      "git_blob_sha": "678d479080fa717b8e853c211ab5f097c0524404"
+    },
+    {
+      "path": "Deployment/Hosted508/update-ubuntu.py",
+      "bytes": 27524,
+      "sha256": "11bea21627b6396ad3c66f0db231e9649740066c3256ff6a5b1cbd8eb0006844",
+      "git_blob_sha": "ddb78d0be395d307049b570ce08e413d7f7c6d06"
+    },
+    {
+      "path": "Deployment/Hosted508/verify-package.py",
+      "bytes": 1597,
+      "sha256": "445569f72cc029cb19e86c4eac38b6101558a8ea3cfe7f10f61f5319588536df",
+      "git_blob_sha": "a98b2fe0348b5c0e907b1a16699e90fe37f919e1"
+    },
+    {
+      "path": "Docs/RELEASE508_AR.txt",
+      "bytes": 1961,
+      "sha256": "06815997306374858f84d5c83f19acd9aa487a108c7418840cd7548a2f6566f6",
+      "git_blob_sha": "7211edd4e6510726d2f7185cf7df939f4b862286"
+    },
+    {
+      "path": "Tests/Connection508/Native/Connection508.Native.csproj",
+      "bytes": 793,
+      "sha256": "d3508ea101d5a34e917feff9ffb4adf7c9f0ddb72ce877f644d9d41ad27ea871",
+      "git_blob_sha": "e089ee46f98176be4f9cc66e3e123e68adc57924"
+    },
+    {
+      "path": "Tests/Connection508/Native/Program.cs",
+      "bytes": 6480,
+      "sha256": "0d08577aee772ba730d1219e5edf882cb265a99e76b7f2980c68132be78cf6f0",
+      "git_blob_sha": "4214ffe7a7d68822080440203e8d62a845142d79"
+    },
+    {
+      "path": "Tests/Connection508/bridge_relocation.test.py",
+      "bytes": 30749,
+      "sha256": "6802da58918f288a84e1323ea64a43940aa26e2ce1ea508bc83830725bc208df",
+      "git_blob_sha": "5b9b8b430ee8b985b3a16e585282a2b3188e6c99"
+    },
+    {
+      "path": "Tests/Hosted495/fixtures494.py",
+      "bytes": 5164,
+      "sha256": "ae3df446fcfdea9ce2c3aeef2b94f774ef67c43b870d4d0834b2386516d1403a",
+      "git_blob_sha": "f5f45608cfdd9b1adc5c80e9d008a74267c19bdb"
+    },
+    {
+      "path": "Tests/Hosted508/bootstrap508.py",
+      "bytes": 12478,
+      "sha256": "155a29f6214bcd4283e39be6a99a338f0a58ba9ba174fce69d8b8a3e90592af1",
+      "git_blob_sha": "0c5d2d94d0b13f393d19344159b2de311fcbe8ea"
+    },
+    {
+      "path": "Tests/Hosted508/deployment508.py",
+      "bytes": 7816,
+      "sha256": "ad2669aba4d88a6e8f0151b7fc39513df6f149919c0af180d765da234809ff93",
+      "git_blob_sha": "c66009aa58c815879969b79f8530c368d00ddd8f"
+    },
+    {
+      "path": "Tests/Hosted508/relocation508.py",
+      "bytes": 39785,
+      "sha256": "f1c5279c75a4fc7d56d88cfe38aea10bf2d262c2caee3cf62d74641df2895c1c",
+      "git_blob_sha": "a61d883bfbabd600ee4f862c25c1ef7a9a748a24"
+    },
+    {
+      "path": "Tests/HostedDiscovery507/ClientNative/ClientNativeBoundaries507.cs",
+      "bytes": 15978,
+      "sha256": "71c3551df5e640611fc070a2189ff5cb60cc3cce513b4fa9a0b3ef5346d22840",
+      "git_blob_sha": "3f9f6a112a60c5fe7471f8bebb27eaaf78702d70"
+    },
+    {
+      "path": "Tests/ResourceCompletion508/Fixture508.cs",
+      "bytes": 3321,
+      "sha256": "91b349eb9357a8d8b1165366afafb83b9b3897ab1816d4e57035b72fe29133e6",
+      "git_blob_sha": "78290d3c00a5e0e6f7db403ccccf66eab57ed604"
+    },
+    {
+      "path": "Tests/ResourceCompletion508/Fixture508.csproj",
+      "bytes": 764,
+      "sha256": "146f3050a8a14f49d0418010c8192edade0d22d8853e6b41b4dac897f3bf6eda",
+      "git_blob_sha": "11da0f052822f3ebe2e7d541f4372f13c929e1db"
+    },
+    {
+      "path": "Tests/ResourceCompletion508/run.py",
+      "bytes": 7746,
+      "sha256": "17b3154ac4da75eb9e6e4de7dfcea13970f4952107284f6c6e3442b614aeac0c",
+      "git_blob_sha": "1b382c09392cee31e4e7e3931528f8a9435ff1d6"
+    },
+    {
+      "path": "Tests/ResourceCompletion508/unchanged.js",
+      "bytes": 74,
+      "sha256": "7f3961bb0ad584785c89ec3f6269d8c69aaffd4defe9c582b5b65d264d239590",
+      "git_blob_sha": "9d7fa6a5657b8c85e9d96201680a0a85b7337dc8"
+    },
+    {
+      "path": "Tools/CompatibleUpdate508/CompatibleKit508.cs",
+      "bytes": 27946,
+      "sha256": "10da799463473277279d48e270ca42417dba7a5932bf5da0940ca3e51f9d63b4",
+      "git_blob_sha": "2065e18662bc583bde5a9f4f146b0eb5a35d8276"
+    },
+    {
+      "path": "Tools/CompatibleUpdate508/CompatibleUpdate508.csproj",
+      "bytes": 838,
+      "sha256": "2a15a86803f06b0e2444fd00bd8abf18f4181908e7fe1f079489058cc240c902",
+      "git_blob_sha": "53036572c297899de97a222f7a7c69df54971706"
+    },
+    {
+      "path": "Tools/CompatibleUpdate508/PUBLISHER_AR.txt",
+      "bytes": 3755,
+      "sha256": "b7477450112069d671d296a3562d9cb90f55dcfb8c8a2cdc609cbbc476a1e467",
+      "git_blob_sha": "ac8af932078e15f21f590bed9d8e4c954023f188"
+    },
+    {
+      "path": "Tools/CompatibleUpdate508/Program.cs",
+      "bytes": 4515,
+      "sha256": "19b2a60e60217c4cb43dc4f0c848079b9ab53a9102060f557a71dc53c7c1cbd7",
+      "git_blob_sha": "afaad5fec9f1e85c059320e2908354117d3bc8b9"
+    },
+    {
+      "path": "Tools/CompatibleUpdate508/README_AR.txt",
+      "bytes": 5739,
+      "sha256": "acedf19532e6404a31e3b187a2e88d7e6026e2284b44d554930867e92b2ab033",
+      "git_blob_sha": "d82612ef3a9c6a3c0c3bfaafc8215bc1885ff08a"
+    },
+    {
+      "path": "Tools/CompatibleUpdate508/Tests/CompatibleUpdate508.Tests.csproj",
+      "bytes": 470,
+      "sha256": "3316c4afef3dfd753a117c986b9a9bd0ef73305dd4c9c2e9d66b9a4188f56e7c",
+      "git_blob_sha": "b2f3b611f3ea641ef31a2d523762f7f7af280fb3"
+    },
+    {
+      "path": "Tools/CompatibleUpdate508/Tests/Program.cs",
+      "bytes": 20286,
+      "sha256": "d627e4b7f7fdd2ac8f5bc8e075cc68abb547aeeb7c948361d2910375a02ff2a9",
+      "git_blob_sha": "0a8986a4caa56817f7b7f31c8cfbc996d2b35cf9"
+    },
+    {
+      "path": "Tools/CompatibleUpdate508/publisher508.py",
+      "bytes": 14012,
+      "sha256": "5a7ed331ca63a50aaf49a75f891d23717b2a6e52da49f7c33bb44c94317a388f",
+      "git_blob_sha": "f39658384292e832d66a59a5a416abbddee4f3d0"
+    },
+    {
+      "path": "Tools/Hybrid435/bridge/bridge_test.go",
+      "bytes": 12262,
+      "sha256": "e7344e21ec0954b5fc4d16087c680843d89dfcef586af8d66d0255a44eb7a0cb",
+      "git_blob_sha": "59ea607db34289c3d857684666bc565fb4614be0"
+    },
+    {
+      "path": "Tools/Hybrid435/bridge/discovery_test.go",
+      "bytes": 3062,
+      "sha256": "8cd1e04db42ded6ee8541d919f22b0ff5ee5e5054ae9c0455cabafff1b129466",
+      "git_blob_sha": "d5a7d26242525db5406cc1c8a9f79cc79b9e5b9b"
+    },
+    {
+      "path": "Tools/Hybrid435/bridge/public469_test.go",
+      "bytes": 6304,
+      "sha256": "d918ee372a6b4732d7b0563cf9cf2b6b0e3b7d125d64d706cad0940e0e5edaa9",
+      "git_blob_sha": "b595f44ba1de9df7c86ead0b0fdb5c12fcb83720"
+    },
+    {
+      "path": "Tools/ResourceCompletion508/Program.cs",
+      "bytes": 23698,
+      "sha256": "3a78ce048e670491d53785a4f473bcaab681164dd89a19a082868b870f0a3241",
+      "git_blob_sha": "3932ed34608343590f335386f4947181ceca9135"
+    },
+    {
+      "path": "Tools/ResourceCompletion508/ResourceCompletion508.csproj",
+      "bytes": 751,
+      "sha256": "30f8be2df000b55fd2409e2acebddac8f58c7ca9803a9bfe0801201408f24bff",
+      "git_blob_sha": "a75954728973a1246526b04cdcaf54fb805521a9"
+    },
+    {
+      "path": "Tools/SchoolSetup/BundleRefresh/BundleRefresh.csproj",
+      "bytes": 432,
+      "sha256": "030a233f8c4b77bde92de8cc490f78493de17d698d52e3281036201da1bb7ef3",
+      "git_blob_sha": "03e83a32e0fe1efb068e60ed1a570a3a5d7cae83"
+    },
+    {
+      "path": "Tools/SchoolSetup/BundleRefresh/FullPackageBuilder462.cs",
+      "bytes": 18479,
+      "sha256": "7ca1a04774182266fb223018de03645976fae236dff8649b562d549cc7039bec",
+      "git_blob_sha": "b0e8f6b52450e97e2b98197768dcba8445604730"
+    },
+    {
+      "path": "Tools/SchoolSetup/BundleRefresh/Program.cs",
+      "bytes": 7939,
+      "sha256": "e7f5e9d0ee6b093dcfd12009b617288d5766fc0c56c2358ddc04945c42d6693d",
+      "git_blob_sha": "4d03b3dd80983ac76d21355a74d1689d5b5a207a"
+    },
+    {
+      "path": "Tools/ServerMigration508/BRIDGE_RELOCATION_AR.md",
+      "bytes": 17275,
+      "sha256": "5b35190eeefcc50a6bcfa87a5235866055b95d09859cb9a38b96576c2f6d98f1",
+      "git_blob_sha": "c9dafa0cfe0d498419cdbe0fa72ed7b3fbc48d7a"
+    },
+    {
+      "path": "Tools/ServerMigration508/MIGRATION_AR.md",
+      "bytes": 25539,
+      "sha256": "6bb0b11f7a4ea6d28f8fee2d044420e85fe5b25831531c1654692fda0934a44c",
+      "git_blob_sha": "0e7b07647fd058ac5835972c3c2e0f30b262c648"
+    },
+    {
+      "path": "Tools/ServerMigration508/bridge_relocation508.py",
+      "bytes": 49058,
+      "sha256": "985f87a98b551e15072e46cd1686dedbea6c14d320d2e7baf8837ba3a4cec7ab",
+      "git_blob_sha": "3e29565c7a7d80c748cca105eb0f87cecfcdfd69"
+    },
+    {
+      "path": "Tools/ServerMigration508/build_bridge508.py",
+      "bytes": 4304,
+      "sha256": "1dc1ede528a3c19376115f0488ae2354fba2715d9b3abfd5f9febf1c27e2d6cc",
+      "git_blob_sha": "844743453bf10aaaf41d49aa431836618fd3f078"
+    },
+    {
+      "path": "Tools/ServerMigration508/build_package.py",
+      "bytes": 11351,
+      "sha256": "8fbd880002624026db7b15e63f627142545b8bcec24d1843b55a0541a4162095",
+      "git_blob_sha": "01eddfbf881508e213415be9244b2b99deeff07e"
+    },
+    {
+      "path": "Tools/ServerMigration508/migration508.py",
+      "bytes": 67974,
+      "sha256": "831dc0da6bad6942465778c4def99b21d91e93439f2d63f6cd8221c9db70371d",
+      "git_blob_sha": "04c3c788bd72565e4c7952cac0c2a3e70c0a09ed"
+    },
+    {
+      "path": "Tools/ServerMigration508/requirements508.txt",
+      "bytes": 25,
+      "sha256": "887ce1875cb0a0e42c18e61475e9ec1e261f870263d5976524bba47cfd60f109",
+      "git_blob_sha": "9287feb8bcffcb6e27715f710a4c1bf466849098"
+    },
+    {
+      "path": "ci/verify-windows508-inputs.py",
+      "bytes": 4422,
+      "sha256": "d5dc8ff7e8afd85bad1d9e2a5f00d0db672bebf5152024c00d886d918e9fb1a1",
+      "git_blob_sha": "c62afde4b1e183694c8dcf5dd3e5e0bdb238918b"
+    },
+    {
+      "path": "ci/windows508-build.ps1",
+      "bytes": 6824,
+      "sha256": "35627c9645652869af4e9cf62165ca01fbafb24fd4f8417b8697bb8dc39afd54",
+      "git_blob_sha": "8fdb64f345d42547e77ccebd1e51985dd4a7d29d"
+    }
+  ],
+  "aggregate_sha256": "e96c1a008259857fc9afd0bc40505af5ebe62d077969261d934ca9902413e1f5",
+  "owned_source_checkpoint_sha256": "df14fe3a848c0690eb39761115e3c42bef880fbc43a059a68b35687c962f2632",
+  "final_tools_frozen": true,
+  "ci_maintenance": {
+    "purpose": "Remove only browser dependencies generated in this CI checkout before MAUI CSS glob evaluation; product source and delivered binaries unchanged",
+    "build_manifest_source_aggregate_sha256": "934f2ebdbff75d83eaf9b3565e1fad59db686d70ef665a46b2c289ec8a5f4078",
+    "accepted_product_build_commit": "02e9b07eab3e6e79d1d58581a8279b5ad56b4e70",
+    "accepted_clean_client_commit": "43a8aaf15b825168c86c17f5b720212e91ae6a3d"
+  }
+}

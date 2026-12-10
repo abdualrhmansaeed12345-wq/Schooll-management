@@ -1,0 +1,48 @@
+name: Source 563 integrity and inventory
+on:
+  push:
+    branches:
+      - fix/563-installer-sync-release-audit
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - name: Audit ZIP integrity, paths, projects and versions
+        run: python3 tools/audit_source_zip.py Schoolmanagement563.zip
+      - name: Inspect actual mobile and setup project properties
+        run: |
+          python3 - <<'PY'
+          import zipfile,re
+          z=zipfile.ZipFile("Schoolmanagement563.zip")
+          wanted=[
+            "src/SchoolManagement/SchoolManagement.Mobile.csproj",
+            "src/SchoolManagement/Tools/SchoolSetup/SchoolSetup.csproj",
+            "src/SchoolManagement/Tools/SchoolSetup/BundleRefresh/BundleRefresh.csproj",
+            "src/SchoolManagement/ServerV2/SchoolManagement.SyncApi/SchoolManagement.SyncApi.csproj"]
+          for name in wanted:
+              print("FILE",name)
+              if name not in z.namelist():
+                  print("MISSING");continue
+              txt=z.read(name).decode("utf-8-sig",errors="replace")
+              for i,line in enumerate(txt.splitlines(),1):
+                  if re.search(r'(Version|TargetFramework|ApplicationId|RuntimeIdentifier|SelfContained|Publish|EmbeddedResource|Content|PackageReference|Reference|OutputType|SchoolDesktop|Bundle|Setup)',line,re.I):
+                      print(f"  {i}: {line[:240]}")
+          print("RELEASE_FILES")
+          for name in z.namelist():
+              if re.search(r'(release56[0-9]|563|SchoolSetup.*(assemble|build)|bundle.*(manifest|release))',name,re.I) and not name.endswith("/"):
+                  print(" ",name)
+          PY
+      - name: Upload inspection evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: source563-audit
+          path: audit-results/
+          if-no-files-found: error

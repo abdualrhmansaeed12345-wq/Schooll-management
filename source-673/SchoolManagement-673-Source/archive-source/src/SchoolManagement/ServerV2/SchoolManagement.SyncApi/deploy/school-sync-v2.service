@@ -1,0 +1,24 @@
+[Unit]
+Description=School Management Sync V2 ASP.NET Core API
+After=network-online.target postgresql.service
+Wants=network-online.target
+
+[Service]
+WorkingDirectory=/opt/school-sync-v2/current
+ExecStart=/usr/bin/dotnet /opt/school-sync-v2/current/SchoolManagement.SyncApi.dll
+Restart=always
+RestartSec=5
+KillSignal=SIGINT
+SyslogIdentifier=school-sync-v2
+User=school-sync
+Group=school-sync
+Environment=ASPNETCORE_ENVIRONMENT=Production
+Environment=ASPNETCORE_URLS=http://127.0.0.1:5080
+EnvironmentFile=/etc/school-sync-v2.env
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=full
+ProtectHome=true
+
+[Install]
+WantedBy=multi-user.target

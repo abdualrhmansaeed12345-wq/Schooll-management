@@ -1,0 +1,261 @@
+name: 578 packed recovery diagnosis Android and Linux
+on:
+  push:
+    branches: [fix/578-recovery-diagnostics]
+    paths: ['.github/workflows/build578-recovery.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: recovery578-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  regression:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: write
+    outputs:
+      source_sha: ${{ steps.freeze.outputs.source_sha }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.23.x'
+          cache: false
+      - name: Test public route, VPN isolation, short code and rollback
+        working-directory: archive-source/src/SchoolManagement
+        run: |
+          set -euo pipefail
+          node --check Tools/SchoolSetup/public-route469.cjs
+          dotnet run --project Tests/SchoolSetup/LoginCode462/LoginCode462.csproj -- "$RUNNER_TEMP/login-code-results462.json"
+          export SCHOOL_CODE_FIXTURE488="$RUNNER_TEMP/login-code-results462.json"
+          node --test Tests/PublicAccess469/public-route.test.cjs Tests/SchoolSetup/setup-vpn450.test.cjs Tests/RoutingRelease462/school-login-code.test.cjs Tests/Update574/recovery-login.test.cjs | tee "$RUNNER_TEMP/public578.tap"
+      - name: Existing portable restoration, identity, login and finance regression
+        working-directory: archive-source/src/SchoolManagement
+        run: |
+          set -euo pipefail
+          npm install --prefix "$RUNNER_TEMP/dom578" --no-package-lock --ignore-scripts linkedom@0.18.12
+          export NODE_PATH="$RUNNER_TEMP/dom578/node_modules"
+          node --test Tests/Update572/identity-restore.test.cjs Tests/Update570/restore-rebase.test.cjs Tests/Update568/restore-cursor.test.cjs Tests/ServerRestore512/restore.test.cjs Tests/Restore551/cursor-recurring.test.cjs Tests/Update535/password.test.cjs Tests/Regression452/Auth/password-lifecycle.test.cjs Tests/Update571/uniform-finance.test.cjs Tests/Update575/recovery-finance.test.cjs Tests/Office495/office495.test.cjs Tests/AccountWorkspace495/entry-account.test.cjs | tee "$RUNNER_TEMP/identity578.tap"
+      - name: Real SQLite independent disaster recovery and integrity verification
+        working-directory: archive-source/src/SchoolManagement
+        run: |
+          set -euo pipefail
+          dotnet run --project Tests/LoginBackup461/BackupRestore461.csproj -- "$RUNNER_TEMP/portable578"
+          dotnet run --project Tests/ServerRestore512/ServerRestore512.csproj -- "$RUNNER_TEMP/native578"
+          dotnet run --project Tests/Office495/Office495.csproj -- "$PWD"
+          dotnet run --project Tests/Update532/QueryRoster532.csproj -- "$RUNNER_TEMP/roster578"
+      - name: Verify bridge isolation and forwarding
+        working-directory: archive-source/src/SchoolManagement/Tools/Hybrid435/bridge
+        run: go test ./...
+      - name: Build updated sync server
+        working-directory: archive-source/src/SchoolManagement
+        run: dotnet build ServerV2/SchoolManagement.SyncApi/SchoolManagement.SyncApi.csproj -c Release
+      - name: Verify hosted recovery and exact original invoice balance in PostgreSQL
+        working-directory: archive-source/src/SchoolManagement
+        run: |
+          set -euo pipefail
+          node Tests/Update578/packed-fixture.cjs "$RUNNER_TEMP/portable578/synthetic-credentials578.json" "$RUNNER_TEMP/packed578.json" "$RUNNER_TEMP/tampered578.json"
+          dotnet run --project Tests/LoginBackup461/BackupRestore461.csproj -- --encode578 "$RUNNER_TEMP/packed578.json" "$RUNNER_TEMP/packed578.smedb"
+          dotnet run --project Tests/LoginBackup461/BackupRestore461.csproj -- --encode578 "$RUNNER_TEMP/tampered578.json" "$RUNNER_TEMP/tampered578.smedb"
+          python3 Tests/Update578/hosted-recovery578.py --pg-bin "$(pg_config --bindir)" --server "$PWD/ServerV2/SchoolManagement.SyncApi/bin/Release/net10.0/SchoolManagement.SyncApi" --source "$PWD/ServerV2/SchoolManagement.SyncApi" --backup "$RUNNER_TEMP/packed578.smedb" --tampered "$RUNNER_TEMP/tampered578.smedb" --output "$RUNNER_TEMP/disaster578-proof"
+      - name: Prepare private draft release for delivery independent of Actions storage
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          test "$(gh repo view --json visibility --jq .visibility)" = PRIVATE
+          tag="qa-578-${GITHUB_RUN_ID}"
+          gh release create "$tag" --target "$GITHUB_SHA" --draft --prerelease --title "578 recovery verified candidates" --notes "Private QA delivery. Android candidate is UNSIGNED, not installable as an update. Linux package is verified by isolated tests, not deployed on a live school."
+          gh release upload "$tag" "$RUNNER_TEMP/disaster578-proof/hosted578-report.json"
+      - name: Record exact tested source commit
+        id: freeze
+        run: echo "source_sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        continue-on-error: true
+        with:
+          name: disaster578-proof
+          path: ${{ runner.temp }}/disaster578-proof/hosted578-report.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        continue-on-error: true
+        with:
+          name: public578-regression-evidence
+          path: ${{ runner.temp }}/*578.tap
+  source:
+    needs: regression
+    permissions:
+      contents: write
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.regression.outputs.source_sha }}
+      - name: Archive exact tested source and verify integrity
+        run: |
+          set -euo pipefail
+          mkdir -p dist-source
+          git archive --format=zip --prefix=SchoolManagement_Source578/ HEAD:archive-source > dist-source/SchoolManagement-13.10.386-578-ReviewSource.zip
+          git rev-parse HEAD > dist-source/SOURCE_COMMIT.txt
+          unzip -tq dist-source/SchoolManagement-13.10.386-578-ReviewSource.zip
+          (cd dist-source && sha256sum *.zip > SHA256SUMS.txt)
+      - name: Deliver private source candidate
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release upload "qa-578-${GITHUB_RUN_ID}" dist-source/SchoolManagement-13.10.386-578-ReviewSource.zip
+
+
+
+  hosted:
+    needs: regression
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.regression.outputs.source_sha }}
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Publish exact 578 Linux hosted server
+        working-directory: archive-source/src/SchoolManagement
+        run: dotnet publish ServerV2/SchoolManagement.SyncApi/SchoolManagement.SyncApi.csproj -c Release -r linux-x64 --self-contained true -p:IncludeHostedProvisioning489=true -o "$RUNNER_TEMP/sync578"
+      - name: Exercise portable backup and real PostgreSQL sync on isolated database
+        working-directory: archive-source/src/SchoolManagement
+        run: |
+          set -euo pipefail
+          node Tests/Update570/portable-http-fixture.cjs prepare "$RUNNER_TEMP/local570.json" "$RUNNER_TEMP/base570.json"
+          dotnet run --project Tests/LoginBackup461/BackupRestore461.csproj -- --roundtrip570 "$RUNNER_TEMP/roundtrip570" "$RUNNER_TEMP/local570.json" "$RUNNER_TEMP/restored570.json"
+          node Tests/Update570/portable-http-fixture.cjs cases "$RUNNER_TEMP/restored570.json" "$RUNNER_TEMP/base570.json" "$RUNNER_TEMP/portable570-http.json"
+          python3 Tests/Update570/prepare-http570.py
+          mkdir "$RUNNER_TEMP/portable578-proof"
+          python3 Tools/Historical566/http566.py --pg-bin "$(pg_config --bindir)" --pg-lib "$(pg_config --libdir)" --server "$RUNNER_TEMP/sync578/SchoolManagement.SyncApi" --source "$PWD/ServerV2/SchoolManagement.SyncApi" --cases "$RUNNER_TEMP/portable570-http.json" --output "$RUNNER_TEMP/portable578-proof"
+      - name: Package runtime
+        run: |
+          set -euo pipefail
+          mkdir -p runtime
+          tar -czf runtime/SyncApi-578-linux-x64-QA.tar.gz -C "$RUNNER_TEMP/sync578" .
+          git rev-parse HEAD > runtime/SOURCE_COMMIT.txt
+          (cd runtime && sha256sum *.tar.gz > SHA256SUMS.txt)
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.23.x'
+          cache: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: SyncApi577-Complete-Hosted-QA
+          run-id: 45742222856
+          github-token: ${{ github.token }}
+          path: previous
+      - name: Verify and build bridge
+        working-directory: archive-source/src/SchoolManagement/Tools/Hybrid435/bridge
+        run: |
+          set -euo pipefail
+          go test ./...
+          CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -trimpath -ldflags '-s -w' -o "$RUNNER_TEMP/school-bridge" .
+      - name: Assemble and verify update from previous 577 package
+        run: |
+          set -euo pipefail
+          (cd previous && sha256sum -c SHA256SUMS.txt)
+          python3 tools/update578/package_hosted578.py --runtime runtime/SyncApi-578-linux-x64-QA.tar.gz --previous previous/SchoolManagement.SyncApi-577-linux-x64-QA.zip --bridge "$RUNNER_TEMP/school-bridge" --output dist-hosted
+          (cd dist-hosted && sha256sum -c SHA256SUMS.txt)
+      - name: Deliver verified Linux package and checksum in private draft
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          (cd dist-hosted && sha256sum -c SHA256SUMS.txt)
+          gh release upload "qa-578-${GITHUB_RUN_ID}" dist-hosted/*.zip dist-hosted/SHA256SUMS.txt dist-hosted/SYNC578-PACKAGE-REPORT.json
+      - uses: actions/upload-artifact@v4
+        continue-on-error: true
+        with:
+          name: SyncApi578-Complete-Hosted-QA
+          path: dist-hosted/
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        if: always()
+        continue-on-error: true
+        with:
+          name: portable578-http-evidence
+          path: ${{ runner.temp }}/portable578-proof/*.json
+  android-candidate:
+    needs: regression
+    permissions:
+      contents: write
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.regression.outputs.source_sha }}
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      - name: Install Android and MAUI build dependencies
+        run: |
+          SDKMANAGER=$(find "$ANDROID_HOME/cmdline-tools" -type f -path '*/bin/sdkmanager' | sort -V | tail -n 1)
+          "$SDKMANAGER" --install "platforms;android-36" "build-tools;36.0.0"
+          dotnet workload install maui-android --skip-manifest-update
+      - name: Build complete standalone APK
+        run: |
+          dotnet publish archive-source/src/SchoolManagement/SchoolManagement.Mobile.csproj -f net10.0-android36.0 -c Release -p:ApplicationVersion=578 -p:ApplicationDisplayVersion=13.10.386 -p:AndroidPackageFormats=apk -p:AndroidKeyStore=false -p:AndroidCreatePackagePerAbi=false -p:SchoolGenericBuild=true -p:UseCurrentRuntimeIdentifier=false -p:UseDefaultPublishRuntimeIdentifier=false
+          mkdir -p dist
+          APK=$(find archive-source/src/SchoolManagement/bin/Release -type f -name 'com.alhumairi.schoolmanagement.apk' | head -1)
+          test -n "$APK"
+          cp "$APK" dist/SchoolManagement-578-UNSIGNED.apk
+          python3 - <<'PY'
+          import zipfile
+          with zipfile.ZipFile('dist/SchoolManagement-578-UNSIGNED.apk') as z:
+              assert z.testzip() is None
+              abis={n.split('/')[1] for n in z.namelist() if n.startswith('lib/') and n.endswith('.so')}
+              print('ACTUAL_APK_ABIS', sorted(abis))
+              assert {'armeabi-v7a','arm64-v8a','x86_64'} <= abis, 'Requested runtime libraries missing'
+              for abi in abis:
+                  assert any(n.startswith('lib/'+abi+'/') and 'monodroid' in n for n in z.namelist()), abi
+          PY
+          "$ANDROID_HOME/build-tools/36.0.0/aapt" dump badging dist/SchoolManagement-578-UNSIGNED.apk | grep -E 'package:|sdkVersion:|targetSdkVersion:|native-code:'
+      - name: Build Play AAB candidate from identical checked-out source
+        run: |
+          set -euo pipefail
+          dotnet publish archive-source/src/SchoolManagement/SchoolManagement.Mobile.csproj -f net10.0-android36.0 -c Release -p:ApplicationVersion=578 -p:ApplicationDisplayVersion=13.10.386 -p:AndroidPackageFormats=aab -p:AndroidKeyStore=false -p:SchoolGenericBuild=true -p:UseCurrentRuntimeIdentifier=false -p:UseDefaultPublishRuntimeIdentifier=false
+          AAB=$(find archive-source/src/SchoolManagement/bin/Release -type f -name 'com.alhumairi.schoolmanagement.aab' | head -1)
+          test -n "$AAB"
+          cp "$AAB" dist/SchoolManagement-578-UNSIGNED.aab
+          python3 - <<'PY'
+          import zipfile
+          with zipfile.ZipFile('dist/SchoolManagement-578-UNSIGNED.aab') as z:
+              assert z.testzip() is None
+              abis={n.split('/')[2] for n in z.namelist() if n.startswith('base/lib/') and n.endswith('.so')}
+              print('ACTUAL_AAB_ABIS',sorted(abis))
+              assert {'armeabi-v7a','arm64-v8a','x86_64'} <= abis
+          PY
+          git rev-parse HEAD > dist/SOURCE_COMMIT.txt
+          (cd dist && sha256sum *.apk *.aab > SHA256SUMS.txt)
+      - name: Preserve unsigned candidates privately; never label as signed
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release upload "qa-578-${GITHUB_RUN_ID}" dist/*.apk dist/*.aab
+      - name: Upload unsigned candidates for original-key signing; not a production release
+        continue-on-error: true
+        uses: actions/upload-artifact@v4
+        with:
+          name: Android-578-unsigned-candidates
+          path: dist/
+          if-no-files-found: error
+

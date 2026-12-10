@@ -1,0 +1,86 @@
+name: School 730 source and browser verification
+on:
+  push:
+    branches: ['fix/730-stability-complete']
+  workflow_dispatch:
+  workflow_call:
+permissions:
+  contents: read
+concurrency:
+  group: school730-stability-${{ github.ref }}
+  cancel-in-progress: false
+env:
+  APP: source-673/SchoolManagement-673-Source/archive-source/src/SchoolManagement
+jobs:
+  browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - uses: actions/setup-node@v4
+        with: {node-version: '22'}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - name: Verify the exact committed application
+        run: python3 .github/school725/verify_inputs.py --github-env
+      - name: Verify shared client and server rules and targeted regressions
+        run: |
+          cd "$APP"
+          node Tools/LocalValidation512/generate.cjs --check
+          node --test --test-concurrency=2 Tests/Stability730/*.test.cjs Tests/LocalFirst730/*.test.cjs Tests/Startup731/*.test.cjs Tests/Navigation729/*.test.cjs Tests/Navigation730/*.test.cjs Tests/Performance730/*.test.cjs Tests/RestorePerformance730/*.test.cjs Tests/Reports730/*.test.cjs Tests/Reports709/*.test.cjs Tests/ServerRestore512/restore.test.cjs Tests/ServerRestore512/session.test.cjs Tests/ServerRestore512/journal-fixture.test.cjs
+      - name: Verify uniform purchases, transportation balances and immutable audit recovery
+        run: |
+          if [ "${SCHOOL_RELEASE_CODE:-}" = "737" ]; then
+            node --test .github/school737/test_reports-browser737.cjs
+          fi
+          cd "$APP"
+          node --test --test-concurrency=2 Tests/Uniform734/*.test.cjs Tests/Update734/*.test.cjs Tests/Release734/*.test.cjs Tests/Logout735/*.test.cjs
+      - name: Prepare disposable browser
+        run: |
+          npm install --prefix "$RUNNER_TEMP/browser730" playwright@1.62.1
+          node "$RUNNER_TEMP/browser730/node_modules/playwright/cli.js" install --with-deps chromium
+          echo "NODE_PATH=$RUNNER_TEMP/browser730/node_modules" >> "$GITHUB_ENV"
+          sudo apt-get update
+          sudo apt-get install -y poppler-utils
+      - name: Check reports, tabs and A4 output with synthetic data
+        run: |
+          cd "$APP"
+          node Tests/Reports730/browser.cjs artifacts/Reports730
+      - name: Check restore screens and queued originals with synthetic boundaries
+        env:
+          SCHOOL512_SCREENSHOT_DIR: artifacts/Restore512
+        run: |
+          cd "$APP"
+          node --test Tests/ServerRestore512/restore.browser.test.cjs
+      - name: Check the complete production page with synthetic data
+        run: |
+          cd "$APP"
+          node Tests/Stability730/full-app.browser.cjs
+      - name: Check final login presentation and authenticated progressive startup
+        run: |
+          cd "$APP"
+          node Tests/Startup731/startup.browser.cjs
+      - name: Check real uniform and transport reports at phone and desktop widths
+        run: |
+          cd "$APP"
+          node Tests/Uniform734/browser.cjs artifacts/Uniform734
+          if [ "${SCHOOL_RELEASE_CODE:-}" = "737" ]; then
+            node "$GITHUB_WORKSPACE/.github/school737/reports-browser737.cjs" artifacts/Reports734
+          else
+            node Tests/Update734/reports.browser.cjs artifacts/Reports734
+          fi
+      - name: Preserve traces and screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: School730-browser-${{ github.run_id }}
+          path: |
+            ${{ env.APP }}/artifacts/Stability730/
+            ${{ env.APP }}/artifacts/Reports730/
+            ${{ env.APP }}/artifacts/Restore512/
+            ${{ env.APP }}/artifacts/Startup731/
+            ${{ env.APP }}/artifacts/Uniform734/
+            ${{ env.APP }}/artifacts/Reports734/
+          if-no-files-found: warn
+          retention-days: 3

@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <!-- Kept in Android adaptive-icon safe area. -->
+  <path d="M256 116 122 191l134 75 134-75-134-75Z" fill="#F5C451"/>
+  <path d="M153 222v62c0 31 44 60 103 60s103-29 103-60v-62l-103 57-103-57Z" fill="#FFFFFF"/>
+  <path d="M146 352c42-11 80-4 110 20v65c-32-24-69-31-110-21v-64Zm220 0c-42-11-80-4-110 20v65c32-24 69-31 110-21v-64Z" fill="#FFFFFF"/>
+  <path d="M256 374v63" stroke="#BFE9E4" stroke-width="10" stroke-linecap="round"/>
+  <path d="M389 191v82" stroke="#F5C451" stroke-width="12" stroke-linecap="round"/>
+  <circle cx="389" cy="285" r="12" fill="#F5C451"/>
+  <path d="M211 190h90" stroke="#082E55" stroke-width="9" stroke-linecap="round" opacity=".72"/>
+</svg>

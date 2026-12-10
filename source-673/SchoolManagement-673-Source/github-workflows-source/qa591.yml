@@ -1,0 +1,36 @@
+name: 591 tailor progress, scoped notifications and supplier reports QA
+on:
+  push:
+    branches: [fix/591-tailor-progress-reports]
+    paths: ['.github/workflows/qa591.yml','archive-source/src/SchoolManagement/Tests/Update591/**','archive-source/src/SchoolManagement/Resources/Raw/portal.js','archive-source/src/SchoolManagement/Resources/Raw/reports-center292.js','archive-source/src/SchoolManagement/ServerV2/SchoolManagement.SyncApi/Services/NativeSyncService.Portal.cs']
+permissions:
+  contents: write
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      - name: Regenerate local rule bundle and verify actual behavior
+        working-directory: archive-source/src/SchoolManagement
+        run: |
+          node --check Resources/Raw/erp.js
+          node --check Resources/Raw/portal.js
+          node --check Resources/Raw/reports-center292.js
+          node Tools/LocalValidation512/generate.cjs
+          node Tools/LocalValidation512/generate.cjs --check
+          node --test Tests/Update591/*.test.cjs Tests/Update590/*.test.cjs Tests/Update589/*.test.cjs Tests/Update587/*.test.cjs Tests/Update586/*.test.cjs Tests/Update585/*.test.cjs Tests/Update584/*.test.cjs Tests/Update583/*.test.cjs Tests/Update568/tailor-scope.test.cjs Tests/Update568/branch-uniform.test.cjs Tests/Update571/uniform-finance.test.cjs Tests/Update562/*.test.cjs Tests/RegistrationSync510/*.test.cjs Tests/LocalValidation512/*.test.cjs
+      - name: Compile real synchronization server
+        working-directory: archive-source/src/SchoolManagement
+        run: dotnet publish ServerV2/SchoolManagement.SyncApi/SchoolManagement.SyncApi.csproj -c Release -r linux-x64 --self-contained true -p:IncludeHostedProvisioning489=true -o "$RUNNER_TEMP/sync591"
+      - name: Commit verified generated rules only
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add archive-source/src/SchoolManagement/Resources/Raw/local-business-rules512.js archive-source/src/SchoolManagement/Tools/LocalValidation512/sources512.json
+          git diff --cached --quiet || (git commit -m 'Regenerate verified 591 local rule bundle' && git push origin HEAD:fix/591-tailor-progress-reports)

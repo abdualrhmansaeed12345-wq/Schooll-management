@@ -1,0 +1,22 @@
+(function(root,factory){if(typeof module==='object'&&module.exports)module.exports=factory(require('./certificate-core.js'),require('./workspace-core.js'),require('./certificate-lifecycle292-core.js'));else root.SchoolDocumentsCore=factory(root.SchoolCertificateCore,root.SchoolWorkspaceCore,root.SchoolCertificateLifecycle292);})(typeof window!=='undefined'?window:globalThis,function(C,W,L){
+'use strict';
+const rows=C.rows,same=C.same,pick=(x,keys)=>Object.fromEntries(keys.filter(k=>x?.[k]!==undefined).map(k=>[k,x[k]]));
+function requireAdmin(u,action='add'){L.requireRight(currentDb,u,action);}
+let currentDb=null;
+function owns(d,u,studentId){const s=rows(d,'students').find(s=>same(s.id,studentId));if(!s||!u||u.active===false)return false;const role=W.role(u);return role==='student'?same(u.studentId,s.id):role==='parent'&&(same(u.guardianId,s.guardianId)||(u.studentIds||[]).some(id=>same(id,s.id)));}
+function recipients(d,id){return rows(d,'users').filter(u=>owns(d,u,id)).map(u=>u.id);}
+function visible(d,u,r){return !!u&&u.active!==false&&!!r&&(L.can(d,u,'view')||r.published===true&&!r.withdrawn&&owns(d,u,r.studentId));}
+function snapshot(m){return {...pick(m,['blank','stage','classId','className','section','yearId','yearName','complete','total','percent','result','rating','guardian','teacherName','teacherNote','parentNote','issuedAt','reference','principalName','examHead','educationDirector','certificateType','term']),student:pick(m.student,['id','name','number','gender','nationality','birthPlace','birthDate','photo']),profile:pick(m.profile,['name','country','ministry','educationOffice','governorate','directorate','logo','code']),attendance:pick(m.attendance,['days','present','absent','percent']),certificateSettings:{...L.settings(currentDb||{}),...(m.certificateSettings||{})},subjects:m.subjects.map(s=>pick(s,['id','name','t1','t2','total']))};}
+function publish(d,u,models,now=new Date().toISOString()){
+ currentDb=d;requireAdmin(u,'add');if(!models.length||models.length>50)throw Error('اختر من طالب واحد إلى 50 طالباً في الدفعة.');
+ const prepared=models.map(m=>{const item=snapshot(m);L.validateModel(d,item);const targets=recipients(d,item.student.id);if(!targets.length)throw Error('لا يوجد حساب طالب أو ولي أمر مرتبط بـ '+item.student.name+'. أنشئ حسابه أولاً.');return {m:item,targets};});let count=0;
+ for(const {m,targets} of prepared)if(L.issue(d,u,m,targets,now).created)count++;
+ return count;
+}
+function withdraw(d,u,id,reason,now=new Date().toISOString()){currentDb=d;return L.cancel(d,u,id,reason,now);}
+function reissue(d,u,id,model,reason,now=new Date().toISOString()){currentDb=d;const item=snapshot(model),targets=recipients(d,item.student.id);if(!targets.length)throw Error('لا يوجد حساب طالب أو ولي أمر مرتبط بهذا الطالب.');return L.reissue(d,u,id,item,reason,targets,now);}
+function top(d,yearId,classId,count){count=Math.max(1,Math.min(100,Math.trunc(Number(count)||3)));const all=C.students(d,yearId).map(s=>C.model(d,s.id,yearId)).filter(m=>m.complete);return rows(d,'classes').filter(c=>!classId||same(c.id,classId)).map(c=>({classId:c.id,className:c.name,students:all.filter(m=>same(m.classId,c.id)).sort((a,b)=>b.percent-a.percent||a.student.name.localeCompare(b.student.name,'ar')).slice(0,count).map((m,i)=>({studentId:m.student.id,name:m.student.name,rank:i+1,percent:m.percent,total:m.total,rating:m.rating}))}));}
+function topBody(d,yearId,classId,count){const groups=top(d,yearId,classId,count).filter(g=>g.students.length);if(!groups.length)throw Error('لا توجد نتائج مكتملة لإعلان الأوائل.');return 'نبارك لأوائل الفصول — '+(rows(d,'years').find(y=>same(y.id,yearId))?.name||'')+'\n\n'+groups.map(g=>g.className+'\n'+g.students.map(s=>s.rank+'. '+s.name+' — '+s.percent+'٪').join('\n')).join('\n\n');}
+function announce(d,u,body,now=new Date().toISOString()){currentDb=d;requireAdmin(u,'add');if(!body.trim())throw Error('الإعلان فارغ.');d.v12=d.v12||{};const list=d.v12.notifications=d.v12.notifications||[];const yearId=d.settings.academicYearId;if(list.some(n=>n.type==='top_students'&&same(n.yearId,yearId)&&n.body===body&&n.active!==false))return false;list.push({id:'TOP-'+now+'-'+u.id,yearId,type:'top_students',title:'تهنئة أوائل الفصول',body,public:true,targetRole:'all',active:true,sound:true,createdBy:u.id,createdAt:now});return true;}
+return {snapshot,owns,recipients,visible,publish,withdraw,reissue,top,topBody,announce,can:L.can};
+});

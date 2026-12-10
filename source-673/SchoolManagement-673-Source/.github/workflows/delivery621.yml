@@ -1,0 +1,355 @@
+name: 621 verification and signed Android QA candidate
+on:
+  push:
+    branches: [feature/621-secure-account-recovery]
+    paths: ['.github/workflows/delivery621.yml', 'archive-source/**']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    if: github.ref == 'refs/heads/feature/621-secure-account-recovery'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    defaults:
+      run:
+        working-directory: archive-source/src/SchoolManagement
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      - name: Test optional contacts and isolated recovery code
+        run: |
+          node --test Tests/Update621/optional-email.test.cjs
+          dotnet run --project Tests/Update621/RecoveryCode621.Tests.csproj
+          dotnet build ServerV2/SchoolManagement.SyncApi/SchoolManagement.SyncApi.csproj -c Release
+      - name: Compile and exercise real SQLite startup and large attachment page saves
+        run: dotnet run --project Tests/StartupManifest447/StartupManifest447.csproj
+      - name: Verify UI controls and previous sync and financial regressions
+        run: |
+          node --check Resources/Raw/school-card-designer554.js
+          node --check Resources/Raw/local-save-parts403.js
+          node Tools/LocalValidation512/generate.cjs
+          node --test Tests/Update617/*.test.cjs Tests/YearCycle518/cycle.test.cjs Tests/Registration489/preview-cache.test.cjs Tests/Design554/*.test.cjs Tests/Sync447/{worker-startup,worker-admission,startup-storage}.test.cjs Tests/Update615/*.test.cjs Tests/RolePermissions453/{navigation-academic453,roles-permissions453}.test.cjs Tests/SyncMedia454/attachments454.test.cjs Tests/AttachmentSave453/*.test.cjs
+
+      - name: Actual server Jint attachment review with 6000 documents
+        run: |
+          node Tests/Update618/fixture.cjs "$RUNNER_TEMP/review618.json"
+          dotnet run --project Tests/Update618/Review618.csproj -- "$RUNNER_TEMP/review618.json"
+
+      - name: Verify academic reports, grade input and cooperative sync diagnostics
+        run: |
+          node --check Resources/Raw/academic-history292-core.js
+          node --check Resources/Raw/academic-history292.js
+          node --check Resources/Raw/school-sync-center.js
+          node --check Resources/Raw/sync-issue415-core.js
+          node --test Tests/Reports489/academic-record.test.cjs Tests/SyncSelfService472/*.test.cjs Tests/Update582/parent-history.test.cjs Tests/Update619/*.test.cjs
+
+      - name: Deep regression audit of sync, year lifecycle, financial operations and historical records
+        run: |
+          node --check Resources/Raw/admin-auto-sync.js
+          node Tests/AcademicSync510/year-ui-extract.cjs
+          node --test Tests/Update620/*.test.cjs Tests/AutoSync493/recovery.test.cjs Tests/Sync445/{client-drain,financial-account-scope,financial-management,financial-transfer,financial-wire-clock,manual-adjustments,reconciliation-close,year-creation-witness,year-performance,year-recovery}.test.cjs Tests/Sync447/{queue-graph,office-local-baseline}.test.cjs Tests/UI495/*.test.cjs Tests/Update533/year-history.test.cjs Tests/Update561/historical-year-academic-id.test.cjs Tests/Update568/*.test.cjs
+      - name: Verify transport does not retain completed payloads in memory
+        run: node --expose-gc --test Tests/UnexpectedExit501/transport-memory.test.cjs
+
+  android:
+    needs: [verify, recovery-db]
+    permissions:
+      contents: read
+    env:
+      SCHOOL_ANDROID_VERSION_CODE: '621'
+      SCHOOL_ANDROID_DISPLAY_VERSION: '13.10.429'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Native SQLite large attachment and card regression
+        working-directory: archive-source/src/SchoolManagement
+        run: |
+          dotnet run --project Tests/StartupManifest447/StartupManifest447.csproj
+          node --check Resources/Raw/school-card-designer554.js
+      - name: Install Android and MAUI dependencies
+        working-directory: archive-source/src/SchoolManagement
+        run: |
+          set -euo pipefail
+          SDKMANAGER=$(find "$ANDROID_HOME/cmdline-tools" -type f -path '*/bin/sdkmanager' | sort -V | tail -n 1)
+          "$SDKMANAGER" --install "platforms;android-36" "build-tools;36.0.0"
+          dotnet --version
+          dotnet workload install maui-android --skip-manifest-update
+          dotnet workload list
+      - name: Actual Jint approval of 6000-document school and audit tamper rejection
+        working-directory: archive-source/src/SchoolManagement
+        run: |
+          node Tests/Update618/fixture.cjs "$RUNNER_TEMP/review618.json"
+          dotnet run --project Tests/Update618/Review618.csproj -- "$RUNNER_TEMP/review618.json"
+      - name: Check focused academic reports and responsive sync projection
+        working-directory: archive-source/src/SchoolManagement
+        run: node --test Tests/Reports489/academic-record.test.cjs Tests/Update582/parent-history.test.cjs Tests/Update619/*.test.cjs
+      - name: Verify actual single-page A4 and narrow-screen sync interaction
+        working-directory: archive-source/src/SchoolManagement
+        run: |
+          npm install --prefix "$RUNNER_TEMP/browser621" playwright@1.51.1 --no-audit --no-fund
+          "$RUNNER_TEMP/browser621/node_modules/.bin/playwright" install chromium
+          command -v pdfinfo || (sudo apt-get update && sudo apt-get install -y poppler-utils)
+          NODE_PATH="$RUNNER_TEMP/browser621/node_modules" node Tests/Update619/browser619.cjs "$RUNNER_TEMP/report621"
+      - name: Regenerate verified local guard bundle
+        working-directory: archive-source/src/SchoolManagement
+        run: node Tools/LocalValidation512/generate.cjs
+      - name: Run 615 registration, custody and previous regression suites
+        working-directory: archive-source/src/SchoolManagement
+        run: |
+          node Tools/LocalValidation512/generate.cjs --check
+          node --test Tests/Update617/*.test.cjs Tests/YearCycle518/cycle.test.cjs Tests/Registration489/preview-cache.test.cjs Tests/Update615/*.test.cjs Tests/Sync447/worker-admission.test.cjs
+          node --test Tests/AttachmentSave453/*.test.cjs Tests/SyncMedia454/attachments454.test.cjs
+          node --test Tests/Sync461/rejected-workflow.test.cjs Tests/Sync461/repair-commit.test.cjs Tests/SyncSelfService472/*.test.cjs Tests/Update611/*.test.cjs Tests/Update610/*.test.cjs Tests/Update609/*.test.cjs Tests/Design554/*.test.cjs Tests/Update608/*.test.cjs Tests/Problem499/*.test.cjs Tests/Update607/*.test.cjs Tests/Update606/*.test.cjs
+      - working-directory: archive-source/src/SchoolManagement
+        run: node --test Tests/Update603/{profile-average,notices-audit}.test.cjs
+      - name: Build Android APK and AAB from exact tested sources
+        working-directory: archive-source/src/SchoolManagement
+        run: |
+          set -euo pipefail
+          mkdir -p "$GITHUB_WORKSPACE/work621"
+          dotnet --version
+          dotnet publish SchoolManagement.Mobile.csproj -f net10.0-android36.0 -c Release -p:ApplicationVersion=621 -p:ApplicationDisplayVersion=13.10.429 -p:AndroidPackageFormats=apk -p:AndroidKeyStore=false -p:AndroidCreatePackagePerAbi=false -p:SchoolGenericBuild=true -p:UseCurrentRuntimeIdentifier=false -p:UseDefaultPublishRuntimeIdentifier=false
+          APK=$(find bin/Release -type f -name 'com.alhumairi.schoolmanagement.apk' | head -1)
+          test -n "$APK"
+          cp "$APK" "$GITHUB_WORKSPACE/work621/unsigned.apk"
+          dotnet publish SchoolManagement.Mobile.csproj -f net10.0-android36.0 -c Release -p:ApplicationVersion=621 -p:ApplicationDisplayVersion=13.10.429 -p:AndroidPackageFormats=aab -p:AndroidKeyStore=false -p:SchoolGenericBuild=true -p:UseCurrentRuntimeIdentifier=false -p:UseDefaultPublishRuntimeIdentifier=false
+          AAB=$(find bin/Release -type f -name 'com.alhumairi.schoolmanagement.aab' | head -1)
+          test -n "$AAB"
+          cp "$AAB" "$GITHUB_WORKSPACE/work621/unsigned.aab"
+          cd "$GITHUB_WORKSPACE/work621"
+          python3 - <<'PY'
+          import zipfile
+          for ext,prefix in [('apk','lib/'),('aab','base/lib/')]:
+              with zipfile.ZipFile('unsigned.'+ext) as z:
+                  assert z.testzip() is None
+                  abis={n[len(prefix):].split('/')[0] for n in z.namelist() if n.startswith(prefix) and n.endswith('.so')}
+                  assert {'armeabi-v7a','arm64-v8a','x86_64'}<=abis
+                  print('ACTUAL_ABIS',ext,sorted(abis))
+          PY
+          "$ANDROID_HOME/build-tools/36.0.0/aapt" dump badging unsigned.apk | grep -F "package: name='com.alhumairi.schoolmanagement' versionCode='621' versionName='13.10.429'"
+          sha256sum unsigned.apk unsigned.aab > unsigned621.sha256
+          cat unsigned621.sha256
+      - name: Sign with original upload key and verify certificate
+        working-directory: work621
+        env:
+          KEY_P12_B64: ${{ secrets.SCHOOL_ORIGINAL_P12_BASE64 }}
+          KEY_PASSWORD: ${{ secrets.SCHOOL_ORIGINAL_P12_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.SCHOOL_ORIGINAL_KEY_ALIAS }}
+          EXPECTED_CERT: ${{ secrets.SCHOOL_ORIGINAL_CERT_SHA256 }}
+        run: |
+          set -euo pipefail
+          test -n "$KEY_P12_B64" && test -n "$KEY_PASSWORD" && test -n "$KEY_ALIAS" && test -n "$EXPECTED_CERT" || { echo "::error::Original signing secrets are not configured; no substitute key will be generated."; exit 1; }
+          umask 077
+          KEY="$RUNNER_TEMP/original621.p12"
+          trap 'rm -f "$KEY"' EXIT
+          printf '%s' "$KEY_P12_B64" | base64 --decode > "$KEY"
+          BT="$ANDROID_HOME/build-tools/36.0.0"
+          "$BT/zipalign" -P 16 -f 4 unsigned.apk aligned.apk
+          "$BT/apksigner" sign --ks "$KEY" --ks-type PKCS12 --ks-key-alias "$KEY_ALIAS" --ks-pass env:KEY_PASSWORD --key-pass env:KEY_PASSWORD --out SchoolManagement-13.10.429-621-QA-SIGNED.apk aligned.apk
+          "$BT/apksigner" verify --verbose --print-certs SchoolManagement-13.10.429-621-QA-SIGNED.apk > verify621.txt
+          actual=$(sed -n 's/^Signer #1 certificate SHA-256 digest: //p' verify621.txt | tr '[:upper:]' '[:lower:]')
+          expected=$(printf '%s' "$EXPECTED_CERT" | tr -d ':[:space:]' | tr '[:upper:]' '[:lower:]')
+          test "${#expected}" -eq 64 && test "$actual" = "$expected"
+          "$BT/zipalign" -c -P 16 4 SchoolManagement-13.10.429-621-QA-SIGNED.apk
+          "$BT/aapt" dump badging SchoolManagement-13.10.429-621-QA-SIGNED.apk | grep -F "package: name='com.alhumairi.schoolmanagement' versionCode='621' versionName='13.10.429'"
+          jarsigner -keystore "$KEY" -storetype PKCS12 -storepass:env KEY_PASSWORD -keypass:env KEY_PASSWORD -signedjar SchoolManagement-13.10.429-621-QA-PLAY-SIGNED.aab unsigned.aab "$KEY_ALIAS"
+          jarsigner -verify SchoolManagement-13.10.429-621-QA-PLAY-SIGNED.aab > aab-verify621.txt
+          grep -F 'jar verified.' aab-verify621.txt
+          keytool -printcert -jarfile SchoolManagement-13.10.429-621-QA-PLAY-SIGNED.aab > aab-cert621.txt
+          aabcert=$(sed -n 's/^[[:space:]]*SHA256: //p' aab-cert621.txt | tr -d ':[:space:]' | tr '[:upper:]' '[:lower:]')
+          test "$aabcert" = "$expected"
+          sha256sum SchoolManagement-13.10.429-621-QA-SIGNED.apk SchoolManagement-13.10.429-621-QA-PLAY-SIGNED.aab > SHA256SUMS.txt
+          git rev-parse HEAD > SOURCE_COMMIT.txt
+          printf '%s\n' 'QA candidate only: Gmail recovery is not enabled; no production release approval.' > QA_STATUS.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Android-621-QA-SIGNED-APK-AAB
+          path: |
+            work621/SchoolManagement-13.10.429-621-QA-SIGNED.apk
+            work621/SchoolManagement-13.10.429-621-QA-PLAY-SIGNED.aab
+            work621/aab-cert621.txt
+            work621/aab-verify621.txt
+            work621/verify621.txt
+            work621/SHA256SUMS.txt
+            work621/SOURCE_COMMIT.txt
+            work621/QA_STATUS.txt
+          if-no-files-found: error
+  windows:
+    needs: [verify, recovery-db]
+    runs-on: windows-latest
+    timeout-minutes: 180
+    defaults:
+      run:
+        shell: pwsh
+        working-directory: archive-source/src/SchoolManagement
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify current and previous application regressions
+        run: |
+          node --check Resources/Raw/portal.js
+          if($LASTEXITCODE -ne 0){throw 'Portal syntax failed'}
+          node --test Tests/Update613/*.test.cjs Tests/Update610/*.test.cjs Tests/Update609/*.test.cjs Tests/Update608/*.test.cjs Tests/Update607/*.test.cjs Tests/Update606/*.test.cjs Tests/Update600/*.test.cjs Tests/Update599/*.test.cjs Tests/Update598/*.test.cjs Tests/Update582/parent-history.test.cjs
+          if($LASTEXITCODE -ne 0){throw 'Application regression failed'}
+      - name: Regenerate verified local rules
+        run: node Tools/LocalValidation512/generate.cjs
+      - name: Verify new optional email contacts
+        run: |
+          node --test Tests/Update621/optional-email.test.cjs
+          if($LASTEXITCODE -ne 0){throw 'Optional contact regression failed'}
+          dotnet run --project Tests/Update621/RecoveryCode621.Tests.csproj
+          if($LASTEXITCODE -ne 0){throw 'Recovery code regression failed'}
+      - name: Verify protected device binding and hosted authentication
+        run: |
+          dotnet run --project Tests/HostedAdmission588/HostedAdmission588.csproj -c Release
+          if($LASTEXITCODE -ne 0){throw 'Hosted account proof tests failed'}
+          $trial=Join-Path $env:RUNNER_TEMP ('Binding613-'+[Guid]::NewGuid().ToString('N'))
+          dotnet run --project Tests/Workspace489/Binding489.csproj -c Release -- $trial
+          if($LASTEXITCODE -ne 0){throw 'Protected Windows binding tests failed'}
+          dotnet run --project Tests/Problem499/ManagerTrust499.csproj -c Release
+          if($LASTEXITCODE -ne 0){throw 'Original manager trust tests failed'}
+      - name: Verify isolated school provisioning and external route policy
+        run: |
+          dotnet run --project Tests/Independent488/Independent488.csproj -c Release -- (Join-Path $env:RUNNER_TEMP ('SchoolIdentity613-' + [guid]::NewGuid()))
+          if($LASTEXITCODE -ne 0){throw 'School identity provisioning tests failed'}
+          node --test --test-name-pattern='a selected VPN|public|HTTPS' Tests/Hybrid435/integration.test.cjs Tests/PublicAccess469/public-route.test.cjs
+          if($LASTEXITCODE -ne 0){throw 'VPN and HTTPS route policy tests failed'}
+      - name: Install MAUI Windows build support
+        run: |
+          dotnet --version
+          dotnet workload install maui-windows --skip-manifest-update --disable-parallel
+          if($LASTEXITCODE -ne 0){throw 'maui-windows workload install failed'}
+      - name: Download and verify all five OFFLINE redistributables (exact publisher hashes)
+        run: |
+          & ./ci/windows508-prerequisites.ps1 -ProjectRoot (Get-Location).Path
+          if($LASTEXITCODE -ne 0){throw 'Prerequisite verification failed'}
+      - name: Build full MAUI Windows application and self-contained SyncApi
+        run: |
+          New-Item -ItemType Directory -Force 'artifacts/Build621/Windows','artifacts/Build621/Backend' | Out-Null
+          dotnet publish SchoolManagement.Mobile.csproj -c Release -p:ApplicationVersion=621 -p:ApplicationDisplayVersion=13.10.429 -p:SchoolDesktop=true -p:SchoolGenericBuild=true -p:UseSharedCompilation=false -p:DebugType=None -p:DebugSymbols=false -p:PublishReadyToRun=false -o 'artifacts/Build621/Windows' -m:1 -nr:false
+          if($LASTEXITCODE -ne 0){throw 'Desktop client publish failed'}
+          dotnet publish ServerV2/SchoolManagement.SyncApi/SchoolManagement.SyncApi.csproj -c Release -r win-x64 --self-contained true -p:UseAppHost=true -p:IncludeHostedProvisioning489=false -o 'artifacts/Build621/Backend' -m:1 -nr:false
+          if($LASTEXITCODE -ne 0){throw 'Backend win-x64 publish failed'}
+          foreach($p in @('artifacts/Build621/Windows/SchoolManagement.Mobile.exe','artifacts/Build621/Windows/SchoolManagement.Mobile.dll','artifacts/Build621/Backend/SchoolManagement.SyncApi.exe')){
+            if(!(Test-Path $p)){throw ('Missing built runtime '+$p)}
+          }
+      - name: Build original network bridge from source
+        run: |
+          Push-Location 'Tools/Hybrid435/bridge'
+          try{
+            $env:GOOS='windows';$env:GOARCH='amd64';$env:CGO_ENABLED='0'
+            go build -trimpath -ldflags '-s -w' -o '../../../artifacts/Build621/school-bridge-windows-x64.exe' .
+            if($LASTEXITCODE -ne 0){throw 'Bridge build failed'}
+          }finally{Pop-Location}
+      - name: Assemble and locally verify full offline school installer (scratch path only)
+        run: |
+          $root=(Get-Location).Path
+          $nodeRoot=Join-Path $root 'artifacts/Windows508/Node/node-v24.22.2-win-x64'
+          if(!(Test-Path (Join-Path $nodeRoot 'node.exe'))){throw 'Verified Node runtime not found'}
+          $env:PATH=$nodeRoot+[IO.Path]::PathSeparator+$env:PATH
+          & ./Tools/SchoolSetup/Build-Setup.ps1 -WindowsBuild 'artifacts/Build621/Windows' -BackendBuild 'artifacts/Build621/Backend' -WebViewInstaller 'artifacts/Downloads435/WebView2.exe' -VcRuntimeInstaller 'artifacts/Downloads435/vc_redist.x64.exe' -TailscaleInstaller 'artifacts/Downloads435/tailscale-setup-1.104.2-amd64.msi' -BridgeBinary 'artifacts/Build621/school-bridge-windows-x64.exe' -PackageRoot 'artifacts/Build621/Offline' -ReleaseNumber 621 -ClientDisplayVersion '13.10.429'
+          if($LASTEXITCODE -ne 0){throw 'Offline setup packaging failed'}
+          $exe=Join-Path $root 'artifacts/Build621/Offline/Delivery/SchoolSetup.exe'
+          if(!(Test-Path $exe)){throw 'Offline setup exe missing'}
+          $p=Start-Process -FilePath $exe -ArgumentList '--verify-self-payload' -WindowStyle Hidden -Wait -PassThru
+          if($p.ExitCode -ne 0){throw 'Final executable payload verification failed'}
+          $size=(Get-Item $exe).Length
+          if($size -lt 350MB){throw ('Installer suspiciously small: '+$size)}
+          $sha=(Get-FileHash $exe -Algorithm SHA256).Hash.ToLowerInvariant()
+          $manifest=Get-Content 'artifacts/Build621/Offline/Delivery/SchoolSetup.sha256' -Raw
+          if(!$manifest.StartsWith($sha)){throw 'Final installer checksum mismatch'}
+          Write-Host ("FULL_OFFLINE_INSTALLER_CANDIDATE_VERIFIED BYTES="+$size+" SHA256="+$sha)
+          # Inspect step 1 safely using the full executable in a fresh directory.
+          # This executes the same ValidateInstallFiles action used by the wizard,
+          # but does not install services, register a school, or touch existing data.
+          $trial=Join-Path $env:RUNNER_TEMP ('school613-first-step-'+[Guid]::NewGuid().ToString('N'))
+          try{
+            foreach($mode in @('--extract-test','--verify-package','--validate-install-files')){
+              $p=Start-Process -FilePath $exe -ArgumentList @($mode,('"'+$trial+'"')) -WindowStyle Hidden -Wait -PassThru
+              if($p.ExitCode -ne 0){throw ('Installer validation failed: '+$mode)}
+            }
+            $script=Join-Path $trial 'Tools/SchoolSetup/Runtime.ps1'
+            $ps=Join-Path $env:WINDIR 'System32/WindowsPowerShell/v1.0/powershell.exe'
+            & $ps -NoLogo -NoProfile -NonInteractive -ExecutionPolicy Bypass -File $script -Action InstallFiles
+            if($LASTEXITCODE -ne 0){throw 'Actual first-step InstallFiles failed'}
+            if(!(Test-Path (Join-Path $trial 'Client/SchoolData') -PathType Container)){throw 'Missing installed client data folder'}
+            Write-Host 'SCHOOL613_FIRST_STEP_VALIDATION_PASSED'
+            $client=Join-Path $trial 'Client/SchoolManagement.Mobile.exe'
+            $app=Start-Process -FilePath $client -WorkingDirectory (Split-Path $client) -PassThru
+            try {
+              Start-Sleep -Seconds 20
+              $app.Refresh()
+              if($app.HasExited){throw "Desktop client exited during startup: $($app.ExitCode)"}
+              Write-Host 'DESKTOP_STARTUP_PROCESS_CHECK_PASSED'
+            }finally{if(!$app.HasExited){Stop-Process -Id $app.Id -Force}}
+          }finally{
+            if(Test-Path -LiteralPath $trial){Remove-Item -LiteralPath $trial -Recurse -Force -ErrorAction SilentlyContinue}
+          }
+      - name: Exercise update rollback, single approval and file preservation before delivery
+        run: |
+          $ErrorActionPreference='Stop'
+          $root=(Get-Location).Path
+          $client=Join-Path $root 'artifacts/Build621/Windows/SchoolManagement.Mobile.dll'
+          $testOutput=Join-Path $root 'artifacts/Build621/UpdateQA'
+          foreach($project in @('Tests/SchoolSetup/Updates/Updates.csproj','Tests/SchoolSetup/SingleApproval481/SingleApproval481.Tests.csproj')){
+            dotnet run --project $project -c Release -- $root $client $testOutput
+            if($LASTEXITCODE -ne 0){throw ('Update safety test failed: '+$project)}
+          }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Windows-621-QA-installer
+          path: |
+            archive-source/src/SchoolManagement/artifacts/Build621/Offline/Delivery/SchoolSetup.exe
+            archive-source/src/SchoolManagement/artifacts/Build621/Offline/Delivery/SchoolSetup.sha256
+          if-no-files-found: error
+  recovery-db:
+    if: github.ref == 'refs/heads/feature/621-secure-account-recovery'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: qa621
+          POSTGRES_PASSWORD: synthetic-ci-only
+          POSTGRES_DB: qa621
+        ports:
+          - 5432/tcp
+        options: >-
+          --health-cmd "pg_isready -U qa621"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Apply additive schema twice to isolated PostgreSQL and check preserved state
+        working-directory: archive-source/src/SchoolManagement
+        env:
+          PGHOST: 127.0.0.1
+          PGPORT: ${{ job.services.postgres.ports[5432] }}
+          PGUSER: qa621
+          PGPASSWORD: synthetic-ci-only
+          PGDATABASE: qa621
+        run: |
+          set -euo pipefail
+          for f in ServerV2/SchoolManagement.SyncApi/Sql/*.sql; do psql -X -v ON_ERROR_STOP=1 -f "$f"; done
+          psql -X -v ON_ERROR_STOP=1 -f ServerV2/SchoolManagement.SyncApi/Sql/008_recovery_email621.sql
+          psql -X -v ON_ERROR_STOP=1 -f Tests/Update621/recovery-schema621.sql

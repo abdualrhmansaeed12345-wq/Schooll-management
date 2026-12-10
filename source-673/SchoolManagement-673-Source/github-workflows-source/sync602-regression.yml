@@ -1,0 +1,37 @@
+name: Sync transport 602 and baseline comparison
+on:
+  push:
+    branches: ['fix/602-sync-transport-recovery']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Syntax and current recovery regressions
+        working-directory: archive-source/src/SchoolManagement
+        run: |
+          node --check Resources/Raw/admin-auto-sync.js
+          node --check Resources/Raw/sync-ack317.js
+          node --check Resources/Raw/reliable-sync.js
+          node Tools/LocalValidation512/generate.cjs
+          node --test Tests/SyncRecovery482/ack-recovery482.test.cjs Tests/SyncRecovery465/background-recovery.test.cjs Tests/SyncRecovery467/credentials-and-transport.test.cjs Tests/SyncReliability477/status-receipts.test.cjs Tests/AttachmentSave453/*.test.cjs Tests/Update597/*.test.cjs Tests/Update598/*.test.cjs Tests/Update599/*.test.cjs Tests/Update600/*.test.cjs
+  baseline:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 1b5be6cc873b2b88670fe7c9a24c5ec0b6b42c8e
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Reproduce 601 broad test failures on unchanged 600
+        working-directory: archive-source/src/SchoolManagement
+        run: |
+          node Tools/LocalValidation512/generate.cjs
+          node --test Tests/Sync447/office-local-baseline.test.cjs Tests/SaveCheckpoint515/coordinator.test.cjs

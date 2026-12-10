@@ -1,0 +1,46 @@
+@media screen and (min-width:701px){
+html.entry-design.desktop250,html.entry-design.desktop250 body{overflow-y:auto!important;overflow-x:auto!important;height:auto!important;min-height:100%;scrollbar-width:auto!important;scrollbar-gutter:stable!important}
+html.entry-design.desktop250::-webkit-scrollbar,html.entry-design.desktop250 body::-webkit-scrollbar,html.entry-design.desktop250 body *::-webkit-scrollbar{width:12px!important;height:12px!important}
+html.entry-design.desktop250 ::-webkit-scrollbar-thumb{background:#6d94ad;border:3px solid #eef4f8;border-radius:9px}
+html.entry-design.desktop250 body :is(#content,#schoolPortal,.sp-main,.school-native-pan,.sw-dialog,.v56-modal,.ssc-panel){scrollbar-width:auto!important;scrollbar-color:#6d94ad #edf4f8!important}
+html.entry-design.desktop250 body #content{overflow-y:visible!important;max-height:none!important;height:auto!important;padding-bottom:calc(var(--school-bottom-reserve,90px) + 14px)!important}
+html.entry-design.desktop250 body :is(.school-native-pan,.table-wrap,.sw-table){overflow:auto!important}
+}
+.validation250{background:#fff3eb;border:1px solid #d19c7d;border-radius:9px;color:#80391f;padding:9px 12px;white-space:normal;font:13px/1.65 Tahoma,Arial}
+.validation250:empty{display:none}
+.student-welcome250{display:grid;gap:5px}.student-welcome250 h1{margin:0;font-size:21px}.student-welcome250 h2{margin:0;font-size:19px;color:inherit}.student-welcome250 .student-due250{display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap;background:#ffffff21;border:1px solid #ffffff55;border-radius:12px;padding:9px 12px;margin-top:4px;font-size:14px}
+.class-group250{border:1px solid #c9dce8;background:#fff;border-radius:12px;margin:8px 0;overflow:hidden}.class-group250>summary{cursor:pointer;display:flex;align-items:center;gap:8px;padding:12px;background:#edf6fa;color:#144b69;font-weight:700}.class-group250[open]>div{padding:10px}.class-group250>summary small{margin-inline-start:auto;font-weight:400}
+.school250-panel{border:1px solid #c4dce7;border-radius:14px;background:#fff;padding:13px;margin-block:10px}.school250-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:10px}.school250-grid label{display:grid;gap:5px;min-width:0}.school250-grid input,.school250-grid select{width:100%;min-width:0;box-sizing:border-box;padding:9px;border:1px solid #bcd1df;border-radius:8px}.school250-actions{display:flex;flex-wrap:wrap;gap:7px;margin-block:10px}.school250-actions button{min-height:42px;padding:8px 13px;border:1px solid #78a6bb;border-radius:9px;background:#edf7fa;color:#114e68}.school250-error{color:#9a2e36;white-space:pre-line}.school250-table{overflow:auto}.school250-table table{border-collapse:collapse;width:100%;min-width:600px}.school250-table th,.school250-table td{padding:8px;border:1px solid #cbdde7;text-align:start}
+
+[data-rs-open],[data-entry-help]{display:none!important}
+
+.phone-entry250{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px;align-items:center;direction:ltr}.phone-entry250>.phone-country250{max-width:150px;min-height:40px;border:1px solid #bcd1df;border-radius:8px;padding:6px;background:#fff}.phone-entry250>input{direction:ltr;text-align:left;min-width:0}
+@media(max-width:430px){.phone-entry250{grid-template-columns:minmax(105px,38%) minmax(0,1fr)}.phone-entry250>.phone-country250{max-width:100%;width:100%}}
+
+/* Desktop: the RTL page scrollbar is on the left and the drawer scrollbar is on the right. */
+@media screen {
+ html[dir="rtl"].entry-design.desktop250{direction:rtl;scrollbar-width:auto!important}
+ html[dir="rtl"].entry-design.desktop250 body{direction:rtl;overflow:visible!important;scrollbar-width:auto!important}
+ html[dir="rtl"].entry-design.desktop250 body #drawer{direction:ltr!important;scrollbar-width:auto!important;scrollbar-color:#6d94ad #edf4f8!important}
+ html[dir="rtl"].entry-design.desktop250 body #drawer>*{direction:rtl;text-align:start}
+ html[dir="rtl"].entry-design.desktop250 body :is(#content,#schoolPortal .sp-main){direction:rtl;scrollbar-width:auto!important;scrollbar-color:#6d94ad #edf4f8!important}
+}
+
+/* An element scrollbar follows RTL even if WebView2 puts viewport bars on the right. */
+@media screen {
+ html[dir="rtl"].entry-design.desktop250:has(#shellView:not(.hidden)) {
+  height:100%!important; overflow:hidden!important; scrollbar-gutter:auto!important;
+ }
+ html[dir="rtl"].entry-design.desktop250:has(#shellView:not(.hidden)) body {
+  box-sizing:border-box; height:100dvh!important; min-height:0!important;
+  overflow:auto!important; scrollbar-gutter:stable!important; direction:rtl!important;
+ }
+ html[dir="rtl"].entry-design.desktop250 #v60ScrollRail {
+  inset-inline-start:auto!important; inset-inline-end:5px!important;
+ }
+}
+
+@media screen {
+ html[dir="rtl"].entry-design.desktop250:has(#shellView:not(.hidden)) body::-webkit-scrollbar,
+ html[dir="rtl"].entry-design.desktop250 body #drawer::-webkit-scrollbar { width:12px!important; }
+}

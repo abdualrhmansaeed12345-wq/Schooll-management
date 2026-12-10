@@ -1,0 +1,272 @@
+name: School 726 Windows, Android, SyncApi and large-school acceptance
+on:
+  push:
+    branches: ['feature/726-fees-grades-large-workspace']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: school726-${{ github.ref }}
+  cancel-in-progress: true
+env:
+  APP: source-673/SchoolManagement-673-Source/archive-source/src/SchoolManagement
+  SCHOOL_APP: source-673/SchoolManagement-673-Source/archive-source/src/SchoolManagement
+  DOTNET_CLI_TELEMETRY_OPTOUT: '1'
+  DOTNET_SKIP_FIRST_TIME_EXPERIENCE: '1'
+  PYTHONDONTWRITEBYTECODE: '1'
+jobs:
+  android_runtime:
+    uses: ./.github/workflows/school725-runtime.yml
+  regression:
+    uses: ./.github/workflows/school725-native.yml
+  android:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 55
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - name: Check the reviewed application tree, identity and release version
+        run: python3 .github/school725/verify_inputs.py --github-env
+      - name: Check the unchanged first-download guards and bounded history verifier
+        run: python3 .github/school725/first-download726.py check
+      - name: Reserve Android build space while retaining the SDK
+        run: bash .github/school723/prepare-runner-disk.sh android 18
+      - uses: actions/setup-java@v4
+        with: {distribution: temurin, java-version: '21'}
+      - uses: actions/setup-dotnet@v4
+        with: {dotnet-version: '10.0.x'}
+      - uses: actions/setup-node@v4
+        with: {node-version: '22'}
+      - name: Compile both native formats and retain exact inputs for local owner signing
+        run: bash .github/school725/build-android.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: School-${{ env.SCHOOL_RELEASE_CODE }}-detached-signing-inputs-${{ github.run_id }}
+          path: ${{ runner.temp }}/school725-signing-inputs/
+          if-no-files-found: error
+          retention-days: 3
+          compression-level: 0
+  linux:
+    name: Exact Linux server, isolated PostgreSQL and guarded ZIP
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - uses: actions/setup-dotnet@v4
+        with: {dotnet-version: '10.0.x'}
+      - uses: actions/setup-node@v4
+        with: {node-version: '22'}
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: ${{ env.APP }}/Tools/Hybrid435/bridge/go.mod
+          cache: false
+      - name: Require the reviewed source tree, identity and version
+        run: python3 .github/school725/verify_inputs.py --github-env
+      - name: Build and test the exact runtime, package and existing updater
+        run: python3 .github/school725/build-sync726.py
+      - name: Retain the verified package and checksum-pinned update launcher
+        uses: actions/upload-artifact@v4
+        with:
+          name: SchoolManagement-SyncApi-726-linux-x64-${{ github.run_id }}
+          path: ${{ runner.temp }}/school726-sync/delivery/
+          if-no-files-found: error
+          retention-days: 3
+          compression-level: 0
+      - name: Retain source-bound checks and failure diagnostics
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: SchoolManagement-SyncApi-726-proof-${{ github.run_id }}
+          path: ${{ runner.temp }}/school726-sync/proof/
+          if-no-files-found: warn
+          retention-days: 3
+  windows:
+    name: Full installer and real upgrade (${{ matrix.arch }})
+    runs-on: windows-2025
+    timeout-minutes: 100
+    strategy:
+      fail-fast: false
+      matrix:
+        arch: [x64, x86]
+    env:
+      SCHOOL_ARCH: ${{ matrix.arch }}
+    steps:
+      - name: Preserve committed LF bytes and long paths
+        shell: pwsh
+        run: |
+          git config --global core.autocrlf false
+          git config --global core.longpaths true
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: ${{ env.SCHOOL_APP }}/Tools/Hybrid435/bridge/go.mod
+          cache: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Verify the reviewed application tree and version
+        shell: pwsh
+        run: |
+          python .github/school725/verify_inputs.py --github-env
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+      - name: Resolve exact prerequisite transfer from this repository
+        id: base
+        shell: pwsh
+        run: |
+          python .github/windows725/base_inputs.py
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+      - name: Download the exact verified 722 installer for prerequisites and upgrade evidence
+        uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: ${{ steps.base.outputs.run }}
+          name: ${{ steps.base.outputs.name }}
+          path: ${{ runner.temp }}/windows725-base
+      - name: Compile all current components, package and verify fresh install and upgrade
+        shell: pwsh
+        run: ./.github/windows725/build.ps1
+      - name: Start and cold reopen the exact installed desktop application
+        shell: powershell
+        run: >-
+          ./.github/windows725/desktop-smoke.ps1
+          -Installation "$env:RUNNER_TEMP/windows725-source/artifacts/SchoolSetup/Windows725-Fresh"
+          -Reports "$env:RUNNER_TEMP/windows725-delivery/Reports"
+      - name: Bind passed checks to the exact executable and split without rebuilding
+        id: delivery
+        shell: pwsh
+        run: |
+          python ./.github/windows725/split_delivery.py --directory "$env:RUNNER_TEMP/windows725-delivery" --architecture "$env:SCHOOL_ARCH" --source "$env:GITHUB_SHA" --application-tree "$env:SCHOOL_EXPECTED_APP_TREE" --run "$env:GITHUB_RUN_ID"
+          if ($LASTEXITCODE) { throw 'Final Windows delivery validation failed.' }
+      - name: Retain the complete tested installer
+        uses: actions/upload-artifact@v4
+        with:
+          name: SchoolSetup-${{ env.SCHOOL_RELEASE_CODE }}-${{ matrix.arch }}
+          path: |
+            ${{ runner.temp }}/windows725-delivery/SchoolSetup-${{ env.SCHOOL_RELEASE_CODE }}-${{ matrix.arch }}.exe
+            ${{ runner.temp }}/windows725-delivery/SHA256SUMS.txt
+            ${{ runner.temp }}/windows725-delivery/WINDOWS725_DELIVERY.json
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 3
+      - name: Retain exact first 300 MiB segment
+        uses: actions/upload-artifact@v4
+        with:
+          name: SchoolSetup-${{ env.SCHOOL_RELEASE_CODE }}-${{ matrix.arch }}-part00
+          path: |
+            ${{ runner.temp }}/windows725-delivery/Parts/*.part00
+            ${{ runner.temp }}/windows725-delivery/WINDOWS725_DELIVERY.json
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 3
+      - name: Retain exact second segment
+        if: ${{ steps.delivery.outputs.part01 == 'true' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: SchoolSetup-${{ env.SCHOOL_RELEASE_CODE }}-${{ matrix.arch }}-part01
+          path: |
+            ${{ runner.temp }}/windows725-delivery/Parts/*.part01
+            ${{ runner.temp }}/windows725-delivery/WINDOWS725_DELIVERY.json
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 3
+      - name: Retain exact third segment if the new payload grows
+        if: ${{ steps.delivery.outputs.part02 == 'true' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: SchoolSetup-${{ env.SCHOOL_RELEASE_CODE }}-${{ matrix.arch }}-part02
+          path: |
+            ${{ runner.temp }}/windows725-delivery/Parts/*.part02
+            ${{ runner.temp }}/windows725-delivery/WINDOWS725_DELIVERY.json
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 3
+      - name: Retain actual checks and failure diagnostics
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: SchoolSetup-${{ env.SCHOOL_RELEASE_CODE }}-${{ matrix.arch }}-verification
+          path: ${{ runner.temp }}/windows725-delivery/Reports/
+          if-no-files-found: warn
+          retention-days: 3
+  first_download:
+    name: Production APK, historical records plus five GiB media and offline reopen
+    needs: [android, linux]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - name: Require the same committed application tree and version
+        run: python3 .github/school725/verify_inputs.py --github-env
+      - name: Reserve the isolated PostgreSQL, emulator and document workspace
+        run: bash .github/school723/prepare-runner-disk.sh android 24
+      - uses: actions/setup-java@v4
+        with: {distribution: temurin, java-version: '21'}
+      - uses: actions/setup-dotnet@v4
+        with: {dotnet-version: '10.0.x'}
+      - uses: actions/setup-node@v4
+        with: {node-version: '22'}
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: ${{ env.APP }}/Tools/Hybrid435/bridge/go.mod
+          cache: false
+      - name: Install fixed tools for the original Android HTTPS health probe
+        shell: bash
+        run: |
+          set -euo pipefail
+          sdk=$(find "$ANDROID_HOME/cmdline-tools" -type f -path '*/bin/sdkmanager' | sort -V | tail -1)
+          "$sdk" --install 'build-tools;36.0.0' 'platforms;android-35'
+      - uses: actions/download-artifact@v4
+        with:
+          name: School-${{ env.SCHOOL_RELEASE_CODE }}-detached-signing-inputs-${{ github.run_id }}
+          path: ${{ runner.temp }}/phone724/inputs
+      - uses: actions/download-artifact@v4
+        with:
+          name: SchoolManagement-SyncApi-726-linux-x64-${{ github.run_id }}
+          path: ${{ runner.temp }}/school726-sync/delivery/
+      - name: Prepare a synthetic school and unchanged production APK payload
+        run: python3 .github/school725/first-download726.py prepare
+      - name: Exercise normal login, manager admission, download, edit and cold reopen
+        uses: ReactiveCircus/android-emulator-runner@324029e2f414c084d8b15ba075288885e74aef9c # v2.34.0
+        with:
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          disk-size: 20480M
+          ram-size: 4096M
+          disable-animations: true
+          emulator-options: -no-metrics -no-snapshot -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          script: |
+            python3 .github/school723/install-test-ca724.py
+            python3 .github/school725/first-download726.py run
+      - name: Stop only this job's private server and PostgreSQL processes
+        if: always()
+        run: python3 .github/school725/first-download726.py cleanup
+      - name: Retain public provenance, native traces and actual failure diagnostics
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: School-726-production-first-download-${{ github.run_id }}
+          path: |
+            ${{ runner.temp }}/phone724/proof/
+            ${{ runner.temp }}/phone724/diagnostics/
+            ${{ runner.temp }}/school726-sync/proof/
+          if-no-files-found: warn
+          retention-days: 3
+          compression-level: 1

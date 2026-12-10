@@ -1,0 +1,48 @@
+name: 568 tailor scope acceptance (isolated)
+on:
+  push:
+    branches: [feature/568-tailor-scoped-portal]
+    paths: ['.github/workflows/qa568-tailor.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  scope:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      - name: Apply guarded tailor feature in scratch checkout
+        run: python3 tools/update568/apply_tailor_scope.py
+      - name: Syntax, generated local guard parity and focused role tests
+        working-directory: archive-source/src/SchoolManagement
+        run: |
+          set -euo pipefail
+          for f in account-management292.js roles-finance-v30.js portal-core.js portal.js school-server.js; do node --check "Resources/Raw/$f"; done
+          node Tools/LocalValidation512/generate.cjs
+          node Tools/LocalValidation512/generate.cjs --check
+          node --test Tests/Update568/tailor-scope.test.cjs Tests/Update568/branch-uniform.test.cjs Tests/Update567/background-inventory-archive.test.cjs Tests/Update555/uniform-due.test.cjs Tests/Update562/uniform-policy-visibility.test.cjs Tests/AccountWorkspace495/entry-account.test.cjs | tee "$RUNNER_TEMP/tailor568.tap"
+      - name: Compile actual server
+        working-directory: archive-source/src/SchoolManagement
+        run: dotnet build ServerV2/SchoolManagement.SyncApi/SchoolManagement.SyncApi.csproj -c Release
+      - name: Commit feature source only if all gates pass
+        run: |
+          git -c core.whitespace=cr-at-eol diff --check
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add archive-source/src/SchoolManagement/Resources/Raw/{account-management292.js,roles-finance-v30.js,portal-core.js,portal.js,school-server.js,local-business-rules512.js} archive-source/src/SchoolManagement/Tools/LocalValidation512/sources512.json archive-source/src/SchoolManagement/ServerV2/SchoolManagement.SyncApi/Services archive-source/src/SchoolManagement/ServerV2/SchoolManagement.SyncApi/BusinessRules
+          git -c core.whitespace=cr-at-eol diff --cached --check
+          git diff --cached --stat
+          git commit -m "Tailor account and supplier-scoped read-only portal, guarded and compiled"
+          git push origin HEAD:feature/568-tailor-scoped-portal
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: tailor568-scope-evidence
+          path: ${{ runner.temp }}/tailor568.tap

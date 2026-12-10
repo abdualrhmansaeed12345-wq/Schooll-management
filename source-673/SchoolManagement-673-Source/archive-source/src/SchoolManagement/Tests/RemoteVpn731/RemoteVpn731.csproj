@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType><TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings><Nullable>enable</Nullable>
+    <SchoolSourceRoot Condition="'$(SchoolSourceRoot)' == ''">$(MSBuildThisFileDirectory)../..</SchoolSourceRoot>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="$(SchoolSourceRoot)/HybridProfile435.cs" Link="Production/HybridProfile435.cs" />
+    <Compile Include="$(SchoolSourceRoot)/HybridHttpTransport435.cs" Link="Production/HybridHttpTransport435.cs" />
+    <Compile Include="$(SchoolSourceRoot)/HybridInternetPolicy461.cs" Link="Production/HybridInternetPolicy461.cs" />
+    <Compile Include="$(SchoolSourceRoot)/VerifiedDocumentWrite461.cs" Link="Production/VerifiedDocumentWrite461.cs" />
+    <Compile Include="$(SchoolSourceRoot)/HybridConnectionProblem436.cs" Link="Production/HybridConnectionProblem436.cs" />
+    <Compile Include="$(SchoolSourceRoot)/SchoolLoginCard462.cs" Link="Production/SchoolLoginCard462.cs" />
+    <Compile Include="$(SchoolSourceRoot)/PackagedSchoolConnection435.cs" Link="Production/PackagedSchoolConnection435.cs" />
+    <Compile Include="$(SchoolSourceRoot)/Tools/SchoolSetup/SchoolLoginCode462.cs" Link="Production/SchoolLoginCode462.cs" />
+    <Compile Include="$(SchoolSourceRoot)/Tools/SchoolSetup/SetupInput.cs" Link="Production/SetupInput.cs" />
+    <Compile Include="$(SchoolSourceRoot)/Tools/SchoolSetup/InstallationLocation453.cs" Link="Production/InstallationLocation453.cs" />
+    <EmbeddedResource Include="school-connection.fixture.json" LogicalName="SchoolPackaged/school-connection.public.json" />
+  </ItemGroup>
+</Project>

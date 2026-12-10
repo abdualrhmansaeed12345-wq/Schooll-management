@@ -1,0 +1,44 @@
+{
+  "release": 514,
+  "version": "13.10.322",
+  "completeOwnerSource": true,
+  "baseArchiveSha256": "0e39dd57a5d6e4114b4a35eecc36d44552780082dede337d7a39268f850a1a49",
+  "patchFilesVerified": 38,
+  "sourceInputsVerifiedBeforeTestMetadataRefresh": 1072,
+  "ownerAssetsRestored": 15,
+  "nodeTestsRerun": 410,
+  "nativeTestsRerun": 28,
+  "testFixtureMetadataUpdate": {
+    "path": "Tests/TransportRepair512/index-script-order512.json",
+    "beforeSha256": "3db0eb949585ac9d0526bb69e75e0fde4a425e72c5888c1bf39a008599a4dfd7",
+    "afterSha256": "df4e700d7c918c6d6470bebdd356487b03489ca09282a0ae22c312f9026fe690",
+    "previousIndexSha256": "754cdc971229c226a81be3138c0759020c8ba52da28c22b6890e12e7b0d6b553",
+    "ownerIndexSha256": "519e0be2c5e7271756ba89157d8b9557e92f7a71a26625b3fd25541dca481e0b",
+    "completeScriptOrderUnchanged": true,
+    "scriptCount": 298,
+    "scriptsSha256": "531480506c42b9cef3c7014379a80e330aac6240c1bb305adddb93e506861d3c",
+    "onlyChangedJsonField": "indexSha256",
+    "testAssertionsChanged": false,
+    "applicationFilesChanged": false,
+    "reason": "The delivered513 entrypoint differs from512 inline content; every script src and its order remain identical."
+  },
+  "applicationFilesChangedAfterCompiledProof": false,
+  "sourceCommit": "57ebc59746ffa2e457f1a433cbca3a7b94d65faf",
+  "compiledSourceAggregateSha256": "c8fae5d9a7de1ebd9cf68627ff89883b60c2bc4b8986e1a6de024b6ba795eabd",
+  "packagingCommit": "9ca90d7995c5f1cbabe24b809b939866bac5e4b8",
+  "priorEvidence": {
+    "HTTP_SYNC514.json": "90cef6e11b99f0fc4178e1f6bcf34a465c86df759b7f7ae4d7e3f85d04c9a349",
+    "SYNC_BUILD514.json": "9811802beed286bcf7d87977cd9abfa2b02693b51e7290c5fa71ec7eca367275"
+  },
+  "httpRerunHere": false,
+  "excludedRawFontFiles": [
+    "Assets/CertificateSources/Amiri-Bold.ttf",
+    "Assets/CertificateSources/Amiri-Regular.ttf"
+  ],
+  "signedApkIncluded": false,
+  "signedAabIncluded": false,
+  "windowsInstallerIncluded": false,
+  "physicalPhoneTested": false,
+  "productionSchoolTouched": false,
+  "mainBranchModified": false
+}

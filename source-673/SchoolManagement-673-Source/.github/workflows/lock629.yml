@@ -1,0 +1,45 @@
+name: Check approval lock stability
+on:
+  pull_request:
+    branches: [fix/628-sync-tab-refresh]
+permissions:
+  contents: read
+jobs:
+  lock:
+    runs-on: windows-2022
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      - name: Exercise production lock writer on repeated and changed schools
+        shell: pwsh
+        run: |
+          $source=Get-Content archive-source/src/SchoolManagement/WorkspaceHost.cs -Raw
+          $start=$source.IndexOf('bool sameSchoolLock')
+          $end=$source.IndexOf('Preferences.Default.Set(WorkspacePolicy.LockKey,true)', $start)
+          if ($start -lt 0 -or $end -le $start) {throw 'Lock writer missing'}
+          $writer=$source.Substring($start,$end-$start)
+          cd $env:RUNNER_TEMP
+          dotnet new console -o LockCheck
+          cd LockCheck
+          @"
+          using System.Text;
+          using System.Text.Json;
+          var WorkspaceLockFile = Path.GetFullPath("school-official-workspace.lock");
+          async Task Commit(string school) {
+          $writer
+          }
+          await Commit("SCH-A");
+          var original = File.ReadAllBytes(WorkspaceLockFile);
+          await Task.Delay(20);
+          await Commit("SCH-A");
+          if (!original.SequenceEqual(File.ReadAllBytes(WorkspaceLockFile))) throw new Exception("Unchanged school lock drifted");
+          await Commit("SCH-B");
+          if (JsonDocument.Parse(File.ReadAllBytes(WorkspaceLockFile)).RootElement.GetProperty("schoolId").GetString() != "SCH-B") throw new Exception("School transition lost");
+          "@ | Set-Content Program.cs
+          dotnet run
+      - name: Apply signed second-school grant and reopen with both schools
+        shell: pwsh
+        working-directory: archive-source/src/SchoolManagement
+        run: dotnet run --project Tests/Workspace489/Binding489.csproj -- "$env:RUNNER_TEMP/SchoolAdditional629"

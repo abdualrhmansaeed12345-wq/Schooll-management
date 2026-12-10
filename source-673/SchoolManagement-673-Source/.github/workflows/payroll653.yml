@@ -1,0 +1,34 @@
+name: Payroll 653 QA
+on:
+  push:
+    branches: ['fix/653-payroll-deduction']
+permissions:
+  contents: write
+jobs:
+  payroll:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Generate consistent local business rules
+        working-directory: archive-source/src/SchoolManagement
+        run: |
+          node Tools/LocalValidation512/generate.cjs
+          node Tools/LocalValidation512/generate.cjs --check
+      - name: Test payroll and year-cycle compatibility
+        working-directory: archive-source/src/SchoolManagement
+        run: |
+          node --test Tests/Update653/payroll-deduction.test.cjs Tests/YearCycle518/cycle.test.cjs Tests/YearCycle518/preview-stability635.test.cjs Tests/Update651/opening-balances.test.cjs Tests/LocalValidation512/academic-parity.test.cjs
+      - name: Commit generated outputs only after successful regression
+        working-directory: archive-source/src/SchoolManagement
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add Resources/Raw/local-business-rules512.js Tools/LocalValidation512/sources512.json
+          if ! git diff --cached --quiet; then
+            git commit -m "Regenerate verified payroll rule bundle (653)"
+            git push origin HEAD:refs/heads/fix/653-payroll-deduction
+          fi

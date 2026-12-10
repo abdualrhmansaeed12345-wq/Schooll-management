@@ -1,0 +1,17 @@
+# The staging build needs only the existing ASP.NET project. Never upload
+# release archives, MAUI output, school data or private credentials as context.
+**
+!ServerV2/
+!ServerV2/SchoolManagement.SyncApi/
+!ServerV2/SchoolManagement.SyncApi/*.cs
+!ServerV2/SchoolManagement.SyncApi/*.csproj
+!ServerV2/SchoolManagement.SyncApi/appsettings.json
+!ServerV2/SchoolManagement.SyncApi/Infrastructure/
+!ServerV2/SchoolManagement.SyncApi/Infrastructure/*.cs
+!ServerV2/SchoolManagement.SyncApi/Services/
+!ServerV2/SchoolManagement.SyncApi/Services/*.cs
+!ServerV2/SchoolManagement.SyncApi/Contracts/
+!ServerV2/SchoolManagement.SyncApi/Contracts/*.cs
+!Deployment/
+!Deployment/ScaleStaging/
+!Deployment/ScaleStaging/Dockerfile

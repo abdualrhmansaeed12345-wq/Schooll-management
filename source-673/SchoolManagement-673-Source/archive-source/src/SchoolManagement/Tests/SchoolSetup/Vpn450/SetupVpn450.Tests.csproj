@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup><TargetFramework>net10.0-windows</TargetFramework><OutputType>Exe</OutputType><ImplicitUsings>enable</ImplicitUsings><Nullable>enable</Nullable><EnableDefaultCompileItems>false</EnableDefaultCompileItems></PropertyGroup>
+  <ItemGroup>
+    <Compile Include="Program.cs" />
+    <Compile Include="..\..\..\Tools\SchoolSetup\BridgeRouteReload450.cs" Link="BridgeRouteReload450.cs" />
+    <Compile Include="..\..\..\SchoolRouteAttestation449.cs" Link="SchoolRouteAttestation449.cs" />
+    <Compile Include="..\..\..\SchoolDirectoryAuthority449.cs" Link="SchoolDirectoryAuthority449.cs" />
+  </ItemGroup>
+</Project>

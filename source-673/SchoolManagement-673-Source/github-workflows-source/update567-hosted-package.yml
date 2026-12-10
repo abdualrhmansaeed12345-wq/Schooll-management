@@ -1,0 +1,49 @@
+name: SyncApi 567 complete hosted QA package
+on:
+  push:
+    branches: [fix/567-background-inventory-archive]
+    paths: [.github/workflows/update567-hosted-package.yml]
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  package:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.23.x'
+          cache: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: SyncApi-567-linux-x64-QA
+          run-id: 45468952487
+          github-token: ${{ github.token }}
+          path: runtime
+      - uses: actions/download-artifact@v4
+        with:
+          name: SyncApi565-Complete-Hosted-QA
+          run-id: 45439266189
+          github-token: ${{ github.token }}
+          path: previous
+      - name: Check previous delivered package hashes
+        run: (cd previous && sha256sum -c SHA256SUMS.txt)
+      - name: Build and test existing bridge
+        working-directory: archive-source/src/SchoolManagement/Tools/Hybrid435/bridge
+        run: |
+          set -euo pipefail
+          go test ./...
+          CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -trimpath -ldflags '-s -w' -o "$RUNNER_TEMP/school-bridge" .
+      - name: Verify exact candidate and actual 565 package contract
+        run: |
+          set -euo pipefail
+          python3 tools/update567/package_hosted567.py --runtime runtime/SyncApi-567-linux-x64-QA.tar.gz --previous previous/SchoolManagement.SyncApi-565-linux-x64-QA.zip --bridge "$RUNNER_TEMP/school-bridge" --output dist-hosted
+          (cd dist-hosted && sha256sum -c SHA256SUMS.txt)
+      - uses: actions/upload-artifact@v4
+        with:
+          name: SyncApi567-Complete-Hosted-QA
+          path: dist-hosted/
+          if-no-files-found: error

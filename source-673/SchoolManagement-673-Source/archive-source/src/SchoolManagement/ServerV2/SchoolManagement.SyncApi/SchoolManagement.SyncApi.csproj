@@ -1,0 +1,61 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <InvariantGlobalization>false</InvariantGlobalization>
+    <AssemblyName>SchoolManagement.SyncApi</AssemblyName>
+    <RootNamespace>SchoolManagement.SyncApi</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <Content Include="../../Resources/Raw/geography-catalog534.js;../../Resources/Raw/geography534-core.js" Link="BusinessRules/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <Content Include="BusinessRules/native-api538-exams.js" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <Content Include="../../Resources/Raw/exam-grid-core.js" Link="BusinessRules/exam-grid-core.js" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <Content Include="BusinessRules/native-api534-recurring.js" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <Content Include="../../Resources/Raw/recurring-expenses534-core.js" Link="BusinessRules/recurring-expenses534-core.js" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <Content Include="../../Resources/Raw/student-import-geography528-core.js;../../Resources/Raw/audit-log527-core.js;../../Resources/Raw/book-pricing527-core.js" Link="BusinessRules/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <Content Include="../../Resources/Raw/student-consistency.js" Link="BusinessRules/student-consistency.js" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <Content Include="../../Resources/Raw/student-attachments292-core.js" Link="BusinessRules/student-attachments292-core.js" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <Content Include="../../Resources/Raw/financial-management292-core.js" Link="BusinessRules/financial-management292-core.js" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <Content Include="BusinessRules/native-api445-financial-management.js" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <Content Include="../../Resources/Raw/staff-attendance-v56-core.js;../../Resources/Raw/staff-day-actions.js;../../Resources/Raw/operations-safety-core.js;../../Resources/Raw/request-decision406-core.js" Link="BusinessRules/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <Content Include="BusinessRules/native-api406-staff.js" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <Content Include="../../Resources/Raw/curriculum-books-core389.js;../../Resources/Raw/transport-management292-core.js" Link="BusinessRules/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <Content Include="../../Resources/Raw/certificate-core.js;../../Resources/Raw/release257-gender.js" Link="BusinessRules/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <Content Include="../../Resources/Raw/online-registration-core.js;../../Resources/Raw/year-registration292.js" Link="BusinessRules/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <Content Include="BusinessRules/native-api361-payments.js" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <Content Include="BusinessRules/native-api362-portal.js" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <Content Include="../../Resources/Raw/data-requests.js;../../Resources/Raw/teacher-publishing-core.js;../../Resources/Raw/teacher-homework-scores.js" Link="BusinessRules/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <PackageReference Include="Npgsql" Version="10.0.0" />
+    <PackageReference Include="Microsoft.Extensions.Hosting.WindowsServices" Version="10.0.0" />
+    <PackageReference Include="Jint" Version="4.17.0" />
+  </ItemGroup>
+  <ItemGroup>
+    <Content Include="../../Resources/Raw/inventory-management292-core.js;../../Resources/Raw/school-uniform555-core.js;../../Resources/Raw/academic-year-scope326.js;../../Resources/Raw/close-readiness268.js;../../Resources/Raw/year-closing292-core.js" Link="BusinessRules/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <Content Include="../../Resources/Raw/academic-structure292-core.js" Link="BusinessRules/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <Content Include="../../Resources/Raw/fee-settings292-core.js;../../Resources/Raw/fee-policy250-core.js;../../Resources/Raw/installments250-core.js;../../Resources/Raw/payroll-v57-core.js" Link="BusinessRules/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <Content Include="../../Resources/Raw/accounting-v56-core.js;../../Resources/Raw/ledger250-core.js" Link="BusinessRules/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <Content Include="../../Resources/Raw/branches250-guard415.js;../../Resources/Raw/academic-core.js;../../Resources/Raw/attendance-core.js;../../Resources/Raw/grade-policy-core.js;../../Resources/Raw/grade-workflow-core.js;../../Resources/Raw/portal-core.js;../../Resources/Raw/erp-core.js;../../Resources/Raw/role-permissions292-core.js;../../Resources/Raw/financial-year326-core.js;../../Resources/Raw/finance-core.js;../../Resources/Raw/v60-core.js;../../Resources/Raw/operation-delta250.js;../../Resources/Raw/notification-year312-core.js" Link="BusinessRules/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <None Remove="Sql/**/*.sql" />
+    <Content Remove="Sql/**/*.sql" />
+    <Content Include="Sql/**/*.sql" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <None Remove="HostedSql/**/*.sql" />
+    <Content Remove="HostedSql/**/*.sql" />
+    <Content Include="HostedSql/**/*.sql" Condition="'$(IncludeHostedProvisioning489)' == 'true'" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <Content Include="../../Resources/Raw/historical-results-v72.js;../../Resources/Raw/guardian-provision292.js;../../Resources/Raw/historical-import452-core.js" Link="BusinessRules/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <Content Include="BusinessRules/native-api337-*.js" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+  </ItemGroup>
+  <ItemGroup><Content Include="../../Resources/Raw/grade-approval-notice416-core.js" Link="BusinessRules/grade-approval-notice416-core.js" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" /></ItemGroup>
+  <ItemGroup><Compile Include="../../SchoolSignedGrant417.cs" Link="Shared/SchoolSignedGrant417.cs" /></ItemGroup>
+  <ItemGroup>
+    <Compile Include="../../SchoolRouteAttestation449.cs" Link="Shared/SchoolRouteAttestation449.cs" />
+    <Compile Include="../../SchoolDirectoryAuthority449.cs" Link="Shared/SchoolDirectoryAuthority449.cs" />
+    <Compile Include="../../SchoolHostRoute492.cs" Link="Shared/SchoolHostRoute492.cs" />
+    <Compile Include="../../SchoolDeviceGrant476.cs" Link="Shared/SchoolDeviceGrant476.cs" />
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="../../BackupCodec.cs" Link="Shared/BackupCodec.cs" />
+    <Compile Include="../../RecoveryCredentials576.cs" Link="Shared/RecoveryCredentials576.cs" />
+    <Content Include="../../Resources/Raw/local-baseline428.js" Link="BusinessRules/local-baseline428.js" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

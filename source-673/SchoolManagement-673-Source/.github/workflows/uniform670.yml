@@ -1,0 +1,28 @@
+name: Uniform costed material issues 670
+on:
+  push:
+    branches: [fix/670-costed-material-issues]
+permissions:
+  contents: read
+jobs:
+  uniform:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      statuses: write
+    steps:
+      - name: Record CI link
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api "repos/$GITHUB_REPOSITORY/statuses/$GITHUB_SHA" -f state=pending -f context=school-uniform/670 -f target_url="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" -f description='Uniform production estimate regression checks'
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Check shared rule parity and uniform regressions
+        working-directory: archive-source/src/SchoolManagement
+        run: |
+          node Tools/LocalValidation512/generate.cjs --check
+          node --check Resources/Raw/erp.js
+          node --test Tests/Update670/*.cjs Tests/Update585/*.test.cjs Tests/Update669/*.cjs Tests/Update571/*.test.cjs Tests/Update584/*.test.cjs Tests/Update589/*.test.cjs Tests/Update591/*.test.cjs Tests/Inventory495/*.test.cjs

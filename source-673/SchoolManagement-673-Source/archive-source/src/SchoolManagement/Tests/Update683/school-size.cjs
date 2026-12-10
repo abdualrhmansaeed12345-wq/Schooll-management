@@ -1,0 +1,24 @@
+'use strict';
+const {performance}=require('node:perf_hooks');
+const assert=require('node:assert/strict');
+const finance=require('../../Resources/Raw/finance-core.js');
+const reports=require('../../Resources/Raw/financial-management292-core.js');
+const {fixture}=require('../Sync445/year-fixture.cjs');
+const db=fixture(),pupils=8000, actor=db.users[0];
+db.students=Array.from({length:pupils},(_,i)=>({id:'S'+i,name:'طالب '+i,gender:i<5000?'ذكر':'أنثى'}));
+db.guardians=db.students.map((s,i)=>({id:'G'+i,name:'ولي أمر '+i}));
+let mediaReads=0;
+db.studentAttachments292=db.students.flatMap((s,i)=>['photo','birth','guardian-id'].map(type=>{
+ const payload=(type+'-'+i+':').padEnd(8192,'A');
+ return {studentId:s.id,type,get dataUrl(){mediaReads++;return payload;}};
+}));
+db.invoices=db.students.map((s,i)=>({id:'I'+i,studentId:s.id,date:'2026-10-10',total:1250,number:'F'+i}));
+db.financialAccounts[0].openingBalance=20000;
+let start=performance.now();
+const report=reports.search(db,'طالب 7999');
+const searchMs=performance.now()-start;
+assert.ok(report.some(r=>r.id==='I7999'));
+start=performance.now();
+finance.settleSupplier(db,actor,{id:'PAY683',number:'PV683',supplierId:db.bookPurchases[0].supplierId,date:'2026-10-25',accountId:'CASH1',method:'cash',currency:'YER',amount:3000});
+console.log(JSON.stringify({pupils,attachments:db.studentAttachments292.length,searchMs:Math.round(searchMs),paymentMs:Math.round(performance.now()-start),mediaReads}));
+if(!process.argv.includes('--baseline'))assert.equal(mediaReads,0);

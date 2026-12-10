@@ -1,0 +1,83 @@
+name: 570 portable backup and cursor rebase acceptance
+on:
+  push:
+    branches: [fix/570-restore-cursor-reconciliation]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  js:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Syntax and recovery integration
+        working-directory: archive-source/src/SchoolManagement
+        run: |
+          set -euo pipefail
+          for f in server-restore512-core.js admin-auto-sync.js school-sync-center.js school-sync-actions.js; do node --check "Resources/Raw/$f"; done
+          node --test Tests/Update570/restore-rebase.test.cjs Tests/Update568/restore-cursor.test.cjs Tests/ServerRestore512/restore.test.cjs Tests/Restore551/cursor-recurring.test.cjs
+  sqlite:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      - name: Real portable backup file and separate restored SQLite
+        working-directory: archive-source/src/SchoolManagement
+        run: dotnet run --project Tests/LoginBackup461/BackupRestore461.csproj -- "$RUNNER_TEMP/portable570"
+      - name: Atomic native quarantine and preserved-local rebase
+        working-directory: archive-source/src/SchoolManagement
+        run: dotnet run --project Tests/ServerRestore512/ServerRestore512.csproj -- "$RUNNER_TEMP/restore570"
+
+  portable-http:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      - uses: actions/download-artifact@v4
+        with:
+          name: SyncApi-569-tested-runtime
+          run-id: 45529597827
+          github-token: ${{ github.token }}
+          path: runtime
+      - name: Verify exact previously tested server runtime
+        run: |
+          set -euo pipefail
+          (cd runtime && sha256sum -c SHA256SUMS.txt)
+          test "$(cat runtime/SOURCE_COMMIT.txt)" = 581aecab4a455877ecc2cb2df704ddaf7d8f0359
+          mkdir "$RUNNER_TEMP/sync569"
+          tar -xzf runtime/SyncApi-569-linux-x64-QA.tar.gz -C "$RUNNER_TEMP/sync569"
+      - name: Actual portable backup, restore, and production journal replan
+        working-directory: archive-source/src/SchoolManagement
+        run: |
+          set -euo pipefail
+          node Tests/Update570/portable-http-fixture.cjs prepare "$RUNNER_TEMP/local570.json" "$RUNNER_TEMP/base570.json"
+          dotnet run --project Tests/LoginBackup461/BackupRestore461.csproj -- --roundtrip570 "$RUNNER_TEMP/roundtrip570" "$RUNNER_TEMP/local570.json" "$RUNNER_TEMP/restored570.json"
+          node Tests/Update570/portable-http-fixture.cjs cases "$RUNNER_TEMP/restored570.json" "$RUNNER_TEMP/base570.json" "$RUNNER_TEMP/portable570-http.json"
+          python3 Tests/Update570/prepare-http570.py
+      - name: Real PostgreSQL rejection then successful sync preserving all business tables
+        working-directory: archive-source/src/SchoolManagement
+        run: |
+          set -euo pipefail
+          mkdir "$RUNNER_TEMP/portable570-proof"
+          python3 Tools/Historical566/http566.py --pg-bin "$(pg_config --bindir)" --pg-lib "$(pg_config --libdir)" --server "$RUNNER_TEMP/sync569/SchoolManagement.SyncApi" --source "$PWD/ServerV2/SchoolManagement.SyncApi" --cases "$RUNNER_TEMP/portable570-http.json" --output "$RUNNER_TEMP/portable570-proof"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: portable570-http-evidence
+          path: ${{ runner.temp }}/portable570-proof/*.json

@@ -1,0 +1,124 @@
+{
+  "format": "2-delta",
+  "release": 737,
+  "version": "13.10.545",
+  "applicationTree": "b9b85d1c6f9c0b504d5781277ea751a9535e97b8",
+  "applicationPath": "source-673/SchoolManagement-673-Source/archive-source/src/SchoolManagement",
+  "sourceOnlyUntilNativeGatesPass": true,
+  "excludedManifestSelf": "SOURCE737-MANIFEST.json",
+  "remoteRetainedHistoricalArchives": [
+    "SchoolManagement-734-Complete-Source-Under26MB.zip"
+  ],
+  "listedFiles": 3730,
+  "totalBytes": 71148939,
+  "hashPolicy": "SHA256 for every source file; Git application tree is pinned separately. Redundant per-file Git SHA1 was omitted to keep the full source archive below26MB.",
+  "baseCommit": "ca0f8994c17af3256f54c829dc6d895b9deebe2f",
+  "baseManifestPath": "SOURCE737-MANIFEST.json",
+  "baseSha256": "21e899a121be9de443d2d5509295a29f181b1bec1fc42871ae7ea82df4a7c6ff",
+  "expandedManifestSha256": "7bf3c589a0ebeee209f753b4f422a64db1daf4aab62401d9cb52b124c04f7b71",
+  "instructions": "The delivery ZIP includes the fully expanded format 2 manifest. For this Git checkout, read the pinned base manifest via git show <baseCommit>:SOURCE737-MANIFEST.json, verify baseSha256, update listedFiles and totalBytes, then upsert records by path from upsertRecords. No removals. Order records by git ls-tree -r --name-only HEAD, excluding the manifest and retained historical archive. UTF-8 JSON indent=2, ensure_ascii=False, trailing LF.",
+  "upsertRecords": [
+    {
+      "path": ".github/school725/first-download725.py",
+      "mode": "100644",
+      "sha256": "5b065b7254e3762ac5408bdb1f9cb82020f674ec73805a6c03fd7531e0ddb243",
+      "bytes": 40578
+    },
+    {
+      "path": ".github/school725/stopped_db737.py",
+      "mode": "100644",
+      "sha256": "2cf398d1b112fff1deb23c41b3e5557ce7c56df7d5ad9f8ed854a778de2eea80",
+      "bytes": 4374
+    },
+    {
+      "path": ".github/school725/test_stopped_db737.py",
+      "mode": "100644",
+      "sha256": "48be64155851e4564db684218b7de58fc466284e0f7de36ef73be93a4b828dfd",
+      "bytes": 12366
+    },
+    {
+      "path": ".github/windows737/README.md",
+      "mode": "100644",
+      "sha256": "49a23663ba7347040b47e93ed5a160c72d903b2c33729bae758b53af76e179a9",
+      "bytes": 6982
+    },
+    {
+      "path": ".github/windows737/build.ps1",
+      "mode": "100644",
+      "sha256": "e67f717c8b15c426e383810c48be995e88516ddddf08370ee9cbf9300c2822b6",
+      "bytes": 36550
+    },
+    {
+      "path": ".github/windows737/desktop-smoke.ps1",
+      "mode": "100644",
+      "sha256": "6c95710c7df4961d9be6e58c03399e602c5b42ed865e7f6353e0c6aabe93394d",
+      "bytes": 10484
+    },
+    {
+      "path": ".github/windows738/README.md",
+      "mode": "100644",
+      "sha256": "c4bb5c8c91739788d4e7864cdf3c3c5b768f1f0690207fcbc4840ccdc876fa33",
+      "bytes": 4753
+    },
+    {
+      "path": ".github/windows738/baseline737-f7.json",
+      "mode": "100644",
+      "sha256": "283efa2ca3d003d3397b4b4540ece35a6b80c94813ff2f6692da71198399feef",
+      "bytes": 1071
+    },
+    {
+      "path": ".github/windows738/baseline737.py",
+      "mode": "100644",
+      "sha256": "0210853949b4c5e56579fed5e0d919c75ebc27a5a4ec31c69d51a8a040ebea70",
+      "bytes": 10621
+    },
+    {
+      "path": ".github/windows738/delivery738.py",
+      "mode": "100644",
+      "sha256": "3cd54d41c30891d1c0c7c981b54bf10a5ea591f48cccd45c87827d4e426d90d2",
+      "bytes": 18099
+    },
+    {
+      "path": ".github/windows738/test_baseline737.py",
+      "mode": "100644",
+      "sha256": "22a33ea7c28970f0ddbc1b69c97286d8d70b7d01aa4a308939474b6765c10fce",
+      "bytes": 8533
+    },
+    {
+      "path": ".github/windows738/test_revision738.py",
+      "mode": "100644",
+      "sha256": "5e50ae871443dcefa6859d8b59d7856eea21e8474840f45ad82ba15491dfb2d0",
+      "bytes": 10526
+    },
+    {
+      "path": ".github/workflows/school725-android.yml",
+      "mode": "100644",
+      "sha256": "a073a2bc99a19c05a5b4ea2e593f434921c57f2a0d9edabf607122dbc2d7cacc",
+      "bytes": 8275
+    },
+    {
+      "path": ".github/workflows/school738-windows.yml",
+      "mode": "100644",
+      "sha256": "ae40f9b723333dc063aa85cf395da0507deb1efab5ae21c6e4c6f411afd59a89",
+      "bytes": 7240
+    },
+    {
+      "path": "BUILD737-README-AR.md",
+      "mode": "100644",
+      "sha256": "e61828339e5de066ec30913f64780d32e65a40ed7842628cc2b1d4e70bc910b4",
+      "bytes": 4041
+    },
+    {
+      "path": "README-CURRENT-737-AR.md",
+      "mode": "100644",
+      "sha256": "59ea40e19f96e7b8fbf3326ab5e0130938157ad4bb2f58fbd52269245ff918de",
+      "bytes": 3215
+    },
+    {
+      "path": "README.md",
+      "mode": "100644",
+      "sha256": "e53191f7bb054889ed380fa8e54c794ec8b0212c58a1a3255c84e5c9ca46efa2",
+      "bytes": 19332
+    }
+  ]
+}

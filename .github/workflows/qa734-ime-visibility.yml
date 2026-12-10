@@ -1,0 +1,61 @@
+name: Diagnostic only - School 734 API35 IME visibility observer
+on:
+  push:
+    branches: ['qa/734-ime-visibility-observer']
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: qa734-ime-visibility-${{ github.ref }}
+  cancel-in-progress: false
+env:
+  PYTHONDONTWRITEBYTECODE: '1'
+jobs:
+  observe:
+    if: github.repository == 'abdualr/Schoolmanagement'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - uses: actions/setup-java@v4
+        with: {distribution: temurin, java-version: '21'}
+      - name: Reserve space for this disposable diagnostic emulator
+        run: bash .github/school723/prepare-runner-disk.sh android 18
+      - name: Verify failed-source provenance and prepare unchanged payload with a temporary QA certificate
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 -B .github/school734/probe-ime734.py prepare
+      - name: Enable acceleration only for this disposable emulator
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Observe three ordinary username keyboard cycles without submitting login
+        uses: ReactiveCircus/android-emulator-runner@324029e2f414c084d8b15ba075288885e74aef9c # v2.34.0
+        with:
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          cores: 2
+          disk-size: 4096M
+          ram-size: 3072M
+          disable-animations: true
+          emulator-options: -no-metrics -no-snapshot -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          script: python3 -B .github/school734/probe-ime734.py run
+      - name: Remove diagnostic packages and ephemeral signing material
+        if: always()
+        run: rm -rf -- "$RUNNER_TEMP/ime734-private"
+      - name: Retain only sanitized observer evidence, including failures
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: School-734-IME-observer-diagnostic-${{ github.run_id }}
+          path: |
+            ${{ runner.temp }}/ime734-proof/IME_OBSERVER734.json
+            ${{ runner.temp }}/ime734-proof/adb-inspection.jsonl
+          if-no-files-found: warn
+          retention-days: 3
+          compression-level: 1

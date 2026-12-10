@@ -1,0 +1,83 @@
+name: 579 native recovery server with large backup and exact sync tests
+on:
+  push:
+    branches: [fix/579-native-recovery]
+    paths: ['.github/workflows/build579-native-recovery.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: native-recovery579
+  cancel-in-progress: true
+jobs:
+  verified-linux:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.23.x'
+          cache: false
+      - name: Compile and publish exact native recovery server
+        working-directory: archive-source/src/SchoolManagement
+        run: dotnet publish ServerV2/SchoolManagement.SyncApi/SchoolManagement.SyncApi.csproj -c Release -r linux-x64 --self-contained true -p:IncludeHostedProvisioning489=true -o "$RUNNER_TEMP/sync579"
+      - name: Verify previous SQLite backups and generate exact production format
+        working-directory: archive-source/src/SchoolManagement
+        run: |
+          set -euo pipefail
+          dotnet run --project Tests/LoginBackup461/BackupRestore461.csproj -- "$RUNNER_TEMP/portable579"
+          node Tests/Update579/packed-fixture.cjs "$RUNNER_TEMP/portable579/synthetic-credentials578.json" "$RUNNER_TEMP/packed579.json" "$RUNNER_TEMP/tampered579.json"
+          dotnet run --project Tests/LoginBackup461/BackupRestore461.csproj -- --encode578 "$RUNNER_TEMP/packed579.json" "$RUNNER_TEMP/packed579.smedb"
+          dotnet run --project Tests/LoginBackup461/BackupRestore461.csproj -- --encode578 "$RUNNER_TEMP/tampered579.json" "$RUNNER_TEMP/tampered579.smedb"
+      - name: Restore large dual-packed backup over real HTTP into PostgreSQL, then download all original records
+        working-directory: archive-source/src/SchoolManagement
+        run: |
+          set -euo pipefail
+          python3 Tests/Update579/hosted-recovery579.py --pg-bin "$(pg_config --bindir)" --server "$RUNNER_TEMP/sync579/SchoolManagement.SyncApi" --source "$PWD/ServerV2/SchoolManagement.SyncApi" --backup "$RUNNER_TEMP/packed579.smedb" --tampered "$RUNNER_TEMP/tampered579.smedb" --output "$RUNNER_TEMP/disaster579-proof"
+      - name: Existing portable backup and real sync regression
+        working-directory: archive-source/src/SchoolManagement
+        run: |
+          set -euo pipefail
+          node Tests/Update570/portable-http-fixture.cjs prepare "$RUNNER_TEMP/local570.json" "$RUNNER_TEMP/base570.json"
+          dotnet run --project Tests/LoginBackup461/BackupRestore461.csproj -- --roundtrip570 "$RUNNER_TEMP/roundtrip570" "$RUNNER_TEMP/local570.json" "$RUNNER_TEMP/restored570.json"
+          node Tests/Update570/portable-http-fixture.cjs cases "$RUNNER_TEMP/restored570.json" "$RUNNER_TEMP/base570.json" "$RUNNER_TEMP/portable570-http.json"
+          python3 Tests/Update570/prepare-http570.py
+          mkdir "$RUNNER_TEMP/portable579-proof"
+          python3 Tools/Historical566/http566.py --pg-bin "$(pg_config --bindir)" --pg-lib "$(pg_config --libdir)" --server "$RUNNER_TEMP/sync579/SchoolManagement.SyncApi" --source "$PWD/ServerV2/SchoolManagement.SyncApi" --cases "$RUNNER_TEMP/portable570-http.json" --output "$RUNNER_TEMP/portable579-proof"
+      - name: Verify bridge and public route compatibility
+        working-directory: archive-source/src/SchoolManagement/Tools/Hybrid435/bridge
+        run: |
+          set -euo pipefail
+          go test ./...
+          CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -trimpath -ldflags '-s -w' -o "$RUNNER_TEMP/school-bridge" .
+      - name: Package and verify upgrade against the actual distributed 578 package
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          mkdir runtime previous dist
+          tar -czf runtime/SyncApi-579-linux-x64-QA.tar.gz -C "$RUNNER_TEMP/sync579" .
+          git rev-parse HEAD > runtime/SOURCE_COMMIT.txt
+          (cd runtime && sha256sum *.tar.gz > SHA256SUMS.txt)
+          gh api -H 'Accept: application/octet-stream' "repos/$GITHUB_REPOSITORY/releases/assets/796824579" > previous/SchoolManagement.SyncApi-578-linux-x64-QA.zip
+          echo '515a9098880c1163bc333e548f7ed63dc8d5fd6a5a19a16d5f670099c96ee442  previous/SchoolManagement.SyncApi-578-linux-x64-QA.zip' | sha256sum -c
+          python3 tools/update579/package_hosted579.py --runtime runtime/SyncApi-579-linux-x64-QA.tar.gz --previous previous/SchoolManagement.SyncApi-578-linux-x64-QA.zip --bridge "$RUNNER_TEMP/school-bridge" --output dist
+          (cd dist && sha256sum -c SHA256SUMS.txt)
+          git archive --format=zip --prefix=SchoolManagement_Source579/ HEAD:archive-source > dist/SchoolManagement-13.10.387-579-ReviewSource.zip
+          unzip -tq dist/SchoolManagement-13.10.387-579-ReviewSource.zip
+      - name: Deliver verified server in private repository draft release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          test "$(gh repo view --json visibility --jq .visibility)" = PRIVATE
+          tag="qa-579-${GITHUB_RUN_ID}"
+          gh release create "$tag" --target "$GITHUB_SHA" --draft --prerelease --title "579 native recovery Linux server" --notes "Server-only recovery fix; compatible with signed Android 578. Isolated PostgreSQL large-backup tests passed. Actual school backup and live systemd upgrade not tested."
+          gh release upload "$tag" dist/*.zip dist/SHA256SUMS.txt dist/SYNC579-PACKAGE-REPORT.json "$RUNNER_TEMP/disaster579-proof/hosted579-report.json"

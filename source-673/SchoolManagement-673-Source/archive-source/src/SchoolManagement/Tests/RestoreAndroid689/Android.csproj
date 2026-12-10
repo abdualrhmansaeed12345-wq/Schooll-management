@@ -1,0 +1,27 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0-android36.0</TargetFramework><OutputType>Exe</OutputType>
+    <ApplicationId>school.qa.restore689</ApplicationId><SupportedOSPlatformVersion>26</SupportedOSPlatformVersion>
+    <ImplicitUsings>enable</ImplicitUsings><Nullable>enable</Nullable>
+    <DefineConstants>$(DefineConstants);RESTORE_ANDROID_QA</DefineConstants>
+    <AndroidPackageFormat>apk</AndroidPackageFormat><EmbedAssembliesIntoApk>true</EmbedAssembliesIntoApk>
+    <AndroidFastDeploymentType>None</AndroidFastDeploymentType>
+    <RunAOTCompilation>false</RunAOTCompilation><PublishTrimmed>false</PublishTrimmed>
+  </PropertyGroup>
+  <ItemGroup>
+    <Using Remove="Android.Widget" />
+    <Compile Include="../../SchoolSqliteWorkspaceStore*.cs" />
+    <Compile Include="../../SchoolSqliteSyncOutbox.cs" />
+    <Compile Include="../../WorkspacePolicy.cs" />
+    <Compile Include="../../RecoveryArchive387.cs" />
+    <Compile Include="../../LegacyRecovery387.cs" />
+    <Compile Include="../../PortableRestoreIdentity461.cs" />
+    <Compile Include="../../SchoolNativeSaveCodec335.cs" />
+    <PackageReference Include="Microsoft.Data.Sqlite.Core" Version="10.0.12" />
+    <PackageReference Include="SQLitePCLRaw.bundle_e_sqlite3" Version="3.0.5" />
+    <Compile Include="../HostedRestoreClient676/Program.cs" />
+    <Compile Include="../../MainPage.HostedRecovery577.cs" />
+    <Compile Include="../../Platforms/Android/RestoreForeground689.cs" />
+    <Compile Include="../../BackupCodec.cs" /><Compile Include="../../RecoveryCredentials576.cs" />
+  </ItemGroup>
+</Project>

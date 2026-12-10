@@ -1,0 +1,104 @@
+name: Historical 566 scoped cache and six-year regression
+on:
+  push:
+    branches: [fix/566-historical-replay]
+    paths: [.github/workflows/historical566.yml]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  javascript:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Regenerate exact shared offline rules and test
+        working-directory: archive-source/src/SchoolManagement
+        run: |
+          set -euo pipefail
+          node Tools/LocalValidation512/generate.cjs
+          node Tools/LocalValidation512/generate.cjs --check
+          node --test --test-concurrency=4 Tests/Historical566/*.test.cjs Tests/Regression452/Historical/*.test.cjs Tests/Regression452/HistoricalBackend/historical-backend.test.cjs Tests/Consolidated565/*.test.cjs Tests/Update561/*.test.cjs Tests/LocalValidation512/*.test.cjs Tests/YearCycle518/*.test.cjs Tests/YearSafety550/*.test.cjs | tee "$RUNNER_TEMP/historical566.tap"
+      - name: Commit regenerated shared rules only after JavaScript tests
+        run: |
+          set -euo pipefail
+          git diff --check
+          git add archive-source/src/SchoolManagement/Resources/Raw/local-business-rules512.js archive-source/src/SchoolManagement/Tools/LocalValidation512/sources512.json
+          if ! git diff --cached --quiet; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git commit -m "Regenerate local validation from exact historical replay rules"
+            git push origin HEAD:fix/566-historical-replay
+          fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: historical566-js-evidence
+          path: ${{ runner.temp }}/historical566.tap
+  native:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - name: Generate exact synthetic native cases
+        working-directory: archive-source/src/SchoolManagement
+        run: node Tests/Historical566/native-fixtures.cjs "$RUNNER_TEMP/cases.json"
+      - name: Run compiled C Sharp Jint validation with existing memory limits
+        working-directory: archive-source/src/SchoolManagement
+        run: |
+          set -euo pipefail
+          dotnet run --project Tests/Regression452/HistoricalBackend/HistoricalBackend452.csproj -c Release -- "$RUNNER_TEMP/cases.json" "$RUNNER_TEMP/after.json" | tee "$RUNNER_TEMP/native566.log"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: historical566-native-evidence
+          path: |
+            ${{ runner.temp }}/after.json
+            ${{ runner.temp }}/native566.log
+  baseline:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - name: Generate same fixture before restoring 565 production rules
+        working-directory: archive-source/src/SchoolManagement
+        run: node Tests/Historical566/native-fixtures.cjs "$RUNNER_TEMP/cases.json"
+      - name: Compare original 565 compiled native behavior with exact same input
+        run: |
+          set -euo pipefail
+          git restore --source=8757de1774a2d8f69c1d97c2585463bda847b2c5 -- archive-source/src/SchoolManagement/Resources/Raw/operation-delta250.js archive-source/src/SchoolManagement/Resources/Raw/historical-import452-core.js archive-source/src/SchoolManagement/Resources/Raw/guardian-provision292.js archive-source/src/SchoolManagement/ServerV2/SchoolManagement.SyncApi/BusinessRules/native-api337-historical452.js
+          cd archive-source/src/SchoolManagement
+          set +e
+          dotnet run --project Tests/Regression452/HistoricalBackend/HistoricalBackend452.csproj -c Release -- "$RUNNER_TEMP/cases.json" "$RUNNER_TEMP/before.json" > "$RUNNER_TEMP/baseline566.log" 2>&1
+          rc=$?
+          set -e
+          cat "$RUNNER_TEMP/baseline566.log"
+          test -s "$RUNNER_TEMP/before.json"
+          echo "BASELINE_EXIT=$rc"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: historical566-baseline-evidence
+          path: |
+            ${{ runner.temp }}/before.json
+            ${{ runner.temp }}/baseline566.log

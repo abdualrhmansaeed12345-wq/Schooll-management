@@ -1,0 +1,76 @@
+name: Compile and verify bounded first-school download 724
+on:
+  push:
+    branches: [ci/723-bootstrap-precheck]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: bootstrap724-precheck-${{ github.ref }}
+  cancel-in-progress: true
+env:
+  APP: source-673/SchoolManagement-673-Source/archive-source/src/SchoolManagement
+jobs:
+  native:
+    name: Native staged download and original baseline (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-2025]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    steps:
+      - name: Preserve committed source bytes on Windows
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: git config --global core.autocrlf false
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - uses: actions/setup-dotnet@v4
+        with: {dotnet-version: '10.0.x'}
+      - uses: actions/setup-node@v4
+        with: {node-version: '22'}
+      - name: Check production first-download orchestration
+        working-directory: ${{ env.APP }}
+        shell: pwsh
+        run: |
+          node --test Tests/LazyMedia723/text-proof724.test.cjs Tests/FirstDownload724/native-stage.test.cjs
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          node Tools/LocalValidation512/generate.cjs --check
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Compile and exercise actual native staging with the production signature oracle
+        working-directory: ${{ env.APP }}
+        shell: pwsh
+        run: |
+          dotnet run --project Tests/BootstrapStage724/BootstrapStage724.csproj -c Release
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Verify native UTF-16 summaries against the real production JavaScript
+        if: ${{ !cancelled() }}
+        working-directory: ${{ env.APP }}
+        shell: pwsh
+        run: |
+          dotnet run --project Tests/LazyTextProof724/LazyTextProof724.csproj -c Release
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+  server_seed:
+    name: Real SyncApi and PostgreSQL first-download fixture smoke
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - uses: actions/setup-dotnet@v4
+        with: {dotnet-version: '10.0.x'}
+      - name: Publish the unchanged production server and verify real registration and manager authentication
+        shell: bash
+        run: |
+          set -euo pipefail
+          dotnet publish "$APP/ServerV2/SchoolManagement.SyncApi" -c Release -r linux-x64 --self-contained true -p:IncludeHostedProvisioning489=true -o "$RUNNER_TEMP/bootstrap724-api"
+          python3 .github/school723/smoke-first-download724.py --server "$RUNNER_TEMP/bootstrap724-api/SchoolManagement.SyncApi"
+      - name: Retain small-fixture evidence and redacted failure headings
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: School-724-real-server-seed-smoke
+          path: ${{ runner.temp }}/bootstrap724-smoke/proof/
+          if-no-files-found: warn
+          retention-days: 14

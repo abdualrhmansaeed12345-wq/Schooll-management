@@ -1,0 +1,65 @@
+{
+  "release": 514,
+  "setupComponent": 515,
+  "sourceBaselineSha256": "4a6cdb7155fc0612533566dc50588dcdfc54fc47fdb99a4404f0b07c12ecfc0c",
+  "files": [
+    {
+      "path": "Tools/SourceDelivery435/LocalHostRuntime435.ps1",
+      "beforeSha256": "5bc38853a1900b87ce9f9e3c24172cc5ee1becbd8d9cbd74d5fbb18fa5752573",
+      "sha256": "a8ab3e7b27704e155c0ceda7dc65396a7cb14235b1518254eb4e098c60d6f5b2",
+      "change": "UTF8_BOM_ONLY",
+      "statementsChanged": false
+    },
+    {
+      "path": "Tools/SchoolSetup/Runtime.ps1",
+      "beforeSha256": "40aa1a8f3802087d1d0d14abc8345d2a8504ed49405027d7cd0e2901bd5e1e61",
+      "sha256": "7a60a9b894460563c60b228dc8889ff7b8c1eb91a70d9ab529d3f7dbb405ae90",
+      "change": "UNICODE_SHORTCUTS_AND_ERROR_CONTEXT",
+      "statementsChanged": true
+    },
+    {
+      "path": "Deployment/Hybrid435/Initialize-LocalSchool435.ps1",
+      "beforeSha256": "0b917b0a4e4f17cc2f2c16a2dd733d8f3e0f013743bd3e27ae459b314accbf75",
+      "sha256": "cc250a7597774fe9fbbd20781019b8c88af0f4f3954380e388498f3366b61bca",
+      "change": "READ_UTF8_GATEWAY_PATHS",
+      "statementsChanged": true
+    },
+    {
+      "path": "Tools/SchoolSetup/Shortcuts515.ps1",
+      "beforeSha256": null,
+      "sha256": "86bd32d28be14fd282a5497427917eb28b0fdf02ad486efeb186e6c4cecdb873",
+      "change": "NATIVE_UNICODE_SHELLLINK_HELPER",
+      "statementsChanged": true
+    },
+    {
+      "path": "Tools/SchoolSetup/Build-Setup.ps1",
+      "beforeSha256": "d1144feb40594abf1925a345c1a2e96059c6368bae2bd3240d060cf9a7bc60df",
+      "sha256": "ba469281f3a48bc4754d4fc0fd422e4bcfea5c8e861ec056912c103c5088d7f5",
+      "change": "INCLUDE_UNICODE_SHORTCUT_HELPER_IN_REBUILDS",
+      "sourceOnly": true,
+      "statementsChanged": true
+    },
+    {
+      "path": "Tools/SchoolSetup/BundleRefresh/FullPackageBuilder462.cs",
+      "beforeSha256": "7ca1a04774182266fb223018de03645976fae236dff8649b562d549cc7039bec",
+      "sha256": "1af7a5a1fe6198aafd3887acd90e344a70a94aa10443b92676aad2f5882cc3d2",
+      "change": "INCLUDE_UNICODE_SHORTCUT_HELPER_IN_REBUILDS",
+      "sourceOnly": true,
+      "statementsChanged": true
+    },
+    {
+      "path": "START_HERE_514_R2_AR.txt",
+      "beforeSha256": null,
+      "sha256": "d62c74be2eb0e52ed20f20cadd459eb743c7882eeba9101dae44cd82e3b6d48a",
+      "change": "REPAIR_INSTRUCTIONS_AND_TEST_LIMITS",
+      "sourceOnly": true,
+      "statementsChanged": false
+    }
+  ],
+  "applicationAndServerCodeUnchanged": true,
+  "sourceOnlyPackagingFiles": [
+    "Tools/SchoolSetup/Build-Setup.ps1",
+    "Tools/SchoolSetup/BundleRefresh/FullPackageBuilder462.cs",
+    "START_HERE_514_R2_AR.txt"
+  ]
+}

@@ -1,0 +1,33 @@
+/* Native Android keeps WebView's default finger panning on page and dialog content. */
+@media screen {
+html.school-android-native,
+html.school-android-native body {
+  height:auto!important;
+  min-height:100%!important;
+  overflow-y:auto!important;
+  overscroll-behavior-y:auto!important;
+  touch-action:auto!important;
+}
+html.school-android-native body :is(#shellView,#content,#schoolPortal,#schoolPortal .sp-main,.sw-page,.erp-page,.se-page,.v12-page) {
+  height:auto!important;
+  max-height:none!important;
+  overflow-y:visible!important;
+  overscroll-behavior-y:auto!important;
+  touch-action:auto!important;
+}
+html.school-android-native body :is(#shellView,#schoolPortal) *:not(canvas):not(input[type=range]):not([data-custom-gesture]) {
+  touch-action:auto!important;
+}
+html.school-android-native body :is(.sw-dialog,.modal-mask,.v56-modal,.tw-modal,.tdp-modal,.sq-panel,#drawer) {
+  overflow-y:auto!important;
+  touch-action:auto!important;
+  -webkit-overflow-scrolling:touch!important;
+}
+html.school-android-native body :is(.sw-dialog,.modal-mask,.v56-modal,.tw-modal,.tdp-modal,.sq-panel)>:is(section,.modal,.sv6-modal) {
+  max-height:calc(100dvh - 16px)!important;
+  overflow-y:auto!important;
+  touch-action:auto!important;
+  -webkit-overflow-scrolling:touch!important;
+}
+html.school-android-native body #srDesktopBack {display:none!important}
+}

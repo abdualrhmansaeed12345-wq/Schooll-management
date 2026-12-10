@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <DefineConstants>$(DefineConstants);WINDOWS;DESKTOP_QA</DefineConstants>
+    <SchoolRoot731 Condition="'$(SchoolRoot731)' == ''">$(MSBuildThisFileDirectory)..\..\</SchoolRoot731>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Data.Sqlite.Core" Version="10.0.12" />
+    <PackageReference Include="SQLitePCLRaw.bundle_e_sqlite3" Version="3.0.5" />
+    <Compile Include="Program.cs" />
+    <Compile Include="Fixture731.cs" />
+    <Compile Include="$(SchoolRoot731)\SchoolDataBinding476.cs" Link="SchoolDataBinding476.cs" />
+    <Compile Include="$(SchoolRoot731)\SchoolDataBinding481.cs" Link="SchoolDataBinding481.cs" />
+    <Compile Include="$(SchoolRoot731)\SchoolAppApproval481.cs" Link="SchoolAppApproval481.cs" />
+    <Compile Include="$(SchoolRoot731)\SchoolApplicationAuthorization481.cs" Link="SchoolApplicationAuthorization481.cs" />
+    <Compile Include="$(SchoolRoot731)\WorkspacePolicy.cs" Link="WorkspacePolicy.cs" />
+  </ItemGroup>
+</Project>
