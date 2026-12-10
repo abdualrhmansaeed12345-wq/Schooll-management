@@ -1,0 +1,76 @@
+name: School 739 Android and Windows qualification
+on:
+  push:
+    branches: ['build/739-v4-*']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+env:
+  SCHOOL_APP: source-673/SchoolManagement-673-Source/archive-source/src/SchoolManagement
+jobs:
+  source:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: '22'}
+      - run: python3 -B .github/school725/verify_inputs.py
+      - working-directory: ${{ env.SCHOOL_APP }}
+        run: |
+          node Tools/LocalValidation512/generate.cjs --check
+          node --test Tests/Operations737/*.test.cjs Tests/Accounting737/*.test.cjs Tests/HomeOverview/*.test.cjs
+  sync:
+    needs: source
+    uses: ./.github/workflows/school730-sync.yml
+  android:
+    needs: source
+    runs-on: ubuntu-24.04
+    timeout-minutes: 65
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - run: python3 -B .github/school725/verify_inputs.py --github-env
+      - run: bash .github/school723/prepare-runner-disk.sh android 18
+      - uses: actions/setup-java@v4
+        with: {distribution: temurin, java-version: '21'}
+      - uses: actions/setup-dotnet@v4
+        with: {dotnet-version: '10.0.x'}
+      - run: bash .github/school725/build-android.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: School-739-signing-inputs
+          path: ${{ runner.temp }}/school725-signing-inputs/
+          compression-level: 0
+          if-no-files-found: error
+  windows:
+    needs: source
+    runs-on: windows-2025
+    timeout-minutes: 100
+    steps:
+      - run: |
+          git config --global core.autocrlf false
+          git config --global core.longpaths true
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - run: python -B .github/school725/verify_inputs.py --github-env
+      - uses: actions/setup-dotnet@v4
+        with: {dotnet-version: '10.0.x'}
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: ${{ env.SCHOOL_APP }}/Tools/Hybrid435/bridge/go.mod
+          cache: false
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 48476844973
+          name: SchoolSetup-737-x64-48476844973
+          path: ${{ runner.temp }}/baseline
+      - shell: pwsh
+        run: ./.github/school739/windows.ps1
+      - uses: actions/upload-artifact@v4
+        with:
+          name: SchoolSetup-739-x64
+          path: ${{ runner.temp }}/school739-delivery/
+          compression-level: 0
+          if-no-files-found: error

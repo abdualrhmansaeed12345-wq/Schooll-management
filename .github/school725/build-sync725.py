@@ -153,13 +153,13 @@ def prepare_packager(destination, code, version):
     Hosted535 deployment/backup/migration code and corruption tests all run.
     Every textual edit has an exact match-count guard and is reported.
     """
-    if (code, version) not in ((725, '13.10.533'), (730, '13.10.538'), (731, '13.10.539'), (732, '13.10.540'), (734, '13.10.542'), (735, '13.10.543'), (736, '13.10.544'), (737, '13.10.545')):
+    if (code, version) not in ((725, '13.10.533'), (730, '13.10.538'), (731, '13.10.539'), (732, '13.10.540'), (734, '13.10.542'), (735, '13.10.543'), (736, '13.10.544'), (737, '13.10.545'), (739, '13.10.547')):
         raise ValueError('Unreviewed server package release.')
     original = SOURCE_ROOT / 'tools/update676'
     source = original / 'package_hosted676.py'
     text = source.read_text(encoding='utf-8')
-    text = replace_exact(text, "'720','723')", "'720','723','725','730','731','732','734','735','736','737')", 7)
-    text = replace_exact(text, "'723':'13.10.531'", "'723':'13.10.531','725':'13.10.533','730':'13.10.538','731':'13.10.539','732':'13.10.540','734':'13.10.542','735':'13.10.543','736':'13.10.544','737':'13.10.545'")
+    text = replace_exact(text, "'720','723')", "'720','723','725','730','731','732','734','735','736','737','739')", 7)
+    text = replace_exact(text, "'723':'13.10.531'", "'723':'13.10.531','725':'13.10.533','730':'13.10.538','731':'13.10.539','732':'13.10.540','734':'13.10.542','735':'13.10.543','736':'13.10.544','737':'13.10.545','739':'13.10.547'")
     text = replace_exact(text, "if RELEASE == '723': prior.append('720')",
                          "if RELEASE in ('723','725','730','731','732','734'): prior.append('720')\n"
                          "                    if RELEASE in ('725','730','731','732','734'): prior.append('723')\n"
@@ -169,7 +169,8 @@ def prepare_packager(destination, code, version):
                          "                    if RELEASE == '734': prior.append('732')\n"
                          "                    if RELEASE == '735': prior.extend(['720','723','725','730','731','732','734'])\n"
                          "                    if RELEASE == '736': prior.extend(['720','723','725','730','731','732','734','735'])\n"
-                         "                    if RELEASE == '737': prior.extend(['720','723','725','730','731','732','734','735','736'])")
+                         "                    if RELEASE == '737': prior.extend(['720','723','725','730','731','732','734','735','736'])\n"
+                         "                    if RELEASE == '739': prior.extend(['720','723','725','730','731','732','734','735','736','737'])")
     text = replace_exact(text,
         'هذا الفحص يثبت سلامة التجميع فقط؛ نتائج التثبيت والترقية وsystemd وHTTPS موثقة في ملفات HOSTED المرفقة بالإصدار. لم يُجرَ نشر على مدرسة فعلية. لا تتجاوز رفض التحقق.',
         'تقرير SYNC725_BUILD.json المرفق يحدد نتائج البناء وHTTP وPostgreSQL الفعلية. لم يُختبر تثبيت systemd أو HTTPS أو ترقية مثيل قائم بهذه البوابة، ولم يُنشر على مدرسة فعلية. لا تتجاوز رفض التحقق.')
@@ -198,7 +199,7 @@ def prepare_packager(destination, code, version):
 def main():
     config, commit = read_inputs()
     code, version = config['versionCode'], config['versionName']
-    if (code, version) not in ((725, '13.10.533'), (730, '13.10.538'), (731, '13.10.539'), (732, '13.10.540'), (734, '13.10.542'), (735, '13.10.543'), (736, '13.10.544'), (737, '13.10.545')):
+    if (code, version) not in ((725, '13.10.533'), (730, '13.10.538'), (731, '13.10.539'), (732, '13.10.540'), (734, '13.10.542'), (735, '13.10.543'), (736, '13.10.544'), (737, '13.10.545'), (739, '13.10.547')):
         raise ValueError('Review the packaging adapter for this unapproved release.')
     if sys.platform != 'linux' or os.environ.get('GITHUB_ACTIONS') != 'true' or os.environ.get('RUNNER_ENVIRONMENT') != 'github-hosted':
         raise ValueError('This build gate runs only on a disposable GitHub-hosted Linux runner.')
@@ -316,7 +317,7 @@ def main():
             raise ValueError('The exact published runtime failed734 archive scope HTTP/PostgreSQL acceptance.')
         report['httpArchiveScope734'] = verify_business_http730(archive_http, archive_fixtures)
         shutil.copyfile(archive_area / 'HTTP_REGISTRATION510.json', proof / 'HTTP_ARCHIVE_SCOPE734.json')
-        if code == 737:
+        if code in (737, 739):
             accounting_fixtures = area / 'accounting737.json'
             run('accounting737-http-fixtures', ['node', ROOT / '.github/school737/http-fixtures737.cjs', accounting_fixtures])
             accounting_area = area / 'http-accounting737-private-fixture'

@@ -97,7 +97,7 @@ function remaining(i){return Math.max(0,round(totalOf(i)-Number(i.paid||0)));}
 function dashboardReceivables575(d,yearId){
  const accounting=typeof module==='object'&&module.exports?require('./accounting-v56-core.js'):globalThis.SchoolAccountingV56Core;
  const base=(row,value)=>accounting.baseValue(d,row,value);
- const invoices=rows(d,'invoices').filter(i=>active(i)&&status(i)!=='ملغاة'&&!String(i.cancelledAt??'').trim()&&!String(i.canceledAt??'').trim()&&(!yearId||i.yearId==null||String(i.yearId)===String(yearId)));
+ const invoices=rows(d,'invoices').filter(i=>Y326().activeInvoice(i)&&(!yearId||i.yearId==null||String(i.yearId)===String(yearId)));
  let billed=0,due=0,invoicePaid=0;
  for(const i of invoices){billed+=base(i,totalOf(i));invoicePaid+=base(i,Number(i.paid||0));due+=base(i,remaining(i));}
  return {invoices,billed:round(billed),invoicePaid:round(invoicePaid),due:round(due)};
@@ -109,7 +109,7 @@ function scopedDocumentTotals595(d,invoices,vouchers,purchases){
  if(!A?.baseValue)throw Error('خدمة تحويل العملات غير جاهزة.');
  const base=(row,value)=>A.baseValue(d,row,value),amount=row=>row.baseAmount!=null&&row.baseAmount!==''?Number(row.baseAmount):base(row,row.amount??row.total??0);
  const sum=(list,read)=>round(list.reduce((n,x)=>n+read(x),0));
- const issued=invoices.filter(active),moves=vouchers.filter(active),bought=purchases.filter(active),receipts=moves.filter(x=>x.type==='receipt'),payments=moves.filter(x=>x.type==='payment');
+ const issued=invoices.filter(Y326().activeInvoice),moves=vouchers.filter(active),bought=purchases.filter(active),receipts=moves.filter(x=>x.type==='receipt'),payments=moves.filter(x=>x.type==='payment');
  return {invoiceTotal:sum(issued,x=>base(x,totalOf(x))),invoiceCount:issued.length,invoiceRemaining:sum(issued,x=>base(x,remaining(x))),receiptTotal:sum(receipts,amount),receiptCount:receipts.length,paymentTotal:sum(payments,amount),purchaseTotal:sum(bought,x=>base(x,totalOf(x)))};
 }
 function inRange(row,from,to){const value=String(row?.date||row?.createdAt||'').slice(0,10);return (!from||value>=from)&&(!to||value<=to);}
@@ -277,7 +277,7 @@ const type=input.type==='payment'?'payment':'receipt',entered=amount(input.amoun
  assertFinancialDateOpen(d,input.date,invoice?.yearId||purchase?.yearId||d.settings?.academicYearId);if(invoice&&!sourceJournal484(d,'invoice',invoice.id)){assertFinancialDateOpen(d,invoice.date||invoice.createdAt,invoice.yearId||d.settings?.academicYearId);assertInvoiceAccounts(d,invoice);}if(d.settings.allowBackdatedFinancialOperations===false&&input.date!==new Date().toISOString().slice(0,10))throw Error('سياسة النظام تمنع السندات بتاريخ سابق أو لاحق. استخدم تاريخ اليوم أو فعّل السماح من الإعدادات.');
  if(d.settings.requireVoucherReference===true&&!String(input.reference||'').trim())throw Error('مرجع المستند أو البنك مطلوب حسب إعدادات النظام.');
  if(d.settings.requireVoucherDescription===true&&!String(input.description||'').trim())throw Error('بيان السند مطلوب حسب إعدادات النظام.');
-  if(input.invoiceId&&(!invoice||!active(invoice)))throw Error('الفاتورة غير متاحة.');
+  if(input.invoiceId&&!Y326().activeInvoice(invoice))throw Error('الفاتورة غير متاحة.');
   for(const document of [invoice,purchase].filter(Boolean)){const t=Number(document.total??document.grandTotal??document.netTotal??document.amount),paid=Number(document.paid??0);if(!Number.isFinite(t)||t<0||!Number.isFinite(paid)||paid<0)throw Error('تحتوي الفاتورة مبالغ غير صالحة؛ راجعها قبل التحصيل.');}
   if(input.purchaseId&&(!purchase||!active(purchase)))throw Error('فاتورة الشراء غير متاحة.');
   const sid=invoice?.studentId||input.studentId,student=sid?find(d,'students',sid):null,staff=input.staffId?find(d,'staff',input.staffId):null,supplier=purchase?.supplierId?find(d,'suppliers',purchase.supplierId):null;
@@ -381,13 +381,13 @@ function canSettleAll392(user){return activeActor453(user)&&(user.isFullAdmin===
 function invoiceSettlementTargets392(d,user){
  if(!canSettleAll392(user))throw Error('دفع جميع فواتير الطلاب متاح لمدير النظام فقط.');
  const year=d.settings?.academicYearId;Y326().assertOpen(d,year);
- return rows(d,'invoices').filter(i=>active(i)&&i.studentId&&Y326().inYear(d,i,year)&&!i.yearLocked&&remaining(i)>.001).map(i=>({invoiceId:String(i.id),studentId:String(i.studentId),number:i.number||i.id,yearId:String(year),currency:Y326().currency(d,i),total:totalOf(i),amount:remaining(i)}));
+ return rows(d,'invoices').filter(i=>Y326().activeInvoice(i)&&i.studentId&&Y326().inYear(d,i,year)&&!i.yearLocked&&remaining(i)>.001).map(i=>({invoiceId:String(i.id),studentId:String(i.studentId),number:i.number||i.id,yearId:String(year),currency:Y326().currency(d,i),total:totalOf(i),amount:remaining(i)}));
 }
 function invoiceSettlementInput392(d,user,target,input){
  if(!canSettleAll392(user))throw Error('دفع جميع فواتير الطلاب متاح لمدير النظام فقط.');
  if(!same(target.yearId,d.settings?.academicYearId))throw Error('تغيرت السنة؛ أعد معاينة السداد.');
  const invoice=find(d,'invoices',target.invoiceId),account=find(d,'financialAccounts',input.accountId);
- if(!active(invoice)||invoice.yearLocked||!same(invoice.studentId,target.studentId)||!Y326().inYear(d,invoice,target.yearId)||Y326().currency(d,invoice)!==target.currency||totalOf(invoice)!==target.total||remaining(invoice)!==target.amount)throw Error('تغير رصيد الفاتورة '+target.number+'؛ أعد معاينة السداد.');
+ if(!Y326().activeInvoice(invoice)||invoice.yearLocked||!same(invoice.studentId,target.studentId)||!Y326().inYear(d,invoice,target.yearId)||Y326().currency(d,invoice)!==target.currency||totalOf(invoice)!==target.total||remaining(invoice)!==target.amount)throw Error('تغير رصيد الفاتورة '+target.number+'؛ أعد معاينة السداد.');
  if(!active(account)||String(account.currency||d.settings.baseCurrency)!==target.currency)throw Error('اختر صندوقًا أو بنكًا بعملة الفاتورة '+target.currency+'.');
  Y326().assertOpen(d,target.yearId);assertFinancialDateOpen(d,input.date,target.yearId);
  return {...input,type:'receipt',invoiceId:invoice.id,studentId:invoice.studentId,amount:target.amount,currency:target.currency,method:account.type==='bank'?'bank':'cash',accountExchangeRate:input.exchangeRate,invoiceExchangeRate:invoice.exchangeRate||input.exchangeRate,description:input.description||'سداد جماعي — فاتورة '+target.number};

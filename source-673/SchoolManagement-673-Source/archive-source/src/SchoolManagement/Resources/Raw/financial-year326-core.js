@@ -6,6 +6,11 @@ const copyRows725=value=>globalThis.SchoolLazyMedia723?.enabled()?globalThis.Sch
 const rows=(d,k)=>Array.isArray(d?.[k])?d[k]:[],same=(a,b)=>a!=null&&b!=null&&String(a)===String(b),round=n=>Math.round((Number(n)+Number.EPSILON)*100)/100;
 const inactiveStatuses445=['cancelled','canceled','voided','deleted','reversed','ملغى','محذوف'];
 const active=x=>!!x&&x.active!==false&&!x.deletedAt&&!x.cancelledAt&&x.cancelled!==true&&!inactiveStatuses445.includes(String(x.status||'').toLowerCase());
+// Imported invoices may retain only the cancellation date or a localized status.
+function activeInvoice(row){
+ const status=String(row?.status||'').trim().toLowerCase();
+ return active(row)&&!String(row.canceledAt??'').trim()&&!inactiveStatuses445.includes(status)&&!['ملغي','ملغاة'].includes(status);
+}
 const currency=(d,x)=>String(x?.currency||d.settings?.baseCurrency||'YER').toUpperCase();
 function yearId(d,row){const explicit=row?.yearId??row?.academicYearId;if(explicit!=null&&String(explicit)!=='')return String(explicit);const day=String(row?.date||row?.createdAt||'').slice(0,10);if(!day)return '';const found=rows(d,'years').filter(y=>y.start&&y.end&&day>=String(y.start)&&day<=String(y.end));return found.length===1?String(found[0].id):'';}
 function inYear(d,row,selected=d.settings?.academicYearId){return String(selected)==='*'||!!String(selected??'')&&yearId(d,row)===String(selected);}
@@ -43,7 +48,7 @@ function studentTargets(d,studentId,selected=d.settings?.academicYearId){
   const remaining=openingRemaining(d,o.id),source=rows(d,'years').find(y=>same(y.id,o.sourceYearId));
   result.push({targetType:o.side==='credit'?'credit':'opening',sourceType:'opening',targetId:String(o.id),studentId:String(studentId),yearId:String(selected),currency:currency(d,o),amount:Math.abs(Number(o.amount)||0),remaining,sourceYearId:o.sourceYearId||'',sourceYearName:source?.name||o.sourceYearId||'',date:o.date||'',label:(o.side==='credit'?'رصيد دائن سابق من ':'رصيد سابق من ')+(source?.name||o.sourceYearId||'السنة السابقة'),source:o});
  }
- for(const i of rows(d,'invoices'))if(active(i)&&inYear(d,i,selected)&&same(i.studentId,studentId))result.push({targetType:'invoice',targetId:String(i.id),studentId:String(studentId),yearId:String(selected),currency:currency(d,i),amount:Number(i.total??i.grandTotal??i.netTotal??i.amount)||0,remaining:Math.max(0,round(Number(i.total??i.grandTotal??i.netTotal??i.amount)-Number(i.paid||0))),date:i.date||i.createdAt||'',label:'فاتورة '+(i.number||i.id),source:i});
+ for(const i of rows(d,'invoices'))if(activeInvoice(i)&&inYear(d,i,selected)&&same(i.studentId,studentId))result.push({targetType:'invoice',targetId:String(i.id),studentId:String(studentId),yearId:String(selected),currency:currency(d,i),amount:Number(i.total??i.grandTotal??i.netTotal??i.amount)||0,remaining:Math.max(0,round(Number(i.total??i.grandTotal??i.netTotal??i.amount)-Number(i.paid||0))),date:i.date||i.createdAt||'',label:'فاتورة '+(i.number||i.id),source:i});
  const adjustments=studentAdjustments(d,studentId,selected);for(const a of adjustments)result.push({targetType:a.side==='credit'?'credit':'adjustment',sourceType:'adjustment',targetId:a.id,studentId:String(studentId),yearId:String(selected),currency:a.currency,amount:a.amount,remaining:adjustmentRemaining(d,a.id,adjustments),date:a.date,label:(a.side==='credit'?'تسوية دائنة يدوية ':'تسوية مدينة يدوية ')+a.number,source:a});
  return result;
 }
@@ -153,5 +158,5 @@ function applyCredit(d,user,input,F){
  });
 }
 
-return {purchaseBasis,purchaseBookValue,settlementBasis,settlementBookValue,fxLines,rows,same,active,round,currency,yearId,inYear,numberScope,closed,assertOpen,studentOf,invoiceAmount,creditApplied,adjustmentId,manualPartyAdjustments,studentAdjustments,adjustmentRemaining,adjustmentUsed,assertJournalUnsettled,openingRemaining,studentTargets,normalizeAllocations,allocationKey,allocationPlan,post,cancel,applyCredit};
+return {activeInvoice,purchaseBasis,purchaseBookValue,settlementBasis,settlementBookValue,fxLines,rows,same,active,round,currency,yearId,inYear,numberScope,closed,assertOpen,studentOf,invoiceAmount,creditApplied,adjustmentId,manualPartyAdjustments,studentAdjustments,adjustmentRemaining,adjustmentUsed,assertJournalUnsettled,openingRemaining,studentTargets,normalizeAllocations,allocationKey,allocationPlan,post,cancel,applyCredit};
 });

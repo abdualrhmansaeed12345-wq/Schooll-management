@@ -52,9 +52,42 @@ test('switching school during an office checkpoint cannot refresh the new school
  const h=office();let release;h.commit(n=>n===2?new Promise(r=>release=r):true);const live=h.api.run();await until(()=>release);h.w.db={settings:{schoolCode:'SCH-OTHER466'},students:[{id:'OTHER',name:'Other school'}]};h.w.currentUser={id:'OTHER',username:'other',role:'employee',active:true};const exact=JSON.stringify(h.w.db);release(true);assert.equal(await live,false);assert.equal(h.applied().length,0);assert.equal(JSON.stringify(h.w.db),exact);
 });
 test('an office receive refreshes read-only lists after leaving an editor, preserving focus until then',async()=>{
- const h=office();let refreshed=0;h.w.SchoolWorkspace={refreshSyncedLists:()=>{refreshed++;assert.equal(h.w.db.students[0].name,'Received synthetic pupil');return true;}};h.loadRefresh();h.d.activeElement={matches:()=>true};assert.equal(await h.api.run(),true);h.clock.flush(180);assert.equal(refreshed,0);assert.equal(h.w.SchoolSyncedViewRefresh.pending(),true);
- h.d.activeElement=null;h.d.dispatchEvent(new Event('focusout'));h.clock.flush(180);assert.equal(refreshed,1);assert.equal(h.w.SchoolSyncedViewRefresh.pending(),false);
+ const h=office();let refreshed=0;h.w.SchoolWorkspace={refreshSyncedLists:()=>{refreshed++;assert.equal(h.w.db.students[0].name,'Received synthetic pupil');return true;}};h.loadRefresh();h.d.activeElement={matches:()=>true};assert.equal(await h.api.run(),true);h.clock.flush(180);h.clock.flush(0);assert.equal(refreshed,0);assert.equal(h.w.SchoolSyncedViewRefresh.pending(),true);
+ h.d.activeElement=null;h.d.dispatchEvent(new Event('focusout'));h.clock.flush(180);for(let i=0;i<8&&h.w.SchoolSyncedViewRefresh.pending();i++)h.clock.flush(0);assert.equal(refreshed,1);assert.equal(h.w.SchoolSyncedViewRefresh.pending(),false);
 });
 test('new edits made during office receive remain pending and the status does not claim complete synchronization',async()=>{
  const h=office();let release;h.transport(()=>new Promise(r=>release=r));const live=h.api.run();await until(()=>release);h.db.students[0].name='New edit while request was in flight';release(h.response());assert.equal(await live,true);assert.equal(h.db.students[0].name,'New edit while request was in flight');assert.match(h.status.textContent,/بانتظار المزامنة/);assert.doesNotMatch(h.status.textContent,/البيانات محدثة/);assert([...h.clock.jobs.values()].some(t=>t.ms===250));
+});
+
+test('conditional idle poll reuses the validated cached school without copying the whole projection', async()=>{
+ const h=office();
+ assert.equal(await h.api.run(),true);
+ let schoolCopies=0;
+ h.context.structuredClone=value=>{if(value?.settings&&Array.isArray(value.users))schoolCopies++;return copy(value)};
+ h.transport(async()=>({ok:true,schoolId:'SCH-OFFICE466',revision:2,viewMode349:'unchanged',viewHash349:'a'.repeat(64),viewFrom349:'a'.repeat(64),officeOperations403Version:1,officeConditional403Version:1}));
+ assert.equal(await h.api.run(),true);
+ assert.equal(schoolCopies,0);
+});
+
+test('a sync requested by the newly opened office session runs after the previous response settles',async()=>{
+ const h=office();let finish;
+ h.transport(()=>new Promise(r=>finish=r));
+ const old=h.api.run();await until(()=>finish);
+ const oldResponse=h.response();
+ h.w.db=copy(h.db);h.w.currentUser=h.w.db.users[0];h.w.__workspaceEpoch='new-session';
+ const next=h.api.run(true);
+ h.transport(async()=>h.response('New session projection'));
+ finish(oldResponse);
+ assert.equal(await old,false);assert.equal(await next,true);
+ assert.equal(h.requests.length,2);assert.equal(h.w.db.students[0].name,'New session projection');
+});
+
+test('a finance-only accountant keeps supplier edits made while a receive is in flight',async()=>{
+ const h=office();Object.assign(h.user,{role:'accountant',officePermissions:{finance:{view:true},books:{view:false}}});
+ h.db.suppliers=[{id:'supplier',name:'Before'}];h.api.downloaded(h.user);
+ let finish;h.transport(()=>new Promise(r=>finish=r));
+ const sync=h.api.run();await until(()=>finish);const reply=h.response();
+ h.db.suppliers[0].name='Updated locally';finish(reply);
+ assert.equal(await sync,true);assert.equal(h.db.suppliers[0].name,'Updated locally');
+ assert.equal(h.db.settings.officeBaseline.suppliers[0].name,'Before');
 });

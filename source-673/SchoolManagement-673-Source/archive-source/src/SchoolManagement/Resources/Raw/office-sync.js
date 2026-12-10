@@ -18,7 +18,7 @@ function eligible(u,database=w.db){
  const designated=u.branchManager===true&&!!u.branchId&&(database?.v12?.branches250||[]).some(b=>b.active!==false&&!b.deletedAt&&String(b.id)===String(u.branchId)&&String(b.managerUserId)===String(u.id));
  return !!(C.office(u)||liveTemplate&&(role.startsWith('role250')||u.branchId&&managerRoles403.has(role))||designated&&managerRoles403.has(role));
 }
-let running=false,activeRun403=null,timer,timerAt403=0,timerContext403=null,failures=0,next=0,paused403=false,generation403=0,lastPoll403=Date.now(),view403=null,sessionKey403='',lastPassword403='',credentialEpoch403=0,lateWait403=null;
+let running=false,activeRun403=null,activeContext403=null,timer,timerAt403=0,timerContext403=null,failures=0,next=0,paused403=false,generation403=0,lastPoll403=Date.now(),view403=null,sessionKey403='',lastPassword403='',credentialEpoch403=0,lateWait403=null;
 const rows=(db,key)=>key.includes('.')?db.v12?.[key.split('.')[1]]||[]:db[key]||[];
 function fingerprint(value){let a=2166136261,b=5381;for(let i=0;i<value.length;i++){a=Math.imul(a^value.charCodeAt(i),16777619);b=((b<<5)+b)^value.charCodeAt(i);}return value.length+':'+(a>>>0)+':'+(b>>>0);}
 const marker=field=>'__office'+field[0].toUpperCase()+field.slice(1)+'Fingerprint292';
@@ -131,7 +131,7 @@ function responseView403(out,context){
   throw problem403('OFFICE_VIEW_INVALID','لم تصل بيانات القسم.');
  }
  if(!view403||view403.key!==context.key||out?.viewFrom349!==view403.hash)throw problem403('OFFICE_VIEW_MISSING','يلزم تحديث عرض القسم الموثق.');
- if(out.viewMode349==='unchanged'){if(out.viewHash349!==view403.hash||out.database!=null||out.changes349!=null)throw problem403('OFFICE_VIEW_INVALID','بصمة العرض غير المتغير أو محتواه لا يطابق أصله.');return clone(view403.database);}
+ if(out.viewMode349==='unchanged'){if(out.viewHash349!==view403.hash||out.database!=null||out.changes349!=null)throw problem403('OFFICE_VIEW_INVALID','بصمة العرض غير المتغير أو محتواه لا يطابق أصله.');return view403.database;}
  if(out.viewMode349==='delta'){if(out.database!=null)throw problem403('OFFICE_VIEW_INVALID','تغييرات العرض تضمنت نسخة متعارضة.');return applyView403(view403.database,out.changes349);}
  throw problem403('OFFICE_VIEW_INVALID','لم تصل بيانات القسم.');
 }
@@ -172,10 +172,14 @@ async function runCore403(context){
   if(capable&&(out.ok!==true||String(out.schoolId||'').toUpperCase()!==context.schoolId||!Number.isSafeInteger(out.revision)||out.revision<payload.revision||!/^[a-f0-9]{64}$/.test(out.viewHash349||'')))throw problem403('OFFICE_RESPONSE_INVALID','رد القسم لا يطابق المدرسة أو المراجعة.');
   if(capable&&pending&&(out.requestId!==pending.requestId||!Array.isArray(out.acknowledged)||!out.acknowledged.includes(pending.requestId)))throw problem403('OFFICE_ACK_MISSING','لم يصل إقرار اعتماد أصل دفعة القسم.');
   if(pending?.registrarId718&&(!capable||out.requestId!==pending.requestId||!out.acknowledged?.includes(pending.requestId)))throw problem403('OFFICE_ACK_MISSING','لم يؤكد خادم المدرسة اعتماد تسجيل الطالب.');
-  const incoming=responseView403(out,context),serverView=clone(incoming);
+  const received=responseView403(out,context);
   const live=snapshot(db,u),late=changes(compactStored(pending?.receivedBaseline403||pending?.snapshot||now),live,db);
-  const fresh=(incoming.users||[]).find(x=>C.same(x.id,u.id)&&x.active!==false&&!x.deletedAt);if(!fresh)throw problem403('ACCOUNT_SCOPE_CHANGED','تغيرت صلاحيات الحساب. أعد تسجيل الدخول.');
-  if(!pending&&!late.length&&capable&&out.viewMode349==='unchanged'&&out.revision===Number(db.v12?.tenant?.revision||0)){view403={key:context.key,database:serverView,hash:out.viewHash349,capable:true};failures=0;next=0;message('تمت مزامنة القسم · البيانات محدثة');return true;}
+  if(!(received.users||[]).some(x=>C.same(x.id,u.id)&&x.active!==false&&!x.deletedAt&&!x.disabled&&x.accountStatus!=='disabled'&&x.accountStatus!=='deleted'))throw problem403('ACCOUNT_SCOPE_CHANGED','تغيرت صلاحيات الحساب. أعد تسجيل الدخول.');
+  if(!pending&&!late.length&&capable&&out.viewMode349==='unchanged'&&out.revision===Number(db.v12?.tenant?.revision||0)){failures=0;next=0;message('تمت مزامنة القسم · البيانات محدثة');return true;}
+  // Keep the verified conditional view independent of the mutable working database.
+  const incoming=out.viewMode349==='unchanged'?clone(received):received;
+  const serverView=capable?(out.viewMode349==='unchanged'?received:clone(received)):null;
+  const fresh=incoming.users.find(x=>C.same(x.id,u.id));
   const oldBinding495=db.settings.offlineAccount,nextBinding495=oldBinding495?{...clone(oldBinding495),username:String(fresh.username||'').trim().toLowerCase(),userId:fresh.id,schoolId:context.schoolId,endpoint:context.endpoint,installationId:context.installationId}:undefined;
   if(nextBinding495){const retained495=retainCredential495(oldBinding495,nextBinding495,fresh);if(retained495)nextBinding495.credential495=retained495;else delete nextBinding495.credential495;}
   const cfg={registrarQueue718:(db.settings.registrarQueue718||[]).filter(q=>q.id!==pending?.registrarId718),syncUrl:db.settings.syncUrl,syncApiUrl:db.settings.syncApiUrl,schoolCode:db.settings.schoolCode,syncToken:'',offlineAccount:nextBinding495};
@@ -184,7 +188,7 @@ async function runCore403(context){
   const rights=user=>JSON.stringify([user.role,user.branchId,user.officePermissions,user.roleTemplatePermissions,user.roleTemplateScope,user.roleTemplateActive]);
   const roleTemplate=(data,user)=>(data.v12?.roleTemplates250||[]).find(row=>String(row.id)===String(user.role));
   if(late.length&&(rights(u)!==rights(fresh)||!same(roleTemplate(db,u),roleTemplate(incoming,fresh))))throw problem403('ACCOUNT_SCOPE_CHANGED','تغيرت صلاحيات الحساب أثناء حفظ تغييرات محلية؛ أصولها محفوظة للمراجعة.');
-  for(const change of late){const radio475=change.table==='v12.notifications'&&change.before===null&&radioNotice475(change.after,fresh)&&C.can(incoming,fresh,'activities'),audit495=change.table==='v12.operationLedger'&&change.before===null&&!!auditTable495(change.after,fresh)&&late.some(row=>row.table===change.after.table&&C.same(row.id,change.after.recordId)),attachment495=change.table==='studentAttachments292'&&w.SchoolStudentAttachments292?.can(incoming,fresh,change.before===null?'add':'edit',change.after||change.before);if(!radio475&&!audit495&&!attachment495&&!C.can(incoming,fresh,tables[change.table])&&!(w.SchoolOnlineRegistration?.accountant?.(fresh,'view')&&['enrollments','invoices','financialVouchers','payments','v12.journalEntries','v12.journalLines','v12.registrationRequests','v12.onlinePaymentRequests'].includes(change.table)))continue;if(radio475||audit495){incoming.v12=incoming.v12||{};const key=radio475?'notifications':'operationLedger';incoming.v12[key]=incoming.v12[key]||[];}const list=rows(incoming,change.table),index=list.findIndex(x=>C.same(x.id,change.id));if(change.after===null){if(index>=0)list.splice(index,1);}else if(index<0)list.push(change.after);else list[index]=change.after;}
+  for(const change of late){const radio475=change.table==='v12.notifications'&&change.before===null&&radioNotice475(change.after,fresh)&&C.can(incoming,fresh,'activities'),audit495=change.table==='v12.operationLedger'&&change.before===null&&!!auditTable495(change.after,fresh)&&late.some(row=>row.table===change.after.table&&C.same(row.id,change.after.recordId)),attachment495=change.table==='studentAttachments292'&&w.SchoolStudentAttachments292?.can(incoming,fresh,change.before===null?'add':'edit',change.after||change.before);if(!radio475&&!audit495&&!attachment495&&!C.can(incoming,fresh,tables[change.table])&&!(change.table==='suppliers'&&C.can(incoming,fresh,'finance'))&&!(w.SchoolOnlineRegistration?.accountant?.(fresh,'view')&&['enrollments','invoices','financialVouchers','payments','v12.journalEntries','v12.journalLines','v12.registrationRequests','v12.onlinePaymentRequests'].includes(change.table)))throw problem403('ACCOUNT_SCOPE_CHANGED','تعذر إعادة تطبيق تعديل محلي ضمن صلاحيات الحساب الحالية؛ بقيت نسخة الجهاز محفوظة للمراجعة.');if(radio475||audit495){incoming.v12=incoming.v12||{};const key=radio475?'notifications':'operationLedger';incoming.v12[key]=incoming.v12[key]||[];}const list=rows(incoming,change.table),index=list.findIndex(x=>C.same(x.id,change.id));if(change.after===null){if(index>=0)list.splice(index,1);}else if(index<0)list.push(change.after);else list[index]=change.after;}
   Object.assign(incoming.settings,cfg,{officeBaseline:baseline});
   // Keep the exact request and payload beside the received checkpoint until
   // the checkpoint is durable. The extra baseline only identifies later local
@@ -214,7 +218,28 @@ async function runCore403(context){
  }finally{running=false;}
 }
 function visibilityBlocked465(){return d.hidden===true&&w.__schoolNativeHost!==true;}
-function run(force=false){if(activeRun403)return activeRun403;if(!eligible(w.currentUser))return Promise.resolve(false);const context=session403();if(force){paused403=false;next=0;}if(paused403||!force&&(visibilityBlocked465()||Date.now()<next))return Promise.resolve(false);clearTimeout(timer);timer=0;timerAt403=0;const generation=generation403;running=true;activeRun403=runCore403(context).finally(()=>{activeRun403=null;if(generation403!==generation)schedule403(250);});return activeRun403;}
+function run(force=false){
+ if(!eligible(w.currentUser))return Promise.resolve(false);
+ const context=session403();
+ if(activeRun403){
+  if(activeContext403.db===context.db&&activeContext403.user===context.user&&activeContext403.key===context.key)return activeRun403;
+  const runCurrent=()=>current403(context)?run(force):false;
+  return activeRun403.then(runCurrent,runCurrent);
+ }
+
+ if(force){paused403=false;next=0;}
+ if(paused403||!force&&(visibilityBlocked465()||Date.now()<next))return Promise.resolve(false);
+ clearTimeout(timer);timer=0;timerAt403=0;
+ const generation=generation403;
+ running=true;
+ activeContext403=context;
+ activeRun403=runCore403(context).finally(()=>{
+  activeRun403=null;
+  activeContext403=null;
+  if(generation403!==generation)schedule403(250);
+ });
+ return activeRun403;
+}
 async function cancelRegistrar718(id){
  const scope=session403(),db=scope.db,actor=scope.user,settings=db?.settings;
  const row=settings?.registrarQueue718?.find(r=>r.id===id&&r.schoolId===scope.schoolId&&String(r.actorId)===String(actor?.id));

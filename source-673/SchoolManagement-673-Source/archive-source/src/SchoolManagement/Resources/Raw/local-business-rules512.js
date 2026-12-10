@@ -2501,7 +2501,7 @@ return {bookCostSnapshot,bookCostSnapshot737,catalogUniformLine710,purchaseStock
 });
 
 }).call(realm,realm,realm,realm,undefined,undefined,undefined,undefined);
-// SOURCE: Resources/Raw/financial-year326-core.js SHA256: 145ff5aa624067bac7115d24ef3d714fc8e9f3ff29c7555da0403fab4ae55399
+// SOURCE: Resources/Raw/financial-year326-core.js SHA256: 5a9363583bdfdbe1c8cb4dbfc78f101925d6fa9f39ab4a4ee7c4af2e0ae75396
 (function(window,globalThis,self,module,exports,require,document){
 /* Annual document scopes and explicit student-balance settlement. No network or storage side effects. */
 (function(root,factory){const api=factory();if(typeof module==='object'&&module.exports)module.exports=api;else root.SchoolFinancialYear326=api;})(typeof window==='undefined'?globalThis:window,function(){
@@ -2511,6 +2511,11 @@ const copyRows725=value=>globalThis.SchoolLazyMedia723?.enabled()?globalThis.Sch
 const rows=(d,k)=>Array.isArray(d?.[k])?d[k]:[],same=(a,b)=>a!=null&&b!=null&&String(a)===String(b),round=n=>Math.round((Number(n)+Number.EPSILON)*100)/100;
 const inactiveStatuses445=['cancelled','canceled','voided','deleted','reversed','ملغى','محذوف'];
 const active=x=>!!x&&x.active!==false&&!x.deletedAt&&!x.cancelledAt&&x.cancelled!==true&&!inactiveStatuses445.includes(String(x.status||'').toLowerCase());
+// Imported invoices may retain only the cancellation date or a localized status.
+function activeInvoice(row){
+ const status=String(row?.status||'').trim().toLowerCase();
+ return active(row)&&!String(row.canceledAt??'').trim()&&!inactiveStatuses445.includes(status)&&!['ملغي','ملغاة'].includes(status);
+}
 const currency=(d,x)=>String(x?.currency||d.settings?.baseCurrency||'YER').toUpperCase();
 function yearId(d,row){const explicit=row?.yearId??row?.academicYearId;if(explicit!=null&&String(explicit)!=='')return String(explicit);const day=String(row?.date||row?.createdAt||'').slice(0,10);if(!day)return '';const found=rows(d,'years').filter(y=>y.start&&y.end&&day>=String(y.start)&&day<=String(y.end));return found.length===1?String(found[0].id):'';}
 function inYear(d,row,selected=d.settings?.academicYearId){return String(selected)==='*'||!!String(selected??'')&&yearId(d,row)===String(selected);}
@@ -2548,7 +2553,7 @@ function studentTargets(d,studentId,selected=d.settings?.academicYearId){
   const remaining=openingRemaining(d,o.id),source=rows(d,'years').find(y=>same(y.id,o.sourceYearId));
   result.push({targetType:o.side==='credit'?'credit':'opening',sourceType:'opening',targetId:String(o.id),studentId:String(studentId),yearId:String(selected),currency:currency(d,o),amount:Math.abs(Number(o.amount)||0),remaining,sourceYearId:o.sourceYearId||'',sourceYearName:source?.name||o.sourceYearId||'',date:o.date||'',label:(o.side==='credit'?'رصيد دائن سابق من ':'رصيد سابق من ')+(source?.name||o.sourceYearId||'السنة السابقة'),source:o});
  }
- for(const i of rows(d,'invoices'))if(active(i)&&inYear(d,i,selected)&&same(i.studentId,studentId))result.push({targetType:'invoice',targetId:String(i.id),studentId:String(studentId),yearId:String(selected),currency:currency(d,i),amount:Number(i.total??i.grandTotal??i.netTotal??i.amount)||0,remaining:Math.max(0,round(Number(i.total??i.grandTotal??i.netTotal??i.amount)-Number(i.paid||0))),date:i.date||i.createdAt||'',label:'فاتورة '+(i.number||i.id),source:i});
+ for(const i of rows(d,'invoices'))if(activeInvoice(i)&&inYear(d,i,selected)&&same(i.studentId,studentId))result.push({targetType:'invoice',targetId:String(i.id),studentId:String(studentId),yearId:String(selected),currency:currency(d,i),amount:Number(i.total??i.grandTotal??i.netTotal??i.amount)||0,remaining:Math.max(0,round(Number(i.total??i.grandTotal??i.netTotal??i.amount)-Number(i.paid||0))),date:i.date||i.createdAt||'',label:'فاتورة '+(i.number||i.id),source:i});
  const adjustments=studentAdjustments(d,studentId,selected);for(const a of adjustments)result.push({targetType:a.side==='credit'?'credit':'adjustment',sourceType:'adjustment',targetId:a.id,studentId:String(studentId),yearId:String(selected),currency:a.currency,amount:a.amount,remaining:adjustmentRemaining(d,a.id,adjustments),date:a.date,label:(a.side==='credit'?'تسوية دائنة يدوية ':'تسوية مدينة يدوية ')+a.number,source:a});
  return result;
 }
@@ -2658,11 +2663,11 @@ function applyCredit(d,user,input,F){
  });
 }
 
-return {purchaseBasis,purchaseBookValue,settlementBasis,settlementBookValue,fxLines,rows,same,active,round,currency,yearId,inYear,numberScope,closed,assertOpen,studentOf,invoiceAmount,creditApplied,adjustmentId,manualPartyAdjustments,studentAdjustments,adjustmentRemaining,adjustmentUsed,assertJournalUnsettled,openingRemaining,studentTargets,normalizeAllocations,allocationKey,allocationPlan,post,cancel,applyCredit};
+return {activeInvoice,purchaseBasis,purchaseBookValue,settlementBasis,settlementBookValue,fxLines,rows,same,active,round,currency,yearId,inYear,numberScope,closed,assertOpen,studentOf,invoiceAmount,creditApplied,adjustmentId,manualPartyAdjustments,studentAdjustments,adjustmentRemaining,adjustmentUsed,assertJournalUnsettled,openingRemaining,studentTargets,normalizeAllocations,allocationKey,allocationPlan,post,cancel,applyCredit};
 });
 
 }).call(realm,realm,realm,realm,undefined,undefined,undefined,undefined);
-// SOURCE: Resources/Raw/finance-core.js SHA256: 0c5289231a4b7ea7dc17a7d24f333d8c9a79f7f0d7640f79a4748574cf3ee2cb
+// SOURCE: Resources/Raw/finance-core.js SHA256: 60bf32983a1c5d272cffdc50498a14181518267ebd891f71d629b0b74f0cb7b3
 (function(window,globalThis,self,module,exports,require,document){
 (function(root,factory){const api=factory();if(typeof module==='object'&&module.exports)module.exports=api;else root.SchoolFinanceCore=api;})(typeof window!=='undefined'?window:globalThis,function(){
 'use strict';
@@ -2763,7 +2768,7 @@ function remaining(i){return Math.max(0,round(totalOf(i)-Number(i.paid||0)));}
 function dashboardReceivables575(d,yearId){
  const accounting=typeof module==='object'&&module.exports?require('./accounting-v56-core.js'):globalThis.SchoolAccountingV56Core;
  const base=(row,value)=>accounting.baseValue(d,row,value);
- const invoices=rows(d,'invoices').filter(i=>active(i)&&status(i)!=='ملغاة'&&!String(i.cancelledAt??'').trim()&&!String(i.canceledAt??'').trim()&&(!yearId||i.yearId==null||String(i.yearId)===String(yearId)));
+ const invoices=rows(d,'invoices').filter(i=>Y326().activeInvoice(i)&&(!yearId||i.yearId==null||String(i.yearId)===String(yearId)));
  let billed=0,due=0,invoicePaid=0;
  for(const i of invoices){billed+=base(i,totalOf(i));invoicePaid+=base(i,Number(i.paid||0));due+=base(i,remaining(i));}
  return {invoices,billed:round(billed),invoicePaid:round(invoicePaid),due:round(due)};
@@ -2775,7 +2780,7 @@ function scopedDocumentTotals595(d,invoices,vouchers,purchases){
  if(!A?.baseValue)throw Error('خدمة تحويل العملات غير جاهزة.');
  const base=(row,value)=>A.baseValue(d,row,value),amount=row=>row.baseAmount!=null&&row.baseAmount!==''?Number(row.baseAmount):base(row,row.amount??row.total??0);
  const sum=(list,read)=>round(list.reduce((n,x)=>n+read(x),0));
- const issued=invoices.filter(active),moves=vouchers.filter(active),bought=purchases.filter(active),receipts=moves.filter(x=>x.type==='receipt'),payments=moves.filter(x=>x.type==='payment');
+ const issued=invoices.filter(Y326().activeInvoice),moves=vouchers.filter(active),bought=purchases.filter(active),receipts=moves.filter(x=>x.type==='receipt'),payments=moves.filter(x=>x.type==='payment');
  return {invoiceTotal:sum(issued,x=>base(x,totalOf(x))),invoiceCount:issued.length,invoiceRemaining:sum(issued,x=>base(x,remaining(x))),receiptTotal:sum(receipts,amount),receiptCount:receipts.length,paymentTotal:sum(payments,amount),purchaseTotal:sum(bought,x=>base(x,totalOf(x)))};
 }
 function inRange(row,from,to){const value=String(row?.date||row?.createdAt||'').slice(0,10);return (!from||value>=from)&&(!to||value<=to);}
@@ -2943,7 +2948,7 @@ const type=input.type==='payment'?'payment':'receipt',entered=amount(input.amoun
  assertFinancialDateOpen(d,input.date,invoice?.yearId||purchase?.yearId||d.settings?.academicYearId);if(invoice&&!sourceJournal484(d,'invoice',invoice.id)){assertFinancialDateOpen(d,invoice.date||invoice.createdAt,invoice.yearId||d.settings?.academicYearId);assertInvoiceAccounts(d,invoice);}if(d.settings.allowBackdatedFinancialOperations===false&&input.date!==new Date().toISOString().slice(0,10))throw Error('سياسة النظام تمنع السندات بتاريخ سابق أو لاحق. استخدم تاريخ اليوم أو فعّل السماح من الإعدادات.');
  if(d.settings.requireVoucherReference===true&&!String(input.reference||'').trim())throw Error('مرجع المستند أو البنك مطلوب حسب إعدادات النظام.');
  if(d.settings.requireVoucherDescription===true&&!String(input.description||'').trim())throw Error('بيان السند مطلوب حسب إعدادات النظام.');
-  if(input.invoiceId&&(!invoice||!active(invoice)))throw Error('الفاتورة غير متاحة.');
+  if(input.invoiceId&&!Y326().activeInvoice(invoice))throw Error('الفاتورة غير متاحة.');
   for(const document of [invoice,purchase].filter(Boolean)){const t=Number(document.total??document.grandTotal??document.netTotal??document.amount),paid=Number(document.paid??0);if(!Number.isFinite(t)||t<0||!Number.isFinite(paid)||paid<0)throw Error('تحتوي الفاتورة مبالغ غير صالحة؛ راجعها قبل التحصيل.');}
   if(input.purchaseId&&(!purchase||!active(purchase)))throw Error('فاتورة الشراء غير متاحة.');
   const sid=invoice?.studentId||input.studentId,student=sid?find(d,'students',sid):null,staff=input.staffId?find(d,'staff',input.staffId):null,supplier=purchase?.supplierId?find(d,'suppliers',purchase.supplierId):null;
@@ -3047,13 +3052,13 @@ function canSettleAll392(user){return activeActor453(user)&&(user.isFullAdmin===
 function invoiceSettlementTargets392(d,user){
  if(!canSettleAll392(user))throw Error('دفع جميع فواتير الطلاب متاح لمدير النظام فقط.');
  const year=d.settings?.academicYearId;Y326().assertOpen(d,year);
- return rows(d,'invoices').filter(i=>active(i)&&i.studentId&&Y326().inYear(d,i,year)&&!i.yearLocked&&remaining(i)>.001).map(i=>({invoiceId:String(i.id),studentId:String(i.studentId),number:i.number||i.id,yearId:String(year),currency:Y326().currency(d,i),total:totalOf(i),amount:remaining(i)}));
+ return rows(d,'invoices').filter(i=>Y326().activeInvoice(i)&&i.studentId&&Y326().inYear(d,i,year)&&!i.yearLocked&&remaining(i)>.001).map(i=>({invoiceId:String(i.id),studentId:String(i.studentId),number:i.number||i.id,yearId:String(year),currency:Y326().currency(d,i),total:totalOf(i),amount:remaining(i)}));
 }
 function invoiceSettlementInput392(d,user,target,input){
  if(!canSettleAll392(user))throw Error('دفع جميع فواتير الطلاب متاح لمدير النظام فقط.');
  if(!same(target.yearId,d.settings?.academicYearId))throw Error('تغيرت السنة؛ أعد معاينة السداد.');
  const invoice=find(d,'invoices',target.invoiceId),account=find(d,'financialAccounts',input.accountId);
- if(!active(invoice)||invoice.yearLocked||!same(invoice.studentId,target.studentId)||!Y326().inYear(d,invoice,target.yearId)||Y326().currency(d,invoice)!==target.currency||totalOf(invoice)!==target.total||remaining(invoice)!==target.amount)throw Error('تغير رصيد الفاتورة '+target.number+'؛ أعد معاينة السداد.');
+ if(!Y326().activeInvoice(invoice)||invoice.yearLocked||!same(invoice.studentId,target.studentId)||!Y326().inYear(d,invoice,target.yearId)||Y326().currency(d,invoice)!==target.currency||totalOf(invoice)!==target.total||remaining(invoice)!==target.amount)throw Error('تغير رصيد الفاتورة '+target.number+'؛ أعد معاينة السداد.');
  if(!active(account)||String(account.currency||d.settings.baseCurrency)!==target.currency)throw Error('اختر صندوقًا أو بنكًا بعملة الفاتورة '+target.currency+'.');
  Y326().assertOpen(d,target.yearId);assertFinancialDateOpen(d,input.date,target.yearId);
  return {...input,type:'receipt',invoiceId:invoice.id,studentId:invoice.studentId,amount:target.amount,currency:target.currency,method:account.type==='bank'?'bank':'cash',accountExchangeRate:input.exchangeRate,invoiceExchangeRate:invoice.exchangeRate||input.exchangeRate,description:input.description||'سداد جماعي — فاتورة '+target.number};
@@ -17208,6 +17213,6 @@ function copyJson639(value, media723) {
 const copy=value=>copyJson639(value,host.SchoolLazyMedia723);
 return function check(input){const detached=copy(input),started=host.Date.now(),iterator=realm.SchoolNativeApi337.validateSteps484(detached);let step;do{step=iterator.next();if(host.Date.now()-started>12000)throw Object.assign(Error('استغرق التحقق من العملية وقتًا طويلًا؛ لم تُحفظ. راجع حجم الدفعة وأعد المحاولة.'),{code:'LOCAL_VALIDATION_TIMEOUT'});}while(!step.done);return {ok:true,canonicalChanges:copy(step.value?.canonicalChanges350||[])};};
 }
-const api=Object.freeze({version:512,sourceDigest:"2deed4e8aa0a989d3944416b7ead9bc4192bafd16c0d151ae3d90e1b50a2309e",check(input){implementation??=loadRules();return implementation(input);}});
+const api=Object.freeze({version:512,sourceDigest:"15d6f537955c69aab508881b0031e6e1a24bea2c08986f68f5fd25d5d2e5e9b8",check(input){implementation??=loadRules();return implementation(input);}});
 if(typeof module==='object'&&module.exports)module.exports=api;else host.SchoolLocalBusinessRules512=api;
 })(typeof window!=='undefined'?window:globalThis);

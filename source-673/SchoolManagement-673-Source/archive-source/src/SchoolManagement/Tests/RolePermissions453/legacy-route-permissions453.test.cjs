@@ -1,6 +1,6 @@
 'use strict';
 const fs=require('node:fs'),p=require('node:path'),vm=require('node:vm'),test=require('node:test'),assert=require('node:assert/strict');
-const root=process.env.SCHOOL_SOURCE453||'D:/SchoolManagement_435_Full_Source',html=fs.readFileSync(process.env.SCHOOL_LEGACY_INDEX453||p.join(root,'Resources/Raw/index.html'),'utf8');
+const root=process.env.SCHOOL_SOURCE453||p.resolve(__dirname,'../..'),html=fs.readFileSync(process.env.SCHOOL_LEGACY_INDEX453||p.join(root,'Resources/Raw/index.html'),'utf8');
 const marker="function can(module,action='view',u=currentUser)",at=html.indexOf(marker);assert(at>=0);assert.equal(html.indexOf(marker,at+1),-1);
 const oneLine=token=>{const pos=html.lastIndexOf(token,at);assert(pos>=0,token);return html.slice(pos,html.indexOf('\n',pos)).trim();};
 const helpers=['function norm(','function roleOf(','function isAdmin('].map(oneLine).join('\n'),body=html.slice(at,html.indexOf('\n',at)).trim();
