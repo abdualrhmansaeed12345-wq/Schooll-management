@@ -11999,7 +11999,8 @@
                   "digits": 5
                 },
                 "officeScoped": true,
-                "isScopedDevice": true
+                "isScopedDevice": true,
+                "branchScoped": true
               },
               "users": [
                 {
