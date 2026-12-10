@@ -4,11 +4,13 @@ import hashlib
 import json
 from pathlib import Path
 import re
+import tempfile
 import unittest
 from unittest import mock
 
 import carrier737 as C
 import split_delivery as D
+import upgrade_wizard737 as U
 
 
 def config():
@@ -123,14 +125,19 @@ class DeliveryOrchestration(unittest.TestCase):
         actual=re.findall(r'Check\([\s\S]*?,\s*"([^"\n]+)"\);',program)
         self.assertEqual(actual,D.WIZARD_CHECKS)
         self.assertEqual(len(actual),13)
-        for check in ['wizard734-extract','wizard734-package','native-full-installer-upgrade-wizard736']:
+        for check in ['wizard734-extract','wizard734-package','prepare-native-upgrade-wizard737-uia',
+                      'native-full-installer-upgrade-wizard736']:
             self.assertIn(check,D.REQUIRED_ZERO_EXIT)
         build=(C.HERE/'build.ps1').read_text()
-        self.assertIn("'Tests/SchoolSetup/UpgradeWizard736/UpgradeWizard736.csproj'",build)
+        self.assertIn("(Join-Path $PSScriptRoot 'upgrade_wizard737.py')",build)
+        self.assertIn("(Join-Path $wizardHarness 'UpgradeWizard736.csproj')",build)
         self.assertIn("$root,$candidate,$wizardFixture,$reports,'737'",build)
         self.assertIn('upgrade-wizard736.synthetic.json',build)
         self.assertIn('actualNativeUpgradeWizard=$script:completed',build)
         self.assertIn('original735UpgradeRetested=$false',build)
+        delivery=(C.HERE/'split_delivery.py').read_text()
+        proof_files=delivery.split("'proofFiles':",1)[1].split("'limitations':",1)[0]
+        self.assertIn("'UPGRADE_WIZARD737_ADAPTER.json'",proof_files)
 
     def test_windows_staging_requires_exact_source_and_rebuilds_every_component(self):
         build=(C.HERE/'build.ps1').read_text()
@@ -152,6 +159,72 @@ class DeliveryOrchestration(unittest.TestCase):
         workflow=(C.ROOT/'.github/workflows/school737-windows.yml').read_text()
         self.assertIn('WindowsPowerShell/v1.0/powershell.exe',workflow)
         self.assertIn('.github/windows737/test-script-syntax.ps1',workflow)
+
+
+class NativeScopeObservationAdapter(unittest.TestCase):
+    def setUp(self):
+        inputs=json.loads((C.ROOT/'.github/school725/inputs.json').read_text())
+        C.checked_config(inputs)
+        self.source_root=C.ROOT/inputs['applicationPath']
+        self.original=(self.source_root/U.PROGRAM).read_bytes()
+
+    def test_only_supported_live_scope_observation_changes_and_all_native_assertions_remain(self):
+        adapted=U.adapt_source(self.original)
+        self.assertEqual(adapted.replace(U.REPLACEMENT,U.ANCHOR,1),self.original)
+        self.assertEqual(adapted.count(U.REPLACEMENT),1)
+        self.assertNotIn(U.ANCHOR,adapted)
+        checks=re.findall(r'Check\([\s\S]*?,\s*"([^"\n]+)"\);',adapted.decode())
+        self.assertEqual(checks,D.WIZARD_CHECKS)
+        self.assertEqual(len(checks),13)
+        self.assertIn(b'((ValuePattern)scope.GetCurrentPattern(ValuePattern.Pattern)).Current.Value',adapted)
+        self.assertIn('Check(selected == "تحديث البرنامج والمزامنة",'.encode(),adapted)
+        # Reads a real control and still invokes the actual button twice. There
+        # is no constant-success fallback or direct update CLI substitution.
+        self.assertEqual(adapted.count(b'InvokeUpdate(window,'),2)
+        for gate in [b'((InvokePattern)button.GetCurrentPattern(InvokePattern.Pattern)).Invoke();',
+                     b'Check(afterRelease.Values.All(v => v == expected)',
+                     b'Check(BackupCount(fixture) == backupCount + 1',
+                     b'Check(Same(unmanaged, SnapshotUnmanaged(fixture, ReadManifest(fixture)))',
+                     b'"--verify-package", fixture']:
+            self.assertIn(gate,adapted)
+
+    def test_changed_or_already_adapted_input_is_rejected(self):
+        for source in [self.original+b'\n',self.original.replace(b'expected < 736',b'expected < 1'),
+                       self.original.replace(U.ANCHOR,b''),U.adapt_source(self.original),
+                       self.original.replace('تحديث البرنامج والمزامنة'.encode(),'تحديث البرنامج فقط'.encode())]:
+            with self.subTest(sha=U.digest(source)),self.assertRaisesRegex(ValueError,'exact frozen original test'):
+                U.adapt_source(source)
+
+    def test_separate_generated_project_is_bound_to_original_bytes_and_has_no_execution_claim(self):
+        with tempfile.TemporaryDirectory() as temp:
+            output=Path(temp)/'native-ui-test'
+            report=U.prepare(self.source_root,output)
+            self.assertEqual((self.source_root/U.PROGRAM).read_bytes(),self.original)
+            self.assertEqual((output/'Program.cs').read_bytes(),U.adapt_source(self.original))
+            self.assertEqual((output/U.PROJECT.name).read_bytes(),(self.source_root/U.PROJECT).read_bytes())
+            self.assertEqual(report['originalHarnessSha256'],U.PROGRAM_SHA256)
+            self.assertEqual(report['adaptedHarnessSha256'],U.digest((output/'Program.cs').read_bytes()))
+            self.assertEqual(report['projectSha256'],U.PROJECT_SHA256)
+            self.assertIs(report['onlyScopeObservationChanged'],True)
+            self.assertIs(report['nativeExecutionPerformed'],False)
+            self.assertEqual(json.loads((output/'UPGRADE_WIZARD737_ADAPTER.json').read_text()),report)
+
+    def test_existing_or_application_output_and_changed_project_are_rejected_without_overwrite(self):
+        with tempfile.TemporaryDirectory() as temp:
+            output=Path(temp)/'existing';output.mkdir()
+            marker=output/'keep.txt';marker.write_text('unchanged')
+            with self.assertRaisesRegex(ValueError,'must be new'):U.prepare(self.source_root,output)
+            self.assertEqual(marker.read_text(),'unchanged')
+            self.assertEqual(list(output.iterdir()),[marker])
+            with self.assertRaisesRegex(ValueError,'outside application source'):
+                U.prepare(self.source_root,self.source_root/'artifacts/forbidden-uia-adapter')
+            source=Path(temp)/'source'
+            (source/U.PROGRAM).parent.mkdir(parents=True)
+            (source/U.PROGRAM).write_bytes(self.original)
+            (source/U.PROJECT).write_bytes(b'<Project />')
+            with self.assertRaisesRegex(ValueError,'project differs'):
+                U.prepare(source,Path(temp)/'must-not-be-created')
+            self.assertFalse((Path(temp)/'must-not-be-created').exists())
 
 
 if __name__=='__main__':unittest.main()

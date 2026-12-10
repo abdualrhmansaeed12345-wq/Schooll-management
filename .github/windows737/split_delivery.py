@@ -44,7 +44,8 @@ def split_exact(source: Path, folder: Path, chunk_size: int = CHUNK_BYTES) -> li
 
 
 REQUIRED_ZERO_EXIT = {
-    'wizard734-extract', 'wizard734-package', 'native-full-installer-upgrade-wizard736',
+    'wizard734-extract', 'wizard734-package', 'prepare-native-upgrade-wizard737-uia',
+    'native-full-installer-upgrade-wizard736',
     'install-maui-windows', 'generated-business-rules-match', 'carrier734-self-payload',
     'carrier734-extract', 'carrier734-package', 'publish-current-desktop725',
     'publish-current-server725', 'publish-current-setup725', 'publish-current-network-bridge',
@@ -215,7 +216,7 @@ def main():
         'actualApprovedServiceStart': False, 'actualAuthenticatedSchoolEdit': False, 'largeWindowsSchoolCapacityTest': False,
         'orderedParts': parts, 'reconstructionVerified': True, 'executableBytesChangedBySplitting': False,
         'proofFiles': [{'filename': name, 'sha256': digest(reports/name)} for name in [
-            'WINDOWS737_BUILD.json','DESKTOP737_UI.json','COMPILED_COMPONENTS737.json','FULL_PACKAGE_BUILD462.json','CARRIER734_INPUTS737.json','UPGRADE_WIZARD736.json']],
+            'WINDOWS737_BUILD.json','DESKTOP737_UI.json','COMPILED_COMPONENTS737.json','FULL_PACKAGE_BUILD462.json','CARRIER734_INPUTS737.json','UPGRADE_WIZARD736.json','UPGRADE_WIZARD737_ADAPTER.json']],
         'limitations': build['limitations'],
     }
     (args.directory/'WINDOWS737_DELIVERY.json').write_text(json.dumps(report,indent=2)+'\n',encoding='utf-8')

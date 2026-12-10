@@ -41,6 +41,12 @@ enter the Windows delivery job.
  three components to737, preserve synthetic unmanaged files, retain one rollback
  transaction and pass the final executable's package verification. The GUI test
  uses a separate extracted734 fixture and cannot target a production school.
+ The CI-only `upgrade_wizard737.py` adapter reads the actual selected scope via
+ the WinForms ComboBox's supported `ValuePattern.Current.Value`. It requires the
+ exact original test/project hashes, writes a separate temporary test project,
+ and changes only that observation. The exact Arabic All label, all13 assertions,
+ actual update-button invocation and file transactions remain mandatory. The
+ application source and produced installer are never patched by this adapter.
 - The exact installed737 desktop must open its original admission controls and
  produce a valid SAPP481 request during initial and cold launches, then close
  normally. No valid school admission is fabricated.
@@ -72,6 +78,8 @@ their exact expected exit codes. It binds `WINDOWS737_BUILD.json`,
 `DESKTOP737_UI.json`, `COMPILED_COMPONENTS737.json`, `FULL_PACKAGE_BUILD462.json`,
 `CARRIER734_INPUTS737.json` and `UPGRADE_WIZARD736.json` to the same delivery subject.
 The GUI proof must contain all13 frozen assertions and the final executable hash.
+The delivery manifest also hashes `UPGRADE_WIZARD737_ADAPTER.json`, which records
+the exact original/generated test hashes and the supported live-scope observation.
 
 The workflow retains `SchoolSetup-737-x64.exe`, `SHA256SUMS.txt`,
 `WINDOWS737_DELIVERY.json` and diagnostic reports. It also provides up to three

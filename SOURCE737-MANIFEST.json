@@ -9,8 +9,8 @@
   "remoteRetainedHistoricalArchives": [
     "SchoolManagement-734-Complete-Source-Under26MB.zip"
   ],
-  "listedFiles": 3710,
-  "totalBytes": 70941177,
+  "listedFiles": 3711,
+  "totalBytes": 70954257,
   "hashPolicy": "SHA256 for every source file; Git application tree is pinned separately. Redundant per-file Git SHA1 was omitted to keep the full source archive below26MB.",
   "records": [
     {
@@ -544,8 +544,8 @@
     {
       "path": ".github/school734/production_host_capture734.py",
       "mode": "100644",
-      "sha256": "271ea7a6da1bc13ab9e9244b2321842809755ce26bf1635a26f2adc6fe0e7147",
-      "bytes": 76966
+      "sha256": "10ca295a2a983f322dfb48e1e3041b77d277619ecd042b5ee0fb80fa07c61003",
+      "bytes": 76986
     },
     {
       "path": ".github/school734/repository-import734.json",
@@ -568,8 +568,8 @@
     {
       "path": ".github/school734/test_production_host_capture734.py",
       "mode": "100644",
-      "sha256": "4279ba3bb7e010906921f341545fae7f80b437556f4dd3016705a22b81fd074c",
-      "bytes": 54620
+      "sha256": "9f0b8d0bf5221f54cb6738e034bf196018e43e87bbb54531b107be76431c950d",
+      "bytes": 57818
     },
     {
       "path": ".github/school734/test_transport734.py",
@@ -1018,14 +1018,14 @@
     {
       "path": ".github/windows737/README.md",
       "mode": "100644",
-      "sha256": "52c92379c946ca7c1679c01e29bd30a0a4aeb3b1626d64b1482c9571cf774ab0",
-      "bytes": 5682
+      "sha256": "611bb8df1ec99d7e755ecfd35c116379682a270ed3d65532042376e20ed0121e",
+      "bytes": 6324
     },
     {
       "path": ".github/windows737/build.ps1",
       "mode": "100644",
-      "sha256": "401570451eedf9c65fee11db4a2c56eefdf66ecb0d9f59acb0cdd546179994cd",
-      "bytes": 30840
+      "sha256": "57f8dd75951b39f2c230dca78672b81e63a6476567756cfeeea25addb333bb49",
+      "bytes": 31328
     },
     {
       "path": ".github/windows737/carrier737.py",
@@ -1042,8 +1042,8 @@
     {
       "path": ".github/windows737/split_delivery.py",
       "mode": "100644",
-      "sha256": "53b719c9e9b8040ed79bd67bceda3ab06b8c253962e4cc510de6bc003694d9c5",
-      "bytes": 16876
+      "sha256": "628d5996520c001098c97691e38593e19f30ec3ee39772abdc12b7b567ce3011",
+      "bytes": 16953
     },
     {
       "path": ".github/windows737/test-request-stdin.ps1",
@@ -1060,14 +1060,20 @@
     {
       "path": ".github/windows737/test_adapter737.py",
       "mode": "100644",
-      "sha256": "865ed3ad802f0c2f2a8d1a55b9f1a041e7678700fd881513e78448b24f364672",
-      "bytes": 9507
+      "sha256": "ccb75d370343f0d1c644a47599ea8f292f6cd6d05307098b666025cd1bdad39a",
+      "bytes": 14309
     },
     {
       "path": ".github/windows737/test_delivery737.py",
       "mode": "100644",
       "sha256": "e326216dfbd239f6f40cb363f9b686e616de3360f25de8b7b9638293f7b7fa5a",
       "bytes": 16498
+    },
+    {
+      "path": ".github/windows737/upgrade_wizard737.py",
+      "mode": "100644",
+      "sha256": "91103b6ab2d76b6d7b5c312b25d64635a6d4a677dde2260afb5e06cd122af78c",
+      "bytes": 3853
     },
     {
       "path": ".github/workflows/android-720.yml",

@@ -286,7 +286,7 @@ def prelaunch(report):
     write_json(PRIVATE / 'ownership.json', context_binding())
     require(owns_private(), 'private-capture-ownership-unverified')
     config, head = read_inputs()
-    require((config['versionCode'], config['versionName']) in ((734, '13.10.542'), (735, '13.10.543')), 'unexpected-production-release')
+    require((config['versionCode'], config['versionName']) in ((734, '13.10.542'), (735, '13.10.543'), (737, '13.10.545')), 'unexpected-production-release')
     require(file_info(ROOT / '.github/school723/adb_inspection724.py')['sha256'] == GUARD_SHA,
             'reviewed-guard-hash-changed')
     report.update(harnessCommit=head, applicationTree=config['applicationTree'],

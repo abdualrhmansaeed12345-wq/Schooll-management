@@ -225,7 +225,12 @@ try {
   New-Item -ItemType Directory -Force -Path (Split-Path $file) | Out-Null
   [IO.File]::WriteAllBytes($file,[Security.Cryptography.RandomNumberGenerator]::GetBytes(1024))
  }
- [void](Run725 'native-full-installer-upgrade-wizard736' 'dotnet' @('run','--project','Tests/SchoolSetup/UpgradeWizard736/UpgradeWizard736.csproj','-c','Release','--',$root,$candidate,$wizardFixture,$reports,'737'))
+ # Read the live WinForms ComboBox through its supported ValuePattern. The
+ # separate generated harness retains every other frozen native GUI assertion.
+ $wizardHarness=Join-Path $env:RUNNER_TEMP 'windows737-wizard-uia'
+ [void](Run725 'prepare-native-upgrade-wizard737-uia' 'python' @('-B',(Join-Path $PSScriptRoot 'upgrade_wizard737.py'),'--source-root',$root,'--output',$wizardHarness))
+ Copy-Item -LiteralPath (Join-Path $wizardHarness 'UPGRADE_WIZARD737_ADAPTER.json') -Destination $reports
+ [void](Run725 'native-full-installer-upgrade-wizard736' 'dotnet' @('run','--project',(Join-Path $wizardHarness 'UpgradeWizard736.csproj'),'-c','Release','--',$root,$candidate,$wizardFixture,$reports,'737'))
  # This fixture was created above in the new disposable source directory. Its
  # completed JSON proof is retained; release its package/backup space before the
  # remaining independent install and update fixtures are prepared.

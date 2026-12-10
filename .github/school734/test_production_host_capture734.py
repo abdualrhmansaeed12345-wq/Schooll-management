@@ -160,6 +160,54 @@ class ProductionHostCaptureTests(unittest.TestCase):
         self.child_run.reset_mock()
         self.child_run.side_effect = [subprocess.CompletedProcess([], code) for code in codes]
 
+    def test_prelaunch_accepts_only_reviewed_release_pairs_before_host_work(self):
+        # Stop at the unchanged next guard. This proves version admission only,
+        # not a real hosted context, ADB launch, or application acceptance.
+        for code, display in ((734, '13.10.542'), (735, '13.10.543'), (737, '13.10.545')):
+            with self.subTest(code=code, display=display), \
+                    mock.patch.object(capture, 'PRIVATE', self.directory / f'prelaunch-{code}'), \
+                    mock.patch.object(capture, 'require_context') as context, \
+                    mock.patch.object(capture, 'read_inputs', return_value=(
+                        {'versionCode': code, 'versionName': display}, 'b' * 40)) as inputs, \
+                    mock.patch.object(capture, 'file_info', return_value={'sha256': 'unreviewed'}) as info:
+                report = capture.base_report()
+                with self.assertRaisesRegex(capture.DiagnosticError, '^reviewed-guard-hash-changed$'):
+                    capture.prelaunch(report)
+                context.assert_called_once_with()
+                inputs.assert_called_once_with()
+                info.assert_called_once_with(capture.ROOT / '.github/school723/adb_inspection724.py')
+                self.assertFalse(report['prelaunchCompleted'])
+                self.assertFalse(report['acceptedRelease'])
+        self.child_run.assert_not_called()
+
+    def test_prelaunch_rejects_unreviewed_or_mismatched_release_pairs(self):
+        cases = ((736, '13.10.544'), (738, '13.10.546'), (737, '13.10.543'),
+                 (735, '13.10.545'), ('737', '13.10.545'))
+        for index, (code, display) in enumerate(cases):
+            with self.subTest(code=code, display=display), \
+                    mock.patch.object(capture, 'PRIVATE', self.directory / f'rejected-{index}'), \
+                    mock.patch.object(capture, 'require_context'), \
+                    mock.patch.object(capture, 'read_inputs', return_value=(
+                        {'versionCode': code, 'versionName': display}, 'b' * 40)) as inputs, \
+                    mock.patch.object(capture, 'file_info') as info:
+                with self.assertRaisesRegex(capture.DiagnosticError, '^unexpected-production-release$'):
+                    capture.prelaunch(capture.base_report())
+                inputs.assert_called_once_with()
+                info.assert_not_called()
+        self.child_run.assert_not_called()
+
+    def test_prelaunch_never_bypasses_pinned_input_verification(self):
+        with mock.patch.object(capture, 'PRIVATE', self.directory / 'invalid-source'), \
+                mock.patch.object(capture, 'require_context'), \
+                mock.patch.object(capture, 'read_inputs',
+                    side_effect=ValueError('committed application differs from reviewed tree')) as inputs, \
+                mock.patch.object(capture, 'file_info') as info:
+            with self.assertRaisesRegex(ValueError, 'committed application differs from reviewed tree'):
+                capture.prelaunch(capture.base_report())
+            inputs.assert_called_once_with()
+            info.assert_not_called()
+        self.child_run.assert_not_called()
+
     def test_original_commands_use_exact_argv_with_inherited_process_settings(self):
         self.children_return(0, 0)
         report = capture.base_report()
