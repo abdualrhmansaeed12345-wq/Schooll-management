@@ -1,0 +1,182 @@
+name: School 752 Android and Windows login performance
+on:
+  push:
+    branches: ['build/752-login-local-read']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+env:
+  SCHOOL_APP: source-673/SchoolManagement-673-Source/archive-source/src/SchoolManagement
+jobs:
+  android:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - uses: actions/setup-dotnet@v4
+        with: {dotnet-version: '10.0.x'}
+      - uses: actions/setup-java@v4
+        with: {distribution: temurin, java-version: '21'}
+      - run: python3 -B .github/school725/verify_inputs.py --github-env
+      - run: |
+          cd "$RUNNER_TEMP"
+          dotnet run --project "$GITHUB_WORKSPACE/$APP/Tests/RecordWorkspace725/RecordWorkspace725.csproj" -c Release -- --large-save
+      - working-directory: ${{ env.SCHOOL_APP }}
+        run: |
+          node Tools/LocalValidation512/generate.cjs --check
+          node --test Tests/LoginPerformance752/*.test.cjs Tests/Stability730/student-lazy-directory.test.cjs
+      - run: bash .github/school725/build-android.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: School-752-signing-inputs
+          path: ${{ runner.temp }}/school725-signing-inputs/
+          compression-level: 0
+          if-no-files-found: error
+  phone:
+    needs: android
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - uses: actions/download-artifact@v4
+        with:
+          name: School-752-signing-inputs
+          path: ${{ runner.temp }}/inputs752
+      - run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+          cp "$RUNNER_TEMP/inputs752/placeholder-752.apk.tmp" "$RUNNER_TEMP/School752.apk"
+      - uses: ReactiveCircus/android-emulator-runner@324029e2f414c084d8b15ba075288885e74aef9c
+        with:
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          ram-size: 3072M
+          disk-size: 4096M
+          disable-animations: true
+          emulator-options: -no-metrics -no-snapshot -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          script: |
+            adb install "$RUNNER_TEMP/School752.apk"
+            adb shell monkey -p com.alhumairi.schoolmanagement -c android.intent.category.LAUNCHER 1
+            sleep 15
+            adb shell pidof com.alhumairi.schoolmanagement
+            adb shell dumpsys package com.alhumairi.schoolmanagement | grep 'versionCode=752'
+  windows:
+    runs-on: windows-2025
+    timeout-minutes: 100
+    steps:
+      - run: |
+          git config --global core.autocrlf false
+          git config --global core.longpaths true
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - run: python -B .github/school725/verify_inputs.py --github-env
+      - uses: actions/setup-dotnet@v4
+        with: {dotnet-version: '10.0.x'}
+      - name: Test offline setup, signed permit diagnostics and saved data
+        working-directory: ${{ env.SCHOOL_APP }}
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $PSNativeCommandUseErrorActionPreference = $true
+          node Tests/Enrollment449/pristine449.tests.cjs
+          dotnet run --project Tools/SchoolSetup/NetworkTests722/NetworkTests722.csproj -c Release -- --require-lan
+          dotnet run --project Tests/SchoolSetup/LocalApproval744/LocalApproval744.csproj -c Release
+          dotnet run --project Tests/DeviceAdmission731/DeviceAdmission731.csproj -c Release
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: ${{ env.SCHOOL_APP }}/Tools/Hybrid435/bridge/go.mod
+          cache: false
+      - name: Verify and extract the previous 749 installer
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $archive = Join-Path $env:RUNNER_TEMP 'baseline749.zip'
+          $url = 'https://api.github.com/repos/abdualrhmansaeed12345-wq/Schooll-management/actions/artifacts/16446503644/zip'
+          curl.exe --fail --silent --show-error --location --retry 2 -H "Authorization: Bearer $env:GH_TOKEN" -o $archive $url
+          if ($LASTEXITCODE -ne 0) { throw 'Baseline download failed' }
+          if ((Get-FileHash $archive).Hash -ne '2f5f2038f1b99b830670f0d7f6c4aa11bf1080c3a1043349ae776a58bfcae7b3') { throw 'Wrong 749 baseline archive' }
+          Expand-Archive -LiteralPath $archive -DestinationPath (Join-Path $env:RUNNER_TEMP 'baseline')
+      - shell: pwsh
+        run: ./.github/school748/windows.ps1 -Release 752 -Previous 749 -DisplayVersion 13.10.560
+      - uses: actions/upload-artifact@v4
+        with:
+          name: SchoolSetup-752-x64
+          path: ${{ runner.temp }}/school752-delivery/SchoolSetup-752-x64.exe
+          compression-level: 0
+          if-no-files-found: error
+      - name: Prepare bounded installer downloads
+        shell: bash
+        run: |
+          cd "$RUNNER_TEMP/school752-delivery"
+          split -b 64M -d -a 2 SchoolSetup-752-x64.exe installer-part-
+      - uses: actions/upload-artifact@v4
+        with:
+          name: School752-installer-hash
+          path: ${{ runner.temp }}/school752-delivery/SHA256.txt
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        with:
+          name: School752-installer-part-00
+          path: ${{ runner.temp }}/school752-delivery/installer-part-00
+          compression-level: 0
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        with:
+          name: School752-installer-part-01
+          path: ${{ runner.temp }}/school752-delivery/installer-part-01
+          compression-level: 0
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        with:
+          name: School752-installer-part-02
+          path: ${{ runner.temp }}/school752-delivery/installer-part-02
+          compression-level: 0
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        with:
+          name: School752-installer-part-03
+          path: ${{ runner.temp }}/school752-delivery/installer-part-03
+          compression-level: 0
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        with:
+          name: School752-installer-part-04
+          path: ${{ runner.temp }}/school752-delivery/installer-part-04
+          compression-level: 0
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        with:
+          name: School752-installer-part-05
+          path: ${{ runner.temp }}/school752-delivery/installer-part-05
+          compression-level: 0
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        with:
+          name: School752-installer-part-06
+          path: ${{ runner.temp }}/school752-delivery/installer-part-06
+          compression-level: 0
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        with:
+          name: School752-installer-part-07
+          path: ${{ runner.temp }}/school752-delivery/installer-part-07
+          compression-level: 0
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        with:
+          name: School752-installer-part-08
+          path: ${{ runner.temp }}/school752-delivery/installer-part-08
+          compression-level: 0
+          if-no-files-found: ignore
+      - uses: actions/upload-artifact@v4
+        with:
+          name: School752-installer-part-09
+          path: ${{ runner.temp }}/school752-delivery/installer-part-09
+          compression-level: 0
+          if-no-files-found: ignore

@@ -406,7 +406,9 @@ function verifyBaselineWorker730(input){
  if(input.sourceKind!=='exact')modes.push(['v302',()=>signatureCore(database,true,true,false)]);
  if(input.sourceKind==='storage')modes.push(['v3',()=>signatureCore(database,true,false,false)],['v2',()=>signatureCore(database,false)],['legacy',()=>legacySignature(database)],['v249',()=>signatureV249(database)]);
  let signatureKind=null;for(const [name,calculate] of modes)if(calculate()===expected){signatureKind=name;break;}
- return{database,proof,sourceProof,matchedSignature:signatureKind?expected:null,signatureKind,revision};
+ // Exact verification already has an isolated before-image on the caller.
+ // Only inverse reconstruction and storage recovery need to return a whole database.
+ return{...(input.sourceKind==='exact'&&input.retainCallerCopy752===true?{}:{database}),proof,sourceProof,matchedSignature:signatureKind?expected:null,signatureKind,revision};
 }
 function synced(){try{return window.localStorage.getItem(key())||'';}catch(_){return'';}}
 function acknowledge(value){try{window.localStorage.setItem(key(),value);}catch(_){}}
@@ -519,8 +521,8 @@ async function prepareBaseline730(){
     const exact=copy(journal.baseDatabase);if(!exact)throw invalid();delete exact._localSync302;
     const proof=preparedSignature730(journal.baseDatabase);
     if(proof?.hash===context.signature)return adopt({database:exact,proof,matchedSignature:context.signature,signatureKind:'current'},journal.baseDatabase,journal.revision,'exact');
-    const result=await verify({sourceKind:'exact',database:exact,signature:context.signature});check();
-    if(result?.matchedSignature===context.signature)return adopt(result,journal.baseDatabase,journal.revision,'exact');
+    const result=await verify({sourceKind:'exact',database:exact,signature:context.signature,retainCallerCopy752:true});check();
+    if(result?.matchedSignature===context.signature)return adopt({...result,database:exact},journal.baseDatabase,journal.revision,'exact');
    }
    if(Array.isArray(journal.changes)){
     const source=copy(context.database),changes=copy(journal.changes);if(!source||!changes)throw invalid();
@@ -587,7 +589,7 @@ async function prepareLocalPacket349(json){
  if(!sameSession(context.user,context.database,context.key)||epoch!==window.__workspaceEpoch)throw Object.assign(Error('تغيرت جلسة المدرسة قبل تجهيز الحفظ.'),{code:'SESSION_CHANGED'});
  const known=localBaseline532(window.db);
  const result=await window.SchoolBackgroundSync349.prepare({json,known:known?{database:known.database,revision:known.revision,signature:known.signature}:null,schoolId:c.schoolId,endpoint:c.endpoint});
- if(!sameSession(context.user,context.database,context.key))throw Object.assign(Error('تغيرت جلسة المدرسة قبل تجهيز الحفظ.'),{code:'SESSION_CHANGED'});
+ if(!sameSession(context.user,context.database,context.key)||epoch!==window.__workspaceEpoch)throw Object.assign(Error('تغيرت جلسة المدرسة قبل تجهيز الحفظ.'),{code:'SESSION_CHANGED'});
  return result;
 }
 function rememberLogin(database,revision,c){
