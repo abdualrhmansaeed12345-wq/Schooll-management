@@ -48,14 +48,14 @@ async function exercise(page){
  await openFromMenu(page,'schoolUniform');
  assert.equal(await page.title(),'إدارة الزي المدرسي');
  assert.equal(await page.evaluate(()=>SchoolRoleTemplates253.moduleFor('schoolUniform')),'inventory');
- assert.equal(await page.locator('.uw708-tabs [role=tab]').count(),6);
+ assert.equal(await page.locator('[data-uw708-section] option').count(),6);
  assert.equal(await page.locator('.im292-metrics').count(),0);
  assert.equal(await page.locator('[data-im292-filter="warehouse"]').count(),1);
- await page.locator('[data-uw708-tab="production"]').click();
- assert.equal(await page.locator('[data-uw708-tab="production"]').getAttribute('aria-selected'),'true');
+ await page.locator('[data-uw708-section]').selectOption('production');
+ assert.equal(await page.locator('[data-uw708-section]').inputValue(),'production');
  await openFromMenu(page,'booksInventoryHubV16');
  assert.equal(await page.evaluate(()=>SchoolInventoryManagement292.state.tab),'dashboard');
- await page.locator('[data-im292-tab="settings"]').click();
+ await page.locator('[data-im292-section]').selectOption('settings');
  await page.locator('[data-im292="unit-new"]').click();
  const form=page.locator('#im681Unit');
  await form.locator('[name=name]').fill('علبة اختبار');await form.locator('[name=code]').fill('BOXTEST');

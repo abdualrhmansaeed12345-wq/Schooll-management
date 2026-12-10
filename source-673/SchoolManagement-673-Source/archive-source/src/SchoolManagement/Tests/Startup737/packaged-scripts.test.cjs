@@ -143,3 +143,12 @@ test('packaged script delivery preserves the existing Android file origin and in
  assert.equal((android.match(/data:font\/ttf;base64,/g)||[]).length,(windows.match(/data:font\/ttf;base64,/g)||[]).length);
  assert.equal(validate(windows,loaded),true);
 });
+
+test('cold entry overlaps packaged UI preparation with the native WebView and preserves Android worker sources',()=>{
+ const start=main.slice(main.indexOf('internal void InitializeMainPage666()'));
+ assert(start.indexOf('_firstUiTemplate746 = ApplicationTemplate715Async();')<start.indexOf('CreateWebView();'));
+ assert(main.includes('Interlocked.Exchange(ref _firstUiTemplate746, null) ?? ApplicationTemplate715Async()'));
+ const skip=template.indexOf('!workerAssets.Contains(name, StringComparer.Ordinal)) return;');
+ assert(skip>template.indexOf('EmbeddedUiAssets.OpenAsync(name)')&&skip<template.indexOf('var code = await reader.ReadToEndAsync'));
+ assert(template.indexOf('workerSources349[name] = code')<template.indexOf('if (name != "portal-login.js") return;'));
+});

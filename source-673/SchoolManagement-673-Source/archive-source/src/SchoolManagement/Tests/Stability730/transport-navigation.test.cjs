@@ -4,7 +4,7 @@ const raw=path.resolve(__dirname,'../../Resources/Raw');
 function host({withSetContent=true}={}){
  const db={settings:{academicYearId:'Y'},years:[{id:'Y'}],v12:{operationLedger:[]},routes:[],buses:[],staff:[],users:[],routeStops292:[],vehicleDocuments292:[]};
  const calls={dashboard:0,issues:0,save:0,close:0,blur:0,scroll:0,back:[]},nodes={content:{innerHTML:''},headerTitle:{textContent:'مركز الإدارة المالية'}},handlers=new Map();
- const Core={init(){},same:(a,b)=>String(a)===String(b),active:x=>!!x,rows:(d,k)=>k.includes('.')?d.v12[k.split('.')[1]]||[]:d[k]||[],policy:()=>({enabled:true}),permission:()=>true,inScope:()=>true,dashboard(){calls.dashboard++;return{};},controlIssues(){calls.issues++;return[];}};
+ const Core={init(){},admin:()=>true,same:(a,b)=>String(a)===String(b),active:x=>!!x,rows:(d,k)=>k.includes('.')?d.v12[k.split('.')[1]]||[]:d[k]||[],policy:()=>({enabled:true}),permission:()=>true,inScope:()=>true,dashboard(){calls.dashboard++;return{};},controlIssues(){calls.issues++;return[];}};
  const w={db,currentUser:{id:'A',isFullAdmin:true,active:true},SchoolTransportManagement292Core:Core,SchoolExperience:{show:()=>false,handles:()=>true},saveDb(){calls.save++;throw Error('Unexpected navigation save');},closeDrawer(){calls.close++;},SchoolBack:{content:title=>calls.back.push(title)},scrollTo(){calls.scroll++;}};
  const d={readyState:'complete',activeElement:{blur(){calls.blur++;}},getElementById:id=>nodes[id]||null,addEventListener(type,fn){if(!handlers.has(type))handlers.set(type,[]);handlers.get(type).push(fn);}};
  const c=vm.createContext({window:w,document:d,currentPage:'مركز الإدارة المالية'});
@@ -14,7 +14,7 @@ function host({withSetContent=true}={}){
   assert(match,'Current production setContent extraction is missing');vm.runInContext(match[0],c);w.setContent=c.setContent;
  }
  vm.runInContext(fs.readFileSync(path.join(raw,'transport-management292.js'),'utf8'),c);
- return {w,c,db,nodes,calls,async tab(key){const event={target:{closest:selector=>selector==='[data-tm292-tab]'?{dataset:{tm292Tab:key}}:null}};for(const fn of handlers.get('click')||[])await fn(event);}};
+ return {w,c,db,nodes,calls,async tab(key){const event={target:{value:key,matches:selector=>selector==='[data-tm292-section]'}};for(const fn of handlers.get('change')||[])await fn(event);}};
 }
 test('actual transport route uses shared page integration and closes the drawer without a save',()=>{
  const h=host(),before=JSON.stringify(h.db);h.w.SchoolExperience.show('transportHubV16');
@@ -29,13 +29,13 @@ test('real transport tab clicks retain page title without recalculating dashboar
  for(const tab of ['settings','vehicles','settings']){
   await h.tab(tab);assert.equal(h.w.SchoolTransportManagement292.state.tab,tab);
   assert.equal(h.nodes.headerTitle.textContent,'إدارة المواصلات');assert.equal(h.c.currentPage,'إدارة المواصلات');
-  assert.match(h.nodes.content.innerHTML,new RegExp('data-tm292-tab="'+tab+'" class="active"'));
+  assert.match(h.nodes.content.innerHTML,new RegExp('<option value="'+tab+'" selected'));
  }
  assert.equal(h.calls.dashboard,0);assert.equal(h.calls.issues,0);assert.equal(h.calls.close,1,'Tab updates must not reopen/close global navigation');
  assert.equal(h.calls.save,0);assert.equal(JSON.stringify(h.db),before);
 });
 test('transport retains the content-only fallback for focused hosts without shared page integration',()=>{
  const h=host({withSetContent:false}),before=JSON.stringify(h.db);h.w.SchoolTransportManagement292.state.tab='vehicles';
- assert.equal(h.w.SchoolTransportManagement292.render(),h.nodes.content);assert.match(h.nodes.content.innerHTML,/tm292-tabs/);
+ assert.equal(h.w.SchoolTransportManagement292.render(),h.nodes.content);assert.match(h.nodes.content.innerHTML,/data-tm292-section/);
  assert.equal(h.calls.save,0);assert.equal(h.calls.dashboard,0);assert.equal(JSON.stringify(h.db),before);
 });

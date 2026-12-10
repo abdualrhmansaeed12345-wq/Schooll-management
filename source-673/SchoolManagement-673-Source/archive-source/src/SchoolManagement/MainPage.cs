@@ -47,6 +47,10 @@ public sealed partial class MainPage : ContentPage
                     await Parallel.ForEachAsync(names, new ParallelOptions { MaxDegreeOfParallelism = 4 }, async (name, cancellation) =>
                     {
                         using var reader = new StreamReader(await EmbeddedUiAssets.OpenAsync(name), Encoding.UTF8);
+#if ANDROID
+                        if (name.EndsWith(".js", StringComparison.Ordinal) && name != "portal-login.js" &&
+                            !workerAssets.Contains(name, StringComparer.Ordinal)) return;
+#endif
                         var code = await reader.ReadToEndAsync(cancellation);
                         if (name.EndsWith(".css", StringComparison.Ordinal))
                         {
@@ -54,6 +58,9 @@ public sealed partial class MainPage : ContentPage
                             return;
                         }
                         if (workerAssets.Contains(name, StringComparer.Ordinal)) workerSources349[name] = code;
+#if ANDROID
+                        if (name != "portal-login.js") return;
+#endif
                         assets[name] = "<script>" + code.Replace("</script", "<\\/script", StringComparison.OrdinalIgnoreCase) + "</script>";
                     });
                     // Only inspect the template's original tags. Inlined code and the worker are data here.
@@ -153,10 +160,14 @@ public sealed partial class MainPage : ContentPage
     }
 
     internal bool MainPageInitialized666 { get; private set; }
+    private Task<string>? _firstUiTemplate746;
 
     internal void InitializeMainPage666()
     {
         if (MainPageInitialized666) return;
+        // Read packaged UI while the native WebView is being created. Its normal
+        // loading path awaits this same task and presents any preparation error.
+        _firstUiTemplate746 = ApplicationTemplate715Async();
         // A fresh app launch still asks for username/password. A successful
         // session-set enables recovery on this same page instance only, so a
         // renderer restart during work can resume without asking for a school key.
@@ -328,7 +339,7 @@ public sealed partial class MainPage : ContentPage
 #if ANDROID || WINDOWS
             InitializeBootstrap724(documentGeneration313);
 #endif
-            var templateTask715 = ApplicationTemplate715Async();
+            var templateTask715 = Interlocked.Exchange(ref _firstUiTemplate746, null) ?? ApplicationTemplate715Async();
             if (_saveTask != null) await _saveTask.WaitAsync(TimeSpan.FromSeconds(20));
             // Prepare the packaged UI off the UI thread. Two replacement passes avoid
             // copying the entire multi-megabyte document once per asset.

@@ -64,6 +64,7 @@ async function host(browser,width){
 async function choose(page,category,id){
  const department=page.locator('[data-r292-field="category"]');if(await department.inputValue()!==category)await department.selectOption(category);
  const selector=page.locator('[data-r292-field="selectedReportId"],[data-r292-base-selector]');
+ if(await selector.locator('option[value="'+id+'"]').count()===0)await page.locator('[data-r292-detailed736]').check();
  assert.equal(await selector.locator('option[value="'+id+'"]').count(),1,'catalog has exactly one matching entry: '+id);await selector.selectOption(id);
 }
 async function run(page){const custom=page.locator('[data-r292-run]');await(custom.count().then(count=>count?custom:page.locator('[data-v55-show]'))).then(control=>control.click());}
@@ -93,7 +94,7 @@ async function capture(page,name,report){await page.screenshot({path:path.join(o
      SchoolReportsCenterV54.render();return {print,exported,balance,newPrints:__qaPrinted.length-count,section:!!document.querySelector('[data-driver-balances734]')};
     });assert.deepEqual(denied,{print:false,exported:false,balance:null,newPrints:0,section:false});
     await page.evaluate(()=>{currentUser=structuredClone(__qaActor734);Object.assign(SchoolTransportManagement292.state,{tab:'vehicles',yearId:1,month:'2026-12',branchId:'',routeId:'',busId:''});SchoolTransportManagement292.render();});
-    await page.locator('[data-tm292-tab="finance"]').click();const balances=page.locator('[data-transport-invoice-balances734]');assert.match(await balances.innerText(),/20,000 YER/);assert.match(await page.locator('.tm292-body').innerText(),/نصيب الشهر غير المحصل · 2,046\.21 ر\.ي/);assert.doesNotMatch(await page.locator('.tm292-body').innerText(),/المتبقي على الطلاب · 2,046/);
+    await page.locator('[data-tm292-section]').selectOption('finance');const balances=page.locator('[data-transport-invoice-balances734]');assert.match(await balances.innerText(),/20,000 YER/);assert.match(await page.locator('.tm292-body').innerText(),/نصيب الشهر غير المحصل · 2,046\.21 ر\.ي/);assert.doesNotMatch(await page.locator('.tm292-body').innerText(),/المتبقي على الطلاب · 2,046/);
     await capture(page,'transport-invoice-vs-month-'+size,report);
     assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth+2),false,'page overflow at '+size);assert.deepEqual(errors,[]);
     report.checks.push({size,uniformOnly:true,postedJournalValues:true,csvHandler:true,driverOwedAndOwes:true,currenciesSeparate:true,driverPrintValues:true,stalePermissionBlocked:true,fullInvoice20000:true,decemberAccrual2046_21:true,noPageErrors:true});

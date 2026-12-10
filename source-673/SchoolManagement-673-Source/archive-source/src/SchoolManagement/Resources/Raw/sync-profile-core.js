@@ -37,6 +37,18 @@ function localProfile387(db,input,normalize){
  return validate(input,()=>'',false);
 }
 function canonical(value){const text=str(value);if(!text)return '';try{if(Provider412.kind(text)==='supabase')return Provider412.normalize(text,'supabase',v=>v);const u=new URL(/^https?:\/\//i.test(text)?text:'https://'+text);if(u.pathname==='/'||u.pathname==='')u.pathname='/School_Sync_API_v13_9_3.php';else if(u.pathname.endsWith('/'))u.pathname+='School_Sync_API_v13_9_3.php';return u.href;}catch{return text;}}
+// A fresh desktop installation keeps the paired LAN origin for the Outbox.
+function setupOrigin746(db,next,marker,epoch){
+ const profile=marker?.profile;
+ if(!next.endpoint||!profile?.privateEndpoint||!profile.localEndpoint||marker.protocol!==1||epoch==null||marker.workspaceEpoch!==epoch||
+    schoolCode(marker.schoolId)!==next.schoolId||schoolCode(profile.schoolId)!==next.schoolId||canonical(next.endpoint)!==canonical(profile.privateEndpoint))return next.endpoint;
+ if(linked(db)||db?.settings?.localRestoreAwaitingSyncSetup)return next.endpoint;
+ // A saved receipt/attempt or outstanding journal keeps its original binding.
+ if(pendingBinding613(db))return pendingOrigin613(db)===canonical(profile.localEndpoint)?profile.localEndpoint:next.endpoint;
+ const journal=db?._localSyncAck317;
+ if(config(db).endpoint&&canonical(config(db).endpoint)===canonical(next.endpoint)&&(journal?.operations?.some(o=>!['Acknowledged','Skipped'].includes(o.status))||journal?.groups?.some(g=>!g.completed)))return next.endpoint;
+ return profile.localEndpoint;
+}
 function equivalent(a,b){return canonical(a.endpoint)===canonical(b.endpoint)&&str(a.schoolId).toUpperCase()===str(b.schoolId).toUpperCase()&&str(a.token)===str(b.token);}
 function assertUpdate(db,next){const old=config(db),origin=pendingOrigin613(db);
  if(pendingBinding613(db)){
@@ -53,4 +65,4 @@ function apply(db,next,auto){const previous=config(db),s=db.settings||(db.settin
 function assertResponse(out,expected){const data=out?.serverDatabase||out?.database||out?.data;if(!data&&!out?.schoolId)return true;const ids=[out?.schoolId,data?.settings?.schoolCode,data?.settings?.syncV6?.schoolId,data?.v12?.tenant?.schoolId].filter(Boolean).map(str);if(expected?.schoolId&&ids.some(x=>x!==str(expected.schoolId))){const e=Error('استجابة المزامنة تخص مدرسة مختلفة. لم تُستبدل بيانات المدرسة أو رموزها.');e.code='SCHOOL_ID_MISMATCH';throw e;}return true;}
 function ready(db){const p=config(db);return registered(db)&&/^https:\/\//i.test(p.endpoint)&&schoolValid(p.schoolId);}
 function loginToken(result,previous){const verified=result?.verifiedSchoolKey425;if(verified&&result?.adminKeyVerified===true&&result?.syncAuthorized===true&&verified.schoolId===result.schoolId&&verified.endpoint===result.endpoint&&tokenValid(verified.token))return str(verified.token);if(result?.managerConnection375){const g=result.managerConnection375;return result.adminKeyVerified===true&&result.syncAuthorized===true&&g.schoolId===result.schoolId&&g.endpoint===result.endpoint&&previous?.schoolId===g.schoolId&&previous?.endpoint===g.endpoint&&tokenValid(previous.token)?str(previous.token):'';}const data=result?.database||result?.data||{},set=data.settings||{},sid=str(result?.schoolId||set.schoolCode||data.v12?.tenant?.schoolId);return str(result?.token||result?.securityToken||set.syncToken||set.syncV6?.token||data.v12?.tenant?.token||(sid&&sid===str(previous?.schoolId)?previous?.token:''));}
-return{schoolCode,pendingBinding613,pendingOrigin613,generatedSchoolCode488,connectionType352,connectionLabel412,connectionDraft352,connectionEndpoint352,localProfile387,loginToken,config,validate,registered,linked,equivalent,assertUpdate,apply,assertResponse,ready,schoolValid,tokenValid};});
+return{schoolCode,setupOrigin746,pendingBinding613,pendingOrigin613,generatedSchoolCode488,connectionType352,connectionLabel412,connectionDraft352,connectionEndpoint352,localProfile387,loginToken,config,validate,registered,linked,equivalent,assertUpdate,apply,assertResponse,ready,schoolValid,tokenValid};});

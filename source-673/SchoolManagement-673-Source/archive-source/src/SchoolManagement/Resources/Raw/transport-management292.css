@@ -3,3 +3,13 @@
 /* Span the unpaired metric only where the phone grid has two columns. */
 @media(max-width:440px){.tm292-metrics article:last-child:nth-child(odd){grid-column:1/-1}}
 @media print{.tm292-filters,.tm292-actions,.tm292-tabs,.tm292 button{display:none!important}.tm292-card,.tm292-metrics article{break-inside:avoid;box-shadow:none}}
+
+.tm292,.tm292-body,.tm292-grid>*,.tm292-section-head>*,.tm292-table{box-sizing:border-box;min-inline-size:0;max-inline-size:100%}
+@media(max-width:760px){
+ .tm292-grid,.tm292-section-head{grid-template-columns:minmax(0,1fr)}
+ .tm292-section-head,.tm292-card>header,.tm292-hero{flex-wrap:wrap}
+ .tm292-filters{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+ .tm292-filters label,.tm292-filters .search{min-inline-size:0}
+ .tm292-filters .search{grid-column:1/-1}
+ .tm292-actions button{flex:1 1 8rem;min-height:44px}
+}

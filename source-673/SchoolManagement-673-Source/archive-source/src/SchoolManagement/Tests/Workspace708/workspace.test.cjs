@@ -47,14 +47,14 @@ test('uniform workspace retains inventory access and cost visibility boundaries'
  assert.throws(()=>f.ctx.SchoolUniformWorkspace708.viewModel(f.db,{id:'P708',role:'parent',active:true},{}));
  const storekeeper={id:'STORE708',username:'store708',role:'storekeeper',active:true,branchId:'B1',officePermissions:{inventory:{view:true,add:false,edit:false,viewCost:false},finance:{view:false,add:false},books:{view:false,add:false,configure:false}}};
  const html=f.ctx.SchoolUniformWorkspace708.render({db:f.db,user:storekeeper,scope:{branchId:'B1',warehouseId:'W1'}});
- assert.ok(!html.includes('id="uw708-tab-reports"'));assert.ok(!html.includes('data-uw708="supplier-payment"'));assert.ok(!html.includes('data-im292="uniform-estimate669"'));assert.ok(!html.includes('data-uw708="new-uniform"'));
+ assert.ok(!html.includes('value="reports"'));assert.ok(!html.includes('data-uw708="supplier-payment"'));assert.ok(!html.includes('data-im292="uniform-estimate669"'));assert.ok(!html.includes('data-uw708="new-uniform"'));
 });
 test('historical and closed years cannot launch current-year mutations from the uniform hub',()=>{
  const f=uniformFixture();
  for(const yearId of ['HISTORICAL708','Y1']){
   if(yearId==='Y1')f.db.settings.closedYearIds=['Y1'];
   const html=f.ctx.SchoolUniformWorkspace708.render({db:f.db,user:f.actor,scope:{yearId,branchId:'B1',warehouseId:'W1'}});
-  assert.ok(html.includes('للقراءة فقط'));assert.ok(html.includes('id="uw708-tab-reports"'));
+  assert.ok(html.includes('للقراءة فقط'));assert.ok(html.includes('value="reports"'));
   for(const action of ['data-uw708="purchase"','data-uw708="supplier-payment"','data-uw708="new-uniform"','data-im292="delivery-new"','data-im292="uniform-production-cost708"'])assert.ok(!html.includes(action),action);
  }
 });

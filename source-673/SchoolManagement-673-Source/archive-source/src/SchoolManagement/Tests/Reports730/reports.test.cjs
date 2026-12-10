@@ -30,10 +30,10 @@ test('large expense report indexes account lookup once and avoids unrelated stud
 
 test('transport settings and vehicle tabs do not calculate global dashboard/alerts; dashboard computes each once',()=>{
  const db={settings:{academicYearId:'Y'},years:[{id:'Y'}],v12:{},routes:[],buses:[],staff:[],users:[],routeStops292:[],vehicleDocuments292:[]},calls={dashboard:0,issues:0},content={innerHTML:''};
- const Core={init(){},same:(a,b)=>String(a)===String(b),active:x=>!!x,rows:(d,k)=>k.includes('.')?d.v12[k.split('.')[1]]||[]:d[k]||[],policy:()=>({enabled:true}),permission:()=>true,inScope:()=>true,dashboard(){calls.dashboard++;return{};},controlIssues(){calls.issues++;return[];}};
+ const Core={init(){},admin:()=>true,same:(a,b)=>String(a)===String(b),active:x=>!!x,rows:(d,k)=>k.includes('.')?d.v12[k.split('.')[1]]||[]:d[k]||[],policy:()=>({enabled:true}),permission:()=>true,inScope:()=>true,dashboard(){calls.dashboard++;return{};},controlIssues(){calls.issues++;return[];}};
  const w={db,currentUser:{id:'A',isFullAdmin:true},SchoolTransportManagement292Core:Core},d={readyState:'loading',getElementById:id=>id==='content'?content:null,addEventListener(){}};
  vm.runInNewContext(fs.readFileSync(path.join(raw,'transport-management292.js'),'utf8'),{window:w,document:d});const api=w.SchoolTransportManagement292;
- for(const tab of ['settings','vehicles','settings']){api.state.tab=tab;api.render();assert.match(content.innerHTML,/tm292-tabs/);}assert.deepEqual(calls,{dashboard:0,issues:0});api.state.tab='dashboard';api.render();assert.deepEqual(calls,{dashboard:1,issues:1});
+ for(const tab of ['settings','vehicles','settings']){api.state.tab=tab;api.render();assert.match(content.innerHTML,/data-tm292-section/);}assert.deepEqual(calls,{dashboard:0,issues:0});api.state.tab='dashboard';api.render();assert.deepEqual(calls,{dashboard:1,issues:1});
 });
 
 test('expense report reuses historical voucher links without merging unrelated payments with the same number',()=>{

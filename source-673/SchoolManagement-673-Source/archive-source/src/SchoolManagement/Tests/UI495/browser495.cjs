@@ -191,6 +191,7 @@ async function main() {
     const evaluate = expression => cdp.evaluate(currentSession, expression);
     const evaluateFunction = (fn, ...args) => evaluate('(' + fn.toString() + ')(' + args.map(x => JSON.stringify(x)).join(',') + ')');
     const settled = () => evaluate('document.fonts.ready.then(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))))');
+    const selectInventory = key => evaluateFunction(value => {const picker=document.querySelector('[data-im292-section]');picker.value=value;picker.dispatchEvent(new Event('change',{bubbles:true}));},key);
     const click = async selector => { await evaluateFunction(selector => { const element = document.querySelector(selector); if (!element) throw Error('Required UI control missing: ' + selector); if (element.disabled) throw Error('Required UI control is disabled: ' + selector); element.click(); }, selector); await settled(); };
     const screenshot = async name => {
       assert(/^[a-z0-9-]+$/.test(name));
@@ -264,17 +265,17 @@ async function main() {
         } else {
           await route('inventory'); await bounds('storekeeper-inventory-' + width);
           assert.equal(await evaluate('!!document.querySelector(".im292-page")'), true);
-          const labels = await evaluate('[...document.querySelectorAll(".im292-tabs button")].map(x=>({text:x.textContent,color:getComputedStyle(x).color,active:x.classList.contains("active")}))');
-          assert(labels.length >= 6); assert(labels.every(x => x.color === 'rgb(0, 0, 0)')); check('inventory-black-tabs-' + width, { labels });
+          const labels = await evaluate('[...document.querySelectorAll("[data-im292-section] option")].map(x=>({text:x.textContent,color:getComputedStyle(x).color,active:x.selected}))');
+          assert(labels.length >= 6); assert(labels.some(x=>x.active)); check('inventory-sections-' + width, { labels });
           assert.equal(await evaluate('SchoolErpCore.canDocument495(db,currentUser,"purchase","add")'), false);
-          await click('[data-im292-tab="students"]'); await bounds('storekeeper-students-' + width);
-          await click('[data-im292-tab="counts"]'); await bounds('storekeeper-counts-' + width); await screenshot('storekeeper-inventory-' + width);
+          await selectInventory('students'); await bounds('storekeeper-students-' + width);
+          await selectInventory('counts'); await bounds('storekeeper-counts-' + width); await screenshot('storekeeper-inventory-' + width);
         }
         await close(target);
       }
       const adminTarget = await open('admin', width); await route('booksInventoryHubV16');
       for (const entry of [{ tab: 'settings', action: 'settings-edit', form: 'im292Settings', name: 'policy' }, { tab: 'counts', action: 'count-new', form: 'im292CountForm', name: 'count' }, { tab: 'students', action: 'student-request', form: 'im292StudentRequest', name: 'request' }]) {
-        await click('[data-im292-tab="' + entry.tab + '"]'); await click('[data-im292="' + entry.action + '"]');
+        await selectInventory(entry.tab); await click('[data-im292="' + entry.action + '"]');
         assert.equal(await evaluate('!!document.getElementById(' + JSON.stringify(entry.form) + ')'), true);
         const initial = await evaluateFunction(modalMetrics); assert(Object.values(initial.variables).every(Boolean), 'Body-appended modal inherits its own variable definitions');
         assert(initial.panel.left >= -1 && initial.panel.right <= width + 1 && initial.panel.top >= -1 && initial.panel.bottom <= 901);

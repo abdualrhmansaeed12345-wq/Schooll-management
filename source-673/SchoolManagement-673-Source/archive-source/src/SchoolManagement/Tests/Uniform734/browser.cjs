@@ -16,7 +16,7 @@ async function exercise(browser,width){
  for(const file of ['workspace-core','local-checkpoint403','erp','school-uniform-workspace708','inventory-management292'])await page.addScriptTag({path:path.join(raw,file+'.js')});
  for(const file of ['school-uniform-workspace708.css','inventory-management292.css'])await page.addStyleTag({path:path.join(raw,file)});
  await page.evaluate(()=>{SchoolInventoryManagement292.state.warehouseId='W1';SchoolInventoryManagement292.openUniform();});
- await page.locator('[data-uw708-tab=policy]').click();await page.locator('#uw708-policy [data-im292=uniform-policy555]').click();
+ await page.locator('[data-uw708-section]').selectOption('policy');await page.locator('#uw708-policy [data-im292=uniform-policy555]').click();
  const policyForm=page.locator('#im555UniformPolicy');assert.ok((await policyForm.innerText()).includes('وصف فقط'));
  await page.selectOption('#im555Grade','LEVEL1');await page.fill('#im555Components','قميص أزرق\nبنطال');await policyForm.locator('[type=submit]').click();
  await page.waitForFunction(()=>!document.querySelector('#im555UniformPolicy')||document.querySelector('.im292-error')?.textContent);
@@ -36,7 +36,7 @@ async function exercise(browser,width){
   SchoolErpCore.purchase(db,currentUser,{id:'PUR-UI734',date:'2026-11-05',warehouseId:'W1',supplierId:'SUP1',lines:[{itemType:'other',name:sku.name,quantity:2,unit:'قطعة',unitCost:150}],paymentPlan:{cash:0,bank:0,credit:300}});
   SchoolInventoryManagement292Core.receipt697(db,currentUser,{sourceType:'readyUniformPurchase708',sourceId:'PUR-UI734',itemId:sku.id,warehouseId:'W1',receipt697:{lineIndex:0,factor:1,accounting708:true}});return sku;
  });
- await page.evaluate(()=>SchoolInventoryManagement292.openUniform());await page.locator('[data-uw708-tab=sales]').click();await page.locator('#uw708-sales [data-im292=uniform-delivery710]').click();
+ await page.evaluate(()=>SchoolInventoryManagement292.openUniform());await page.locator('[data-uw708-section]').selectOption('sales');await page.locator('#uw708-sales [data-im292=uniform-delivery710]').click();
  const form=page.locator('#imUniformDelivery710');await form.locator('[name=student]').selectOption('S1');
  const options=await form.locator('[name=line] option').evaluateAll(all=>all.map(x=>({value:x.value,text:x.textContent})));
  const selected=options.find(x=>x.text.includes('طقم كامل — مقاس M'));assert.ok(selected,JSON.stringify(options));assert.ok(selected.text.includes('متاح 2'));await form.locator('[name=line]').selectOption(selected.value);
@@ -45,7 +45,7 @@ async function exercise(browser,width){
  assert.equal(await page.locator('#imUniformDelivery710').count(),0,await page.locator('.im292-error').allTextContents()+'');
  const result=await page.evaluate(id=>{const receipt=db.studentItemDeliveries292.find(r=>r.itemId===id),report=SchoolUniform555.stockFinance708(db,currentUser);return {receipt,available:SchoolInventoryManagement292Core.available(db,'supply',id,'W1'),totals:report.totals};},sku.id);
  assert.equal(result.receipt.uniformPolicyId734,f.itemId);assert.equal(result.receipt.uniformAccounting708.totalCost,150);assert.equal(result.available,1);assert.equal(result.totals.margin,1350);
- await page.evaluate(()=>SchoolInventoryManagement292.openUniform());await page.locator('[data-uw708-tab=reports]').click();await page.screenshot({path:path.join(out,'uniform734-finance-'+width+'.png'),fullPage:true});
+ await page.evaluate(()=>SchoolInventoryManagement292.openUniform());await page.locator('[data-uw708-section]').selectOption('reports');await page.screenshot({path:path.join(out,'uniform734-finance-'+width+'.png'),fullPage:true});
  assert.deepEqual(errors,[]);await page.close();return {width,descriptionsOnly:true,explicitCompleteKitMapping:true,feeDeliveryUsesSelectedSku:true,unitCost:150,deliveredRevenue:1500,margin:1350,noPageErrors:true};
 }
 (async()=>{const browser=await chromium.launch({headless:true,args:['--no-sandbox'],...(process.env.CHROME_BIN?{executablePath:process.env.CHROME_BIN}:{})});try{const cases=[];for(const width of [1366,390])cases.push(await exercise(browser,width));fs.writeFileSync(path.join(out,'uniform734-browser.json'),JSON.stringify({syntheticOnly:true,cases},null,2));console.log(JSON.stringify({syntheticOnly:true,cases}));}finally{await browser.close();}})().catch(error=>{console.error(error);process.exitCode=1;});

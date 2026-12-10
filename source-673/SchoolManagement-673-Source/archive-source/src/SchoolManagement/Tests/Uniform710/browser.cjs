@@ -35,7 +35,7 @@ async function forms(browser,width){
  await page.waitForFunction(()=>!document.querySelector('#erpDialog')||!!document.querySelector('#erpError:not([hidden])'));
  assert.equal(await page.evaluate(()=>SchoolInventoryManagement292Core.balance(db,'supply','METER710','W1')),100,await page.locator('#erpError').allTextContents()+'');
  await page.evaluate(()=>{SchoolInventoryManagement292.state.warehouseId='W1';SchoolInventoryManagement292.openUniform();});
- await page.locator('[data-uw708-tab=sales]').click();assert.equal(await page.locator('#uw708-sales').getByText('رصيد الزي حسب الصف').isVisible(),true);
+ await page.locator('[data-uw708-section]').selectOption('sales');assert.equal(await page.locator('#uw708-sales').getByText('رصيد الزي حسب الصف').isVisible(),true);
  await page.locator('#uw708-sales [data-im292=uniform-delivery710]').click();
  const form=page.locator('#imUniformDelivery710'),student=form.locator('[name=student]'),mode=form.locator('[name=mode]');
  assert.deepEqual(await student.locator('option').evaluateAll(all=>all.map(o=>o.value).filter(Boolean)),['S1']);

@@ -84,13 +84,14 @@ function render(context){
  const supplierReport=model.canCost&&w.SchoolReportsCenter292?.visibleReports?.().some(row=>row.id==='supplierBalances')?button('أرصدة الموردين والخياطين','data-uw708','supplier-report','data-year-id="'+esc(scope.yearId||db.settings?.academicYearId)+'" data-branch-id="'+esc(scope.branchId||'')+'"'):'';
  const yearName=(db.years||[]).find(row=>String(row.id)===String(scope.yearId||db.settings?.academicYearId))?.name||'';
  const overview='<div class="uw708-metrics">'+[['أصناف الزي',model.items.length],['المخازن المتاحة',model.warehouses.length],['سندات التسليم',model.deliveries.length]].map(([title,value])=>'<article><small>'+esc(title)+'</small><b>'+value+'</b></article>').join('')+'</div><div class="uw708-grid">'+
-  section('التعريف والرسوم','سياسة الصف تحدد سعر الطالب ووصف الطقم. للشراء الجاهز عرّف طقماً فعلياً لكل مقاس ولون واربطه بالسياسة؛ اسم السياسة لا يمثل رصيداً مخزنياً.',policy+addItem)+
+  section('التعريف والرسوم','سياسة الصف تحدد سعر الطالب ووصف الطقم. للشراء الجاهز عرّف طقماً فعلياً لكل مقاس ولون واربطه بالسياسة؛ اسم السياسة لا يمثل رصيداً مخزنياً.',policy+addItem+raw+supplier)+
   section('الشراء والاستلام','للجاهز: اختر الطقم والمقاس في سطر الشراء، ثم استلمه في مخزن الفاتورة. للتصنيع: اشترِ الخامات واستلمها، اصرفها للخياط ثم استلم المنتج النهائي. الفاتورة وحدها لا تزيد الرصيد.',purchase+receive+issue)+
-  section('الفوترة والتسليم','أصدر فاتورة الطالب، ثم سجّل تسليم الزي من المخزن على الفاتورة نفسها.',deliver)+
+  section('الفوترة والتسليم','أصدر فاتورة الطالب، ثم سجّل تسليم الزي من المخزن على الفاتورة نفسها.',(model.canInvoice?button('فاتورة الطالب','data-erp','invoice'):'')+deliver)+
   section('حساب المدرسة مع الخياط','اعتمد أجرة دفعة التصنيع وسدد دفعاتها من حساب المورد أو الخياط.',pay+supplierReport)+'</div>';
  const materials='<div class="uw708-grid">'+section('أطقم الزي الجاهز','عرّف الطقم والمقاس واللون واربطه بسياسة الصف. اشترِ كل مقاس في سطر مستقل، ثم اختره في استلام الزي الجاهز. يظهر الرصيد بعد حفظ الاستلام.',addItem+purchaseReady+receive)+section('قماش وخامات التصنيع','عرّف القماش بالمتر أو اللفة والإكسسوارات بوحدتها، ثم اختر المادة الفعلية والمخزن والمورد في فاتورة الشراء. منتج التصنيع النهائي يُستلم من دفعة التصنيع.',raw+purchaseFabric+receive+supplier)+section('عهدة التصنيع','اربط صرف المواد بمرجع دفعة وقطعة زي وجهة التفصيل؛ تظهر تكلفتها الفعلية في سجل التصنيع.',issue+estimates)+'</div>';
  const accounts=()=>productionAccounts(context,model);
  const production=()=>'<div class="uw708-actions">'+issue+estimates+pay+'</div><p class="uw708-note">أجرة خياط التصنيع تخص دفعة المدرسة. اختر «اعتماد أجرة التفصيل» في سجل الدفعة لإثبات استحقاقه، ثم سجّل دفعاته من سند الصرف.</p>'+accounts()+(content(context.production)||'<div class="uw708-empty">لا توجد دفعات تصنيع في النطاق المحدد. ابدأ بصرف القماش لدفعة جديدة.</div>');
+ const sales=()=>{
  const gradeRows=new Map(),levels=new Map((db.gradeLevels292||[]).map(g=>[String(g.id),g.name]));
  for(const x of model.items){
   const id=String(x.row.uniformGradeId571||db.schoolSupplies?.find(p=>String(p.id)===String(x.row.uniformPolicyId734||''))?.uniformGradeId571||''),row=gradeRows.get(id)||{qty:0,reserved:0,available:0};
@@ -98,20 +99,21 @@ function render(context){
  }
  const gradeTable='<h3>رصيد الزي حسب الصف</h3><div class="im292-table"><table><thead><tr><th>الصف</th><th>في المخزن</th><th>محجوز</th><th>متاح</th></tr></thead><tbody>'+[...gradeRows].map(([id,v])=>'<tr><td>'+esc(id?(levels.get(id)||id):'أصناف مشتركة دون صف')+'</td><td>'+v.qty+'</td><td>'+v.reserved+'</td><td>'+v.available+'</td></tr>').join('')+'</tbody></table></div>';
  const returns='<h3>آخر سندات التسليم</h3><div class="im292-table"><table><tbody>'+model.deliveries.slice(-40).reverse().map(r=>'<tr><td>'+esc(r.receiptNumber)+'</td><td>'+esc(r.studentName)+'</td><td>'+esc(r.itemName)+'</td><td>'+esc(r.quantity)+'</td><td>'+esc(r.freeDelivery?'مجاني':'على الفاتورة')+'</td><td>'+(model.can('edit')?button('مرتجع','data-im292','delivery-return','data-id="'+esc(r.id)+'"'):'')+'</td></tr>').join('')+'</tbody></table></div>';
- const sales='<div class="uw708-actions">'+deliver+receive+'</div><p class="uw708-note">الرصيد المتاح يأتي من استلام الصنف الفعلي في المخزن المحدد؛ حفظ سياسة الصف أو فاتورة الشراء وحده لا يضيف رصيداً. اختر بند الزي في فاتورة الطالب. الفوترة والتسليم خطوتان مرتبطتان. سجّل صرف القطعة مرة واحدة عند تسليمها للطالب، وسجّل المرتجع من سند التسليم.</p>'+gradeTable+stockTable(model)+returns;
+ return '<div class="uw708-actions">'+deliver+receive+'</div><p class="uw708-note">الرصيد المتاح يأتي من استلام الصنف الفعلي في المخزن المحدد؛ حفظ سياسة الصف أو فاتورة الشراء وحده لا يضيف رصيداً. اختر بند الزي في فاتورة الطالب. الفوترة والتسليم خطوتان مرتبطتان. سجّل صرف القطعة مرة واحدة عند تسليمها للطالب، وسجّل المرتجع من سند التسليم.</p>'+gradeTable+stockTable(model)+returns;
+ };
  const reports=()=>stockFinance(context,model)+'<div class="uw708-grid">'+section('تقديرات التصنيع','راجع كمية الخامات وأجرة التفصيل المتوقعة قبل اعتمادها. تظهر التكلفة المرحلة في التقرير أعلاه.',estimates)+section('المستحقات والدفعات','مستحقات تصنيع المدرسة ودفعاته في سجل الدفعات أدناه. كشف التفصيل المباشر مخصص للسياسات السابقة المرتبطة بفاتورة كل طالب.',supplierReport+statement+pay)+'</div>'+accounts()+(content(context.production)||'');
  const panels=[['overview','نظرة عامة',overview],['policy','السياسة والرسوم',()=>'<div class="uw708-actions">'+policy+addItem+supplier+'</div>'+content(context.policyOverview)],['materials','الشراء والاستلام',materials],['production','التصنيع والخياط',production],['sales','البيع والتسليم',sales],...(model.canCost?[['reports','التقارير والأرباح',reports]]:[])];
  activePanels=new Map(panels.map(([key,,value])=>[key,value]));
  if(!panels.some(([key])=>key===selectedTab))selectedTab='overview';
- return '<section class="uw708" aria-label="إدارة الزي المدرسي"><header class="uw708-header"><div><small>من الشراء إلى التسليم</small><h2>إدارة الزي المدرسي</h2></div><span>'+esc(yearName)+'</span></header>'+(model.readOnly?'<p class="uw708-note">السنة المحددة للقراءة فقط. لإضافة العمليات اختر السنة الحالية المفتوحة؛ تظل التقارير التاريخية متاحة للمراجعة.</p>':'')+'<nav class="uw708-tabs" role="tablist" aria-label="أقسام الزي المدرسي">'+panels.map(([key,label])=>'<button type="button" id="uw708-tab-'+key+'" role="tab" data-uw708-tab="'+key+'" aria-controls="uw708-'+key+'" aria-selected="'+(key===selectedTab)+'" tabindex="'+(key===selectedTab?0:-1)+'">'+label+'</button>').join('')+'</nav>'+panels.map(([key,,html])=>'<section id="uw708-'+key+'" role="tabpanel" tabindex="0" aria-labelledby="uw708-tab-'+key+'" '+(key===selectedTab?'data-loaded=1':'hidden')+'>'+(key===selectedTab?content(html):'')+'</section>').join('')+'</section>';
+ return '<section class="uw708" aria-label="إدارة الزي المدرسي"><header class="uw708-header"><div><small>من الشراء إلى التسليم</small><h2>إدارة الزي المدرسي</h2></div><span>'+esc(yearName)+'</span></header>'+(model.readOnly?'<p class="uw708-note">السنة المحددة للقراءة فقط. لإضافة العمليات اختر السنة الحالية المفتوحة؛ تظل التقارير التاريخية متاحة للمراجعة.</p>':'')+'<label class="uw708-section-picker">قسم الزي<select data-uw708-section>'+panels.map(([key,label])=>'<option value="'+key+'" '+(key===selectedTab?'selected':'')+'>'+label+'</option>').join('')+'</select></label>'+panels.map(([key,label,html])=>'<section id="uw708-'+key+'" aria-label="'+esc(label)+'" '+(key===selectedTab?'data-loaded="1"':'hidden')+'>'+(key===selectedTab?content(html):'')+'</section>').join('')+'</section>';
 }
-function selectTab(button){
- const root=button?.closest('.uw708');if(!root)return;
- selectedTab=button.dataset.uw708Tab;
- for(const tab of root.querySelectorAll('[data-uw708-tab]')){
-  const selected=tab===button;tab.setAttribute('aria-selected',String(selected));tab.tabIndex=selected?0:-1;
-  const panel=root.querySelector('#'+tab.getAttribute('aria-controls'));
-  if(selected&&!panel.dataset.loaded){panel.innerHTML=content(activePanels?.get(selectedTab));panel.dataset.loaded='1';}
+function selectSection(select){
+ const root=select.closest('.uw708'),key=select.value;
+ if(!root||!activePanels?.has(key))return;
+ selectedTab=key;
+ for(const panel of root.querySelectorAll(':scope > section[id^="uw708-"]')){
+  const selected=panel.id==='uw708-'+key;
+  if(selected&&!panel.dataset.loaded){panel.innerHTML=content(activePanels.get(key));panel.dataset.loaded='1';}
   panel.hidden=!selected;
  }
 }
@@ -142,16 +144,10 @@ function action(kind,supplierId='',reportScope={}){
 }
 if(d){
  d.addEventListener('click',event=>{
-  const tab=event.target.closest?.('[data-uw708-tab]');if(tab){event.preventDefault();selectTab(tab);return;}
   const button=event.target.closest?.('[data-uw708]');if(!button)return;
   event.preventDefault();try{action(button.dataset.uw708,button.dataset.supplier,button.dataset);}catch(error){w.toast?.(error.message||String(error));}
  });
- d.addEventListener('keydown',event=>{
-  const button=event.target.closest?.('[data-uw708-tab]'),root=button?.closest('.uw708');
-  if(!root||!['ArrowLeft','ArrowRight','Home','End'].includes(event.key))return;
-  const tabs=Array.from(root.querySelectorAll('[data-uw708-tab]')),i=tabs.indexOf(button),next=event.key==='Home'?0:event.key==='End'?tabs.length-1:(i+(event.key==='ArrowLeft'?1:-1)+tabs.length)%tabs.length;
-  event.preventDefault();selectTab(tabs[next]);tabs[next].focus();
- });
+ d.addEventListener('change',event=>{if(event.target.matches('[data-uw708-section]'))selectSection(event.target);});
 }
 w.SchoolUniformWorkspace708={render,viewModel};
 })(window,document);

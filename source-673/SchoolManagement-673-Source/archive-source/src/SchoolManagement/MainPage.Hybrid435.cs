@@ -77,6 +77,7 @@ public sealed partial class MainPage
                     // A second-school lookup validates only its public route. Account
                     // proof and an isolated file remain mandatory before mounting it.
                     var currentEndpoint = isolatedParent487 ? saved?.LocalEndpoint ?? "" : WorkspacePolicy.Text(s, "endpoint");
+                    if (saved?.IsPrivateEndpoint(currentEndpoint) == true) currentEndpoint = saved.LocalEndpoint;
                     SchoolLoginCard462.AssertBinding(profile, saved, isolatedParent487 ? requested : school, currentEndpoint,
                         isolatedParent487 ? saved is not null : Flag("locked") || Flag("records") || Flag("linked") || Flag("pending"),
                         isolatedParent487 ? saved is not null : Flag("linked") || Flag("pending"));
@@ -153,7 +154,10 @@ public sealed partial class MainPage
                 var profile = PackagedSchoolConnection435.ForSchool(requested)
                     ?? throw new InvalidOperationException("لم يوجد إعداد موثوق لهذه المدرسة في التثبيت الحالي.");
                 var previous = HybridProfileStore435.Read(requested);
-                SchoolLoginCard462.AssertBinding(profile, previous, school, WorkspacePolicy.Text(s, "endpoint"), true, true);
+                var setupEndpoint = WorkspacePolicy.Text(s, "endpoint");
+                // Only the alias from the installed, validated school profile can resume its original receipt.
+                if (profile.IsPrivateEndpoint(setupEndpoint)) setupEndpoint = profile.LocalEndpoint;
+                SchoolLoginCard462.AssertBinding(profile, previous, school, setupEndpoint, true, true);
                 deadline.CancelAfter(TimeSpan.FromSeconds(20));
                 var route = await HybridHttpTransport435.VerifyLoginCard462Async(profile, deadline.Token);
                 if (!Current() || await ReadUtf8JavaScriptAsync(stateCode) != stateJson)

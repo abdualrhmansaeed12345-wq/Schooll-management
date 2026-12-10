@@ -61,7 +61,7 @@ async function prepareInstalled449(c){
  // is still authenticated by the normal native connection/health transport.
  // Do not reuse a stale one-time setup marker after logout/login or restore.
  if((C.registered?C.registered(data613):data613.v12?.tenant?.registered===true)&&data613.settings?.localSetupPending!==true)return false;
- const resume613=w.__schoolNativeHost===true&&w.__schoolDesktopHost===true&&data613.settings?.localSetupPending===true&&String(data613.settings?.localSetupOwnerId)===String(actor613.id)&&receipt613?.endpoint===c.endpoint&&sameSchool323(receipt613.schoolId,c.schoolId)&&profile613?.localEndpoint===c.endpoint;
+ const resume613=w.__schoolNativeHost===true&&w.__schoolDesktopHost===true&&data613.settings?.localSetupPending===true&&String(data613.settings?.localSetupOwnerId)===String(actor613.id)&&receipt613?.endpoint===c.endpoint&&sameSchool323(receipt613.schoolId,c.schoolId)&&!!c.endpoint&&[profile613?.localEndpoint,profile613?.privateEndpoint].includes(c.endpoint);
  if((marker?.protocol!==1||!sameSchool323(marker.schoolId,c.schoolId))&&!resume613)return false;
  admin();const data=db(),actor=user(),identity=JSON.stringify([actor.id,actor.username,actor.role,actor.active,actor.isFullAdmin]);
  if(typeof w.SchoolHybrid435?.prepareSetup449!=='function')throw Object.assign(Error('وحدة تأكيد تهيئة المدرسة غير متاحة؛ أعد فتح التطبيق قبل التسجيل.'),{code:'SETUP_PROFILE_UNAVAILABLE'});
@@ -83,7 +83,7 @@ function hostedLocalAuthority496(data,actor,profile){
  return false;
 }
 let registrationTask323=null,registrationRetry323=0,registrationTimer323=0;
-async function saveRegistration323(message){if(w.saveDb(message)===false)throw Object.assign(Error('تعذر حفظ تأكيد مساحة المدرسة محلياً.'),{code:'LOCAL_SAVE_FAILED'});await w.SchoolOfflineData?.committed?.();}
+async function saveRegistration323(message){if(await w.saveDb(message)===false||await w.SchoolOfflineData?.committed?.()===false)throw Object.assign(Error('تعذر حفظ تأكيد مساحة المدرسة محلياً.'),{code:'LOCAL_SAVE_FAILED'});}
 function sameSchool323(a,b){return String(a||'').trim().toUpperCase()===String(b||'').trim().toUpperCase();}
 function guardRegistration323(data,actor,profile){if(w.db!==data||w.currentUser!==actor||!w.SchoolSyncProfileCore.equivalent(cfg(),profile))throw Object.assign(Error('تغيرت جلسة المدرسة أثناء التأكيد؛ لم يعتمد الربط القديم.'),{code:'SESSION_CHANGED'});}
 function scheduleRegistrationRetry496(data,actor,profile,options,delay){return setTimeout(()=>{if(w.db===data&&w.currentUser===actor&&w.SchoolSyncProfileCore.equivalent(cfg(),profile))void register(options).catch(error=>notice(error.message));},delay);}
@@ -164,15 +164,15 @@ async function performRegistration323(options={}){
      w.SchoolYearClosing292Core?.migrate?.(data);
      w.SchoolAccountingV56Core?.init?.(data);
      w.SchoolLedger250?.init?.(data);
-     await saveRegistration323('حفظ تهيئة سجلات المدرسة قبل إنشاء مساحة API');guardActor326();
     }
-    notice('جارٍ تجهيز نسخة المدرسة للإرسال…');
-    const uploadFields={...data};
-    for(const key of ['_localSync302','_localSyncAck317','_localSyncV2','_localDeviceCommands326'])delete uploadFields[key];
-    const snapshot=copyTransaction725(uploadFields);
-    submitted526=copyTransaction725(data);
-    for(const key of ['localWorkspace435','hybridLink435','localSetupOwnerId','localSetupPending','localRestoreAwaitingSyncSetup','setupRegistration323','setupRegistrationReceipt'])delete snapshot.settings[key];
     state.phase='Creating';await saveRegistration323('حفظ حالة إنشاء المساحة');guardActor326();
+    notice('جارٍ تجهيز نسخة المدرسة للإرسال…');
+    // Reconciliation needs an immutable baseline. The upload only omits top-level
+    // journals and device-only settings, so it can share the baseline's record arrays.
+    submitted526=copyTransaction725(data);
+    const snapshot={...submitted526,settings:{...submitted526.settings}};
+    for(const key of ['_localSync302','_localSyncAck317','_localSyncV2','_localDeviceCommands326'])delete snapshot[key];
+    for(const key of ['localWorkspace435','hybridLink435','localSetupOwnerId','localSetupPending','localRestoreAwaitingSyncSetup','setupRegistration323','setupRegistrationReceipt'])delete snapshot.settings[key];
     notice('جارٍ إرسال نسخة المدرسة وانتظار إيصال الإنشاء من الخادم…');
     const created=await request({action:hostedIntent496?'hosted_register489':'register_school',...(hostedIntent496?{hostedEndpoint489:c.endpoint,registrationInvite489:hostedInvite496}:{}),schoolName:data.settings.schoolName,schoolId:c.schoolId,token:c.token,database:snapshot,username:actor.username,password,deviceId:registrationDevice,installationId:registrationDevice});
     guardActor326();

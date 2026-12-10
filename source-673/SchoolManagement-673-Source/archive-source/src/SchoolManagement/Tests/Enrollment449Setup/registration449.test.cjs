@@ -60,3 +60,40 @@ test('unfinished setup with expired marker still cannot bypass native verificati
  h.w.SchoolConnectionRepair={test:async()=>{events.push('health');return true;}};
  await assert.rejects(h.w.SchoolSchoolSetup.testConnection(),/Expired setup marker/);assert.deepEqual(events,[]);
 });
+
+test('the paired VPN address maps to the new installation origin without moving an in-flight receipt',()=>{
+ const db={settings:{schoolCode:profile.schoolId}},vpn='https://100.75.10.9:8443/api/sync';
+ const next={schoolId:profile.schoolId,endpoint:vpn},marker={protocol:1,workspaceEpoch:'first',schoolId:profile.schoolId,profile:{...profile,privateEndpoint:vpn}};
+ assert.equal(P.setupOrigin746(db,next,marker,'first'),profile.localEndpoint);
+ for(const other of [{...marker,workspaceEpoch:'old'},{...marker,schoolId:'SCH-OTHER999999'},{...marker,profile:{...marker.profile,schoolId:'SCH-OTHER999999'}},null])assert.equal(P.setupOrigin746(db,next,other,'first'),vpn);
+ const foreign={...next,endpoint:'https://100.75.10.10:8443/api/sync'};
+ assert.equal(P.setupOrigin746(db,foreign,marker,'first'),foreign.endpoint);
+ db.settings.setupRegistrationReceipt={schoolId:next.schoolId,endpoint:vpn};
+ assert.equal(P.setupOrigin746(db,next,marker,'first'),vpn);
+ db.settings.setupRegistrationReceipt.endpoint=profile.localEndpoint;
+ assert.equal(P.setupOrigin746(db,next,marker,'first'),profile.localEndpoint);
+});
+test('a failed asynchronous local commit stops registration before sending credentials',async()=>{
+ const {h,events}=await configured();
+ h.w.SchoolOfflineData.committed=async()=>false;
+ await assert.rejects(h.w.SchoolSchoolSetup.register(),{code:'LOCAL_SAVE_FAILED'});
+ assert.deepEqual(events,[]);
+});
+
+test('native setup accepts only the installed school profile and resumes a receipt at its exact paired VPN endpoint',async()=>{
+ const {h}=await configured(),w=h.w,vpn='https://100.75.10.9:7443/api/sync',paired={...profile,privateEndpoint:vpn};
+ w.__workspaceEpoch='epoch';w.__schoolDesktopHost=true;
+ w.__schoolPreparedSetup449={protocol:1,workspaceEpoch:'epoch',schoolId:profile.schoolId,profile:paired};
+ const calls=[];
+ w.schoolAppNavigate=url=>{
+  const id=new URL(url).searchParams.get('id');
+  calls.push(w.__schoolHybridRequests435[id].action);
+  w.SchoolHybrid435.receive(id,{ok:true,schoolId:profile.schoolId,profile:paired});return true;
+ };
+ assert.equal((await w.SchoolHybrid435.prepareSetup449(profile.schoolId,vpn)).endpoint,vpn);
+ await assert.rejects(w.SchoolHybrid435.prepareSetup449(profile.schoolId,'https://100.75.10.8:7443/api/sync'),/لا يطابق/);
+ delete w.__schoolPreparedSetup449;
+ Object.assign(h.db.settings,{localSetupPending:true,localSetupOwnerId:w.currentUser.id,setupRegistrationReceipt:{schoolId:profile.schoolId,endpoint:vpn}});
+ assert.equal((await w.SchoolHybrid435.prepareSetup449(profile.schoolId,vpn,true)).endpoint,vpn);
+ assert.deepEqual(calls,['setup-profile449','setup-profile449','setup-profile449']);
+});

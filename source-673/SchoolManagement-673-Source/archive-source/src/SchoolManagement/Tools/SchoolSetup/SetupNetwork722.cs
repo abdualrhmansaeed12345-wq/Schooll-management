@@ -214,6 +214,8 @@ internal static class SetupNetwork722
         {
             if (!address.Equals(IPAddress.Loopback)) throw new IOException("التشغيل المحلي على هذا الجهاز يستخدم 127.0.0.1 فقط.");
         }
+        else if (mode == SetupConnectionMode722.Lan && address.GetAddressBytes() is [100, >= 64 and <= 127, _, _])
+            throw new IOException("هذا عنوان VPN. اختر هنا عنوان الكمبيوتر على شبكة المدرسة المحلية ثم أضف عنوان VPN في خطوة الاتصال البعيد.");
         else if (mode != SetupConnectionMode722.Lan || !IsPrivateIPv4(address))
             throw new IOException("اتصال أجهزة المدرسة يحتاج IPv4 خاصًا من الشبكة المتصلة (10.x.x.x أو 172.16–31.x.x أو 192.168.x.x). العنوان 127.0.0.1 للتشغيل المحلي فقط.");
         return address.ToString();

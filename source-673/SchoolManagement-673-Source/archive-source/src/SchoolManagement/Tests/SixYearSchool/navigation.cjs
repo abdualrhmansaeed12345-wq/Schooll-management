@@ -14,7 +14,7 @@ async function survey(page,out,{tabs=false}={}){
    const frame=dialog||body;
    const labels=frame?[...frame.querySelectorAll('button,[role=tab],select,details>summary,input[type=submit]')].map(el=>({kind:el.getAttribute('role')||el.tagName.toLowerCase(),label:(el.getAttribute('aria-label')||el.getAttribute('title')||el.labels?.[0]?.textContent||el.textContent||el.id).trim().replace(/\s+/g,' ').slice(0,100)})).filter(x=>x.label):[];
    const distinct=[...new Map(labels.map(x=>[x.kind+'|'+x.label,x])).values()];
-   const routeControls=!!body?.querySelector('[data-tm292-tab="vehicles"].active')&&!!body?.querySelector('[data-tm292="route-new"]');
+   const routeControls=body?.querySelector('[data-tm292-section]')?.value==='vehicles'&&!!body?.querySelector('[data-tm292="route-new"]');
    return {title,dialog:dialogName,selection,routeControls,heading:body?.querySelector('h1,h2,h3')?.textContent.trim()||'',firstId:body?.querySelector('[id]')?.id||'',controlCount:labels.length,controls:distinct};
  });
  for(const route of routes){

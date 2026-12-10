@@ -98,6 +98,16 @@ async function tabs(page,report,{label,selector,attribute,panel}){
   report.actions.at(-1).input=i%3===0?'pointer':i%3===1?'Enter':'Space';
  }
 }
+async function selectSections(page,report,label,selector,panel){
+ const select=page.locator(selector),keys=await select.locator('option').evaluateAll(options=>options.map(o=>o.value));
+ assert(keys.length>=3);assert.equal(new Set(keys).size,keys.length);
+ for(const key of keys){
+  await action(page,report,'section:'+label+':'+key,()=>select.selectOption(key),async()=>{
+   if(key==='uniform'&&label==='inventory'){assert(await page.locator('.uw708').isVisible());await page.evaluate(()=>SchoolInventoryManagement292.open());}
+   else{assert.equal(await select.inputValue(),key);assert(await page.locator(panel).isVisible());}
+  });
+ }
+}
 async function preservedData(page){
  return page.evaluate(()=>({
   students:db.students.map(x=>[x.id,x.classId,x.status]),enrollments:db.enrollments.map(x=>[x.id,x.studentId,x.classId,x.yearId,x.status]),
@@ -176,8 +186,8 @@ async function run(width){
    assert(catalog.some(x=>x.group===section.group&&x.route===section.route),'Expected authorized route missing: '+section.route);
    await drawerRoute(page,report,section);
    if(section.route==='academicHub293')await tabs(page,report,{label:'academic',selector:'.ah-tabs [data-ah-tab]',attribute:'data-ah-tab',panel:'.ah-body'});
-   if(section.route==='transportHubV16')await tabs(page,report,{label:'transport',selector:'.tm292-tabs [data-tm292-tab]',attribute:'data-tm292-tab',panel:'.tm292-body'});
-   if(section.route==='booksInventoryHubV16')await tabs(page,report,{label:'inventory',selector:'.im292-tabs [data-im292-tab]',attribute:'data-im292-tab',panel:'.im292-body'});
+   if(section.route==='transportHubV16')await selectSections(page,report,'transport','[data-tm292-section]','.tm292-body');
+   if(section.route==='booksInventoryHubV16')await selectSections(page,report,'inventory','[data-im292-section]','.im292-body');
    if(section.route==='feesHubV15'){
     await tabs(page,report,{label:'finance',selector:'.fc-tabs [data-fc-tab]',attribute:'data-fc-tab',panel:'.fc-body'});
     await action(page,report,'keyboard:finance-Home-End',async()=>{

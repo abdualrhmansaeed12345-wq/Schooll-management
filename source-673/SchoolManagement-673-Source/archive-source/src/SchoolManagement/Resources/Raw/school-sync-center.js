@@ -151,7 +151,9 @@ ${w.__schoolNativeAuthoritativeRestore512?'<section class="ssc-panel"><h3>است
 </section>
 <p id="schoolSetupStatus" role="status">${esc(linked?'المدرسة مرتبطة؛ راجع نتيجة كل عملية أعلاه.':'احفظ الرابط ثم اختبره. إنشاء المساحة لا يتم إلا بتأكيدك.')}</p></section>`);
 if(tabScope326!==scope()){tabScope326=scope();syncTab326=null;}selectTab326(syncTab326||'connection');rememberForm();return true;}
-function fieldProfile(form){const f=form.elements,type=f.connectionType?.value||P.connectionType352(config().endpoint),value=String(f.endpoint.value||'').trim(),endpoint=value?P.connectionEndpoint352(value,type,w.SchoolConnectionCore.endpoint):'';return P.localProfile387(w.db,{endpoint,schoolId:f.schoolId.value,token:f.securityToken.value},w.SchoolConnectionCore.endpoint);}
+function fieldProfile(form){const f=form.elements,type=f.connectionType?.value||P.connectionType352(config().endpoint),value=String(f.endpoint.value||'').trim(),endpoint=value?P.connectionEndpoint352(value,type,w.SchoolConnectionCore.endpoint):'';const next=P.localProfile387(w.db,{endpoint,schoolId:f.schoolId.value,token:f.securityToken.value},w.SchoolConnectionCore.endpoint);
+ if(w.__schoolNativeHost===true&&w.__schoolDesktopHost===true)next.endpoint=P.setupOrigin746(w.db,next,w.__schoolPreparedSetup449,w.__workspaceEpoch);
+ return next;}
 function rememberForm(){const f=d.getElementById('schoolSetupForm');if(!f)return;try{f.__savedProfile=config().endpoint?fieldProfile(f):config();f.__savedName=f.elements.schoolName.value;f.__savedOwner613=f.elements.ownerUsername?.value||'';f.__savedAutomatic=f.elements.automatic.checked;}catch{}}
 async function saveSettings(form){allowed(true);const db=w.db,user=w.currentUser,f=form.elements,previous=config(),wasLinked=(P.registered?P.registered(db):db.v12?.tenant?.registered===true),next=fieldProfile(form),name=String(f.schoolName.value||'').trim()?C.schoolName(f.schoolName.value):String(db.settings?.schoolName||'');P.assertUpdate(db,next);
  if(w.SchoolAutoSync?.state().running&&!P.equivalent(previous,next))throw Error('توجد دفعة مزامنة قيد النقل. انتظر تأكيدها قبل تغيير إعدادات الخادم؛ حقولك لم تُحذف.');

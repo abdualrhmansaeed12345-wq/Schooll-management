@@ -15,6 +15,13 @@
   const originals = new WeakMap(), chartSources = new WeakMap();
   const monthNames = {'يناير':'January','فبراير':'February','مارس':'March','أبريل':'April','مايو':'May','يونيو':'June','يوليو':'July','أغسطس':'August','سبتمبر':'September','أكتوبر':'October','نوفمبر':'November','ديسمبر':'December'};
   const captions = {...monthNames,
+    'قسم المخزون':'Inventory section','قسم الزي':'Uniform section','قسم المواصلات':'Transport section',
+    'أقسام مركز المخزون':'Inventory sections','أقسام إدارة المواصلات':'Transport sections',
+    'التجهيز':'Setup','التشغيل':'Operations','الحسابات والتقارير':'Accounts and reports',
+    'تجهيز النقل':'Transport setup','الاشتراكات والرحلات':'Subscriptions and trips',
+    'اشتراك طالب':'Student subscription','اشتراك موظف':'Staff subscription','رحلة اليوم':"Today's trip",
+    'المركبات والمسارات والمحطات':'Vehicles, routes and stops','لوحة النقل':'Transport overview',
+
     'جارٍ التحقق من التفعيل':'Checking activation','تحقق من وقت الجهاز':'Check the device clock',
     'انتهت حصة الترخيص':'License allowance used up','يلزم التحقق من التفعيل':'Activation verification required',
     'اختر الشعبة أولاً':'Select a section first','اختر تعريف الرسوم':'Select a fee definition',
@@ -108,6 +115,7 @@
       const value = el.getAttribute(name);
       if (value) translatedAttribute(el, name, value);
     }
+    if (el.tagName === 'OPTGROUP' && el.closest('[data-tm292-section]')) translatedAttribute(el,'label',el.label);
     if (el.tagName === 'OPTION') optionLabel(el);
   }
   function decorateText(node, plain) {
@@ -193,7 +201,7 @@
       chartSources.delete(n);
     }
     for (const label of d.querySelectorAll('school-ui-label')) label.replaceWith(d.createTextNode(label.textContent));
-    for (const el of d.querySelectorAll('[aria-label],[title],[placeholder],[alt],option[label]')) {
+    for (const el of d.querySelectorAll('[aria-label],[title],[placeholder],[alt],option[label],optgroup[label]')) {
       const state = originals.get(el); if (!state) continue;
       for (const [key,last] of state) if (el.getAttribute(key) === last.english) {
         if (last.original === null) el.removeAttribute(key); else el.setAttribute(key,last.original);

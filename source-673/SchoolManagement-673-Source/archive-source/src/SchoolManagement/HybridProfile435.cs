@@ -43,6 +43,9 @@ internal sealed record HybridProfile435
         var b = ip.GetAddressBytes();
         return b[0] == 100 && b[1] is >= 64 and <= 127;
     }
+    internal bool IsPrivateEndpoint(string endpoint) =>
+        !string.IsNullOrEmpty(PrivateEndpoint) && string.Equals(endpoint, PrivateEndpoint, StringComparison.Ordinal);
+
     internal HybridProfile435 Validate()
     {
         if (Version != 1 || Mode != "local-relay" || !Regex.IsMatch(SchoolId, "^SCH-[A-Z2-9]{6,24}$") ||
@@ -95,7 +98,7 @@ internal static class HybridProfileStore435
     }
     internal static HybridProfile435? Find(Uri logicalEndpoint)
     {
-        if (!HybridProfile435.PrivateV4(logicalEndpoint.Host) || !Directory.Exists(DirectoryPath)) return null;
+        if (!HybridProfile435.OverlayV4(logicalEndpoint.Host) || !Directory.Exists(DirectoryPath)) return null;
         HybridProfile435? found = null;
         // Bounded registry, not a scan of SchoolData or the school's records.
         var files = Directory.GetFiles(DirectoryPath, "*.json");
@@ -103,7 +106,7 @@ internal static class HybridProfileStore435
         foreach (var file in files)
         {
             var p = HybridProfile435.Parse(File.ReadAllText(file, Encoding.UTF8));
-            if (new Uri(p.LocalEndpoint) != logicalEndpoint) continue;
+            if (new Uri(p.LocalEndpoint) != logicalEndpoint && !p.IsPrivateEndpoint(logicalEndpoint.AbsoluteUri)) continue;
             if (found != null && found.SchoolId != p.SchoolId)
                 throw new InvalidDataException("العنوان المحلي محفوظ لأكثر من مدرسة. راجع الربط؛ لم تُرسل بيانات دخول.");
             found = p;

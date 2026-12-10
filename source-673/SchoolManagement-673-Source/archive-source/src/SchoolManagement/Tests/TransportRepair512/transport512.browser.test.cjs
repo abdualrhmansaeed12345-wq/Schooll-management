@@ -31,7 +31,7 @@ async function pageFixture(t,data=fixture(),width=430){
  for(const name of ['local-business-rules512.js','local-validation512-core.js','local-validation512.js'])await page.addScriptTag({path:path.join(raw,name)});
  await page.evaluate(()=>SchoolTransportManagement292.render());return page;
 }
-async function tab(page,name){await page.locator('[data-tm292-tab="'+name+'"]').click();}
+async function tab(page,name){await page.locator('[data-tm292-section]').selectOption(name);}
 async function fleet(page,kind){await tab(page,'fleet');await page.locator('[data-tm292="'+kind+'-new"]').click();await page.locator('#tm292FleetBus').selectOption('B1');await page.locator('#tm292FleetText').fill('Synthetic '+kind+' service');await page.locator('#tm292FleetAmount').fill(kind==='fuel'?'100':'1000');await page.locator('#tm292FleetDate').fill('2026-10-29');if(kind==='fuel'){await page.locator('#tm292FuelQty').fill('20');await page.locator('#tm292Odometer').fill('5000');}}
 async function submitFleet(page){await page.locator('#tm292Fleet button[type="submit"]').click();await page.locator('.tm292-modal').waitFor({state:'detached'});}
 async function postExpense(page,kind){await tab(page,'finance');await page.locator('[data-tm292="expense-post"][data-source="'+kind+'"]').click();await page.locator('#tm512ExpenseAccount').selectOption('CASH512');await page.locator('#tm512ExpenseDate').fill('2026-10-29');await page.locator('#tm512Expense button[type="submit"]').click();await page.locator('.tm292-modal').waitFor({state:'detached'});}

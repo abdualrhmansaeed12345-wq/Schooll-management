@@ -82,7 +82,7 @@ internal sealed class Wizard : Form
 
         var schoolPage = Page("٢. المدرسة والشبكة", "اختر تشغيل خادم المدرسة على الشبكة، أو التشغيل المحلي على هذا الجهاز، أو الاتصال باستضافة خارجية. تحتفظ المدرسة القائمة بهويتها وبياناتها.");
         setupMode.Items.AddRange(["مدرسة جديدة / متابعة التهيئة", "مدرسة قائمة برمزها الحالي"]);
-        connectionMode.Items.AddRange(["خادم المدرسة على LAN / Wi-Fi", "تشغيل محلي فقط على هذا الجهاز", "الاتصال باستضافة خارجية"]);
+        connectionMode.Items.AddRange(["خادم المدرسة على LAN / Wi-Fi مع دعم VPN", "تشغيل محلي فقط على هذا الجهاز", "الاتصال باستضافة خارجية"]);
         connectionMode.SelectedIndex = initial.ConnectionMode switch { "LocalOnly" => 1, "External" => 2, _ => 0 };
         AddField(schoolPage, "طريقة الاتصال", connectionMode);
         AddField(schoolPage, "نوع التهيئة", setupMode); AddField(schoolPage, "رمز المدرسة", school); AddField(schoolPage, "عنوان الكمبيوتر", network);
@@ -261,7 +261,7 @@ internal sealed class Wizard : Form
         {
             SetupConnectionMode722.LocalOnly => "العنوان المحلي 127.0.0.1 متاح لهذا الجهاز فقط. يفتح البرنامج للعمل محليًا دون إنشاء خدمة مزامنة أو شبكة Wi-Fi. لاستقبال أجهزة أخرى اختر LAN / Wi-Fi بعنوان الجهاز الفعلي.",
             SetupConnectionMode722.External => "يفتح البرنامج لإدخال رابط الاستضافة والدعوة ورمز المدرسة في شاشة الاتصال الحالية. لا يشترط اكتشاف كرت شبكة محلي، ولا تُنشأ هوية مدرسة أو قاعدة خادم بديلة.",
-            _ => "اختر عنوانًا مكتشفًا أو اكتب عنوان IPv4 الخاص الفعلي يدويًا. يُفحص ربط العنوان فعليًا قبل تهيئة الخدمة؛ لا يلزم MAC أو بوابة افتراضية."
+            _ => "اختر عنوان هذا الكمبيوتر على شبكة المدرسة المحلية (LAN / Wi-Fi). لاستخدامه من خارج المدرسة أضف عنوان VPN في خطوة الاتصال البعيد لنفس المدرسة."
         };
     }
     private async Task Networks(bool alternate)

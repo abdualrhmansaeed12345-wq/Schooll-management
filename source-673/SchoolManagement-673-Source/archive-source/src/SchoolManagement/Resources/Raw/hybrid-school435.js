@@ -39,15 +39,15 @@ async function prepareLogin(schoolId,endpoint='',options={}){
 async function prepareSetup449(schoolId,endpoint='',resume613=false){
  const id=w.SchoolSyncProfileCore?.schoolCode?.(schoolId)||String(schoolId||'').trim().toUpperCase(),marker=w.__schoolPreparedSetup449;
  const data=w.db,actor=w.currentUser,epoch=w.__workspaceEpoch,receipt=data?.settings?.setupRegistrationReceipt,p=profile(id);
- const canResume613=resume613===true&&w.__schoolDesktopHost===true&&data?.settings?.localSetupPending===true&&String(data.settings.localSetupOwnerId)===String(actor?.id)&&receipt?.schoolId===id&&receipt.endpoint===endpoint&&p?.localEndpoint===endpoint;
+ const canResume613=resume613===true&&w.__schoolDesktopHost===true&&data?.settings?.localSetupPending===true&&String(data.settings.localSetupOwnerId)===String(actor?.id)&&receipt?.schoolId===id&&receipt.endpoint===endpoint&&!!endpoint&&[p?.localEndpoint,p?.privateEndpoint].includes(endpoint);
  if(w.__schoolNativeHost!==true||(!canResume613&&(marker?.protocol!==1||marker.schoolId!==id)))return null;
  if(!C.manager(actor)||w.SchoolEntryIsolation?.demo)throw Error('تجهيز اتصال المدرسة متاح للمدير الحالي فقط.');
  if(!canResume613&&marker.workspaceEpoch!==epoch)throw Error('إعداد المدرسة يخص جلسة سابقة؛ أعد فتح البرنامج.');
  const out=await native('setup-profile449',{schoolId:id});
  if(data!==w.db||actor!==w.currentUser||epoch!==w.__workspaceEpoch||marker!==w.__schoolPreparedSetup449)throw Error('تغير حساب المدير أو المدرسة أثناء تجهيز الاتصال.');
  const verified=C.profile(out.profile);
- if(out.schoolId!==id||verified.schoolId!==id||(endpoint&&String(endpoint).trim()!==verified.localEndpoint))throw Error('اتصال التهيئة لا يطابق المدرسة؛ لم تُرسل بيانات التسجيل.');
- remember(verified);return{endpoint:verified.localEndpoint,schoolId:id};
+ if(out.schoolId!==id||verified.schoolId!==id||(endpoint&&![verified.localEndpoint,verified.privateEndpoint].includes(String(endpoint).trim())))throw Error('اتصال التهيئة لا يطابق المدرسة؛ لم تُرسل بيانات التسجيل.');
+ remember(verified);return{endpoint:String(endpoint||verified.localEndpoint).trim(),schoolId:id};
 }
 
 async function acceptLoginCard462(value,options={}){

@@ -12,7 +12,7 @@ async function createUnit(page,out,code) {
   route.closest('details')?.setAttribute('open','');route.click();
  });
  trace('opened inventory');
- await page.locator('#content [data-im292-tab="settings"]').click();
+ await page.locator('#content [data-im292-section]').selectOption('settings');
  trace('opened settings');
  await page.locator('#content [data-im292="unit-new"]').click();
  const form=page.locator('#im681Unit');

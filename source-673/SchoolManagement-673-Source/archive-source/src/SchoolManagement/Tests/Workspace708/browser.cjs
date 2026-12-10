@@ -65,10 +65,10 @@ async function initialize(page,data){
    await page.evaluate(admin=>{window.currentUser=admin;SchoolInventoryManagement292.state.branchId='B1';SchoolInventoryManagement292.state.warehouseId='W1';SchoolInventoryManagement292.openUniform();},data.admin);
    await page.screenshot({path:path.join(output,'uniform-'+name+'.png'),fullPage:true});
    assert.equal(await page.locator('.uw708').count(),1);
-   assert.equal(await page.locator('.uw708-tabs [role=tab]').count(),6);
-   await page.locator('[data-uw708-tab=sales]').click();assert.equal(await page.locator('#uw708-sales').isVisible(),true);
+   assert.equal(await page.locator('[data-uw708-section] option').count(),6);
+   await page.locator('[data-uw708-section]').selectOption('sales');assert.equal(await page.locator('#uw708-sales').isVisible(),true);
    assert.ok((await page.locator('#uw708-sales').innerText()).includes('زي الصف السادس'));
-   await page.locator('[data-uw708-tab=overview]').click();
+   await page.locator('[data-uw708-section]').selectOption('overview');
    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'uniform should not overflow the viewport');
    await page.screenshot({path:path.join(output,'uniform-'+name+'.png'),fullPage:true});
    assert.deepEqual(errors,[]);console.log(JSON.stringify({viewport:name,accountantTabs:5,uniformTabs:6,quickReceipt:true,rtlKeyboard:true,noPageErrors:true,noOverflow:true}));

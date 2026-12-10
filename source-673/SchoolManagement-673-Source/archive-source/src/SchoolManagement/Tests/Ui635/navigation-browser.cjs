@@ -33,14 +33,14 @@ const out=process.argv[2];fs.mkdirSync(out,{recursive:true});
  await page.locator('#erpName').fill('مخزن مركز المخزون');
  await page.locator('#erpForm button[type="submit"]').click();
  await page.locator('#erpDialog').waitFor({state:'detached'});
- assert.equal(await page.locator('[data-im292-tab].active').getAttribute('data-im292-tab'),'warehouses');
+ assert.equal(await page.locator('[data-im292-section]').inputValue(),'warehouses');
  assert(await page.locator('.im292-table').first().innerText().then(t=>t.includes('مخزن مركز المخزون')));
- await page.locator('[data-im292-tab="suppliers"]').click();
+ await page.locator('[data-im292-section]').selectOption('suppliers');
  await page.locator('[data-im292="supplier-new"]').click();
  await page.locator('#erpSupplierName').fill('مورد مركز المخزون');
  await page.locator('#erpForm button[type="submit"]').click();
  await page.locator('#erpDialog').waitFor({state:'detached'});
- assert.equal(await page.locator('[data-im292-tab].active').getAttribute('data-im292-tab'),'suppliers');
+ assert.equal(await page.locator('[data-im292-section]').inputValue(),'suppliers');
  assert(await page.locator('.im292-table').first().innerText().then(t=>t.includes('مورد مركز المخزون')));
  assert.deepEqual(await page.evaluate(()=>navigations),[]);
  // A duplicate save stays on the open form, without adding a second record.
