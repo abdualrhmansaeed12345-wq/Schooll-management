@@ -366,26 +366,7 @@ internal static partial class SchoolSqliteWorkspaceStore
         var value = document.RootElement;
         if (value.ValueKind == JsonValueKind.Object && value.TryGetProperty("$schoolLazyArray725", out _))
         {
-            var marker = ReadUiArrayMarker725(value);
-            if (prior is not JsonObject original || original.Count != 2 || original["$schoolArray311"] is not JsonArray parts ||
-                original["$count311"] is not JsonValue count || !count.TryGetValue<int>(out var originalCount) ||
-                parts.Count != (originalCount + 127L) / RowsPerPart311)
-                throw new InvalidDataException("مرجع قائمة السجلات لا يطابق موضعها في النسخة المحفوظة.");
-            // A COW view may retain an older origin descriptor after a prior
-            // successful save. Dirty pages contain explicit rows and go through
-            // the current base's ordinary patch writer. Every *reused* page
-            // must still be the exact current page at this structural position.
-            for (var index = 0; index < (marker.Count + 127L) / RowsPerPart311; index++)
-                if (!marker.Pages.ContainsKey(index) && (index >= parts.Count || index >= marker.Parts.Length ||
-                    parts[index]?.GetValue<string>() != marker.Parts[index] ||
-                    Math.Min(RowsPerPart311, originalCount - index * RowsPerPart311) != Math.Min(RowsPerPart311, marker.Count - index * RowsPerPart311)))
-                    throw new InvalidDataException("مرجع صفحة السجلات لا يطابق موضعها في النسخة المحفوظة.");
-            var changed = new JsonArray();
-            foreach (var page in marker.Pages.OrderBy(p => p.Key))
-                changed.Add(new JsonObject { ["index"] = page.Key, ["json"] = page.Value.GetRawText(), ["reuseLazy723"] = true });
-            var request = new JsonObject { ["beforeCount"] = originalCount, ["count"] = marker.Count, ["pages"] = changed };
-            using var patch = JsonDocument.Parse(request.ToJsonString(CompactOptions));
-            return PatchArray403(db, tx, original, patch.RootElement, allowMedia617, allowJournalMedia648);
+            return EncodeUiArray751(db,tx,value,prior,allowMedia617,allowJournalMedia648);
         }
         if (value.ValueKind == JsonValueKind.Object && field is "database" or "baseDatabase" or "_localSync302" or "_localSyncAck317" or "v12" or "settings" or "_localSyncV2" or "attachmentFiles748")
         {
@@ -400,6 +381,86 @@ internal static partial class SchoolSqliteWorkspaceStore
         if (HasUiArray725(value))
             throw new InvalidDataException("لا يمكن نقل مرجع قائمة السجلات إلى حقل آخر.");
         return EncodeFragment403(db, tx, field, ResolveLazyFragment723(db, tx, json, prior));
+    }
+
+    private static JsonNode EncodeUiArray751(SqliteConnection db, SqliteTransaction tx, JsonElement value,
+        JsonNode? prior, bool allowMedia617, bool allowJournalMedia648)
+    {
+        var marker = ReadUiArrayMarker725(value);
+        if (prior is not JsonObject original || original.Count != 2 || original["$schoolArray311"] is not JsonArray parts ||
+            original["$count311"] is not JsonValue count || !count.TryGetValue<int>(out var originalCount) ||
+            parts.Count != (originalCount + 127L) / RowsPerPart311)
+            throw new InvalidDataException("مرجع قائمة السجلات لا يطابق موضعها في النسخة المحفوظة.");
+        // A COW view may retain an older origin descriptor after a prior
+        // successful save. Dirty pages contain explicit rows and go through
+        // the current base's ordinary patch writer. Every *reused* page
+        // must still be the exact current page at this structural position.
+        for (var index = 0; index < (marker.Count + 127L) / RowsPerPart311; index++)
+            if (!marker.Pages.ContainsKey(index) && (index >= parts.Count || index >= marker.Parts.Length ||
+                parts[index]?.GetValue<string>() != marker.Parts[index] ||
+                Math.Min(RowsPerPart311, originalCount - index * RowsPerPart311) != Math.Min(RowsPerPart311, marker.Count - index * RowsPerPart311)))
+                throw new InvalidDataException("مرجع صفحة السجلات لا يطابق موضعها في النسخة المحفوظة.");
+        var changed = marker.Pages.OrderBy(p => p.Key).Select(p =>
+            JsonSerializer.SerializeToElement(new { index = p.Key, json = p.Value.GetRawText(), reuseLazy723 = true }, CompactOptions));
+        return PatchArrayPages751(db, tx, original, originalCount, marker.Count, changed, allowMedia617, allowJournalMedia648);
+    }
+
+    private static JsonNode? PackProjection751(SqliteConnection db, SqliteTransaction tx, string field, JsonElement value, JsonNode? prior)
+    {
+        if (value.ValueKind == JsonValueKind.Object && value.TryGetProperty("$schoolLazyArray725", out _))
+            return EncodeUiArray751(db, tx, value, prior, false, false);
+
+        if (value.ValueKind == JsonValueKind.Object && field is "database" or "baseDatabase" or "_localSync302" or "_localSyncAck317" or "v12" or "settings" or "_localSyncV2" or "attachmentFiles748")
+        {
+            if (prior is JsonObject part && part.Count == 1 && part["$schoolPart311"] is JsonValue reference)
+                prior = JsonNode.Parse(ReadBoundedUiPage725(db, tx, reference.GetValue<string>()));
+            var packed = new JsonObject();
+            foreach (var property in value.EnumerateObject())
+            {
+                if (property.Name.Length is < 1 or > 256 || property.Name is "__proto__" or "prototype" or "constructor")
+                    throw new InvalidDataException("Invalid projected save path.");
+                packed[property.Name] = PackProjection751(db, tx, property.Name, property.Value,
+                    prior is JsonObject old ? old[property.Name] : null);
+            }
+            return packed;
+        }
+        if (!ProjectionHasMedia751(value))
+            return JsonNode.Parse(EncodeDatabase751(db, tx, value, field))!["database"]?.DeepClone();
+        if (value.ValueKind != JsonValueKind.Array)
+            return EncodeFragment403(db, tx, field, ResolveLazyFragment723(db, tx, value.GetRawText(), prior));
+        var ids = new JsonArray();
+        var page = new List<JsonElement>(RowsPerPart311);
+        void Flush()
+        {
+            var json = JsonSerializer.Serialize(page, CompactOptions);
+            var resolved = ResolveLazyArrayPage725(db, tx, json, prior, ids.Count);
+            using var rows = JsonDocument.Parse(resolved);
+            var packed = JsonNode.Parse(EncodeDatabase751(db, tx, rows.RootElement, field))!["database"]!;
+            ids.Add(packed["$schoolArray311"]![0]!.DeepClone());
+            page.Clear();
+        }
+        foreach (var row in value.EnumerateArray())
+        {
+            page.Add(row);
+            if (page.Count == RowsPerPart311) Flush();
+        }
+        if (page.Count > 0) Flush();
+        ValidateArrayIdentities725(db, tx, ids);
+        return new JsonObject { ["$schoolArray311"] = ids, ["$count311"] = value.GetArrayLength() };
+    }
+    private static bool ProjectionHasMedia751(JsonElement value)
+    {
+        bool found = false;
+        if (value.ValueKind == JsonValueKind.Array)
+            foreach (var row in value.EnumerateArray()) found |= ProjectionHasMedia751(row);
+        if (value.ValueKind == JsonValueKind.Object)
+            foreach (var property in value.EnumerateObject())
+            {
+                if (property.Name == "$schoolLazyArray725")
+                    throw new InvalidDataException("Unexpected internal reference in a projected save.");
+                found |= property.Name == "$schoolLazyBlob723" || ProjectionHasMedia751(property.Value);
+            }
+        return found;
     }
 
     private static string RowIdentity725(JsonNode? value)

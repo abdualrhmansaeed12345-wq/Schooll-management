@@ -21,6 +21,11 @@ if (args is ["--check-media-save", var syntheticWorkspace])
     SchoolSqliteWorkspaceStore.CheckMediaSave750(syntheticWorkspace); return;
 }
 
+if (args.Contains("--large-save"))
+{
+    LargeSave751.Run(); return;
+}
+
 if (args.Contains("--fixture-setup-parity"))
 {
     SetupParity725.Run(); return;
