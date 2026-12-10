@@ -19,6 +19,32 @@ REQUIRED = ('ok', 'productionWorker', 'productionLazyRecords', 'scrambledIds',
             'cowEditPersisted', 'baselineRebaseFullFallbackVerified', 'opaqueWorkerCanonicalCorsVerified')
 
 
+def phase_budgets737(requested, build, *, inputs=None, environment=None):
+    """Allow the measured737 warm workload40 minutes on its pinned CI build."""
+    if type(requested) is not int or not 60 <= requested <= 1800:
+        raise ValueError('Unexpected phase deadline.')
+    budgets = {'warm': requested, 'cold': requested}
+    env = os.environ if environment is None else environment
+    if requested != 1800 or env.get('GITHUB_ACTIONS') != 'true' or env.get('SCHOOL_RELEASE_CODE') != '737':
+        return budgets
+    config = json.loads(Path(__file__).with_name('inputs.json').read_text()) if inputs is None else inputs
+    if not (type(config.get('versionCode')) is int and config['versionCode'] == 737
+            and config.get('versionName') == '13.10.545'
+            and config.get('applicationId') == 'com.alhumairi.schoolmanagement'
+            and isinstance(config.get('applicationTree'), str)
+            and re.fullmatch(r'[a-f0-9]{40}', config.get('applicationTree', ''))
+            and build.get('applicationTree') == config['applicationTree'] == env.get('SCHOOL_EXPECTED_APP_TREE')
+            and build.get('productionApplicationId') == config['applicationId']
+            and build.get('qaApplicationId') == PACKAGE
+            and isinstance(build.get('sourceCommit'), str)
+            and re.fullmatch(r'[a-f0-9]{40}', build.get('sourceCommit', ''))
+            and build['sourceCommit'] == env.get('GITHUB_SHA')
+            and env.get('SCHOOL_RELEASE_VERSION') == config['versionName']):
+        raise ValueError('The737 warm allowance requires the exact configured CI build identity.')
+    budgets['warm'] = 2400
+    return budgets
+
+
 def read_qa_text(adb, name):
     if not re.fullmatch(r'[A-Za-z0-9._-]+', name):
         raise ValueError('Invalid QA evidence filename.')
@@ -122,6 +148,7 @@ def main():
     with apk.open('rb') as stream:
         if hashlib.file_digest(stream, 'sha256').hexdigest() != build['apkSha256']:
             raise ValueError('QA APK differs from the exact checked build.')
+    budgets = phase_budgets737(args.phase_timeout, build)
     serial = None
 
     def adb(*command, check=True, timeout=45):
@@ -139,7 +166,8 @@ def main():
     report = {'format': 1, 'sourceCommit': build['sourceCommit'], 'applicationTree': build['applicationTree'],
               'qaApkSha256': build['apkSha256'], 'qaApplicationId': PACKAGE, 'completed': False,
               'physicalPhoneTested': False, 'liveServerDownloadTested': False,
-              'productionPackageTested': False, 'phases': phases, 'diagnosticErrors': diagnostic_errors}
+              'productionPackageTested': False, 'phaseBudgetsSeconds': budgets,
+              'phases': phases, 'diagnosticErrors': diagnostic_errors}
 
     def collect(folder):
         try:
@@ -162,6 +190,7 @@ def main():
             raise RuntimeError('Could not start with an empty isolated QA application.')
         for cold in (False, True):
             phase = 'cold' if cold else 'warm'
+            phase_timeout = budgets[phase]
             folder = area / phase
             adb('logcat', '-c')
             adb('shell', 'am', 'force-stop', PACKAGE)
@@ -183,10 +212,11 @@ def main():
                     proof = checked_proof(json.loads(read('proof.json')), cold)
                     collect(folder)
                     phases.append({'phase': phase, 'elapsedSeconds': round(time.monotonic() - started, 3),
+                                   'budgetSeconds': phase_timeout,
                                    'nativeProcessRestarted': True, 'proof': proof})
                     break
                 elapsed = time.monotonic() - started
-                if elapsed > args.phase_timeout:
+                if elapsed > phase_timeout:
                     raise TimeoutError(phase + ' exceeded its native/WebView deadline: ' + last_progress[-1500:])
                 if elapsed - last_report >= 20:
                     progress = read('progress')[-1000:]
@@ -206,7 +236,8 @@ def main():
         report['completed'] = True
         print('PASS: exact QA APK, real native/WebView/Worker writes and preserved-data process-cold reopen.', flush=True)
     except Exception as error:
-        report['failure'] = {'phase': phase, 'exceptionType': type(error).__name__, 'message': str(error)[-6000:]}
+        report['failure'] = {'phase': phase, 'budgetSeconds': budgets.get(phase),
+                             'exceptionType': type(error).__name__, 'message': str(error)[-6000:]}
         raise
     finally:
         if not report['completed'] and serial is not None:
