@@ -31,6 +31,9 @@ jobs:
         run: |
           python3 -B .github/school723/test_adb_inspection724.py
           python3 -B .github/school723/test_adb_readiness734.py
+          python3 -B .github/school725/test_stopped_db737.py
+          python3 -B .github/school723/test_fd_stream_state724.py
+          python3 -B .github/school723/test_document_stream724.py
           python3 -B .github/school725/test_first_download725.py
           python3 -B .github/school725/test_cold_login734.py
           python3 -B .github/school725/test_ime_visibility734.py
