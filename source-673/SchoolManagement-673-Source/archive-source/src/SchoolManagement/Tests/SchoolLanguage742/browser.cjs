@@ -46,12 +46,14 @@ async function exercise(browser, base, width) {
     const controlSizes=await page.evaluate(()=>({
       generated:document.querySelectorAll('#drawer .sn-section summary .sr-action-label,#v12TopTabs [data-sr-route] .sr-action-label,[data-sr-top-quick-add] .sr-action-label').length,
       heights:[...document.querySelectorAll('#drawer .sn-section summary')].map(s=>s.offsetHeight),
+      clipped:[...document.querySelectorAll('#drawer .sn-section summary')].filter(s=>s.clientWidth && s.scrollWidth>s.clientWidth+1).map(s=>s.dataset.snGroup),
+      drawerLeft:document.getElementById('drawer').getBoundingClientRect().left,
       labels:[...document.querySelectorAll('#v12TopTabs [data-sr-route]')].map(b=>b.querySelector('b school-ui-label')?.shadowRoot?.textContent||b.querySelector('b')?.textContent),
       aria:document.querySelector('#drawer .sn-section summary')?.getAttribute('aria-label')
     }));
     assert.equal(controlSizes.generated,0,'Each primary control has one visible caption');
     assert.ok(controlSizes.heights.every(h=>h<105),'Menu section wrapped vertically');
-    if(width<=700){assert.ok(controlSizes.aria.startsWith('Show tabs for '));assert.ok(controlSizes.labels.includes('Home'));await sidebar.first().click();assert.ok(await sidebar.first().evaluate(s=>s.parentElement.open));}
+    if(width<=700){assert.deepEqual(controlSizes.clipped,[]);assert.ok(Math.abs(controlSizes.drawerLeft)<2);assert.ok(controlSizes.aria.startsWith('Show tabs for '));assert.ok(controlSizes.labels.includes('Home'));await sidebar.first().click();assert.ok(await sidebar.first().evaluate(s=>s.parentElement.open));}
     await page.evaluate(()=>window.closeDrawer());
     await page.evaluate(()=>window.go('settingsHub293'));
     await page.locator('#schoolSettingsDepartments326 [data-open-guide742]').click();
