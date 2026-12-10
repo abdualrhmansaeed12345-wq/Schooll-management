@@ -9,8 +9,8 @@
   "remoteRetainedHistoricalArchives": [
     "SchoolManagement-734-Complete-Source-Under26MB.zip"
   ],
-  "listedFiles": 3711,
-  "totalBytes": 70954257,
+  "listedFiles": 3715,
+  "totalBytes": 70990895,
   "hashPolicy": "SHA256 for every source file; Git application tree is pinned separately. Redundant per-file Git SHA1 was omitted to keep the full source archive below26MB.",
   "records": [
     {
@@ -638,6 +638,12 @@
       "bytes": 3983
     },
     {
+      "path": ".github/school737/StartupProbe737.java",
+      "mode": "100644",
+      "sha256": "43216f17951f411ee1aae892b58f13fe9de897afd91233a319f8c97734bb8ff1",
+      "bytes": 9056
+    },
+    {
       "path": ".github/school737/http-fixtures737.cjs",
       "mode": "100644",
       "sha256": "137791045c17f767666a4a3cc4ce0a3f268d82ef8fbda0ea548e37f0625759af",
@@ -668,6 +674,12 @@
       "bytes": 6746
     },
     {
+      "path": ".github/school737/startup-probe737.py",
+      "mode": "100644",
+      "sha256": "a094244052aef86708b3c8ef36fd5dee06f216c97953669a7625e238aa2ef061",
+      "bytes": 17322
+    },
+    {
       "path": ".github/school737/test_baseline_transfer737.py",
       "mode": "100644",
       "sha256": "4248e14db8d4e45a80884b0454735a39b40efbc405537f12b8bfe8f6d342bb19",
@@ -696,6 +708,12 @@
       "mode": "100644",
       "sha256": "2ffb7a196f327df60b6249336e08884044b1a6075f157b0569f5f6461a1d8bd9",
       "bytes": 3305
+    },
+    {
+      "path": ".github/school737/test_startup_probe737.py",
+      "mode": "100644",
+      "sha256": "a0b686695c0974f6012bb194b03fd20ab84ecd29eef733245edd55436166a68e",
+      "bytes": 7674
     },
     {
       "path": ".github/six-year/desktop-smoke.ps1",
@@ -1284,6 +1302,12 @@
       "mode": "100644",
       "sha256": "d1722cdec4a718df35ac2aa7bb5ce6a2edca2680cb6069d152582c8bd4486e3f",
       "bytes": 5747
+    },
+    {
+      "path": ".github/workflows/school737-startup-probe.yml",
+      "mode": "100644",
+      "sha256": "f3081daf43db24d93a04d9bad17b71bad05291b81132e33aaa0bbe84ad5c9aac",
+      "bytes": 2586
     },
     {
       "path": ".github/workflows/school737-windows.yml",
