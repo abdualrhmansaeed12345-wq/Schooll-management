@@ -118,7 +118,11 @@
  }
  function visibleWords(button,exclude=null){
   const walker=d.createTreeWalker(button,NodeFilter.SHOW_TEXT);let node;
-  while((node=walker.nextNode())){if(!hasWords(node.nodeValue)||exclude?.contains(node))continue;let parent=node.parentElement,shown=true;
+  while((node=walker.nextNode())){if(!hasWords(node.nodeValue)||exclude?.contains(node))continue;
+   // Localized captions live in a shadow root. Their hidden Arabic source still
+   // belongs to legacy command handlers; inspect the rendered host for visibility.
+   const caption=node.parentElement?.closest('school-ui-label');
+   let parent=caption?.shadowRoot ? caption : node.parentElement,shown=true;
    while(parent&&parent!==button){const css=getComputedStyle(parent);if(parent.matches('svg,[aria-hidden="true"],[hidden]')||css.display==='none'||css.visibility==='hidden'||css.fontSize==='0px'){shown=false;break;}parent=parent.parentElement;}
    if(shown)return true;
   }return false;
@@ -138,6 +142,11 @@
     // Appending another label makes its structural observer rebuild the button.
     if(button.matches('[data-sn-route]')&&q('.sn-child-label,.sn-home-label',button))continue;
     const old=q('.sr-action-label',button);
+    // Navigation supplies its own visible caption, even while the drawer is closed.
+    if(button.matches('summary[data-sn-group],#v12TopTabs button[data-sr-route],#srTopQuickAdd')){
+     if(old&&button.dataset.srRecoveredLabel==='1')updates.push({button,old,remove:true});
+     continue;
+    }
     // A workspace/theme can reveal the original caption after recovery ran.
     // Remove only our generated fallback; keep the control and its listeners.
     if(old&&button.dataset.srRecoveredLabel==='1'&&visibleWords(button,old)){updates.push({button,old,remove:true});continue;}

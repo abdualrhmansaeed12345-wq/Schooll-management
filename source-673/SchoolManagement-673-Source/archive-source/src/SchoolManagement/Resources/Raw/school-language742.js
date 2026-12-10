@@ -14,7 +14,7 @@
   const namedSelect = /(student|guardian|parent|staff|employee|teacher|driver|tailor|supplier|vendor|branch|account|school|bank|person|user|subject|item|warehouse|class|bus|route|year)/i;
   const originals = new WeakMap(), chartSources = new WeakMap();
   const monthNames = {'يناير':'January','فبراير':'February','مارس':'March','أبريل':'April','مايو':'May','يونيو':'June','يوليو':'July','أغسطس':'August','سبتمبر':'September','أكتوبر':'October','نوفمبر':'November','ديسمبر':'December'};
-  const captions = {...monthNames,
+  const captions = {...monthNames, 'دليل مدير النظام والمدرسة':'System and school administrator guide','فك ارتباط جهاز':'Unlink device','حسابات الإدارة':'Administrative accounts','جاهزون للتحقق':'Ready for verification','حساب مؤهل':'Eligible account','فك ارتباط الجهاز':'Unlink device','فك الجهاز':'Unlink device','فك الارتباط':'Unlink device','الحسابات الإدارية':'Administrative accounts','مستخدم نشط':'Active user','حساب نشط':'Active account','إضافة سريعة':'Quick add','إدارة الإضافات السريعة':'Manage shortcuts',
     'للمدرسة على الأطراف':'Amount owed to the school','على المدرسة للأطراف':'Amount the school owes',
     'ذمم موجبة بحسب الطرف':'Receivables by counterparty','كما في نهاية الفترة':'at period end',
     'صافي حساب ذمم الطلاب':'Net student receivables','صافي حساب ذمم الموردين':'Net supplier payables',
@@ -40,6 +40,7 @@
     if (typeof text !== 'string') return text;
     const catalog = w.SchoolEnglish742;
     if (!catalog) return text;
+    if (text.startsWith('عرض تبويبات ')) return 'Show tabs for '+english(text.slice('عرض تبويبات '.length));
     return text.replace(/ر\.ي(?=\s|$)/g,'YER').replace(/ر\.س(?=\s|$)/g,'SAR')
       .replace(phrases, match => captions[normalize(match)] || catalog[normalize(match)] || match);
   }
