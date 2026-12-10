@@ -1,0 +1,117 @@
+{
+  "saveLoginMetadata428": {
+    "sha256": "3f946a54506848a28e8459f786f3e791e6a914898ffce6900619ea67a6b868fc",
+    "edits": [
+      [
+        52,
+        52,
+        ",deferNativeWrite=false"
+      ],
+      [
+        615,
+        615,
+        "const write=()=>{"
+      ],
+      [
+        771,
+        771,
+        "};\n return deferNativeWrite?write:write();"
+      ]
+    ]
+  },
+  "finishLogin": {
+    "sha256": "25a18c07a428f067bfcaeb10d05eb8574b3e568398e9cd99a7d2c5b403635f8f",
+    "edits": [
+      [
+        644,
+        644,
+        "("
+      ],
+      [
+        673,
+        673,
+        "(window.SchoolLazyRecords725?.findRow||((rows,fn)=>rows.find(fn)))("
+      ],
+      [
+        686,
+        692,
+        ","
+      ],
+      [
+        695,
+        695,
+        "x&&("
+      ],
+      [
+        830,
+        830,
+        ")"
+      ],
+      [
+        835,
+        835,
+        ")"
+      ],
+      [
+        1852,
+        1852,
+        "\n const combineNativeWrite=window.__schoolNativeHost===true&&typeof window.schoolV8FinishLogin==='function'&&typeof window.v139NativeSaveDatabase403==='function'&&loginDb?._localSyncV2?.quarantineReviewOnly512!==true;\n const writeLoginMetadata="
+      ],
+      [
+        1899,
+        1899,
+        ",combineNativeWrite"
+      ],
+      [
+        1901,
+        1901,
+        "\n "
+      ],
+      [
+        3977,
+        3977,
+        "{\n  try{"
+      ],
+      [
+        4034,
+        4034,
+        ",combinedNativeWrite:combineNativeWrite"
+      ],
+      [
+        4037,
+        4037,
+        "}\n  finally{if(typeof writeLoginMetadata==='function'&&D()===loginDb&&U()===account&&String(window.__workspaceEpoch||'')===loginEpoch449)writeLoginMetadata();}\n }"
+      ]
+    ]
+  },
+  "loginOneDevice": {
+    "sha256": "f3899513781a32993366d3c9c90443444c7f7d046f95eebd3042250dafb99612",
+    "edits": [
+      [
+        547,
+        550,
+        ""
+      ],
+      [
+        565,
+        565,
+        "?"
+      ],
+      [
+        573,
+        573,
+        "(window.SchoolLazyRecords725?.findRow||((rows,fn)=>rows.find(fn)))("
+      ],
+      [
+        580,
+        586,
+        ","
+      ],
+      [
+        589,
+        589,
+        "x&&"
+      ]
+    ]
+  }
+}
