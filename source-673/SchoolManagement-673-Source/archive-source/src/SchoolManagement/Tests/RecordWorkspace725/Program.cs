@@ -7,6 +7,20 @@ using System.Text.Json.Nodes;
 using Microsoft.Data.Sqlite;
 using SchoolManagement.Mobile;
 
+if (args is ["--create-media-fixture" or "--create-embedded-media-fixture", var output, var kib])
+{
+    SchoolSqliteWorkspaceStore.CreateMediaFixture750(output, int.Parse(kib), args[0] == "--create-embedded-media-fixture"); return;
+}
+if (args is ["--measure-media-open", var fixture])
+{
+    SchoolSqliteWorkspaceStore.MeasureMediaOpen750(fixture); return;
+}
+
+if (args is ["--check-media-save", var syntheticWorkspace])
+{
+    SchoolSqliteWorkspaceStore.CheckMediaSave750(syntheticWorkspace); return;
+}
+
 if (args.Contains("--fixture-setup-parity"))
 {
     SetupParity725.Run(); return;
@@ -174,6 +188,7 @@ using (var db = new SqliteConnection("Data Source=" + path + ";Pooling=False"))
     query.Parameters.AddWithValue("$bad", new byte[] { 1, 2, 3 }); query.Parameters.AddWithValue("$sha", changedSha); query.ExecuteNonQuery();
 }
 Throws(() => SchoolSqliteWorkspaceStore.TryReadForUi447(path, 8L * 1024 * 1024, true, projectArrays725: true), "corrupt record pages cannot create a trusted startup projection");
+SchoolSqliteWorkspaceStore.CheckPagedMedia750(root, Check, Throws);
 NativeBaseline725.Run(root, school, Check);
 Console.WriteLine(JsonSerializer.Serialize(new { ok = true, syntheticOnly = true, productionDataRead = false,
     rows, logicalBusinessBytes = logicalBytes, liveAndBaselineBytes = logicalBytes * 2, projectedBytes = read.JsonBytes.Length,

@@ -542,7 +542,7 @@ internal static partial class SchoolSqliteWorkspaceStore
     // JsonNode tree, cloning its pages, serializing it and parsing it again was
     // proportional to the entire history several times before the UI could open.
     // The stored format, per-reference hydration budget and SHA checks are unchanged.
-    private static byte[] DecodeStorage403(SqliteConnection db,byte[] bytes,HydrationBudget387 budget,long maximum,SqliteTransaction? transaction = null, bool expandRootParts = true, Stream? destination720 = null, Dictionary<string,long>? lazyBlobs723 = null, Action<long>? progressBytes723 = null, Dictionary<string,LazyTextProof724>? lazyTextProofs724 = null, Dictionary<string,UiArrayPage725>? lazyArrays725 = null)
+    private static byte[] DecodeStorage403(SqliteConnection db,byte[] bytes,HydrationBudget387 budget,long maximum,SqliteTransaction? transaction = null, bool expandRootParts = true, Stream? destination720 = null, Dictionary<string,long>? lazyBlobs723 = null, Action<long>? progressBytes723 = null, Dictionary<string,LazyTextProof724>? lazyTextProofs724 = null, Dictionary<string,UiArrayPage725>? lazyArrays725 = null, Func<string,long>? pageBlobLength = null)
     {
         using var envelope=JsonDocument.Parse(bytes);
         if(!envelope.RootElement.TryGetProperty("database",out var database)||database.ValueKind==JsonValueKind.Null)
@@ -625,7 +625,7 @@ internal static partial class SchoolSqliteWorkspaceStore
                     {
                         if(!lazyBlobs723.TryGetValue(sha723,out var length723))
                         {
-                            length723=VerifyLazyBlob723(db,transaction,sha723,progressBytes723,lazyTextProofs724);
+                            length723=pageBlobLength is null ? VerifyLazyBlob723(db,transaction,sha723,progressBytes723,lazyTextProofs724) : pageBlobLength(sha723);
                             lazyBlobs723.Add(sha723,length723);
                         }
                         writer.WriteStartObject();writer.WriteString("$schoolLazyBlob723",sha723);writer.WriteNumber("bytes",length723);writer.WriteEndObject();
@@ -650,7 +650,7 @@ internal static partial class SchoolSqliteWorkspaceStore
     }
     // 723 keeps document bodies in the existing content-addressed files. The
     // projection is a UI transport only; no lazy marker is a stored business value.
-    private static (Stream Source,long Length) OpenLazyBlob723(SqliteConnection db, SqliteTransaction? tx, string sha)
+    private static (string Path,long Row,long Length,long Compressed) ReadBlobInfo723(SqliteConnection db, SqliteTransaction? tx, string sha)
     {
         var path = DocumentPath(db,sha); // Also rejects noncanonical/path-like hashes.
         using var query = db.CreateCommand(); query.Transaction = tx;
@@ -663,6 +663,11 @@ internal static partial class SchoolSqliteWorkspaceStore
             row=reader.GetInt64(0);length=reader.GetInt64(1);compressed=reader.GetInt64(2);
         }
         if(length<=0||length>int.MaxValue)throw new InvalidDataException("حجم المرفق المحلي غير صالح.");
+        return (path,row,length,compressed);
+    }
+    private static (Stream Source,long Length) OpenLazyBlob723(SqliteConnection db, SqliteTransaction? tx, string sha)
+    {
+        var (path,row,length,compressed)=ReadBlobInfo723(db,tx,sha);
         if(File.Exists(path))return (new FileStream(path,FileMode.Open,FileAccess.Read,FileShare.Read,65536,FileOptions.SequentialScan),length);
         if(compressed>0)return (new SqliteBlob(db,"workspace_blobs303","data_gzip",row,readOnly:true),length);
         throw new InvalidDataException("تعذر العثور على ملف المرفق المحلي؛ لم تُستبدل بيانات المدرسة.");
@@ -910,7 +915,7 @@ internal static partial class SchoolSqliteWorkspaceStore
     }
     // Retain all original JSON bytes around markers. Only the raw UTF-8 body
     // receives JSON.stringify-compatible quoting; no number/Unicode reformatting.
-    private static void AppendProjectedJson723(IncrementalHash hash,SqliteConnection db,SqliteTransaction? tx,ReadOnlySpan<byte> json,IReadOnlyDictionary<string,long>? allowed,Action<long>? progressBytes723=null,IReadOnlyDictionary<string,UiArrayPage725>? arrays725=null)
+    private static void AppendProjectedJson723(IncrementalHash hash,SqliteConnection db,SqliteTransaction? tx,ReadOnlySpan<byte> json,IReadOnlyDictionary<string,long>? allowed,Action<long>? progressBytes723=null,IReadOnlyDictionary<string,UiArrayPage725>? arrays725=null,Action<string,long>? appendPageBlob=null)
     {
         if((allowed is null||allowed.Count==0)&&(arrays725 is null||arrays725.Count==0))
         {
@@ -962,12 +967,13 @@ internal static partial class SchoolSqliteWorkspaceStore
                 throw new InvalidDataException("مرجع المرفق لا يخص قاعدة الصفحة الحالية.");
             var start=checked((int)reader.TokenStartIndex);
             hash.AppendData(json[copied..start]);
-            AppendQuotedBlob723(hash,db,tx,sha,expected,progressBytes723);
+            if(appendPageBlob is null)AppendQuotedBlob723(hash,db,tx,sha,expected,progressBytes723);
+            else appendPageBlob(sha,expected);
             reader=probe;copied=checked((int)reader.BytesConsumed);
         }
         hash.AppendData(json[copied..]);
     }
-    private static void AppendQuotedBlob723(IncrementalHash hash,SqliteConnection db,SqliteTransaction? tx,string sha,long expected,Action<long>? progressBytes723=null)
+    private static void AppendQuotedBlob723(IncrementalHash hash,SqliteConnection db,SqliteTransaction? tx,string sha,long expected,Action<long>? progressBytes723=null,LazyTextAccumulator724? textProof=null)
     {
         var blob=OpenLazyBlob723(db,tx,sha);using var source=blob.Source;
         if(blob.Length!=expected)throw new InvalidDataException("تغيّر حجم مرجع المرفق.");
@@ -982,6 +988,7 @@ internal static partial class SchoolSqliteWorkspaceStore
             {
                 if(count>expected-total)throw new InvalidDataException("فشل التحقق من حجم المرفق.");
                 total+=count;proof.AppendData(buffer,0,count);progressBytes723?.Invoke(count);
+                textProof?.Append(buffer.AsSpan(0,count));
                 AppendEscapedBlobChunk728(hash,buffer.AsSpan(0,count));
             }
             if(total!=expected||!string.Equals(Convert.ToHexString(proof.GetHashAndReset()),sha,StringComparison.OrdinalIgnoreCase))

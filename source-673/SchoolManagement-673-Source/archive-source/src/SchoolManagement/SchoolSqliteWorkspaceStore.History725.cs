@@ -69,7 +69,7 @@ internal static partial class SchoolSqliteWorkspaceStore
 
     private static byte[] ProjectUiPage725(SqliteConnection db, SqliteTransaction? tx, byte[] raw,
         int expectedRows, Dictionary<string, long> blobs,
-        Dictionary<string, LazyTextProof724>? textProofs, Action<long>? progress)
+        Dictionary<string, LazyTextProof724>? textProofs, Action<long>? progress, Func<string,long>? pageBlobLength = null)
     {
         using (var document = JsonDocument.Parse(raw))
         {
@@ -87,7 +87,7 @@ internal static partial class SchoolSqliteWorkspaceStore
         budget.Charge(envelope.LongLength);
         return DecodeStorage403(db, envelope, budget, MaximumUiArrayPageBytes725 + 65536L, tx,
             expandRootParts: false, lazyBlobs723: blobs, progressBytes723: progress,
-            lazyTextProofs724: textProofs);
+            lazyTextProofs724: textProofs, pageBlobLength: pageBlobLength);
     }
 
     private static UiArrayPage725 VerifyUiArrayPage725(SqliteConnection db, SqliteTransaction? tx,
@@ -95,9 +95,29 @@ internal static partial class SchoolSqliteWorkspaceStore
         Dictionary<string, LazyTextProof724>? textProofs, Action<long>? progress)
     {
         var raw = ReadBoundedUiPage725(db, tx, sha);
-        var projected = ProjectUiPage725(db, tx, raw, rows, blobs, textProofs, progress);
+        // Keep provisional lengths private to this page. The same stream that
+        // builds the logical page hash must verify the body before granting access.
+        var pageBlobs = new Dictionary<string,long>(StringComparer.Ordinal);
+        long Length(string id) => blobs.TryGetValue(id, out var known) ? known : ReadBlobInfo723(db, tx, id).Length;
+        var projected = ProjectUiPage725(db, tx, raw, rows, pageBlobs, null, progress, Length);
         using var hash = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
-        AppendProjectedJson723(hash, db, tx, projected, blobs, progress);
+        void AppendVerified(string id, long length)
+        {
+            bool first = !blobs.ContainsKey(id);
+            using var text = first && textProofs is not null && textProofs.Count < MaximumLazyTextProofs724
+                ? new LazyTextAccumulator724() : null;
+            try
+            {
+                AppendQuotedBlob723(hash, db, tx, id, length, progress, text);
+                if (text is not null) textProofs!.Add(id, text.Finish(length));
+                if (first) blobs.Add(id, length);
+            }
+            catch (DecoderFallbackException error)
+            {
+                throw new InvalidDataException("نص المرفق المحفوظ ليس UTF-8 صالحًا.", error);
+            }
+        }
+        AppendProjectedJson723(hash, db, tx, projected, pageBlobs, progress, appendPageBlob: AppendVerified);
         progress?.Invoke(raw.LongLength);
         return new(rows, raw.LongLength, Convert.ToHexString(hash.GetHashAndReset()).ToLowerInvariant());
     }
