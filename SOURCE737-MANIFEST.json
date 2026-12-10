@@ -10,7 +10,7 @@
     "SchoolManagement-734-Complete-Source-Under26MB.zip"
   ],
   "listedFiles": 3715,
-  "totalBytes": 70990895,
+  "totalBytes": 70992862,
   "hashPolicy": "SHA256 for every source file; Git application tree is pinned separately. Redundant per-file Git SHA1 was omitted to keep the full source archive below26MB.",
   "records": [
     {
@@ -712,8 +712,8 @@
     {
       "path": ".github/school737/test_startup_probe737.py",
       "mode": "100644",
-      "sha256": "a0b686695c0974f6012bb194b03fd20ab84ecd29eef733245edd55436166a68e",
-      "bytes": 7674
+      "sha256": "51cccc6203a2cc770f3f0a88942168d9adbb4d650db6826e2ba7c50f283402a0",
+      "bytes": 9486
     },
     {
       "path": ".github/six-year/desktop-smoke.ps1",
@@ -1306,8 +1306,8 @@
     {
       "path": ".github/workflows/school737-startup-probe.yml",
       "mode": "100644",
-      "sha256": "f3081daf43db24d93a04d9bad17b71bad05291b81132e33aaa0bbe84ad5c9aac",
-      "bytes": 2586
+      "sha256": "b4bd42afe1be60bc77d47b7d470c77603fc2610713dd82e1aaab4b5cfb9f0627",
+      "bytes": 2741
     },
     {
       "path": ".github/workflows/school737-windows.yml",

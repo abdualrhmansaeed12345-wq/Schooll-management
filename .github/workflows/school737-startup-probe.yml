@@ -25,7 +25,9 @@ jobs:
         run: python3 -B .github/school737/test_startup_probe737.py
       - name: Prepare the pinned compiled APK and separate instrumentation
         run: |
-          sdkmanager 'platforms;android-35' 'build-tools;36.0.0' > /dev/null
+          ANDROID_SDKMANAGER737="${ANDROID_HOME:?}/cmdline-tools/latest/bin/sdkmanager"
+          test -x "$ANDROID_SDKMANAGER737"
+          "$ANDROID_SDKMANAGER737" --install 'platforms;android-35' 'build-tools;36.0.0' > /dev/null
           python3 -B .github/school737/startup-probe737.py prepare
       - name: Enable the disposable emulator
         run: |

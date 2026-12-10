@@ -1,7 +1,9 @@
 import hashlib
 import importlib.util
 import json
+import os
 from pathlib import Path
+import subprocess
 import tempfile
 import unittest
 from unittest.mock import patch
@@ -110,5 +112,30 @@ class StartupDiagnostic737(unittest.TestCase):
         self.assertNotIn('startup-probe737/private/', workflow)
         self.assertNotIn('signing737-private', runner + workflow)
         self.assertNotIn('first-download725.py', runner + workflow)
+
+    def test_sdk_setup_works_when_sdkmanager_is_not_on_path(self):
+        workflow = (HERE.parent / 'workflows/school737-startup-probe.yml').read_text()
+        preparation = workflow.split('      - name: Prepare the pinned compiled APK and separate instrumentation\n', 1)[1].split('      - name:', 1)[0]
+        commands = '\n'.join(line[10:] for line in preparation.splitlines() if line.startswith('          '))
+        with tempfile.TemporaryDirectory() as temporary:
+            area = Path(temporary)
+            manager = area / 'sdk/cmdline-tools/latest/bin/sdkmanager'
+            manager.parent.mkdir(parents=True)
+            manager.write_text('#!/bin/sh\nprintf "%s\\n" "$@" > "$SDK_ARGS737"\n')
+            manager.chmod(0o700)
+            binary = area / 'bin'; binary.mkdir()
+            python = binary / 'python3'
+            python.write_text('#!/bin/sh\nprintf "%s\\n" "$@" > "$PREPARE_ARGS737"\n')
+            python.chmod(0o700)
+            sdk_args = area / 'sdk-args'; prepare_args = area / 'prepare-args'
+            env = dict(os.environ, ANDROID_HOME=str(area / 'sdk'), PATH=str(binary),
+                       SDK_ARGS737=str(sdk_args), PREPARE_ARGS737=str(prepare_args))
+            subprocess.run(['/bin/bash', '-e', '-c', commands], env=env, check=True)
+            self.assertEqual(sdk_args.read_text().splitlines(), ['--install', 'platforms;android-35', 'build-tools;36.0.0'])
+            self.assertEqual(prepare_args.read_text().splitlines(), ['-B', '.github/school737/startup-probe737.py', 'prepare'])
+            manager.chmod(0o600); prepare_args.unlink()
+            denied = subprocess.run(['/bin/bash', '-e', '-c', commands], env=env)
+            self.assertNotEqual(denied.returncode, 0)
+            self.assertFalse(prepare_args.exists())
 
 if __name__ == '__main__': unittest.main()
