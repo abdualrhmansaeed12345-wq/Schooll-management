@@ -451,7 +451,11 @@ function costedCustody670(I,filter={}){
    row.costSnapshot670.currency,row.production672?.reference||'—',row.production672?nm('schoolSupplies',row.production672.productId):'—',
    tailor(row.production672)].map(esc)));
 }
-function supplyForm(){right('inventory','add');modal('صنف مخزون مدرسي','<div class="cfg-grid">'+f('erpName','الصنف')+f('erpUnit','الوحدة','قطعة')+sel('erpWarehouse','المخزن',rows('schoolWarehouses').filter(C.active))+'</div>',()=>{const input={name:$('erpName').value.trim(),unit:$('erpUnit').value,warehouseId:$('erpWarehouse').value,active:true,type:'supply'};if(!input.name||!input.warehouseId)throw Error('حدد الصنف والمخزن.');return custodySave585('تعريف صنف العهدة',(db,user)=>custodyCore585().itemSave(db,user,input));});}
+function supplyForm(){
+ right('inventory','add');
+ if(!w.SchoolInventoryManagement292?.editItem)throw Error('تعذر فتح دليل الأصناف. أعد فتح الشاشة.');
+ return w.SchoolInventoryManagement292.editItem();
+}
 function supplyMove(productId=''){
  right('inventory','edit');
  const I=custodyCore585(),canCost=I.permission(D(),U(),'viewCost'),canProduce=canCost&&I.admin(U())&&(!U().branchId||U().isFullAdmin===true)&&D().settings?.branchScoped!==true;

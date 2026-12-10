@@ -5,7 +5,21 @@ const db=()=>w.db||{},user=()=>w.currentUser||{},esc=x=>String(x??'').replace(/[
 function setStatus(kind,text){if(w.SchoolSyncCenter)return w.SchoolSyncCenter.setStatus(kind,text);notices[kind]=String(text);const el=d.getElementById('ssuStatus-'+kind);if(el)el.textContent=text;const summary=d.getElementById('schoolSetupStatus');if(summary)summary.textContent=text;}
 function notice(text){setStatus(activeOperation,text);}
 function allowedLocal(account){return !w.SchoolEntryIsolation?.demo&&C.localAccountAllowed(db(),account,w.SchoolEntryIsolation?.locked());}
-async function beginLocal(account){const database=db(),epoch=w.__workspaceEpoch;if(!allowedLocal(account))throw Error('الدخول المحلي غير متاح لهذا الحساب.');const s=db().settings||(db().settings={}),before={...s},initial=C.localOwnerAllowed(db(),account,false)&&(!s.localSetupPending||s.localSetupOwnerId==null);if(initial){s.localSetupOwnerId=account.id;s.localSetupPending=true;}localSession=true;w.SchoolAutoSync?.pause();if(initial&&w.saveDb?.('بدء تهيئة المدرسة محليًا')===false){db().settings=before;localSession=false;throw Error('تعذر حفظ تهيئة المدرسة.');}if(w.__schoolNativeHost){if(!w.SchoolOfflineData?.committed)throw Error('تأكيد الحفظ المحلي غير جاهز.');await w.SchoolOfflineData.committed();}if(db()!==database||epoch!==w.__workspaceEpoch||!allowedLocal(account)){localSession=false;throw Error('تغيرت مساحة الدخول المحلي. أعد تسجيل الدخول.');}if(w.SchoolLocalValidation512&&!w.SchoolLocalValidation512.adoptAuthenticatedLocal580(database,account,epoch)){localSession=false;throw Error('تعذر اعتماد حساب المدرسة المحلي قبل الحفظ.');}}
+async function beginLocal(account){const database=db(),epoch=w.__workspaceEpoch;if(!allowedLocal(account))throw Error('الدخول المحلي غير متاح لهذا الحساب.');const s=db().settings||(db().settings={}),before={...s},initial=C.localOwnerAllowed(db(),account,false)&&(!s.localSetupPending||s.localSetupOwnerId==null);localSession=true;w.SchoolAutoSync?.pause();
+ if(initial){
+  const priorFunds=database.financialAccounts,priorV12=database.v12;
+  try{
+   if(s.localSetupOwnerId==null&&!s.firstRunSchoolSetupCompleted&&!s.schoolProfile?.configured)C.seedInitialFunds(database,account);
+   s.localSetupOwnerId=account.id;s.localSetupPending=true;
+   if(typeof w.saveDb!=='function'||w.saveDb('بدء تهيئة المدرسة محليًا')===false)throw Error('تعذر حفظ تهيئة المدرسة.');
+  }catch(error){
+   database.settings=before;
+   if(priorFunds===undefined)delete database.financialAccounts;else database.financialAccounts=priorFunds;
+   if(priorV12===undefined)delete database.v12;else database.v12=priorV12;
+   localSession=false;throw error;
+  }
+ }
+ if(w.__schoolNativeHost){if(!w.SchoolOfflineData?.committed)throw Error('تأكيد الحفظ المحلي غير جاهز.');await w.SchoolOfflineData.committed();}if(db()!==database||epoch!==w.__workspaceEpoch||!allowedLocal(account)){localSession=false;throw Error('تغيرت مساحة الدخول المحلي. أعد تسجيل الدخول.');}if(w.SchoolLocalValidation512&&!w.SchoolLocalValidation512.adoptAuthenticatedLocal580(database,account,epoch)){localSession=false;throw Error('تعذر اعتماد حساب المدرسة المحلي قبل الحفظ.');}}
 function cfg(){if(w.SchoolSyncCenter)return w.SchoolSyncCenter.config();const s=db().settings||{},t=db().v12?.tenant||{},v=s.syncV6||{};return {endpoint:s.syncUrl||s.syncApiUrl||v.endpoint||t.endpoint||w.SchoolServer?.defaultEndpoint||'',schoolId:s.schoolCode||t.schoolId||'',token:s.syncToken||v.token||t.token||''};}
 function registrationDeviceId326(){
  const native=String(w.__schoolNativeInstallationId||'').trim();

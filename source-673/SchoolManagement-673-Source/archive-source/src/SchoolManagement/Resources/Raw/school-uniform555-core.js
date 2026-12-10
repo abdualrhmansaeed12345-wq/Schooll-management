@@ -104,11 +104,14 @@ function feeLink(db,user,input){
  if(Array.isArray(p.uniformComponents584)&&(p.tailorCost571==null||!p.tailorSupplierId))throw Error('احفظ خياط التفصيل المباشر وتكلفته أولًا.');
  if(!Core().admin(user)||user.branchId&&user.isFullAdmin!==true||db.settings?.branchScoped===true)throw Error('ربط الزي بالرسوم للمدير العام فقط.');
  const cls=rows(db,'classes').find(r=>same(r.id,input.classId)&&r.active!==false&&!r.deletedAt);
- if(!cls)throw Error('اختر شعبة فعالة.');
- const yearId=String(db.settings.academicYearId),old=rows(db,'feePlans').find(r=>same(r.id,input.feePlanId));
- if(input.feePlanId&&(!old||old.feeType!=='uniform'||!same(old.classId,cls.id)||!same(old.yearId,yearId)||old.deletedAt))throw Error('تعريف الرسوم المحدد لا يخص زي هذا الصف في السنة الحالية.');
- const code='uniform571:'+p.id,existing=rows(db,'feePlans').find(r=>r.active!==false&&!r.deletedAt&&same(r.classId,cls.id)&&same(r.yearId,yearId)&&r.feeType==='uniform'&&!same(r.id,old?.id));
- if(existing)throw Error('يوجد رسم زي للصف؛ اختر تعريفه الحالي للربط بدلاً من إنشاء رسم مكرر.');
+ if(!cls||cls.yearId&&!same(cls.yearId,db.settings.academicYearId)||!classMatchesGrade583(db,cls,input.gradeId))throw Error('اختر شعبة فعالة من صف السياسة في السنة الحالية.');
+ const yearId=String(db.settings.academicYearId),code='uniform571:'+p.id;
+ const plans=rows(db,'feePlans').filter(r=>r.active!==false&&!r.deletedAt&&same(r.classId,cls.id)&&same(r.yearId,yearId)&&r.feeType==='uniform');
+ if(plans.length>1)throw Error('يوجد أكثر من رسم زي فعال لهذه الشعبة؛ راجع التعريفات المكررة في إعدادات الرسوم.');
+ const old=plans[0];
+ if(old&&!input.feePlanId)throw Error('يوجد تعريف رسوم زي لهذه الشعبة. اختر التعريف الحالي لتجنب رسم مكرر.');
+ if(input.feePlanId&&(!old||!same(old.id,input.feePlanId)))throw Error('تعريف الرسوم المحدد لا يخص زي هذا الصف في السنة الحالية.');
+ if(old?.serviceCode?.startsWith('uniform571:')&&old.serviceCode!==code)throw Error('تعريف الرسوم مرتبط بسياسة زي أخرى. راجع السياسة قبل التغيير.');
  return F.saveDefinition(db,user,{...(old||{}),id:old?.id,yearId,classId:cls.id,branchId:cls.branchId||'',feeType:'uniform',serviceCode:code,name:old?.name||'رسوم الزي المدرسي',term:'السنة كاملة',amount:p.salePrice,dueDate:input.dueDate,revenueAccountId:old?.revenueAccountId||'4102-BOOKS',active:true},false);
 }
 const validDoc571=r=>!!r&&r.active!==false&&!r.deletedAt&&!r.cancelled&&!r.cancelledAt&&!['cancelled','canceled','void','voided','deleted','reversed','ملغاة','ملغى','ملغي','محذوف'].includes(String(r.status||'').trim().toLowerCase());

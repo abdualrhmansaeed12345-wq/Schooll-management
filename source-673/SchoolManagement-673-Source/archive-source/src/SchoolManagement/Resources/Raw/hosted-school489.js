@@ -39,9 +39,10 @@ Object.assign(data.settings,{schoolName:name,schoolCode:identity.schoolId,fixedS
 // A newly generated isolated draft owns its zero trial before registration.
 // The first login therefore need not rename an epoch from an anonymous screen.
 data.v12={tenant:{schoolId:identity.schoolId,endpoint:ep,token:identity.token,registered:false,revision:0},operationCount:0,schoolLicenseUsage:{version:2,schoolId:identity.schoolId,licenseId:'',trialUsed:0,licenseUsed:0,history:[],updatedAt:now}};
+w.SchoolSetupCore.seedInitialFunds(data,owner);
 w.SchoolStudentManagement292Core?.ensure?.(data,owner);w.SchoolYearClosing292Core?.migrate?.(data);w.SchoolAccountingV56Core?.init?.(data);w.SchoolLedger250?.init?.(data);
 C.validateDraft(data,ep,credentials.username);return data;}
-async function create(input,onStatus=()=>{}){if(busy)throw Error('انتظر اكتمال تأكيد المدرسة.');if(!creationAvailable495())throw Error('هذا الجهاز مرتبط بمدرسة؛ استخدم رمزها وحسابك لتسجيل الدخول.');const current=guard();busy=true;try{
+async function create(input,onStatus=()=>{}){if(busy)throw Error('انتظر اكتمال تأكيد المدرسة.');const current=guard();if(!creationAvailable495())throw Error('هذا الجهاز مرتبط بمدرسة؛ استخدم رمزها وحسابك لتسجيل الدخول.');busy=true;try{
  const ep=C.endpoint(input.endpoint),name=w.SchoolSetupCore.schoolName(input.schoolName),credentials=w.SchoolSetupCore.ownerCredentials(input.username,input.password,input.confirmPassword);
  w.SchoolWorkspaceCore.validatePassword(credentials.password);
  onStatus('جارٍ قراءة مسودة الإعداد المحفوظة…');let saved=await native('draft-read',{endpoint:ep,username:credentials.username,password:credentials.password});current();

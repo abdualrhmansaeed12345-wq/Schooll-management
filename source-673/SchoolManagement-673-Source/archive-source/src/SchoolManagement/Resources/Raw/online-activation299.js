@@ -209,6 +209,8 @@ function statusPresentation(st,row){
  if(st.licensePending)return{icon:'⏳',title:'جارٍ التحقق من التفعيل المحفوظ',tone:'pending',detail:'انتظر اكتمال التحقق المحلي قبل إضافة سجلات جديدة؛ تبقى بيانات المدرسة محفوظة.'};
  if(st.protectedClockBlocked)return{icon:'⌛',title:'يلزم تصحيح وقت الجهاز',tone:'revoked',detail:'اضبط التاريخ والوقت الصحيحين؛ استخدم تصحيح وقت التفعيل بموافقة الإدارة عند استمرار المشكلة.'};
  if(!st.activated&&st.licenseBlocked)return{icon:'⌛',title:st.expired?'انتهت مدة التفعيل':'يلزم التحقق من الاشتراك أو تجديده',tone:'revoked',detail:'لا تعود المدرسة إلى حصة تجربة جديدة بعد انتهاء الاشتراك. تبقى البيانات والعرض والنسخ محفوظة؛ راجع إدارة النظام للتجديد.'};
+ if(st.activated&&!st.canCreate&&st.maxOperations>0)return{icon:'⌛',title:'انتهت حصة الترخيص',tone:'revoked',detail:'اكتمل عدد العمليات المسموح بها في الترخيص.'};
+ if(!st.activated&&!st.canCreate&&st.trialLimit>0&&st.trialUsed>=st.trialLimit)return{icon:'⌛',title:'انتهت النسخة التجريبية',tone:'revoked',detail:'اكتملت عمليات التجربة. أدخل التفعيل لمتابعة إضافة السجلات.'};
  if(st.activated&&st.payload?.keyId==='SCH-OWNER-RSA-2026-10-413')return{icon:'✓',title:'المدرسة مفعّلة بكود المالك',tone:'active',detail:'توقيع الكود متحقق لهذا الرمز المدرسي؛ يعمل دون رابط خدمة وعلى أجهزة المدرسة نفسها.'};
  const state=st.onlineStatus||effective(row)||'none';
  if(state==='active')return{icon:'✅',title:'النظام مفعّل عبر الإنترنت',tone:'active',detail:'التفعيل مرتبط بالمدرسة ومسجل لدى مالك النظام.'};

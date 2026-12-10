@@ -12,6 +12,28 @@ function registrationCapability496(health,profile){
 function registrationMessage(db,profile){const s=db?.settings||{},matching=x=>x&&x.endpoint===profile?.endpoint&&String(x.schoolId||'').trim().toUpperCase()===String(profile?.schoolId||'').trim().toUpperCase();if(registered(db))return 'إنشاء المساحة: ناجح. التحقق من المدرسة: ناجح. المزامنة جاهزة.';if(!pendingRegistration(db,profile))return 'لم تُنشأ المساحة بعد.';if(matching(s.setupRegistration323)&&s.setupRegistration323.spaceCreated||matching(s.setupRegistrationReceipt)){const state=s.setupRegistration323,detail=state?.lastError?String(state.lastError).slice(0,500):'';return 'تم إنشاء مساحة المدرسة؛ تأكيد حساب المدير والاتصال لم يكتمل. اضغط إكمال التأكيد بنفس الحساب والرابط.'+(detail?' آخر سبب: '+detail+(state.lastErrorCode?' ['+String(state.lastErrorCode)+']':''):'');}if(matching(s.setupRegistration323)){const state=s.setupRegistration323;if(['CreationBlocked','CreationUnconfirmed'].includes(state.phase)&&['REGISTRATION_DISABLED','HOSTED_REGISTRATION_DISABLED'].includes(state.lastErrorCode))return registrationBlockedMessage496(state.hostedInvitationAvailable496===true);if(state.phase==='CreationBlocked')return 'لم يُعتمد إنشاء المساحة بهذه المحاولة؛ بقيت بيانات المدرسة ورمزها محفوظين. '+String(state.lastError||'راجع إعداد الاستضافة ودعوة التهيئة ثم أعد المحاولة.');}return 'لم يصل الإقرار؛ حالة المساحة غير مؤكدة. سيُفحص وجودها بنفس الرمز قبل أي إنشاء.';}
 function linked(db){return !!(db?.settings?.workspaceOfficialAuthenticated||db?.settings?.offlineAccount?.username||registered(db));}
 function manager(user){return !!user&&user.active!==false&&!user.deletedAt&&(user.isFullAdmin===true||['admin','manager','schoolmanager','مدير','مديرالنظام','مديرالمدرسة','مديرالمدرسه'].includes(String(user.role||'').replace(/\s/g,'')));}
+function seedInitialFunds(db,owner){
+ const s=db.settings||{},v=db.v12||{},accounts=rows(db,'financialAccounts'),ledger=rows(v,'operationLedger');
+ if(!manager(owner)||owner.branchId||rows(db,'users').length!==1||!manager(db.users[0])||!same(db.users[0].id,owner.id)||
+    s.demoOffline||s.offlineAccount||s.workspaceOfficialAuthenticated||s.isScopedDevice||s.portalScoped||s.branchScoped||s.localRestoreAwaitingSyncSetup||
+    v.scopedBootstrap||v.branchScope250||registered(db)||Number(v.tenant?.revision||db._sync?.revision||0)>0)return;
+ if(['students','staff','financialVouchers','invoices','payments','expenses','bookPurchases'].some(k=>rows(db,k).length)||
+    ledger.some(event=>event.table==='financialAccounts')||accounts.length>1)return;
+ if(accounts.length&&!(same(accounts[0].id,1)&&accounts[0].isDefault===true&&accounts[0].type==='cash'&&accounts[0].active!==false&&!accounts[0].deletedAt))return;
+ const now=new Date().toISOString(),funds=[],audits=[];
+ function add(id,type,name){
+  const row={id,type,name,bankName:type==='bank'?name:'',accountNo:'',openingBalance:0,active:true,
+   branchId:'',showToParents:false,showInParentPortal:false,createdAt:now,updatedAt:now};
+  const auditId='BANKCFG-INITIAL-'+id;
+  funds.push(row);
+  audits.push({id:auditId,operationId:auditId,recordId:id,table:'financialAccounts',kind:'bankSettings',action:'add',
+   userId:owner.id,userName:owner.name||owner.fullName||owner.username,deviceId:owner.installationId||owner.deviceId||'',at:now,before:null,after:{...row}});
+ }
+ if(!accounts.length)add(1,'cash','الصندوق الرئيسي');
+ add(2,'bank','بنك الكريمي');
+ db.financialAccounts=accounts.concat(funds);
+ db.v12={...v,operationLedger:ledger.concat(audits)};
+}
 function localOwnerAllowed(db,user,locked=false){if(locked||linked(db)||db?.settings?.demoOffline||!manager(user))return false;const owner=db?.settings?.localSetupOwnerId;if(owner!=null)return same(owner,user.id);if(String(user.username||'').toLowerCase()!=='admin')return false;
  const users=rows(db,'users').filter(u=>u.active!==false&&!u.deletedAt);if(users.length!==1||!same(users[0].id,user.id))return false;
  return ['students','staff','grades','attendance','invoices','financialVouchers','payments','expenses','bookPurchases','schoolAssets'].every(k=>rows(db,k).every(x=>!x||x.demo===true||x.demoSource===true||x.sample===true||x.seed===true));}
@@ -80,4 +102,4 @@ function prepareSchedule526(data){
  Object.assign(s,{lessonCount:count,lessonDurationMinutes:duration,periodDuration:duration,classDuration:duration,schoolDayStart:start,breakAfterPeriod:breakAfter,breakMinutes:pause});
  v.schoolCalendar={weekStart:'sunday',weekDays:['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس'],weekend:['الجمعة','السبت'],...c,dayStart:start,lessonsPerDay:count,lessonMinutes:duration,breakAfter,breakMinutes:pause};data.lessonPeriods=periods;return true;
 }
-return{localDisasterManager574,reconcileInitial526,prepareSchedule526,registered,pendingRegistration,registrationMessage,registrationBlockedMessage496,registrationCapability496,linked,manager,localOwnerAllowed,localAccountAllowed,endpoint,schoolName,ownerCredentials,assertPublication,accountSignature,accountPublished547};});
+return{seedInitialFunds,localDisasterManager574,reconcileInitial526,prepareSchedule526,registered,pendingRegistration,registrationMessage,registrationBlockedMessage496,registrationCapability496,linked,manager,localOwnerAllowed,localAccountAllowed,endpoint,schoolName,ownerCredentials,assertPublication,accountSignature,accountPublished547};});

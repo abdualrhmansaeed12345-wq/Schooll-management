@@ -63,7 +63,11 @@ function save(event) {
     return false;
   }
   if (button) button.disabled = true;
+  const previousSettings=db.settings,previousV12=db.v12,previousFunds=db.financialAccounts,previousYear=currentYear(db),previousYearName=previousYear?.name;
+  let saved=false;
   try {
+    db.settings={...previousSettings};db.v12={...previousV12};
+    w.SchoolSetupCore.seedInitialFunds(db,user());
     const settings = db.settings || (db.settings = {}), type = $('frsSchoolType').value, phone = $('frsSchoolPhone').value.trim(), address = $('frsSchoolAddress').value.trim(), nameEn = $('frsSchoolNameEn').value.trim(), yearName = $('frsAcademicYear').value.trim(), completedAt = new Date().toISOString();
     Object.assign(settings, {
       schoolName: name, schoolNameEn: nameEn, schoolPhone: phone, schoolAddress: address, schoolType: type,
@@ -79,7 +83,8 @@ function save(event) {
     db.v12.schoolProfile = Object.assign({}, profile);
     const year = currentYear(db);
     if (year && yearName) year.name = yearName;
-    const ok = typeof w.saveDb === 'function' ? w.saveDb('حفظ بيانات المدرسة لأول مرة') : false;
+    const ok = typeof w.saveDb === 'function' ? w.saveDb('حفظ تهيئة بيانات المدرسة لأول مرة') : false;
+    saved=ok!==false;
     if (ok === false) throw new Error('تعذر كتابة البيانات في ذاكرة التطبيق.');
     $('schoolFirstRunSetup') && $('schoolFirstRunSetup').remove();
     d.body.classList.remove('school-first-run-open');
@@ -89,6 +94,12 @@ function save(event) {
     if (typeof w.toast === 'function') w.toast('تم حفظ بيانات المدرسة بنجاح.');
     return true;
   } catch (exception) {
+    if(!saved){
+      db.settings=previousSettings;
+      if(previousV12===undefined)delete db.v12;else db.v12=previousV12;
+      if(previousFunds===undefined)delete db.financialAccounts;else db.financialAccounts=previousFunds;
+      if(previousYear)previousYear.name=previousYearName;
+    }
     if (error) error.textContent = 'لم يتم الحفظ: ' + (exception && exception.message || exception);
     if (button) button.disabled = false;
     return false;

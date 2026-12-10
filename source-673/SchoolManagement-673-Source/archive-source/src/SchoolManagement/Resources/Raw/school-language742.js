@@ -14,7 +14,15 @@
   const namedSelect = /(student|guardian|parent|staff|employee|teacher|driver|tailor|supplier|vendor|branch|account|school|bank|person|user|subject|item|warehouse|class|bus|route|year)/i;
   const originals = new WeakMap(), chartSources = new WeakMap();
   const monthNames = {'يناير':'January','فبراير':'February','مارس':'March','أبريل':'April','مايو':'May','يونيو':'June','يوليو':'July','أغسطس':'August','سبتمبر':'September','أكتوبر':'October','نوفمبر':'November','ديسمبر':'December'};
-  const captions = {...monthNames, 'دليل مدير النظام والمدرسة':'System and school administrator guide','فك ارتباط جهاز':'Unlink device','حسابات الإدارة':'Administrative accounts','جاهزون للتحقق':'Ready for verification','حساب مؤهل':'Eligible account','فك ارتباط الجهاز':'Unlink device','فك الجهاز':'Unlink device','فك الارتباط':'Unlink device','الحسابات الإدارية':'Administrative accounts','مستخدم نشط':'Active user','حساب نشط':'Active account','إضافة سريعة':'Quick add','إدارة الإضافات السريعة':'Manage shortcuts',
+  const captions = {...monthNames,
+    'جارٍ التحقق من التفعيل':'Checking activation','تحقق من وقت الجهاز':'Check the device clock',
+    'انتهت حصة الترخيص':'License allowance used up','يلزم التحقق من التفعيل':'Activation verification required',
+    'اختر الشعبة أولاً':'Select a section first','اختر تعريف الرسوم':'Select a fee definition',
+    'رسوم الزي المدرسي — تعريف جديد':'School uniform fee — new definition',
+    'يوجد أكثر من رسم زي فعال لهذه الشعبة؛ راجع التعريفات المكررة في إعدادات الرسوم.':'Multiple active uniform fees exist for this section. Review them in fee settings.',
+    'تعريف الرسوم مرتبط بسياسة زي أخرى. راجع السياسة قبل التغيير.':'This fee is linked to another uniform policy. Review the policy before changing it.',
+    'تعذر فتح دليل الأصناف. أعد فتح الشاشة.':'Could not open the item catalog. Reopen this screen.',
+    'جارٍ التحقق من التفعيل على الجهاز. أعد الحفظ بعد اكتمال التحقق.':'Checking activation on this device. Save again when verification finishes.', 'دليل مدير النظام والمدرسة':'System and school administrator guide','فك ارتباط جهاز':'Unlink device','حسابات الإدارة':'Administrative accounts','جاهزون للتحقق':'Ready for verification','حساب مؤهل':'Eligible account','فك ارتباط الجهاز':'Unlink device','فك الجهاز':'Unlink device','فك الارتباط':'Unlink device','الحسابات الإدارية':'Administrative accounts','مستخدم نشط':'Active user','حساب نشط':'Active account','إضافة سريعة':'Quick add','إدارة الإضافات السريعة':'Manage shortcuts',
     'للمدرسة على الأطراف':'Amount owed to the school','على المدرسة للأطراف':'Amount the school owes',
     'ذمم موجبة بحسب الطرف':'Receivables by counterparty','كما في نهاية الفترة':'at period end',
     'صافي حساب ذمم الطلاب':'Net student receivables','صافي حساب ذمم الموردين':'Net supplier payables',

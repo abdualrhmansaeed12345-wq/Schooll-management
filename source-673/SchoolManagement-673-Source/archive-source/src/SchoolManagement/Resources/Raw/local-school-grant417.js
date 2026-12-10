@@ -62,10 +62,10 @@ async function restore(id=school()){
  id=text(id).toUpperCase();if(!/^SCH-[A-Z2-9]{6,24}$/.test(id))return false;
  if(reads.has(id))return reads.get(id);
  if(nativePending(id))return false;
- const same=sameSession(id),wasClockBlocked=licenseStates.get(id)?.reason==='LICENSE_CLOCK_ROLLBACK';if(!same())return false;
+ const same=sameSession(id),wasUnchecked=!licenseStates.get(id)?.checked,wasClockBlocked=licenseStates.get(id)?.reason==='LICENSE_CLOCK_ROLLBACK';if(!same())return false;
  const task=(async()=>{try{const out=await store({action:'read',schoolId:id});if(!same())return false;rememberState(id,out);if(!out.code){cache.delete(id);return false;}const grant=await verified(out.code,id,out.checkedAtUtc);if(!same())return false;cache.set(id,{...grant,scope:'school-local417'});clockNotices.delete(id);return true;}catch(error){if(!same())return false;cache.delete(id);const prior=licenseStates.get(id),reason=prior?.reason==='LICENSE_CLOCK_ROLLBACK'?'LICENSE_CLOCK_ROLLBACK':error.code||'LICENSE_SAVE_REJECTED';licenseStates.set(id,{...prior,rejected:true,reason});if(error.code==='LICENSE_CLOCK_ROLLBACK'&&!clockNotices.has(id)){clockNotices.set(id,true);w.schoolV9Toast?.(error.message);}w.console?.debug?.('LOCAL_LICENSE417_RECHECK',error.code||'NOT_AVAILABLE');return false;}})();reads.set(id,task);try{return await task;}finally{
   if(reads.get(id)===task)reads.delete(id);
-  if(same()&&wasClockBlocked&&licenseStates.get(id)?.reason!=='LICENSE_CLOCK_ROLLBACK'){w.schoolV9RefreshLicenseUi?.();w.SchoolOnlineActivation299?.refreshVisibleStatus?.();}
+  if(same()&&(wasUnchecked&&licenseStates.get(id)?.checked||wasClockBlocked&&licenseStates.get(id)?.reason!=='LICENSE_CLOCK_ROLLBACK')){w.schoolV9RefreshLicenseUi?.();w.SchoolOnlineActivation299?.refreshVisibleStatus?.();}
  }
 }
 async function install(code){
