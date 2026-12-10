@@ -108,6 +108,23 @@ def main():
         run('generated-rules', ['node', 'Tools/LocalValidation512/generate.cjs', '--check'])
         log = run('focused737', ['node', '--test', '--test-reporter=tap', '--test-concurrency=2', *tests])
         report['focused'] = tap_totals(log.read_text(encoding='utf-8', errors='replace'))
+        startup = json.loads((ROOT / 'VALIDATION737.json').read_text(encoding='utf-8')).get('androidDocumentCorrection737', {})
+        startup_command = ['node', '--test', '--test-reporter=tap', 'Tests/Startup737/packaged-scripts.test.cjs']
+        expected_startup = startup.get('sourceTests', {})
+        if (startup.get('applicationTree') != config['applicationTree']
+                or expected_startup.get('command') != startup_command
+                or not isinstance(expected_startup.get('tests'), int)
+                or expected_startup['tests'] < 1):
+            raise ValueError('The Android document-delivery regression is not bound to this source.')
+        startup_log = run('android-packaged-scripts737', startup_command)
+        startup_totals = {key: int(count) for key, count in re.findall(
+            r'^#\s+(tests|pass|fail|cancelled|skipped|todo)\s+(\d+)\s*$',
+            startup_log.read_text(encoding='utf-8', errors='replace'), re.M)}
+        if (startup_totals.get('tests') != expected_startup['tests']
+                or startup_totals.get('pass') != expected_startup['tests']
+                or any(startup_totals.get(key) != 0 for key in ('fail', 'cancelled', 'skipped', 'todo'))):
+            raise ValueError('The Android packaged-script source regression did not fully pass.')
+        report['androidStartupSource'] = startup_totals
         run('release737-adapter', [sys.executable, '-B', str(HERE / 'test_release737.py')], ROOT)
         run('http737-orchestration-contracts', [sys.executable, '-B', str(HERE / 'test_http737.py')], ROOT)
         after, after_commit = read_inputs()

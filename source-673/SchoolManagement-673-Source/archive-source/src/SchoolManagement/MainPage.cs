@@ -57,7 +57,15 @@ public sealed partial class MainPage : ContentPage
                         assets[name] = "<script>" + code.Replace("</script", "<\\/script", StringComparison.OrdinalIgnoreCase) + "</script>";
                     });
                     // Only inspect the template's original tags. Inlined code and the worker are data here.
-                    var document = markup.Replace(text, match => assets[AssetName(match)]);
+                    var document = markup.Replace(text, match =>
+                    {
+#if ANDROID
+                        // Keep public APK scripts at the same file origin and parser position.
+                        // Inlining them exceeds Chromium's expanded data-URL document limit.
+                        if (match.Groups[2].Success) return match.Value;
+#endif
+                        return assets[AssetName(match)];
+                    });
                     if (workerSources349.Count == workerAssets.Length)
                     {
                         var worker = string.Join("\n", workerAssets.Select(name => workerSources349[name]));
@@ -70,7 +78,8 @@ public sealed partial class MainPage : ContentPage
                     }
                     if (!document.Contains("SCHOOL_V139_UNIFIED", StringComparison.Ordinal) ||
                         !document.Contains("id=\"spLoginPanel\"", StringComparison.Ordinal) ||
-                        !document.Contains("window.SchoolLogin =", StringComparison.Ordinal))
+                        !assets.TryGetValue("portal-login.js", out var portalLogin737) ||
+                        !portalLogin737.Contains("window.SchoolLogin =", StringComparison.Ordinal))
                         throw new InvalidDataException("The unified login assets are missing.");
                     return document;
                 });

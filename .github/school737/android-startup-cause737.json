@@ -1,0 +1,29 @@
+{
+  "sourceCommit": "10811ca78693be203098e1eec46e62beb5a3281f",
+  "applicationTree": "0959515d8f9e87fdd302591935627026fe6bf654",
+  "diagnosticRun": 48459998819,
+  "diagnosticArtifact": 16360483903,
+  "ownerPrivateKeyUsed": false,
+  "acceptedRelease": false,
+  "observedAssignedUtf8Bytes": 15348579,
+  "observedBlankDocumentCharacters": 39,
+  "observedBlankSamples": 15,
+  "base64Characters": 20464772,
+  "base64DefaultWrappedLfCount": 269274,
+  "canonicalDataUriBytes": 21272630,
+  "chromiumDataStringLimitBytes": 20971520,
+  "overLimitBytes": 301110,
+  "compiledOriginalScriptTags": 319,
+  "allPackagedScriptsMatchSource": true,
+  "projectedHtmlBytesIfPackagedScriptTagsRetained": 4655721,
+  "mechanism": "Chromium124 canonicalizes DEFAULT Base64 linefeeds as%0A; oversizeddata_url_as_string is omitted and the separate emptydata: URI remains. Livepage is completebutempty, so readiness code neverloads.",
+  "primarySourceUrls": [
+    "https://github.com/chromium/chromium/blob/124.0.6367.219/android_webview/java/src/org/chromium/android_webview/AwContents.java",
+    "https://github.com/chromium/chromium/blob/124.0.6367.219/content/public/android/java/src/org/chromium/content_public/browser/LoadUrlParams.java",
+    "https://github.com/chromium/chromium/blob/124.0.6367.219/content/browser/renderer_host/navigation_controller_android.cc",
+    "https://github.com/chromium/chromium/blob/124.0.6367.219/url/url_canon_etc.cc",
+    "https://github.com/chromium/chromium/blob/124.0.6367.219/url/url_canon_pathurl.cc",
+    "https://github.com/chromium/chromium/blob/124.0.6367.219/content/common/content_constants_internal.cc",
+    "https://github.com/chromium/chromium/blob/124.0.6367.219/content/browser/renderer_host/navigation_controller_impl.cc"
+  ]
+}

@@ -2270,13 +2270,13 @@
     "candidateRevision": 737,
     "nativeVersionCode": 737,
     "nativeVersionName": "13.10.545",
-    "currentApplicationTree": "0959515d8f9e87fdd302591935627026fe6bf654",
+    "currentApplicationTree": "f7b7d181ceb4e486ec6125ca359629f74ca8d8cf",
     "canonicalApplicationPath": "source-673/SchoolManagement-673-Source/archive-source/src/SchoolManagement",
     "baseLocalCommit": "066f0b16202b7b9e4cb8fd4563ee9588ba18013e",
     "baseRemoteCommit": "62e0815ed5e378752b66b5f90352963a601d172a",
     "previousCurrentSourceRecord": "historicalCurrentSourceBefore737",
     "buildInputs": ".github/school725/inputs.json",
-    "sourceState": "Native-corrected unpublished737 candidate; 516 focused tests pass. Exact-source CI acceptance remains pending.",
+    "sourceState": "Android document-delivery correction after actual blank-document diagnosis; exact-source native acceptance pending.",
     "sourceValidation": "VALIDATION737.json",
     "sourceManifest": "SOURCE737-MANIFEST.json",
     "originalApplicationId": "com.alhumairi.schoolmanagement",
@@ -2494,5 +2494,56 @@
       "correction": "Require exact original-ID NotFound placeholders, serverRevision0 and SQL absence; reject fabricated receipt fields.",
       "localContractsPassed": 6
     }
+  },
+  "androidDocumentCorrection737": {
+    "previousApplicationTree": "0959515d8f9e87fdd302591935627026fe6bf654",
+    "applicationTree": "f7b7d181ceb4e486ec6125ca359629f74ca8d8cf",
+    "diagnosticSourceCommit": "10811ca78693be203098e1eec46e62beb5a3281f",
+    "diagnosticRun": 48459998819,
+    "diagnosticArtifact": 16360483903,
+    "diagnosticAcceptedRelease": false,
+    "observedAssignedUtf8Bytes": 15348579,
+    "observedBlankDocumentCharacters": 39,
+    "canonicalDataUriBytes": 21272630,
+    "chromiumDataStringLimitBytes": 20971520,
+    "fixScope": "Android retains original packaged script tags and synchronous parser order; required assets and portal-login content still validated.",
+    "preserved": [
+      "file:///android_asset/ origin",
+      "native generation and private bootstrap",
+      "existing inline worker source",
+      "inline CSS and fonts",
+      "Windows template loading"
+    ],
+    "sourceTests": {
+      "command": [
+        "node",
+        "--test",
+        "--test-reporter=tap",
+        "Tests/Startup737/packaged-scripts.test.cjs"
+      ],
+      "exitCode": 0,
+      "tests": 6,
+      "pass": 6,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "files": {
+        "MainPage.cs": {
+          "bytes": 185517,
+          "sha256": "e54dde35c46cd296f73c33b081f518cd01ca7a224ed8b66a8bed164e361058ea"
+        },
+        "Tests/Startup737/packaged-scripts.test.cjs": {
+          "bytes": 9396,
+          "sha256": "02c1174cedd5e302401e1f7daa1b04dcef4b17f05854ad8d4191916560c614d9"
+        }
+      },
+      "nativeBuildOrAcceptanceClaimed": false,
+      "recordedCommand": "node --test --test-reporter=tap Tests/Startup737/packaged-scripts.test.cjs"
+    },
+    "nativeAcceptanceForCurrentTree": "pending",
+    "previousSuccessfulJobsTransferredToCurrentTree": false,
+    "ownerPrivateKeyUsedForDiagnosis": false,
+    "liveSchoolDataChanged": false,
+    "diagnosisEvidencePath": ".github/school737/android-startup-cause737.json"
   }
 }
