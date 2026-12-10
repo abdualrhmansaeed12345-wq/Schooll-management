@@ -18,7 +18,7 @@ function knownBase431(input){
 }
 async function localPlan403(value,control,onHashedPages725){
  if(control?.enabled!==true||!root.SchoolLocalSaveParts403||typeof root.crypto?.subtle?.digest!=='function'||typeof root.crypto?.randomUUID!=='function')return null;
- planner403(control.streamJournal408===true,control.journalMedia648===true,control.journalPayload650===true);
+ planner403(control.streamJournal408===true,control.journalMedia648===true,control.journalPayload650===true,control.stagedSave751===true);
  const schoolId=String(value.settings?.schoolCode||value.v12?.tenant?.schoolId||'').toUpperCase(),isDemo=value.settings?.demoOffline===true,anchor=control.receipt;
  const confirmed=localConfirmed403&&anchor?.sha===localConfirmed403.receipt.sha&&String(anchor.sequence)===String(localConfirmed403.receipt.sequence)&&anchor.schoolId===schoolId&&anchor.isDemo===isDemo?localConfirmed403:null;
  if(confirmed){
@@ -44,8 +44,8 @@ async function localPlan403(value,control,onHashedPages725){
  localCandidates403.set(candidateId,{manifest:plan.manifest,schoolId,isDemo});
  return{candidateId,baseSha,kind:planBase408?'parts':'full',...(planBase408?{json:JSON.stringify({version:1,requestId:candidateId,baseSha,schoolId,isDemo,changes:plan.changes})}:{})};
 }
-function planner403(streamJournal408,journalMedia648=false,journalPayload650=false){
- return localPlanner403??=root.SchoolLocalSaveParts403.create({hashConcurrency:8,streamJournal408,journalMedia648,journalPayload650,retainLargeParts409:streamJournal408,hash:async text=>{const native=root.SchoolLazyMedia723?.hashJson(text);if(native)return await native;const bytes=await root.crypto.subtle.digest('SHA-256',new TextEncoder().encode(text));return Array.from(new Uint8Array(bytes),b=>b.toString(16).padStart(2,'0')).join('');}});
+function planner403(streamJournal408,journalMedia648=false,journalPayload650=false,stagedSave751=false){
+ return localPlanner403??=root.SchoolLocalSaveParts403.create({maxChangedBytes:(stagedSave751?64:32)*1024*1024,hashConcurrency:8,streamJournal408,journalMedia648,journalPayload650,retainLargeParts409:streamJournal408,hash:async text=>{const native=root.SchoolLazyMedia723?.hashJson(text);if(native)return await native;const bytes=await root.crypto.subtle.digest('SHA-256',new TextEncoder().encode(text));return Array.from(new Uint8Array(bytes),b=>b.toString(16).padStart(2,'0')).join('');}});
 }
 const sameReceipt447=(a,b)=>!!a&&!!b&&a.sha===b.sha&&a.sequence===b.sequence&&a.schoolId===b.schoolId&&a.isDemo===b.isDemo;
 function validStartup447(seed,guard){
@@ -57,7 +57,7 @@ async function seedStartupWorker447({seed,guard}){
  if(!validStartup447(seed,guard)||!root.SchoolLocalSaveParts403||typeof root.crypto?.subtle?.digest!=='function'||typeof root.crypto?.randomUUID!=='function')throw Object.assign(Error('Invalid native startup save anchor.'),{code:'LOCAL_STARTUP_INVALID447'});
  // Reuse the existing planner's complete manifest validation without copying
  // the school. Its empty candidate is discarded; no new edit or ACK is claimed.
- await planner403(true,guard.journalMedia648===true,guard.journalPayload650===true).prepare({},seed.manifest);
+ await planner403(true,guard.journalMedia648===true,guard.journalPayload650===true,guard.stagedSave751===true).prepare({},seed.manifest);
  if(localConfirmed403)return sameReceipt447(localConfirmed403.receipt,seed.receipt);
  if(localCandidates403.size)return false;
  localConfirmed403={manifest:seed.manifest,receipt:{...seed.receipt}};return true;
@@ -369,7 +369,7 @@ const business368=database=>{const view={};for(const key of Object.keys(database
 root.addEventListener?.('school:session',()=>stop());
 root.SchoolBackgroundSync349={available,prepare,nativeBaseline725,saveProgress601:()=>{const p=root.__schoolBackgroundSaveProgress601;return p&&pending.has(p.id)?p:null;},signature367:(database,options)=>(root.__schoolBackgroundProtocol368===1?computeStaged368:compute)({database},'signature367',undefined,options?.localSave===true),stop,
  seedStartup447:(seed,guard)=>{
-  const control={...guard,enabled:root.__schoolNativeHost===true&&root.__schoolNativeSaveParts403===true,streamJournal408:root.__schoolNativeSaveJournal408===true,journalMedia648:root.__schoolNativeSaveJournal648===true,journalPayload650:root.__schoolNativeJournalPayload650===true};
+  const control={...guard,enabled:root.__schoolNativeHost===true&&root.__schoolNativeSaveParts403===true,streamJournal408:root.__schoolNativeSaveJournal408===true,journalMedia648:root.__schoolNativeSaveJournal648===true,stagedSave751:root.__schoolStagedSave751===true,journalPayload650:root.__schoolNativeJournalPayload650===true};
   const current=()=>root.__schoolUiGeneration313===control.documentGeneration447&&(!root.__schoolLocalPartsReceipt403||sameReceipt447(root.__schoolLocalPartsReceipt403,control.receipt));
   if(!validStartup447(seed,control)||!current())return Promise.reject(Object.assign(Error('The native startup save anchor is stale or invalid.'),{code:'LOCAL_STARTUP_INVALID447'}));
   const origin=root.SchoolLocalBaseline428?.nativeSeed725(seed)||null;
@@ -429,7 +429,7 @@ async function packetAttempt370(input,stillCurrent403){
   reference=baseReferences431.get(known.database);
   if(!reference||reference.worker!==current||reference.schoolId!==input.schoolId||reference.endpoint!==input.endpoint||reference.revision!==known.revision||reference.signature!==known.signature){reference={id:'BASE431-'+(++baseSerial431),worker:current,schoolId:input.schoolId,endpoint:input.endpoint,revision:known.revision,signature:known.signature,accepted:false};baseReferences431.set(known.database,reference);}
  }
- const result=await computeStagedNow447({...input,database,known:reference?(reference.accepted?{revision:known.revision,signature:known.signature,cacheId431:reference.id}:{...known,cacheId431:reference.id,immutable431:true}):known,localBaseline428:root.__schoolNativeBaseline428===true,officeBaseline447:root.__schoolNativeOfficeBaseline447===true,...(root.__schoolNativeSaveParts403===true?{localSave403:{enabled:true,streamJournal408:root.__schoolNativeSaveJournal408===true,journalMedia648:root.__schoolNativeSaveJournal648===true,journalPayload650:root.__schoolNativeJournalPayload650===true,receipt:root.__schoolLocalPartsReceipt403||root.__schoolNativeMediaReceipt723||null,nativeBaseline725:nativeBaseline725()}}:{})},'prepare-save349',current403);
+ const result=await computeStagedNow447({...input,database,known:reference?(reference.accepted?{revision:known.revision,signature:known.signature,cacheId431:reference.id}:{...known,cacheId431:reference.id,immutable431:true}):known,localBaseline428:root.__schoolNativeBaseline428===true,officeBaseline447:root.__schoolNativeOfficeBaseline447===true,...(root.__schoolNativeSaveParts403===true?{localSave403:{enabled:true,streamJournal408:root.__schoolNativeSaveJournal408===true,journalMedia648:root.__schoolNativeSaveJournal648===true,stagedSave751:root.__schoolStagedSave751===true,journalPayload650:root.__schoolNativeJournalPayload650===true,receipt:root.__schoolLocalPartsReceipt403||root.__schoolNativeMediaReceipt723||null,nativeBaseline725:nativeBaseline725()}}:{})},'prepare-save349',current403);
  if(reference&&result.knownCached431===reference.id)reference.accepted=true;
  if(result.localParts403?.candidateId){while(nativeBaselineCandidates725.size>=4)nativeBaselineCandidates725.delete(nativeBaselineCandidates725.keys().next().value);nativeBaselineCandidates725.set(result.localParts403.candidateId,{generation:documentGeneration725,origin:result.nativeBaseline725||null});}
  delete result.nativeBaseline725;return result;

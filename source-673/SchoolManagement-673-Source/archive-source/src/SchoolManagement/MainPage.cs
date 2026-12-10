@@ -565,7 +565,7 @@ public sealed partial class MainPage : ContentPage
             var packageMetadata = typeof(MainPage).Assembly.GetCustomAttributes<AssemblyMetadataAttribute>();
             var clientVersion = packageMetadata.FirstOrDefault(a => a.Key == "SchoolClientVersion")?.Value;
             var clientBuild = packageMetadata.FirstOrDefault(a => a.Key == "SchoolClientBuild")?.Value;
-            var hostBootstrap = "<script>window.__schoolPortalNativeHost=true;window.__schoolNativeHost=true;window.__schoolStartupIntegrity723=true;window.__schoolQuery326=true;window.__schoolNativeSaveGzip335=true;window.__schoolNativeSaveParts403=true;window.__schoolNativeSaveJournal408=true;window.__schoolNativeSaveJournal648=true;window.__schoolNativeJournalPayload650=true;window.__schoolNativeBaseline428=true;window.__schoolNativeDeviceCode=" +
+            var hostBootstrap = "<script>window.__schoolPortalNativeHost=true;window.__schoolNativeHost=true;window.__schoolStartupIntegrity723=true;window.__schoolQuery326=true;window.__schoolNativeSaveGzip335=true;window.__schoolNativeSaveParts403=true;window.__schoolStagedSave751=true;window.__schoolNativeSaveJournal408=true;window.__schoolNativeSaveJournal648=true;window.__schoolNativeJournalPayload650=true;window.__schoolNativeBaseline428=true;window.__schoolNativeDeviceCode=" +
                             JsonSerializer.Serialize(nativeDeviceCode) +
                             ";window.__schoolNativeInstallationId=" + JsonSerializer.Serialize(nativeInstallationId) +
                             ";window.__schoolNativeDeviceLabel509=" + JsonSerializer.Serialize(nativeDeviceLabel509) +
@@ -2008,12 +2008,15 @@ public sealed partial class MainPage : ContentPage
             if (lazy723 && !savingView.LazyBlobs723.Active)
                 throw new InvalidDataException("انتهت جلسة مرفقات المدرسة؛ أعد فتحها قبل الحفظ.");
             var packet = partial403 ? base64[9..] : lazy723 ? base64[8..] : base64;
-            bool stage = !compact723 && SchoolNativeSaveCodec335.Stage720(packet,MaxNativeWorkingBytes720);
-            byte[]? small=null;
+            // A compact save can span many independent SQLite pages. Stage its decoded
+            // bytes on disk before crossing the small in-memory transport budget.
+            long heapBudget = compact723 ? Math.Min(MaxNativeWorkingBytes720, 32L * 1024 * 1024) : MaxNativeWorkingBytes720;
+            bool stage = SchoolNativeSaveCodec335.Stage720(packet,heapBudget);
+
             using var mapped = stage ? SnapshotFile720.Create(savingDirectory387,MaxNativeDatabaseBytes,
                 stream=>SchoolNativeSaveCodec335.DecodeTo720(packet,savingDirectory387,stream,MaxNativeDatabaseBytes)) : null;
             ReadOnlyMemory<byte> bytes;
-            try { bytes = mapped != null ? mapped.Memory : small=SchoolNativeSaveCodec335.Decode(packet,compact723?32L*1024*1024:MaxNativeDatabaseBytes); }
+            try { bytes = mapped != null ? mapped.Memory : SchoolNativeSaveCodec335.Decode(packet,compact723?heapBudget:MaxNativeDatabaseBytes); }
             catch (Exception ex) { throw new InvalidDataException("بيانات قاعدة البيانات غير صالحة: " + ex.Message,ex); }
             if (bytes.Length > MaxNativeDatabaseBytes)
                 throw new InvalidDataException($"بيانات الحفظ تتجاوز حد الجهاز الحالي ({MaxNativeDatabaseBytes / (1024 * 1024)} ميجابايت)؛ لم يكتمل الحفظ المحلي.");
@@ -2040,11 +2043,11 @@ public sealed partial class MainPage : ContentPage
             SchoolSqliteWorkspaceStore.BackupLegacyJson(legacyPath);
             var sqlitePath = SchoolSqliteWorkspaceStore.DatabasePath(savingDirectory387, savingFile);
             if (lazy723)
-                storedSha403 = SchoolSqliteWorkspaceStore.SaveLazy723(sqlitePath, small!, schoolId, savingDemo, seq,
+                storedSha403 = SchoolSqliteWorkspaceStore.SaveLazy723(sqlitePath, bytes, schoolId, savingDemo, seq,
                     value => CurrentDocument() && WorkspacePolicy.Demo(value) == savingDemo && string.Equals(WorkspacePolicy.School(value), schoolId, StringComparison.OrdinalIgnoreCase) && (savingDemo || _accountWorkspace495.Length == 0 || WorkspacePolicy.AccountCache495(value, _schoolWorkspace, _accountWorkspace495)),
                     accountWorkspace: !savingDemo && _accountWorkspace495.Length > 0).Sha;
             else if (partial403)
-                storedSha403 = SchoolSqliteWorkspaceStore.SaveParts403(sqlitePath, small!, schoolId, savingDemo, seq,
+                storedSha403 = SchoolSqliteWorkspaceStore.SaveParts403(sqlitePath, bytes, schoolId, savingDemo, seq,
                     value => CurrentDocument() && WorkspacePolicy.Demo(value) == savingDemo && string.Equals(WorkspacePolicy.School(value), schoolId, StringComparison.OrdinalIgnoreCase) && (savingDemo || _accountWorkspace495.Length == 0 || WorkspacePolicy.AccountCache495(value, _schoolWorkspace, _accountWorkspace495)),
                     accountWorkspace: !savingDemo && _accountWorkspace495.Length > 0).Sha;
             else storedSha403 = SchoolSqliteWorkspaceStore.Save(sqlitePath, bytes, schoolId, savingDemo, seq);

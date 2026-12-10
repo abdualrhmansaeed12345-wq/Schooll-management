@@ -352,6 +352,11 @@ internal static partial class SchoolSqliteWorkspaceStore
             return bytes.ToArray();
         }
         var data=root.ValueKind==JsonValueKind.Object&&root.TryGetProperty("$schoolSnapshot303",out var snapshot)&&snapshot.GetInt32()==1?root.GetProperty("database"):root;
+        return EncodeDatabase751(db, tx, data, "database");
+    }
+
+    private static byte[] EncodeDatabase751(SqliteConnection db, SqliteTransaction tx, JsonElement data, string rootField)
+    {
         var writerOptions=new JsonWriterOptions { Encoder=JavaScriptEncoder.UnsafeRelaxedJsonEscaping };
         var storedParts=new HashSet<string>(StringComparer.Ordinal);
         var storedDocuments=new HashSet<string>(StringComparer.Ordinal);
@@ -446,7 +451,7 @@ internal static partial class SchoolSqliteWorkspaceStore
             WriteValue(writer,node);
         }
         using var result=new MemoryStream();
-        using(var writer=new Utf8JsonWriter(result,writerOptions)){writer.WriteStartObject();writer.WriteNumber("$schoolSnapshot303",1);writer.WriteNumber("$schoolStorage311",1);writer.WritePropertyName("database");WriteSection(writer,data,"database");writer.WriteEndObject();}
+        using(var writer=new Utf8JsonWriter(result,writerOptions)){writer.WriteStartObject();writer.WriteNumber("$schoolSnapshot303",1);writer.WriteNumber("$schoolStorage311",1);writer.WritePropertyName("database");WriteSection(writer,data,rootField);writer.WriteEndObject();}
         return result.ToArray();
     }
     internal sealed class HydrationLimit387Exception : IOException

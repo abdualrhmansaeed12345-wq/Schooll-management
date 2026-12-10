@@ -14,25 +14,35 @@ internal static partial class SchoolSqliteWorkspaceStore
     internal sealed record LocalPartsReceipt403(string Sha, string Sequence, bool AlreadyApplied);
     private const int MaximumPartsRequest403 = 32 * 1024 * 1024;
 
+    private const long MaximumStagedRequest751 = 512L * 1024 * 1024;
+
     // Applies only to the exact SQLite base acknowledged to this WebView. The
     // server's operation protocol and its durable ACKs are independent.
-    internal static LocalPartsReceipt403 SaveParts403(string databasePath, byte[] requestBytes,
+    internal static LocalPartsReceipt403 SaveParts403(string databasePath, ReadOnlyMemory<byte> requestBytes,
         string schoolId, bool isDemo, string sequence, Func<JsonElement, bool> contextValid, bool accountWorkspace = false)
     {
+        return CommitRequest751(databasePath, requestBytes, schoolId, isDemo, sequence, contextValid, accountWorkspace, fullProjection:false);
+    }
+
+    private static LocalPartsReceipt403 CommitRequest751(string databasePath, ReadOnlyMemory<byte> requestBytes,
+        string schoolId, bool isDemo, string sequence, Func<JsonElement,bool> contextValid, bool accountWorkspace, bool fullProjection)
+    {
         ArgumentNullException.ThrowIfNull(contextValid);
-        if (requestBytes.Length == 0 || requestBytes.Length > MaximumPartsRequest403)
+        if (requestBytes.Length == 0 || requestBytes.Length > MaximumStagedRequest751)
             throw new InvalidDataException("Local save request exceeds its limit.");
         using var request = JsonDocument.Parse(requestBytes);
         var input = request.RootElement;
-        ValidateObjectParts403(input);
+        ValidateObjectParts403(input, rejectStorageReferences:fullProjection);
         if (input.GetProperty("version").GetInt32() != 1) throw new InvalidDataException("Unsupported local save version.");
         var requestId = input.GetProperty("requestId").GetString() ?? "";
         if (requestId.Length is < 1 or > 128 || requestId.Any(c => !char.IsAsciiLetterOrDigit(c) && c is not '-' and not '_'))
             throw new InvalidDataException("Invalid local save request identity.");
         var expected = input.GetProperty("baseSha").GetString() ?? "";
         if (expected.Length != 64 || expected.Any(c => !System.Uri.IsHexDigit(c))) throw new InvalidDataException("Invalid local save base.");
-        var changes = input.GetProperty("changes");
-        if (changes.ValueKind != JsonValueKind.Array || changes.GetArrayLength() > 2048) throw new InvalidDataException("Invalid local save changes.");
+        if (fullProjection && (!string.Equals(input.GetProperty("schoolId").GetString(), schoolId, StringComparison.OrdinalIgnoreCase) ||
+            input.GetProperty("isDemo").GetBoolean() != isDemo)) throw new InvalidDataException("The local request identity changed.");
+        var changes = fullProjection ? default : input.GetProperty("changes");
+        if (!fullProjection && (changes.ValueKind != JsonValueKind.Array || changes.GetArrayLength() > 2048)) throw new InvalidDataException("Invalid local save changes.");
         if (!Exists(databasePath)) throw new InvalidDataException("The local save base does not exist.");
         SQLitePCL.Batteries_V2.Init();
         using var db = Open(databasePath); EnsureSchema(db);
@@ -52,7 +62,7 @@ internal static partial class SchoolSqliteWorkspaceStore
         var database = envelope["database"] as JsonObject ?? throw new InvalidDataException("Invalid local database.");
         CheckContext();
         using (var schema = PartsCommand403(db, tx, "CREATE TABLE IF NOT EXISTS workspace_local_receipts403(request_id TEXT PRIMARY KEY,payload_sha TEXT NOT NULL,result_sha TEXT NOT NULL,sequence TEXT NOT NULL,created_utc TEXT NOT NULL)")) schema.ExecuteNonQuery();
-        var requestSha = Hash(requestBytes);
+        var requestSha = Convert.ToHexString(ComputeDigest720(requestBytes.Span)).ToLowerInvariant();
         using (var receipt = PartsCommand403(db, tx, "SELECT payload_sha,result_sha,sequence FROM workspace_local_receipts403 WHERE request_id=$id", ("$id", requestId)))
         {
             using var reader = receipt.ExecuteReader();
@@ -71,45 +81,58 @@ internal static partial class SchoolSqliteWorkspaceStore
             }
         }
         if (!string.Equals(beforeSha, expected, StringComparison.OrdinalIgnoreCase)) throw new InvalidDataException("The local save base changed; no data was written. تغيرت النسخة المحفوظة أثناء كتابة أخرى. احتفظ بالشاشة الحالية وأغلق النسخ الأخرى من البرنامج؛ لم يُستبدل أي سجل.");
-        var paths = new List<string[]>();
-        foreach (var change in changes.EnumerateArray())
+        if (fullProjection)
         {
-            var path = change.GetProperty("path").EnumerateArray().Select(p => p.GetString() ?? "").ToArray();
-            if (path.Length is < 1 or > 20 || path.Any(p => p.Length is < 1 or > 256 || p is "__proto__" or "prototype" or "constructor")) throw new InvalidDataException("Invalid local change path.");
-            if (paths.Any(prior => prior.Take(Math.Min(prior.Length, path.Length)).SequenceEqual(path.Take(Math.Min(prior.Length, path.Length))))) throw new InvalidDataException("Overlapping local change paths.");
-            paths.Add(path);
-            JsonObject parent = database;
-            foreach (var key in path[..^1])
+            var next = input.GetProperty("database");
+            if (next.ValueKind != JsonValueKind.Object) throw new InvalidDataException("Invalid projected school.");
+            var packed = PackProjection751(db, tx, "database", next, database) as JsonObject
+                ?? throw new InvalidDataException("Invalid projected school root.");
+            envelope["database"] = packed;
+            database = packed;
+        }
+        else ApplyChanges();
+        void ApplyChanges()
+        {
+            var paths = new List<string[]>();
+            foreach (var change in changes.EnumerateArray())
             {
-                var child = parent[key] as JsonObject ?? throw new InvalidDataException("The local change parent is unavailable.");
-                if (key == "_localSyncV2" && child.Count == 1 && child["$schoolPart311"] is JsonValue oldPart)
+                var path = change.GetProperty("path").EnumerateArray().Select(p => p.GetString() ?? "").ToArray();
+                if (path.Length is < 1 or > 20 || path.Any(p => p.Length is < 1 or > 256 || p is "__proto__" or "prototype" or "constructor")) throw new InvalidDataException("Invalid local change path.");
+                if (paths.Any(prior => prior.Take(Math.Min(prior.Length, path.Length)).SequenceEqual(path.Take(Math.Min(prior.Length, path.Length))))) throw new InvalidDataException("Overlapping local change paths.");
+                paths.Add(path);
+                JsonObject parent = database;
+                foreach (var key in path[..^1])
                 {
-                    child = JsonNode.Parse(ReadPart311(db, tx, oldPart.GetValue<string>())) as JsonObject
-                        ?? throw new InvalidDataException("Invalid legacy device sync state.");
-                    parent[key] = child;
-                }
-                parent = child;
-            }
-            var field = path[^1]; var kind = change.GetProperty("kind").GetString();
-            if (kind == "delete") { if (!parent.Remove(field)) throw new InvalidDataException("The deleted local field is missing."); }
-            else if (kind == "replace")
-            {
-                var json723=change.GetProperty("json").GetString()??"";
-                if(change.TryGetProperty("reuseLazy723",out var lazy723)&&lazy723.ValueKind==JsonValueKind.True)
-                {
-                    using var fragment725=JsonDocument.Parse(json723);
-                    if(HasUiArray725(fragment725.RootElement))
+                    var child = parent[key] as JsonObject ?? throw new InvalidDataException("The local change parent is unavailable.");
+                    if (key == "_localSyncV2" && child.Count == 1 && child["$schoolPart311"] is JsonValue oldPart)
                     {
-                        parent[field]=EncodeUiFragment725(db,tx,field,json723,parent[field],path.Length==1&&field=="studentAttachments292",IsJournalMediaPath648(path));
-                        continue;
+                        child = JsonNode.Parse(ReadPart311(db, tx, oldPart.GetValue<string>())) as JsonObject
+                            ?? throw new InvalidDataException("Invalid legacy device sync state.");
+                        parent[key] = child;
                     }
-                    json723=ResolveLazyFragment723(db,tx,json723,parent[field]);
+                    parent = child;
                 }
-                else RejectLazyJson723(Encoding.UTF8.GetBytes(json723));
-                parent[field]=EncodeFragment403(db,tx,field,json723);
+                var field = path[^1]; var kind = change.GetProperty("kind").GetString();
+                if (kind == "delete") { if (!parent.Remove(field)) throw new InvalidDataException("The deleted local field is missing."); }
+                else if (kind == "replace")
+                {
+                    var json723=change.GetProperty("json").GetString()??"";
+                    if(change.TryGetProperty("reuseLazy723",out var lazy723)&&lazy723.ValueKind==JsonValueKind.True)
+                    {
+                        using var fragment725=JsonDocument.Parse(json723);
+                        if(HasUiArray725(fragment725.RootElement))
+                        {
+                            parent[field]=EncodeUiFragment725(db,tx,field,json723,parent[field],path.Length==1&&field=="studentAttachments292",IsJournalMediaPath648(path));
+                            continue;
+                        }
+                        json723=ResolveLazyFragment723(db,tx,json723,parent[field]);
+                    }
+                    else RejectLazyJson723(Encoding.UTF8.GetBytes(json723));
+                    parent[field]=EncodeFragment403(db,tx,field,json723);
+                }
+                else if (kind == "array") parent[field] = PatchArray403(db, tx, parent[field], change, path.Length == 1 && field == "studentAttachments292", IsJournalMediaPath648(path));
+                else throw new InvalidDataException("Unsupported local change kind.");
             }
-            else if (kind == "array") parent[field] = PatchArray403(db, tx, parent[field], change, path.Length == 1 && field == "studentAttachments292", IsJournalMediaPath648(path));
-            else throw new InvalidDataException("Unsupported local change kind.");
         }
         byte[] Projection(JsonObject value)
         {
@@ -170,9 +193,13 @@ internal static partial class SchoolSqliteWorkspaceStore
     // The full compact fallback still enters the established transactional
     // parts writer. Its explicit base SHA prevents an old page from overwriting
     // a newer snapshot while retaining only verified references at their positions.
-    internal static LocalPartsReceipt403 SaveLazy723(string databasePath,byte[] requestBytes,string schoolId,bool isDemo,string sequence,Func<JsonElement,bool> contextValid,bool accountWorkspace=false)
+    internal static LocalPartsReceipt403 SaveLazy723(string databasePath,ReadOnlyMemory<byte> requestBytes,string schoolId,bool isDemo,string sequence,Func<JsonElement,bool> contextValid,bool accountWorkspace=false)
     {
-        if(requestBytes.Length==0||requestBytes.Length>MaximumPartsRequest403)throw new InvalidDataException("Local compact request exceeds its limit.");
+        // These requests could never have earned a legacy receipt. Keep the old
+        // conversion for smaller requests so a previously committed retry matches.
+        if(requestBytes.Length>MaximumPartsRequest403)
+            return CommitRequest751(databasePath,requestBytes,schoolId,isDemo,sequence,contextValid,accountWorkspace,fullProjection:true);
+        if(requestBytes.IsEmpty)throw new InvalidDataException("Empty compact request.");
         using var request=JsonDocument.Parse(requestBytes);ValidateObjectParts403(request.RootElement);
         var input=request.RootElement;
         if(input.GetProperty("version").GetInt32()!=1||input.GetProperty("database").ValueKind!=JsonValueKind.Object)
@@ -373,14 +400,21 @@ internal static partial class SchoolSqliteWorkspaceStore
         return command;
     }
 
-    private static void ValidateObjectParts403(JsonElement value)
+    private static void ValidateObjectParts403(JsonElement value, bool rejectStorageReferences = false)
     {
         if (value.ValueKind == JsonValueKind.Object)
         {
             var seen = new HashSet<string>(StringComparer.Ordinal);
-            foreach (var property in value.EnumerateObject()) { if (!seen.Add(property.Name)) throw new InvalidDataException("Duplicate local save field."); ValidateObjectParts403(property.Value); }
+            foreach (var property in value.EnumerateObject())
+            {
+                if (!seen.Add(property.Name)) throw new InvalidDataException("Duplicate local save field.");
+                if (rejectStorageReferences && property.Name is "$schoolBlob303" or "$schoolPart311" or "$schoolArray311" or "$schoolStorage311" or "$schoolSnapshot303" or "$count311" or "$schoolReuseBlob617" or "$schoolReuseJournalBlob648")
+                    throw new InvalidDataException("Unexpected internal reference in a projected save.");
+                ValidateObjectParts403(property.Value, rejectStorageReferences);
+            }
         }
-        else if (value.ValueKind == JsonValueKind.Array) foreach (var row in value.EnumerateArray()) ValidateObjectParts403(row);
+        else if (value.ValueKind == JsonValueKind.Array)
+            foreach (var row in value.EnumerateArray()) ValidateObjectParts403(row, rejectStorageReferences);
     }
 
     private static JsonNode? EncodeFragment403(SqliteConnection db, SqliteTransaction tx, string field, string json)
@@ -396,7 +430,12 @@ internal static partial class SchoolSqliteWorkspaceStore
 
     private static JsonNode PatchArray403(SqliteConnection db, SqliteTransaction tx, JsonNode? current, JsonElement change, bool allowMedia617, bool allowJournalMedia648)
     {
-        var beforeCount = change.GetProperty("beforeCount").GetInt32(); var count = change.GetProperty("count").GetInt32();
+        return PatchArrayPages751(db, tx, current, change.GetProperty("beforeCount").GetInt32(), change.GetProperty("count").GetInt32(),
+            change.GetProperty("pages").EnumerateArray(), allowMedia617, allowJournalMedia648);
+    }
+    private static JsonNode PatchArrayPages751(SqliteConnection db, SqliteTransaction tx, JsonNode? current, int beforeCount,
+        int count, IEnumerable<JsonElement> pages, bool allowMedia617, bool allowJournalMedia648)
+    {
         if (beforeCount < 0 || count < 0 || count > 8_000_000) throw new InvalidDataException("Invalid local array count.");
         JsonArray previous;
         if (current is JsonArray empty && empty.Count == 0 && beforeCount == 0) previous = new JsonArray();
@@ -406,7 +445,7 @@ internal static partial class SchoolSqliteWorkspaceStore
         for (var i = 0; i < total; i++) output.Add(i < previous.Count ? previous[i]?.DeepClone() : null);
         var changed = new HashSet<int>();
         bool previousRowsRead723=false;
-        foreach (var page in change.GetProperty("pages").EnumerateArray())
+        foreach (var page in pages)
         {
             var index = page.GetProperty("index").GetInt32();
             if (index < 0 || index >= total || !changed.Add(index)) throw new InvalidDataException("Invalid or duplicated local page index.");
