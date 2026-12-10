@@ -2554,12 +2554,13 @@ public sealed partial class MainPage : ContentPage
     private bool _manualRestoreBusy406;
     private async Task RestorePasswordFreeBackupAsync()
     {
-        if (_manualRestoreBusy406) return;
+        if (_manualRestoreBusy406 || _independentRestoreBusy574) return;
         _manualRestoreBusy406 = true;
         var view=_webView;var epoch=_workspaceEpoch;var document=_documentReadiness313.Generation;
         var originalDirectory406 = SchoolStorage.AppDataDirectory;
         bool Current()=>view==_webView&&epoch==_workspaceEpoch&&originalDirectory406==SchoolStorage.AppDataDirectory&&_documentReadiness313.IsCurrent(document);
-        string? temporary406 = null;
+        RestoreProgress747? progress = null;
+        string? selectedRecovery = null; bool paused=false;
         try
         {
             if (!await IsManagementSessionAsync()) throw new InvalidOperationException("استعادة نسخة المدرسة متاحة للإدارة فقط؛ استخدم شاشة الاسترداد عند تعذر الدخول.");
@@ -2568,13 +2569,16 @@ public sealed partial class MainPage : ContentPage
             var file = await BackupSource.PickAsync("اختر نسخة .smedb");
             if (file is null) return;
             if(!Current())throw new InvalidOperationException("تغيرت مساحة العمل؛ اختر النسخة من جديد في المساحة المقصودة.");
-            await using var input = await file.OpenReadAsync();
-            temporary406 = Path.Combine(FileSystem.Current.CacheDirectory, "PortableRestore406-" + Guid.NewGuid().ToString("N") + ".smedb");
-            // Copy in bounded blocks; full authentication still happens before any activation.
-            await using (var temporary = new FileStream(temporary406,FileMode.CreateNew,FileAccess.Write,FileShare.None,65536,useAsync:true))
-                await BackupCodec.CopyEncodedAsync411(input,temporary,MaxNativeMappedImportBytes723);
-            var spaces406 = Path.Combine(SchoolStorage.BaseDataDirectory, "RecoverySpaces387");
-            var restored406 = await Task.Run(() => LegacyRecovery387.RestoreSeparate(temporary406, spaces406, MaxNativeMappedImportBytes723, allowDemo: false, expectedSchool: expectedSchool461, expectedEndpoint: expectedEndpoint461));
+            progress=BeginRestoreProgress747(Current);
+            var paired=HybridRestoreTrust461.PairedEndpoint747(expectedSchool461,expectedEndpoint461);
+            RecoveryArchive387.Result restored406;
+            await using (var input=await file.OpenReadAsync())
+            {
+                var spaces=Path.Combine(SchoolStorage.BaseDataDirectory,"RecoverySpaces387");
+                restored406=await Task.Run(()=>LegacyRecovery387.RestoreFromStream747(input,spaces,MaxNativeMappedImportBytes723,
+                    allowDemo:false,expectedSchool:expectedSchool461,expectedEndpoint:expectedEndpoint461,pairedEndpoint:paired,progress:progress.Report));
+            }
+            progress.Report("التحقق من اتصال المدرسة المحفوظ");
             if (!Current() || !await IsManagementSessionAsync()) throw new InvalidOperationException("تغير حساب أو مساحة الاستعادة؛ بقيت البيانات الحالية كما هي.");
             await FlushDatabaseAsync();
             if (!Current()) throw new InvalidOperationException("تغيرت مساحة الاستعادة؛ بقيت البيانات الحالية كما هي.");
@@ -2584,11 +2588,15 @@ public sealed partial class MainPage : ContentPage
             if (!Current() || !await IsManagementSessionAsync()) throw new InvalidOperationException("تغير حساب الاستعادة قبل تفعيل النسخة.");
             SchoolDataBinding476.AuthorizeVerifiedRecovery(originalDirectory406, restored406.Path, expectedSchool461);
             await view.EvaluateJavaScriptAsync("window.SchoolAutoSync?.pause();");
-            AutomaticBackupService.Stop();
+            paused=true;
+            if(!Current()||!await IsManagementSessionAsync())throw new InvalidOperationException("تغيّرت جلسة الاستعادة قبل فتح المدرسة.");
+            progress.Report("فتح المدرسة المستعادة");
             // The new SQLite copy is verified in full before selecting it. No
             // save callback may overwrite the original workspace with a backup.
-            _workspaceEpoch = Guid.NewGuid().ToString("N"); _pageReady = false;
             SchoolStorage.UseRecoveredDirectory387(restored406.Path);
+            selectedRecovery=restored406.Path;
+            _workspaceEpoch = Guid.NewGuid().ToString("N"); _pageReady = false;
+            AutomaticBackupService.Stop();
             _schoolWorkspace = ""; _accountWorkspace495 = ""; _schoolWorkspaceReady = false; _demoWorkspace = false; _demoRole = ""; _officialCache = false;
             _verifiedOfficialUser = ""; _verifiedOfficialSchool = ""; _verifiedOfficialManager495=false; _parentLogin290 = "null";
             Preferences.Default.Remove("school.workspace.selected-school.v289");
@@ -2596,11 +2604,21 @@ public sealed partial class MainPage : ContentPage
             _workspaceRecovery290 = "استُعيدت النسخة وتحققت مطابقة بياناتها في مساحة منفصلة. بياناتك السابقة محفوظة؛ يمكنك الرجوع إليها من شاشة الاسترداد. اختر وجهة النسخ التلقائي من جديد بعد مراجعة النسخة المستعادة.";
             await ReturnToLogin326Async();
         }
-        catch (Exception ex) { if (Current()) await ShowJsToastAsync("تعذر استعادة النسخة: " + ex.Message); else System.Diagnostics.Debug.WriteLine("Portable restore: " + ex.Message); }
+        catch (Exception ex)
+        {
+            progress?.Dispose();
+            if(selectedRecovery!=null&&selectedRecovery==SchoolStorage.AppDataDirectory&&view==_webView)
+                ShowNativeRecovery387("تعذر فتح النسخة المستعادة. "+ex.Message);
+            else if(Current()) await LocalizedAlert742("تعذر استعادة النسخة",ex.Message,"إغلاق");
+            else System.Diagnostics.Debug.WriteLine("Portable restore: "+ex.GetType().Name);
+        }
         finally
         {
+            if(paused&&selectedRecovery==null&&Current())
+                try{await view.EvaluateJavaScriptAsync("window.SchoolAutoSync?.resumePolling();");}
+                catch(Exception error){System.Diagnostics.Debug.WriteLine("Restore polling: "+error.GetType().Name);}
             _manualRestoreBusy406 = false;
-            if (temporary406 != null) try { File.Delete(temporary406); } catch (IOException error) { System.Diagnostics.Debug.WriteLine("Portable restore temporary cleanup: " + error.GetType().Name); }
+            progress?.Dispose();
         }
     }
 

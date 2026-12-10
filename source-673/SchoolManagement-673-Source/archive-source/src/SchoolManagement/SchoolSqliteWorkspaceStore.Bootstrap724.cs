@@ -191,7 +191,9 @@ internal static partial class SchoolSqliteWorkspaceStore
         }
         if(after==previous&&next==position&&responseSha==previousSha)return new(lastCount,received,lastPageBytes,after,next,lastBytes);
         var records=response.GetProperty("records");var count=records.ValueKind==JsonValueKind.Array?records.GetArrayLength():0;
-        if(after!=position||count is <1 or >200||received+count>expected)throw new InvalidDataException("تغيّر موضع صفحة التنزيل أو عدد سجلاتها.");
+        bool nativePage=request.TryGetProperty("nativePageVersion726",out var version726)&&version726.ValueKind==JsonValueKind.Number&&version726.TryGetInt32(out var protocol726)&&protocol726==1;
+        int rowLimit=nativePage&&request.TryGetProperty("desktopPageVersion747",out var desktop)&&desktop.ValueKind==JsonValueKind.Number&&desktop.TryGetInt32(out var version)&&version==1 ? 600 : 200;
+        if(after!=position||count<1||count>rowLimit||received+count>expected)throw new InvalidDataException("تغيّر موضع صفحة التنزيل أو عدد سجلاتها.");
         var total=long.Parse(BootstrapMeta724(db,tx,"wire_bytes"),CultureInfo.InvariantCulture);var maximum=Math.Min(maximumWireBytes,long.Parse(BootstrapMeta724(db,tx,"maximum"),CultureInfo.InvariantCulture));
         var school=BootstrapMeta724(db,tx,"school");var username=BootstrapMeta724(db,tx,"username");var userId=BootstrapMeta724(db,tx,"userId");
         if(!string.Equals(BootstrapText724(response,"schoolId"),school,StringComparison.OrdinalIgnoreCase))throw new InvalidDataException("هوية صفحة التنزيل غير مطابقة.");
@@ -199,7 +201,7 @@ internal static partial class SchoolSqliteWorkspaceStore
         foreach(var record in records.EnumerateArray())
         {
             var json=record.GetProperty("json").GetString()??throw new InvalidDataException("محتوى سجل التنزيل غير موجود.");var length=Encoding.UTF8.GetByteCount(json);
-            if(length>(request.TryGetProperty("nativePageVersion726",out var version726)&&version726.ValueKind==JsonValueKind.Number&&version726.TryGetInt32(out var protocol726)&&protocol726==1?8:2)*1024*1024)throw new InvalidDataException("تجاوز سجل التنزيل حجمه المسموح.");
+            if(length>(nativePage?8:2)*1024*1024)throw new InvalidDataException("تجاوز سجل التنزيل حجمه المسموح.");
             added=checked(added+length+(chargeIndex724++>0?1:0));
         }
         if(added>8L*1024*1024)throw new InvalidDataException("تجاوزت صفحة التنزيل حد النقل الأصلي.");

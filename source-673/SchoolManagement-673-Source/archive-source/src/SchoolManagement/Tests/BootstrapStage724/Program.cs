@@ -158,6 +158,21 @@ internal static partial class Program
             Check(File.Exists(protectedPath),"reclamation preserves a candidate referenced by a pending publication marker");
             Check(File.Exists(leased),"reclamation cannot remove a candidate leased by another active process");
         }
+        foreach(var (count,desktop,accept) in new[]{(600,true,true),(601,true,false),(201,false,false)})
+        {
+            using var test=new Harness(Path.Combine(root,$"row-limit-{count}"));
+            test.Begin(count);test.Page("users",-1,false,Manager());
+            var page=test.MakePage("studentAttachments292",-1,Enumerable.Range(0,count).Select(i=>Attachment(i,32)).ToArray());
+            page.Request["nativePageVersion726"]=1;
+            if(desktop)page.Request["desktopPageVersion747"]=1;
+            if(accept)
+            {
+                var receipt=test.Exchange(page.Request,page.Response,out _);
+                Check(receipt["nativeBootstrapPage724"]!["count"]!.GetValue<int>()==count,"negotiated desktop page is verified and written to SQLite");
+                test.Complete();
+            }
+            else Throws(()=>test.Exchange(page.Request,page.Response,out _),$"a page of {count} exceeds the negotiated row cap");
+        }
         using(var h=new Harness(Path.Combine(root,"bad-hash")))
         {h.Begin(1);h.Page("users",-1,false,Manager());var p=h.MakePage("studentAttachments292",-1,Attachment(0,64));p.Response["records"]![0]!["sha256"]=new string('0',64);Throws(()=>h.Exchange(p.Request,p.Response,out _),"a false wire checksum cannot earn a native page receipt");Check(!h.Proof.VerifiedManager495,"a checksum failure never establishes a manager mount proof");}
         using(var h=new Harness(Path.Combine(root,"duplicate-id")))

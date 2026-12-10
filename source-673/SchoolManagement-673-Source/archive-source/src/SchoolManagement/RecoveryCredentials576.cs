@@ -108,7 +108,7 @@ internal static class RecoveryCredentials576
         return Assert(JsonSerializer.SerializeToElement(identity,RecoveryProjection676.Default.Root),input);
     }
 
-    private sealed class ArchivePrefixStream576 : Stream
+    internal sealed class ArchivePrefixStream576 : Stream
     {
         private readonly Stream source;
         private readonly byte[] header;

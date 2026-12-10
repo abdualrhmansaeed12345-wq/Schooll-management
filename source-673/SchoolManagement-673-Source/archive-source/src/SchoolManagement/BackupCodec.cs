@@ -82,19 +82,32 @@ internal static partial class BackupCodec
     }
     // Decode the existing authenticated framing directly from a stream. This avoids
     // retaining the whole encrypted file alongside its full plaintext on a phone.
-    internal static void DecodeTo720(Stream input, Stream destination, long maximum)
+    internal static void DecodeTo720(Stream input, Stream destination, long maximum, Action<long,long>? progress=null)
     {
-        var start=input.Position;
-        var header=new byte[HeaderBytes];input.ReadExactly(header.AsSpan(0,8));
+        var header=new byte[HeaderBytes];
+        input.ReadExactly(header.AsSpan(0,8));
         if(header.AsSpan(0,8).SequenceEqual("SMEDB406"u8))
         {
             using var frames=new FrameStream676(input,header,maximum);
-            frames.CopyTo(destination,65536); // consumes and authenticates the final frame
+            var buffer=new byte[65536];long completed=0;
+            try
+            {
+                int count;
+                while((count=frames.Read(buffer,0,buffer.Length))>0)
+                {
+                    destination.Write(buffer,0,count);completed+=count;
+                    // The final tag must be read before reporting a complete read.
+                    if(completed<frames.Length)progress?.Invoke(completed,frames.Length);
+                }
+                progress?.Invoke(completed,frames.Length);
+            }
+            finally{CryptographicOperations.ZeroMemory(buffer);}
             return;
         }
-        input.Position=start;
-        var legacy=DecodeStream411(input,maximum);
-        try{destination.Write(legacy);}finally{CryptographicOperations.ZeroMemory(legacy);}
+        if(!header.AsSpan(0,8).SequenceEqual("SMEDB133"u8))throw new InvalidDataException("صيغة النسخة الاحتياطية غير صالحة.");
+        var legacy=DecodeLegacy133(input,header,Math.Min(maximum,512L*1024*1024),progress);
+        try{destination.Write(legacy);progress?.Invoke(legacy.LongLength,legacy.LongLength);}
+        finally{CryptographicOperations.ZeroMemory(legacy);}
     }
     internal static byte[] DecodeStream411(Stream input, long maxPlainBytes)
     {
@@ -103,10 +116,7 @@ internal static partial class BackupCodec
         if (!Recognizes(header)) throw new InvalidDataException("صيغة النسخة الاحتياطية غير صالحة.");
         if (header.AsSpan(0,8).SequenceEqual("SMEDB133"u8))
         {
-            // Historical AES-GCM files have a single authentication tag.
-            using var old = new MemoryStream(); old.Write(header,0,8); var buffer = new byte[65536];
-            int count; while ((count=input.Read(buffer))>0) { if(old.Length+count>maxPlainBytes+36) throw new InvalidDataException("حجم النسخة يتجاوز حد الجهاز."); old.Write(buffer,0,count); }
-            var encoded=old.ToArray(); try { return Decode(encoded,maxPlainBytes); } finally { CryptographicOperations.ZeroMemory(encoded); }
+            return DecodeLegacy133(input,header,maxPlainBytes);
         }
         using var framed=new FrameStream676(input,header,maxPlainBytes);
         var result=new byte[(int)framed.Length];
@@ -119,6 +129,43 @@ internal static partial class BackupCodec
         catch { CryptographicOperations.ZeroMemory(result);throw; }
     }
 
+    private static byte[] DecryptLegacy133(ReadOnlySpan<byte> header,ReadOnlySpan<byte> cipher)
+    {
+        var plain=new byte[cipher.Length];
+        try
+        {
+            using var aes=new AesGcm(PortableKey(),16);
+            aes.Decrypt(header.Slice(8,12),cipher,header.Slice(20,16),plain);
+            return plain;
+        }
+        catch{CryptographicOperations.ZeroMemory(plain);throw;}
+    }
+
+    private static byte[] DecodeLegacy133(Stream input,byte[] header,long maximum,Action<long,long>? progress=null)
+    {
+        // This legacy format authenticates the entire ciphertext with a single tag.
+        input.ReadExactly(header.AsSpan(8,28));
+        long length=input.CanSeek?input.Length-input.Position:-1;
+        if(length>maximum||length>Array.MaxLength)throw new InvalidDataException("حجم النسخة يتجاوز حد الجهاز.");
+        using var ciphertext=new MemoryStream(length>0?(int)length:0);
+        var buffer=new byte[65536];
+        try
+        {
+            int count;
+            while((count=input.Read(buffer,0,buffer.Length))>0)
+            {
+                if(ciphertext.Length+count>maximum)throw new InvalidDataException("حجم النسخة يتجاوز حد الجهاز.");
+                ciphertext.Write(buffer,0,count);
+                if(length>ciphertext.Length)progress?.Invoke(ciphertext.Length,length);
+            }
+            return DecryptLegacy133(header,ciphertext.GetBuffer().AsSpan(0,checked((int)ciphertext.Length)));
+        }
+        finally
+        {
+            CryptographicOperations.ZeroMemory(buffer);
+            CryptographicOperations.ZeroMemory(ciphertext.GetBuffer().AsSpan(0,checked((int)ciphertext.Length)));
+        }
+    }
     internal sealed class FrameStream676 : Stream
     {
         private readonly Stream source;
@@ -207,9 +254,7 @@ internal static partial class BackupCodec
         {
             int length = encoded.Length - 36;
             if (length > maxPlainBytes) throw new InvalidDataException("حجم النسخة يتجاوز حد الاستعادة الآمن على هذا الجهاز.");
-            var plain = new byte[length];
-            try { using var aes = new AesGcm(PortableKey(), 16); aes.Decrypt(encoded.AsSpan(8, 12), encoded.AsSpan(36), encoded.AsSpan(20, 16), plain); return plain; }
-            catch { CryptographicOperations.ZeroMemory(plain); throw; }
+            return DecryptLegacy133(encoded,encoded.AsSpan(36));
         }
         if (encoded.Length < HeaderBytes + 20) throw new InvalidDataException("النسخة الاحتياطية غير مكتملة.");
         var header = encoded.AsSpan(0, HeaderBytes);

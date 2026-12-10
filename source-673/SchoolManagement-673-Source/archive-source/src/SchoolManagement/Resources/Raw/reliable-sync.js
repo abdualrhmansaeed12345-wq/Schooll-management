@@ -156,7 +156,7 @@ async function collectPages373(endpoint,body,result,raw,options){
    if(downloadError)throw downloadError;
    if(options.signal?.aborted)throw Object.assign(Error('ألغي تنزيل المدرسة؛ البيانات المحلية محفوظة.'),{code:'BOOTSTRAP_CANCELLED'});
    progress('تنزيل سجلات المدرسة '+completed+' من '+total,{phase:'download',bootstrap603:true,schoolId,completed,total},options[progressContextKey730]);
-   const packet={...body,...(result.managerCredential375?{managerCredential375:result.managerCredential375}:{}),...(nativeStage724?{nativeBootstrap724Token:nativeStage724.token,nativePageVersion726:1}:{}),action:'admin_bootstrap_page',schoolId,expectedRevision:revision,path:c.path,afterPosition:position};
+   const packet={...body,...(result.managerCredential375?{managerCredential375:result.managerCredential375}:{}),...(nativeStage724?{nativeBootstrap724Token:nativeStage724.token,nativePageVersion726:1,...(w.__schoolDesktopHost===true?{desktopPageVersion747:1}:{})}:{}),action:'admin_bootstrap_page',schoolId,expectedRevision:revision,path:c.path,afterPosition:position};
    const page=checked(await pageRetry609(()=>boundedRaw(raw,endpoint,packet,options,'تنزيل صفحة سجلات المدرسة')));
    if(downloadError)throw downloadError;
    if(nativeStage724){

@@ -33,6 +33,19 @@ async Task AssertProvider(byte[] archive,long maximum,RecoveryCredentials576.Inp
     Check(!provider.Disposed,"The verifier closed a stream owned by its caller.");
     Check(provider.BytesRead==archive.LongLength,"The verifier did not consume the authenticated archive exactly.");
 }
+await Case("local disk decode accepts nonseekable archives and withholds completion on a corrupt final tag",async()=>{
+    foreach(var archive in new[]{legacy,framed})
+    {
+        using var provider=new ProviderStream731(new MemoryStream(archive,false),3);
+        using var output=new MemoryStream();long reported=0;
+        BackupCodec.DecodeTo720(provider,output,plain.Length,(done,total)=>{Check(total==plain.Length&&done>=reported,"Invalid read progress");reported=done;});
+        Check(reported==plain.Length&&plain.SequenceEqual(output.ToArray())&&!provider.Disposed,"Incomplete restore");
+    }
+    var broken=(byte[])framed.Clone();broken[^1]^=0x20;bool complete=false;
+    using var bad=new ProviderStream731(new MemoryStream(broken,false),3);
+    await Refuse<CryptographicException>(()=>Task.Run(()=>BackupCodec.DecodeTo720(bad,Stream.Null,plain.Length,(done,total)=>complete|=done==total)));
+    Check(!complete,"Corrupt EOF signaled a complete read");
+});
 await Case("legacy archive accepts a short nonseekable provider without owning its lifetime",()=>AssertProvider(legacy,plain.Length));
 await Case("framed archive accepts a short nonseekable provider with the exact identity",()=>AssertProvider(framed,plain.Length));
 await Case("a legacy stream begins at the caller's current position",async()=>

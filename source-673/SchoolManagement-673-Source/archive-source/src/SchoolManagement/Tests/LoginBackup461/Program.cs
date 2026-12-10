@@ -210,7 +210,20 @@ var large=data.DeepClone();large["attachment"]="Z".PadRight(9*1024*1024,'Q');var
 var largeFile=Path.Combine(directory,"chunked.smedb");await File.WriteAllBytesAsync(largeFile,largeEncoded);var largeRestored=LegacyRecovery387.RestoreSeparate(largeFile,Path.Combine(directory,"chunked"),32L*1024*1024,false,school);
 Check(JsonNode.DeepEquals(large,JsonNode.Parse(SchoolSqliteWorkspaceStore.TryRead(SchoolSqliteWorkspaceStore.DatabasePath(largeRestored.Path,WorkspacePolicy.OfficialFile))!)),"large chunked format restores with full authenticated round-trip");
 var profile=new HybridProfile435{SchoolId=school,AuthorityId="LAN435-"+new string('a',32),LocalEndpoint=logical,PrivateEndpoint="https://100.64.41.20:47435/api/sync",CertificateSha256=new string('b',64)};
-HybridProfileStore435.Save(profile);SchoolApprovedAlias459.Confirm(profile);
+HybridProfileStore435.Save(profile);
+Check(HybridRestoreTrust461.PairedEndpoint747(school,logical)==null,"a saved VPN address alone does not authorize a backup endpoint");
+SchoolApprovedAlias459.Confirm(profile);
+Check(HybridRestoreTrust461.PairedEndpoint747(school,profile.PrivateEndpoint!)==logical,"the confirmed VPN route resolves to this installation's local school endpoint");
+var vpnData=data.DeepClone();
+vpnData["settings"]!["syncUrl"]=profile.PrivateEndpoint;vpnData["v12"]!["tenant"]!["endpoint"]=profile.PrivateEndpoint;
+var vpnBytes=BackupCodec.Encode(Encoding.UTF8.GetBytes(vpnData.ToJsonString()));
+using(var input=new MemoryStream(vpnBytes))
+{
+    var vpn=LegacyRecovery387.RestoreFromStream747(input,Path.Combine(directory,"vpn"),32L*1024*1024,false,school,logical,pairedEndpoint:HybridRestoreTrust461.PairedEndpoint747(school,logical));
+    await HybridRestoreTrust461.PrepareAsync(SchoolStorage.AppDataDirectory,vpn.Path,school,32L*1024*1024,()=>true);
+    var saved=JsonNode.Parse(SchoolSqliteWorkspaceStore.TryRead(SchoolSqliteWorkspaceStore.DatabasePath(vpn.Path,WorkspacePolicy.OfficialFile))!);
+    Check(JsonNode.DeepEquals(saved,vpnData),"a VPN backup opened locally retains its records, original queue endpoint and ACKs");
+}
 await HybridRestoreTrust461.PrepareAsync(SchoolStorage.AppDataDirectory,restored.Path,school,32L*1024*1024,()=>true);
 var previousDirectory=SchoolStorage.AppDataDirectory;SchoolStorage.AppDataDirectory=restored.Path;
 Check(HybridProfileStore435.Read(school)==profile&&SchoolApprovedAlias459.Matches(profile),"same-school restore carries existing verified native trust and alias");

@@ -11,7 +11,7 @@ function harness(local=false){
  const db={settings:{schoolCode:schoolId},users:local?[{...user}]:[],v12:{tenant:{schoolId,revision:9}},_localSyncAck317:{operations:[{operationId:'KEEP-499',payloadHash:'original',status:'Pending'}]}};
  if(local)db.settings.managerCredential375={endpoint,schoolId,installationId:installation,userId:user.id,username:user.username,credential};
  const w={db,__schoolNativeInstallationId:installation,SchoolAutoSync:{pause(){}},SchoolSyncProvider412:{kind:()=> 'api'},SchoolSyncProfileCore:{config:()=>({endpoint,schoolId})}};
- vm.runInNewContext(source,{window:w,document,setTimeout,clearTimeout,localStorage:{getItem:()=>null,setItem(){}}});
+ vm.runInNewContext(source,{window:w,document,setTimeout,clearTimeout,setInterval,clearInterval,localStorage:{getItem:()=>null,setItem(){}}});
  const body={action:'account_login',schoolId,username:user.username,password:'synthetic-password',installationId:installation,passwordOnlyLogin461Version:1,managerFirstDeviceKey499Version:1};
  const approved={ok:true,schoolId,user,accountAuthenticated:true,adminKeyVerified:true,syncAuthorized:true,scoped:false,passwordOnlyLogin461Version:1,managerFirstDeviceKey499Version:1,managerCredential375Version:1,managerCredential375:credential,revision:9};
  const send=async q=>{calls.push(structuredClone(q));if(!q.token&&q.managerCredential375!==credential)return {ok:true,schoolId,user,accountAuthenticated:true,syncAuthorized:false,access:'admin-account-only',managerFirstDeviceKey499Version:1};if(q.token&&q.token!=='synthetic-school-security-key499')throw Object.assign(Error('bad key'),{code:'SCHOOL_ADMIN_KEY_INVALID'});return {...approved,...q.authorizationOnly?{authorizationOnly:true}:{database:{settings:{schoolCode:schoolId},users:[{...user}],v12:{tenant:{schoolId,revision:9}}}}};};
@@ -45,4 +45,13 @@ test('approved Windows owner reuses scoped setup key without second dialog',asyn
 });
 test('expired or mismatched setup proof does not bypass ordinary device verification',async()=>{
  const h=harness();h.w.SchoolSchoolSetup={firstOwnerKey568:()=>''};const pending=h.login().catch(e=>e);await new Promise(setImmediate);assert.equal(h.pages.length,1);assert.equal(h.calls.length,1);h.w.SchoolAdminSchoolLink.logout();assert.equal((await pending).code,'ADMIN_LINK_CANCELLED');
+});
+test('interactive first school-key login keeps the read-only home through local adoption',async()=>{
+ const h=harness();h.w.SchoolLogin={isBusy:()=>true};
+ const pending=h.login();await new Promise(setImmediate);
+ const page=h.pages[0];page.querySelector('#aalSecurityKey').value='synthetic-school-security-key499';
+ await page.querySelector('form').events.submit({preventDefault(){}});
+ assert((await pending).verifiedSchoolKey425);assert(!page.removed);assert.equal(h.w.SchoolAdminSchoolLink.state().phase,'loading');
+ h.w.SchoolAdminSchoolLink.finishPresentation731(true);
+ assert(page.removed);assert(h.w.SchoolAdminSchoolLink.state().syncAuthorized);
 });

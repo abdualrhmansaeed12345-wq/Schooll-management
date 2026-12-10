@@ -19,19 +19,23 @@ internal static class LegacyRecovery387
     }
     internal static RecoveryArchive387.Result RestoreSeparate(string file, string spaces, long maximum = 512L * 1024 * 1024, bool allowDemo = true, string? expectedSchool = null, string? expectedEndpoint = null, RecoveryCredentials576.Input? credentials576 = null)
     {
-        // Both portable formats restore into a separate, verified workspace.
-        var length = new FileInfo(file).Length;
-        if (maximum < 1 || maximum > (Environment.Is64BitProcess ? MaximumMappedBytes723 : 512L * 1024 * 1024) || length < 36 || length > maximum + 1024 * 1024) throw new InvalidDataException("حجم النسخة خارج حد الاستعادة الآمن. احتفظ بها؛ لم تتغير المدرسة.");
-        // Authenticate in a private temporary file before creating the target
-        // recovery directory. Failed credentials must leave no new workspace.
-        using var staged = SnapshotFile720.Create(Path.GetTempPath(), maximum, output => {
-            using var input=File.OpenRead(file);
-            Span<byte> magic723=stackalloc byte[8];input.ReadExactly(magic723);input.Position=0;
-            var framed723=magic723.SequenceEqual("SMEDB406"u8);
-            // Historical single-tag archives require a contiguous decoder;
-            // the larger disk-only budget must never reach that heap path.
-            BackupCodec.DecodeTo720(input,output,framed723?maximum:Math.Min(maximum,512L * 1024 * 1024));
-        });
+        using var input=File.OpenRead(file);
+        return RestoreFromStream747(input,spaces,maximum,allowDemo,expectedSchool,expectedEndpoint,credentials576);
+    }
+
+    internal static RecoveryArchive387.Result RestoreFromStream747(Stream input,string spaces,long maximum,bool allowDemo,
+        string? expectedSchool=null,string? expectedEndpoint=null,RecoveryCredentials576.Input? credentials576=null,
+        string? pairedEndpoint=null,Action<string,long,long>? progress=null)
+    {
+        if(maximum<1||maximum>(Environment.Is64BitProcess?MaximumMappedBytes723:512L*1024*1024))
+            throw new InvalidDataException("حجم النسخة خارج حد الاستعادة الآمن.");
+        if(input.CanSeek&&(input.Length-input.Position<36||input.Length-input.Position>maximum+1024*1024))
+            throw new InvalidDataException("حجم النسخة خارج حد الاستعادة الآمن.");
+        const string reading="قراءة النسخة وفك تشفيرها";
+        progress?.Invoke(reading,0,0);
+        using var staged=SnapshotFile720.Create(Path.GetTempPath(),maximum,output=>
+            BackupCodec.DecodeTo720(input,output,maximum,(done,total)=>progress?.Invoke(reading,done,total)));
+        progress?.Invoke("التحقق من هوية المدرسة وسلامة السجلات",0,0);
         var plain = (ReadOnlyMemory<byte>)staged.Memory;
         {
         string school; bool demo; byte[] expectedHash;
@@ -43,7 +47,7 @@ internal static class LegacyRecovery387
         if (root.ValueKind != JsonValueKind.Object || !root.TryGetProperty("settings", out var settings) || settings.ValueKind != JsonValueKind.Object
             || !root.TryGetProperty("users", out var users) || users.ValueKind != JsonValueKind.Array || users.GetArrayLength() == 0)
             throw new InvalidDataException("النسخة لا تحتوي مساحة مدرسة وحساباتها. لم تُفتح بدل البيانات الحالية.");
-        school = PortableRestoreIdentity461.Validate(root,expectedSchool,expectedEndpoint); demo = WorkspacePolicy.Demo(root);
+        school = PortableRestoreIdentity461.Validate(root,expectedSchool,expectedEndpoint,pairedEndpoint); demo = WorkspacePolicy.Demo(root);
         if (credentials576 is not null && RecoveryCredentials576.Assert(root,credentials576).SchoolId != school) throw new UnauthorizedAccessException("هوية استعادة المدرسة لا تطابق النسخة.");
         if (!allowDemo && WorkspacePolicy.Demo(root)) throw new InvalidDataException("هذه نسخة تجريبية؛ لم تتغير مساحة المدرسة.");
         if (WorkspacePolicy.Official(root) && !WorkspacePolicy.ValidSchool(school)) throw new InvalidDataException("هوية المدرسة في النسخة ناقصة.");
@@ -60,7 +64,9 @@ internal static class LegacyRecovery387
         try
         {
             var database = SchoolSqliteWorkspaceStore.DatabasePath(target, WorkspacePolicy.OfficialFile);
+            progress?.Invoke("حفظ بيانات المدرسة في مساحة الاستعادة",0,0);
             SchoolSqliteWorkspaceStore.Save(database, plain, school, demo, "legacy-recovery387");
+            progress?.Invoke("مطابقة البيانات المحفوظة مع النسخة",0,0);
             using var checksum = SHA256.Create();
             using var verification = new CryptoStream(Stream.Null,checksum,CryptoStreamMode.Write,true);
             SchoolSqliteWorkspaceStore.WriteVerified720(database,verification,maximum);

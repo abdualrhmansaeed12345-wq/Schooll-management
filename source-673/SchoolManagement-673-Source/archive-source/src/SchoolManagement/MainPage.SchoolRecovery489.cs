@@ -88,7 +88,8 @@ public sealed partial class MainPage
         _independentRestoreBusy574 = true;
         var view = _webView; var epoch = _workspaceEpoch; var document = _documentReadiness313.Generation;
         var directory = SchoolStorage.AppDataDirectory; var fileName = WorkspaceFileName;
-        string? temporary = null; bool paused = false, switched = false;
+        RestoreProgress747? progress = null; bool paused = false, switched = false;
+        string? selectedRecovery=null;
         bool Current() => _pageReady && view == _webView && epoch == _workspaceEpoch && fileName == WorkspaceFileName &&
             directory == SchoolStorage.AppDataDirectory && _documentReadiness313.IsCurrent(document) && !_demoWorkspace;
         async Task<bool> Allowed() => Current() && (management ? await IsManagementSessionAsync() :
@@ -107,23 +108,28 @@ public sealed partial class MainPage
                 {
                     var credentials = await AskRecoveryCredentials576Async();
                     if (credentials is null || !await Allowed()) return;
-                    await ShowJsToastAsync("فحص هوية المدرسة وحساب المدير في النسخة");
+                    progress=BeginRestoreProgress747(Current);
+                    progress.Report("التحقق من هوية المدرسة وسلامة السجلات");
                     using var source = await selected.OpenReadAsync();
                     var verified = await Task.Run(() => RecoveryCredentials576.AssertArchive676Async(source, BackupCodec.HostedMaximumBytes726, credentials));
+                    progress.Dispose();progress=null;
                     if (await Allowed()) await RestoreHostedFromApp577Async(selected, verified, credentials);
                     return;
                 }
                 if (destination != "على هذا الجهاز" || !await Allowed()) return;
             }
-            temporary = Path.Combine(FileSystem.Current.CacheDirectory, "IndependentRestore574-" + Guid.NewGuid().ToString("N") + ".smedb");
-            await using (var input = await selected.OpenReadAsync())
-            await using (var output = new FileStream(temporary, FileMode.CreateNew, FileAccess.Write, FileShare.None, 65536, useAsync: true))
-                await BackupCodec.CopyEncodedAsync411(input, output, MaxNativeMappedImportBytes723);
             var credentials576=await AskRecoveryCredentials576Async();
             if(credentials576 is null)return;
             if(!await Allowed())throw new InvalidOperationException("تغيرت جلسة الاسترداد قبل التحقق؛ لم تتغير البيانات.");
-            var spaces = Path.Combine(SchoolStorage.BaseDataDirectory, "RecoverySpaces387");
-            var restored = await Task.Run(() => LegacyRecovery387.RestoreSeparate(temporary, spaces, MaxNativeMappedImportBytes723, allowDemo: false, credentials576: credentials576));
+            progress=BeginRestoreProgress747(Current);
+            RecoveryArchive387.Result restored;
+            await using(var input=await selected.OpenReadAsync())
+            {
+                var spaces=Path.Combine(SchoolStorage.BaseDataDirectory,"RecoverySpaces387");
+                restored=await Task.Run(()=>LegacyRecovery387.RestoreFromStream747(input,spaces,MaxNativeMappedImportBytes723,
+                    allowDemo:false,credentials576:credentials576,progress:progress.Report));
+            }
+            progress.Report("تجهيز المدرسة المستعادة لإعادة الربط");
             var school = await Task.Run(() => LegacyRecovery387.PrepareForReconnect574(restored.Path, MaxNativeMappedImportBytes723));
             if (!await Allowed()) throw new InvalidOperationException("تغيرت جلسة الاسترداد؛ بقيت البيانات الأصلية.");
             var confirmed = await LocalizedAlert742("استعادة المدرسة من النسخة المحلية",
@@ -132,6 +138,7 @@ public sealed partial class MainPage
             if (!confirmed) return;
             if (!await Allowed()) throw new InvalidOperationException("تغيرت جلسة الاسترداد قبل التأكيد.");
             await view.EvaluateJavaScriptAsync("window.SchoolAutoSync?.pause();document.activeElement?.blur();");
+            progress.Report("فتح المدرسة المستعادة");
             paused = true;
             await FlushDatabaseAsync(); if (_saveTask is not null) await _saveTask;
             if (!await Allowed()) throw new InvalidOperationException("تغيرت مساحة المدرسة أثناء حفظ الأصل.");
@@ -139,11 +146,11 @@ public sealed partial class MainPage
             await Task.Run(() => SchoolDataBinding476.BindVerifiedArchive693(restored.Path, school));
             if (!await Allowed()) throw new InvalidOperationException("تغيرت جلسة الاستعادة قبل فتح المدرسة.");
 #endif
-            AutomaticBackupService.Stop();
             // No device grant or license is inherited from a different school.
             // Standard admission checks run at startup on the recovered directory.
-            SchoolStorage.UseRecoveredDirectory387(restored.Path); switched = true;
+            SchoolStorage.UseRecoveredDirectory387(restored.Path); switched = true; selectedRecovery=restored.Path;
             _workspaceEpoch = Guid.NewGuid().ToString("N"); _pageReady = false;
+            AutomaticBackupService.Stop();
             _schoolWorkspace = ""; _accountWorkspace495 = ""; _schoolWorkspaceReady = false; _demoWorkspace = false; _demoRole = ""; _officialCache = false;
             _verifiedOfficialUser = ""; _verifiedOfficialSchool = ""; _verifiedOfficialManager495 = false; _parentLogin290 = "null";
             Preferences.Default.Remove("school.workspace.selected-school.v289");
@@ -154,13 +161,16 @@ public sealed partial class MainPage
         }
         catch (Exception error)
         {
-            if (Current()) await ShowJsToastAsync("تعذر فتح النسخة المستعادة: " + error.Message);
+            progress?.Dispose();
+            if(switched&&selectedRecovery==SchoolStorage.AppDataDirectory&&view==_webView)
+                ShowNativeRecovery387("تعذر فتح النسخة المستعادة. "+error.Message);
+            else if (Current()) await LocalizedAlert742("تعذر فتح النسخة المستعادة",error.Message,"إغلاق");
             else System.Diagnostics.Debug.WriteLine("Independent recovery: " + error.GetType().Name);
         }
         finally
         {
             if (paused && !switched && Current()) try { await view.EvaluateJavaScriptAsync("window.SchoolAutoSync?.resumePolling();"); } catch { }
-            if (temporary is not null) try { File.Delete(temporary); } catch (IOException) { }
+            progress?.Dispose();
             _independentRestoreBusy574 = false;
         }
     }

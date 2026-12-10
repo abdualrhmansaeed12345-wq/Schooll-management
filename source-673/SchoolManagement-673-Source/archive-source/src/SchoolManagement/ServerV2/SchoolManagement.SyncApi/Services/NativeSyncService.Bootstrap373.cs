@@ -9,6 +9,10 @@ namespace SchoolManagement.SyncApi.Services;
 // A changed revision invalidates the entire candidate, never a saved workspace.
 internal sealed partial class NativeSyncService
 {
+    private static readonly System.Text.Json.JsonSerializerOptions BootstrapPayloadOptions = new()
+    {
+        Encoder=System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping
+    };
     private const int BootstrapPageBytes373 = 2 * 1024 * 1024;
     private static async Task<JsonObject> BootstrapManifest373Async(NpgsqlConnection db,NpgsqlTransaction tx,Actor actor,CancellationToken ct)
     {
@@ -42,34 +46,39 @@ internal sealed partial class NativeSyncService
         var key=SchoolDocumentStore.Key(path.Select(p=>p!.GetValue<string>()));
         var after=Number(request,"afterPosition",-2);
         if(after< -1)throw new ApiProblemException(400,"PAGE_CURSOR_INVALID","مؤشر صفحة البيانات غير صالح.");
-        await using(var exists=Command(db,tx,"SELECT 1 FROM school_collections WHERE school_id=@school AND collection_path=@path",("school",actor.SchoolId),("path",key)))
-            if(await exists.ExecuteScalarAsync(ct) is null)throw new ApiProblemException(404,"COLLECTION_NOT_INDEXED","مجموعة الصفحة غير موجودة.");
         // Only paged native clients opt in to a larger, still bounded reply.
         // A 5 MiB file plus base64/JSON no longer has to fit a 2 MiB page.
-        var pageBudget=Number(request,"nativePageVersion726")==1 ? 8*1024*1024 : BootstrapPageBytes373;
+        bool nativePage=Number(request,"nativePageVersion726")==1;
+        var pageBudget=nativePage ? 8*1024*1024 : BootstrapPageBytes373;
+        int rowLimit=nativePage&&Number(request,"desktopPageVersion747")==1 ? 600 : 200;
         var records=new JsonArray();long last=after,bytes=0;var hasMore=false;
-        // Read the payload only for rows likely to fit this page. The old LIMIT 201
-        // could send 200 unused megabyte-sized records from PostgreSQL per page.
+        // Probe one extra size, never an extra large payload, to establish the next cursor.
         long through=after,estimate=0;
-        await using(var sizes=Command(db,tx,"SELECT position,export_budget_bytes FROM school_records WHERE school_id=@school AND collection_path=@path AND position>@after ORDER BY position LIMIT 201",("school",actor.SchoolId),("path",key),("after",after)))
+        int estimatedRows=0;
+        await using(var sizes=Command(db,tx,"SELECT position,export_budget_bytes FROM school_records WHERE school_id=@school AND collection_path=@path AND position>@after ORDER BY position LIMIT @scan",("school",actor.SchoolId),("path",key),("after",after),("scan",rowLimit+1)))
         await using(var sizesReader=await sizes.ExecuteReaderAsync(ct))
         while(await sizesReader.ReadAsync(ct))
         {
             var cost=sizesReader.IsDBNull(1)?BootstrapPageBytes373:Math.Max(1,sizesReader.GetInt64(1))+192;
-            if(through!=after && estimate+cost>pageBudget-8192){hasMore=true;break;}
+            if(estimatedRows==rowLimit || (estimatedRows>0 && estimate+cost>pageBudget-8192)){hasMore=true;break;}
             through=sizesReader.GetInt64(0);
-            estimate+=cost;
+            estimatedRows++;estimate+=cost;
+        }
+        if(estimatedRows==0)
+        {
+            await using(var exists=Command(db,tx,"SELECT 1 FROM school_collections WHERE school_id=@school AND collection_path=@path",("school",actor.SchoolId),("path",key)))
+                if(await exists.ExecuteScalarAsync(ct) is null)throw new ApiProblemException(404,"COLLECTION_NOT_INDEXED","مجموعة الصفحة غير موجودة.");
         }
         await using(var cmd=Command(db,tx,"SELECT position,payload::text FROM school_records WHERE school_id=@school AND collection_path=@path AND position>@after AND position<=@through ORDER BY position",("school",actor.SchoolId),("path",key),("after",after),("through",through)))
         await using(var reader=await cmd.ExecuteReaderAsync(ct))
         while(await reader.ReadAsync(ct))
         {
-            var payload=JsonNode.Parse(reader.GetString(1))!.ToJsonString(new System.Text.Json.JsonSerializerOptions { Encoder=System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping });
+            var payload=JsonNode.Parse(reader.GetString(1))!.ToJsonString(BootstrapPayloadOptions);
             // Wire encoding escapes this string. Count its serialized size, not
             // only PostgreSQL text bytes, so the response is bounded as well.
             var size=System.Text.Json.JsonSerializer.SerializeToUtf8Bytes(payload).LongLength+192;
             if(size>pageBudget-8192)throw new ApiProblemException(413,"PAGE_RECORD_TOO_LARGE","السجل المفرد يتجاوز ميزانية الصفحة؛ يلزم فصل مرفقاته دون حذف البيانات.");
-            if(records.Count==200 || bytes+size>pageBudget-8192){hasMore=true;break;}
+            if(bytes+size>pageBudget-8192){hasMore=true;break;}
             last=reader.GetInt64(0);bytes+=size;
             records.Add(new JsonObject { ["position"]=last,["json"]=payload,["sha256"]=Hashing.Sha256Hex(payload) });
         }

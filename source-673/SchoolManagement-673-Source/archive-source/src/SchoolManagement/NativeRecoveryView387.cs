@@ -11,6 +11,7 @@ namespace SchoolManagement.Mobile;
 internal sealed class NativeRecoveryView387 : ContentView
 {
     private readonly Label _status;
+    private readonly ActivityIndicator _working=new() { IsVisible=false };
     private readonly Entry _password;
     private readonly Entry _manager576 = new() { Placeholder="اسم مدير النظام للنسخة القديمة" };
     private readonly Entry _managerPassword576 = new() { Placeholder="كلمة مرور المدير الأصلية", IsPassword=true };
@@ -32,7 +33,7 @@ internal sealed class NativeRecoveryView387 : ContentView
         Add("الرجوع إلى مساحة البيانات الأصلية", async () => { SchoolStorage.UseOriginalDirectory387(); await _retry(); });
         Content = new ScrollView { Content = new VerticalStackLayout { Padding = new Microsoft.Maui.Thickness(22), Spacing = 14, Children = {
             new Label { Text = SchoolUiLanguage742.Text("استرداد النظام وحماية البيانات"), FontSize = 23, FontAttributes = FontAttributes.Bold, TextColor = Color.FromArgb("#083B64") },
-            new Label { Text = SchoolUiLanguage742.Text("هذه شاشة أصلية تعمل دون صفحة HTML. لا تمسح بيانات التطبيق. النسخة تحفظ ما ثبت على القرص؛ المدخلات التي لم يقر الجهاز حفظها ليست مضمونة."), FontSize = 14 }, _status, _password, _manager576, _managerPassword576, _security576, _actions,
+            new Label { Text = SchoolUiLanguage742.Text("هذه شاشة أصلية تعمل دون صفحة HTML. لا تمسح بيانات التطبيق. النسخة تحفظ ما ثبت على القرص؛ المدخلات التي لم يقر الجهاز حفظها ليست مضمونة."), FontSize = 14 }, _status, _working, _password, _manager576, _managerPassword576, _security576, _actions,
             new Label { Text = SchoolUiLanguage742.Text("الاستعادة تفتح نسخة منفصلة وتحفظ المساحة الأصلية كما هي. احتفظ بكلمة مرور النسخة؛ لا تُرفع النسخة إلى الخادم تلقائيًا."), FontSize = 13 } } } };
     }
     private async Task RestoreLocalAsync()
@@ -43,6 +44,7 @@ internal sealed class NativeRecoveryView387 : ContentView
         if (latest == null) { _status.Text = SchoolUiLanguage742.Text("لا توجد نسخة حماية محلية مكتملة. يمكنك تصدير الأصل أو استعادة نسخة محفوظة."); return; }
         // Explicit recovery never merges a snapshot into a newer workspace. The
         // complete original remains selectable, with its queue and revisions.
+        _status.Text=SchoolUiLanguage742.Text("التحقق من هوية المدرسة وسلامة السجلات");
         var key = await NativeRecoveryBackup387.KeyAsync();
         var spaces = Path.Combine(SchoolStorage.BaseDataDirectory, "RecoverySpaces387");
         var restored = await Task.Run(() => RecoveryArchive387.RestoreSeparate(latest, spaces, key));
@@ -56,7 +58,7 @@ internal sealed class NativeRecoveryView387 : ContentView
         var button = new Button { Text = label, BackgroundColor = Color.FromArgb("#0A4776"), TextColor = Colors.White };
         button.Clicked += async (_, _) =>
         {
-            if (Busy) return; Busy = true; _actions.IsEnabled = false;
+            if (Busy) return; Busy = true; _actions.IsEnabled = false; _working.IsVisible = _working.IsRunning = true;
             try { await action(); }
             catch (Exception ex)
             {
@@ -64,7 +66,7 @@ internal sealed class NativeRecoveryView387 : ContentView
                 try { NativeStartupDiagnostics327.Record(SchoolStorage.BaseDataDirectory, "", "native-recovery-failed", 0, error: ex); }
                 catch (Exception logError) { System.Diagnostics.Trace.WriteLine("Recovery diagnostics unavailable: " + logError.GetType().Name); }
             }
-            finally { Busy = false; _actions.IsEnabled = true; }
+            finally { Busy = false; _actions.IsEnabled = true; _working.IsVisible = _working.IsRunning = false; }
         };
         _actions.Children.Add(button);
     }
@@ -83,23 +85,38 @@ internal sealed class NativeRecoveryView387 : ContentView
     {
         var selected = await BackupSource.PickAsync("اختر نسخة smrec أو smedb قديمة");
         if (selected == null) return;
-        var temporary = Path.Combine(FileSystem.Current.CacheDirectory, "RecoveryInput387-" + Guid.NewGuid().ToString("N") + ".smrec");
+        _status.Text=SchoolUiLanguage742.Text("قراءة النسخة وفك تشفيرها");
+        string? temporary=null;
         try
         {
-            await using (var input = await selected.OpenReadAsync())
-            await using (var output = new FileStream(temporary, FileMode.CreateNew, FileAccess.Write, FileShare.None)) await input.CopyToAsync(output);
-            var legacy = LegacyRecovery387.Recognizes(temporary);
-            if (!legacy && (_password.Text?.Length < 12 || string.IsNullOrEmpty(_password.Text))) { _status.Text = SchoolUiLanguage742.Text("اكتب كلمة مرور نسخة الإنقاذ ثم اخترها مجددًا."); return; }
-            RecoveryCredentials576.Input? credentials576=null;
-            if(legacy)
+            var spaces=Path.Combine(SchoolStorage.BaseDataDirectory,"RecoverySpaces387");
+            RecoveryArchive387.Result restored;
+            await using(var input=await selected.OpenReadAsync())
             {
-                if(string.IsNullOrWhiteSpace(_manager576.Text)||string.IsNullOrWhiteSpace(_managerPassword576.Text)||string.IsNullOrWhiteSpace(_security576.Text)){_status.Text=SchoolUiLanguage742.Text("أدخل بيانات المدير ورمز الأمان الأصلي قبل استعادة النسخة القديمة.");return;}
-                credentials576=new(_manager576.Text,_managerPassword576.Text,_security576.Text);
+                var prefix=new byte[8];
+                await input.ReadExactlyAsync(prefix);
+                using var full=new RecoveryCredentials576.ArchivePrefixStream576(input,prefix);
+                if(BackupCodec.Recognizes(prefix))
+                {
+                    if(string.IsNullOrWhiteSpace(_manager576.Text)||string.IsNullOrWhiteSpace(_managerPassword576.Text)||string.IsNullOrWhiteSpace(_security576.Text)){_status.Text=SchoolUiLanguage742.Text("أدخل بيانات المدير ورمز الأمان الأصلي قبل استعادة النسخة القديمة.");return;}
+                    var credentials=new RecoveryCredentials576.Input(_manager576.Text,_managerPassword576.Text,_security576.Text);
+                    _managerPassword576.Text="";_security576.Text="";
+                    restored=await Task.Run(()=>LegacyRecovery387.RestoreFromStream747(full,spaces,512L*1024*1024,false,credentials576:credentials));
+                }
+                else
+                {
+                    var password=_password.Text;
+                    if(string.IsNullOrEmpty(password)||password.Length<12){_status.Text=SchoolUiLanguage742.Text("اكتب كلمة مرور نسخة الإنقاذ ثم اخترها مجددًا.");return;}
+                    temporary=Path.Combine(FileSystem.Current.CacheDirectory,"RecoveryInput387-"+Guid.NewGuid().ToString("N")+".smrec");
+                    await using(var output=new FileStream(temporary,FileMode.CreateNew,FileAccess.Write,FileShare.None))
+                    {
+                        await output.WriteAsync(prefix);
+                        await input.CopyToAsync(output);
+                    }
+                    _status.Text=SchoolUiLanguage742.Text("جاري التحقق وفك النسخة في مساحة منفصلة؛ لن تستبدل البيانات الحالية…");
+                    restored=await Task.Run(()=>RecoveryArchive387.RestoreSeparate(temporary,spaces,password));
+                }
             }
-            _managerPassword576.Text="";_security576.Text="";
-            var password = _password.Text ?? ""; _status.Text = SchoolUiLanguage742.Text("جاري التحقق وفك النسخة في مساحة منفصلة؛ لن تستبدل البيانات الحالية…");
-            var spaces = Path.Combine(SchoolStorage.BaseDataDirectory, "RecoverySpaces387");
-            var restored = await Task.Run(() => legacy ? LegacyRecovery387.RestoreSeparate(temporary, spaces, allowDemo:false, credentials576:credentials576) : RecoveryArchive387.RestoreSeparate(temporary, spaces, password));
             SchoolStorage.UseRecoveredDirectory387(restored.Path); _password.Text = "";
             _status.Text = SchoolUiLanguage742.Text("النسخة سليمة ومحفوظة في مساحة منفصلة. جاري فتحها؛ تستطيع الرجوع إلى الأصل من شاشة الاسترداد.");
             await _retry();

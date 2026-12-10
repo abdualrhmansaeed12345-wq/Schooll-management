@@ -11,6 +11,14 @@ namespace SchoolManagement.Mobile;
 // anchor, VPN approval or internet policy merely because a backup contains it.
 internal static class HybridRestoreTrust461
 {
+    // Only the profile and VPN approval already held by this installation can pair the two origins.
+    internal static string? PairedEndpoint747(string school,string expected)
+    {
+        var p=HybridProfileStore435.Read(school);
+        if(p is null||p.SchoolId!=school||string.IsNullOrEmpty(p.PrivateEndpoint)||!SchoolApprovedAlias459.Matches(p))return null;
+        if(expected==p.LocalEndpoint)return p.PrivateEndpoint;
+        return expected==p.PrivateEndpoint?p.LocalEndpoint:null;
+    }
     internal static async Task PrepareAsync(string original,string recovered,string school,long maximum,Func<bool> current)
     {
         VerifiedDocumentWrite461.RequireCurrent(current);
@@ -35,7 +43,7 @@ internal static class HybridRestoreTrust461
             }
             void SameEndpoint(string endpoint)
             {
-                if(endpoint.Length>0&&!string.Equals(endpoint,profile.LocalEndpoint,StringComparison.Ordinal))
+                if(endpoint.Length>0&&!string.Equals(endpoint,profile.LocalEndpoint,StringComparison.Ordinal)&&!(alias&&endpoint==profile.PrivateEndpoint))
                     throw new InvalidDataException("اتصال النسخة يختلف عن خادم المدرسة المعتمد؛ لم تُفعّل الاستعادة أو تُنقل العمليات إلى خادم آخر.");
             }
             SameEndpoint(WorkspacePolicy.Text(settings,"syncUrl"));

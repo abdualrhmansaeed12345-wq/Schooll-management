@@ -43,7 +43,16 @@ try
     try{LegacyRecovery387.RestoreSeparate(archive,spaces,maximum,false,"SCH-OTHER",credentials576:credentials);throw new Exception("Wrong school accepted.");}
     catch(InvalidDataException){}
     if(Directory.Exists(spaces))throw new Exception("Rejected import created a school destination.");
-    var restored=LegacyRecovery387.RestoreSeparate(archive,spaces,maximum,false,school,credentials576:credentials);
+    using var selected=File.OpenRead(archive);
+    using var provider=new RecoveryCredentials576.ArchivePrefixStream576(selected,Array.Empty<byte>());
+    long read=0;bool partial=false;var phases=new List<string>();
+    var restored=LegacyRecovery387.RestoreFromStream747(provider,spaces,maximum,false,school,credentials576:credentials,progress:(phase,done,total)=>{
+        if(phases.LastOrDefault()!=phase)phases.Add(phase);
+        if(total==0)return;
+        if(total!=length||done<read||done>total)throw new Exception("Invalid backup progress.");
+        partial|=done>0&&done<total;read=done;
+    });
+    if(!partial||read!=length||phases.Count!=4)throw new Exception("Incomplete read, save or verification progress.");
     var databasePath=SchoolSqliteWorkspaceStore.DatabasePath(restored.Path,WorkspacePolicy.OfficialFile);
     using(var input=File.OpenRead(plain))
     {

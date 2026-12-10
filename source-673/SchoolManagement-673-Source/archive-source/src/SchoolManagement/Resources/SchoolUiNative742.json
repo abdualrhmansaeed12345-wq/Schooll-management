@@ -1,4 +1,12 @@
 {
+"استعادة نسخة المدرسة": "Restoring the school backup",
+"قراءة النسخة وفك تشفيرها": "Reading and decrypting the backup",
+"التحقق من هوية المدرسة وسلامة السجلات": "Verifying the school identity and records",
+"حفظ بيانات المدرسة في مساحة الاستعادة": "Saving the school records in the recovery workspace",
+"مطابقة البيانات المحفوظة مع النسخة": "Checking the saved records against the backup",
+"التحقق من اتصال المدرسة المحفوظ": "Verifying the saved school connection",
+"فتح المدرسة المستعادة": "Opening the restored school",
+"تجهيز المدرسة المستعادة لإعادة الربط": "Preparing the restored school for reconnection",
 "آخر حفظ تلقائي": "Last Auto Save",
 "أبقِ الكمبيوتر والبرنامج يعملان وأوقف": "Keep the computer and program running and shut down",
 "أثناء الحفظ": "During conservation",

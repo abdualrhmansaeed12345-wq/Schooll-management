@@ -55,10 +55,10 @@ namespace SchoolManagement.Mobile
         internal static void UseRecoveredDirectory387(string path)=>throw new Exception("Unexpected workspace switch.");
     }
     internal static class AutomaticBackupService{internal static void Stop()=>throw new Exception("Unexpected backup-service mutation.");}
+    internal static class RecoveryArchive387 { internal sealed record Result(string Path); }
     internal static class LegacyRecovery387
     {
-        internal record Result(string Path);
-        internal static Result RestoreSeparate(string file,string spaces,long maximum,bool allowDemo,RecoveryCredentials576.Input credentials576)=>throw new Exception("Unexpected local restore.");
+        internal static RecoveryArchive387.Result RestoreFromStream747(Stream file,string spaces,long maximum,bool allowDemo,RecoveryCredentials576.Input credentials576,Action<string,long,long> progress)=>throw new Exception("Unexpected local restore.");
         internal static string PrepareForReconnect574(string path,long maximum)=>throw new Exception("Unexpected local restore.");
     }
     internal static class SchoolDataBinding476{internal static void BindVerifiedArchive693(string path,string school)=>throw new Exception("Unexpected device binding.");}
@@ -83,6 +83,12 @@ namespace SchoolManagement.Mobile
         private string NormalizeJavaScriptString(string text)=>text;
         private Task<string> DisplayActionSheetAsync(string title,string cancel,string? destruction,params string[] choices)=>Task.FromResult("على استضافتي عبر الإنترنت");
         private Task<bool> DisplayAlertAsync(string title,string message,string accept,string cancel)=>Task.FromResult(false);
+        private sealed class RestoreProgress747:IDisposable{internal void Report(string phase,long done=0,long total=0){}public void Dispose(){}}
+        private RestoreProgress747 BeginRestoreProgress747(Func<bool> current)=>new();
+        private Task<string> LocalizedActions742(string title,string cancel,string? destructive,params string[] actions)=>DisplayActionSheetAsync(title,cancel,destructive,actions);
+        private Task<bool> LocalizedAlert742(string title,string message,string accept,string cancel)=>DisplayAlertAsync(title,message,accept,cancel);
+        private Task LocalizedAlert742(string title,string message,string cancel){LastError731=message;return Task.CompletedTask;}
+        private void ShowNativeRecovery387(string message){LastError731=message;}
         private Task ShowJsToastAsync(string message){LastError731=message;return Task.CompletedTask;}
         private Task ExportPasswordFreeBackupAsync(string name)=>throw new Exception("Unexpected export.");
         private Task RestorePasswordFreeBackupAsync()=>throw new Exception("Unexpected local restore.");

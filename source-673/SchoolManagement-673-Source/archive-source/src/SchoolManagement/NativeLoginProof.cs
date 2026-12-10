@@ -277,10 +277,12 @@ internal sealed class NativeLoginProof
             VerifiedManager495=p.Manager495;return (p.Username,p.School);
         }
         if(p.Completed724){_paged=null;return ("","");}
+        int rowLimit=Text(q,"nativeBootstrap724Token").Length==64&&Integer(q,"nativePageVersion726",out var nativePage)&&nativePage==1&&
+            Integer(q,"desktopPageVersion747",out var desktopPage)&&desktopPage==1 ? 600 : 200;
         if(!PagePath(q,"path",out var path,out _)||!PagePath(r,"path",out var echoedPath,out _)||path!=echoedPath||
            !p.Collections.TryGetValue(path,out var c)||!Integer(q,"afterPosition",out var after)||
            !Integer(r,"nextPosition",out var next)||!r.TryGetProperty("hasMore",out var more)||more.ValueKind is not (JsonValueKind.True or JsonValueKind.False)||
-           !r.TryGetProperty("records",out var records)||records.ValueKind!=JsonValueKind.Array||records.GetArrayLength() is <1 or >200)
+           !r.TryGetProperty("records",out var records)||records.ValueKind!=JsonValueKind.Array||records.GetArrayLength()<1||records.GetArrayLength()>rowLimit)
         {_paged=null;return ("","");}
         var replyHash=Digest(response);
         if(after==c.Previous&&next==c.Position&&c.ReplyHash==replyHash)

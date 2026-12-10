@@ -22,7 +22,7 @@ function host(){
  const events=[],navigations=[],w={console,setTimeout,clearTimeout,setInterval,clearInterval,queueMicrotask,URL,URLSearchParams,TextEncoder,TextDecoder,crypto:crypto.webcrypto,navigator:{onLine:true},__schoolNativeHost:true,__schoolNativeBootstrap724:true,__schoolNativeWorkspaceChunks721:true,__schoolNativeMaxSnapshotBytes412:512*1024*1024,__schoolUiGeneration313:'LIVE-UNCHANGED',__workspaceEpoch:'LIVE-EPOCH',__schoolNativeInstallationId:installation,currentUser:null,db:{settings:{schoolCode:'SCH-ORIGINAL'},users:[],_localSyncAck317:{operations:[{operationId:'UNSENT',status:'Pending',payloadHash:'immutable'}]}},document:{readyState:'loading',addEventListener(){},removeEventListener(){},getElementById(){return null;},dispatchEvent(event){events.push(event);}}};
  w.CustomEvent=class{constructor(type,{detail}){this.type=type;this.detail=detail;}};w.window=w;w.globalThis=w;w.schoolAppNavigate=url=>{navigations.push(url);return true;};const context=vm.createContext(w),load=name=>vm.runInContext(source(name),context,{filename:name});load('native-bootstrap724.js');load('reliable-sync.js');return{w,context,load,events,navigations};
 }
-function receiptFixture(h,{count=16384,interrupted=false,mutatePage,mutateFinal}={}){
+function receiptFixture(h,{count=16384,smallRows=false,interrupted=false,mutatePage,mutateFinal}={}){
  const calls=[],progress=[],m=metadata();m.users=[];m.studentAttachments292=[];Object.freeze(m.users);Object.freeze(m.studentAttachments292);let retry=true,checks=0;
  const manifest={version:1,revision:7,metadata:m,collections:[{path:['studentAttachments292'],count,bytes:count*65536},{path:['users'],count:1,bytes:256}]};
  const raw=async(ep,q)=>{
@@ -32,11 +32,21 @@ function receiptFixture(h,{count=16384,interrupted=false,mutatePage,mutateFinal}
   if(q.action==='admin_bootstrap_check'){checks++;const out={ok:true,schoolId:school,revision:7,bootstrapComplete:true,nativeBootstrapComplete724:descriptor()};mutateFinal?.(out);return out;}
   assert.equal(q.action,'admin_bootstrap_page');const total=q.path[0]==='users'?1:count,already=q.afterPosition+1;
   if(interrupted&&q.path[0]==='studentAttachments292'&&already>0&&retry){retry=false;throw Object.assign(Error('Connection interrupted'),{code:'NETWORK_READ_INTERRUPTED'});}
-  const take=Math.min(128,total-already),received=already+take;
-  const out={ok:true,schoolId:school,revision:7,path:q.path,nextPosition:received-1,hasMore:received<total,nativeBootstrapPage724:{version:1,token,afterPosition:q.afterPosition,count:take,received,bytes:q.path[0]==='users'?256:take*65536}};mutatePage?.(out,q);return out;
+  const take=Math.min(smallRows?(q.desktopPageVersion747===1?600:200):128,total-already),received=already+take;
+  const out={ok:true,schoolId:school,revision:7,path:q.path,nextPosition:received-1,hasMore:received<total,nativeBootstrapPage724:{version:1,token,afterPosition:q.afterPosition,count:take,received,bytes:q.path[0]==='users'?256:take*(smallRows?256:65536)}};mutatePage?.(out,q);return out;
  };
  return{calls,progress,metadata:m,raw,checks:()=>checks,request:()=>h.w.SchoolReliableSync.request(endpoint,{action:'account_login',schoolId:school,username:user.username,password:'synthetic-password',installationId:installation,deviceId:installation,nativeBootstrap724Version:1},raw,{wait:async()=>{},bootstrap609:p=>progress.push(p)})};
 }
+test('desktop opts in to wider pages only on the native staged read',async()=>{
+ for(const [desktop,pages] of [[true,2],[false,6]]){
+  const h=host();h.w.__schoolDesktopHost=desktop;
+  const f=receiptFixture(h,{count:1200,smallRows:true});
+  assert((await f.request()).pagedBootstrapComplete);
+  const staged=f.calls.filter(q=>q.action==='admin_bootstrap_page'&&q.path[0]==='studentAttachments292');
+  assert.equal(staged.length,pages);
+  for(const q of staged)assert.equal(q.desktopPageVersion747,desktop?1:undefined);
+ }
+});
 test('native first download passes a one-GiB page receipt sequence without accumulating any school rows in WebView',async()=>{
  const h=host(),before=JSON.stringify(h.w.db),f=receiptFixture(h,{interrupted:true}),result=await f.request();
  assert.equal(result.pagedBootstrapComplete,true);assert.equal(result.nativeBootstrapComplete724.token,token);for(const key of ['database','data','pagedBootstrap'])assert.equal(Object.hasOwn(result,key),false,key);
