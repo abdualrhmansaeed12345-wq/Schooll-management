@@ -1,7 +1,7 @@
 name: School 730 source and browser verification
 on:
   push:
-    branches: ['fix/730-stability-complete']
+    branches: ['fix/730-stability-complete', 'qa/739-browser-*']
   workflow_dispatch:
   workflow_call:
 permissions:
@@ -35,7 +35,12 @@ jobs:
             node --test .github/school737/test_reports-browser737.cjs
           fi
           cd "$APP"
-          node --test --test-concurrency=2 Tests/Uniform734/*.test.cjs Tests/Update734/*.test.cjs Tests/Release734/*.test.cjs Tests/Logout735/*.test.cjs
+          node --test --test-concurrency=2 Tests/Uniform734/*.test.cjs Tests/Update734/*.test.cjs Tests/Release734/*.test.cjs
+          if [ "${SCHOOL_RELEASE_CODE:-}" = "739" ]; then
+            python3 "$GITHUB_WORKSPACE/.github/school739/logout-regression.py"
+          else
+            node --test Tests/Logout735/*.test.cjs
+          fi
       - name: Prepare disposable browser
         run: |
           npm install --prefix "$RUNNER_TEMP/browser730" playwright@1.62.1
