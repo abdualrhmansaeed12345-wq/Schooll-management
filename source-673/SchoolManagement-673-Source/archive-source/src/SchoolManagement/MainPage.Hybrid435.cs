@@ -203,7 +203,7 @@ public sealed partial class MainPage
                     throw new InvalidOperationException("سلطة المدرسة الحالية لا تطابق بطاقة الاتصال الجديدة.");
                 // This is a trust-on-first-use pairing decision. Confirm the fingerprint
                 // through the manager's own public connection file, never a discovered SSID.
-                var approved = await DisplayAlertAsync("اعتماد خادم المدرسة المحلي", "المدرسة: " + profile.SchoolId + "\nالعنوان: " + profile.LocalEndpoint + "\nالشبكة الخاصة: " + (profile.PrivateEndpoint ?? "غير مضافة") + "\nرابط الوسيط المفوض: " + (profile.CloudEndpoint.Length == 0 ? "غير مضاف" : profile.CloudEndpoint) + "\nبصمة الشهادة:\n" + profile.CertificateSha256 + "\nاعتمد الملف فقط إذا استلمته مباشرة من مدير مدرستك. لا تُرسل كلمة المرور في هذه الخطوة.", "اعتماد وفحص", "إلغاء");
+                var approved = await LocalizedAlert742("اعتماد خادم المدرسة المحلي", "المدرسة: " + profile.SchoolId + "\nالعنوان: " + profile.LocalEndpoint + "\nالشبكة الخاصة: " + (profile.PrivateEndpoint ?? "غير مضافة") + "\nرابط الوسيط المفوض: " + (profile.CloudEndpoint.Length == 0 ? "غير مضاف" : profile.CloudEndpoint) + "\nبصمة الشهادة:\n" + profile.CertificateSha256 + "\nاعتمد الملف فقط إذا استلمته مباشرة من مدير مدرستك. لا تُرسل كلمة المرور في هذه الخطوة.", "اعتماد وفحص", "إلغاء");
                 if (!approved || !Current()) throw new InvalidOperationException("أُلغي ربط الشبكة؛ لم تتغير بيانات المدرسة.");
                 // First pairing and route changes require proof from the pinned LOCAL primary.
                 // A public-HTTPS relay alone cannot vouch for the primary's identity.
@@ -246,7 +246,7 @@ public sealed partial class MainPage
                 if (!await CurrentManager497()) throw new InvalidOperationException("تغيرت جلسة مدير المدرسة؛ لم يتغير إعداد الشبكة.");
 #if WINDOWS
                 if (action == "wifi-start") {
-                    var approved = await DisplayAlertAsync("تشغيل شبكة المدرسة", "سيبث الكمبيوتر شبكة لخدمات المدرسة. أبقِ الكمبيوتر والبرنامج يعملان وأوقف Mobile Hotspot إن كان مفعلاً. لا يبدأ هذا الإجراء قاعدة البيانات أو خدمة المزامنة تلقائيًا.", "تشغيل", "إلغاء");
+                    var approved = await LocalizedAlert742("تشغيل شبكة المدرسة", "سيبث الكمبيوتر شبكة لخدمات المدرسة. أبقِ الكمبيوتر والبرنامج يعملان وأوقف Mobile Hotspot إن كان مفعلاً. لا يبدأ هذا الإجراء قاعدة البيانات أو خدمة المزامنة تلقائيًا.", "تشغيل", "إلغاء");
                     if (!approved || !Current() || await ReadUtf8JavaScriptAsync(stateCode) != stateJson) throw new InvalidOperationException("أُلغي تشغيل الشبكة أو تغير حساب المدير.");
                     result = new { ok = true, wifi = await SchoolLanNetwork435.StartAsync(school, WorkspacePolicy.Text(q, "ssid"), WorkspacePolicy.Text(q, "password")) };
                 } else if (action == "wifi-save") {
@@ -260,7 +260,7 @@ public sealed partial class MainPage
                         throw new InvalidOperationException("الشبكة الجارية تخص مساحة مدرسة أخرى؛ لم تُعرض بيانات اتصالها.");
                     var saved = await SchoolWifiSettingsStore435.ReadAsync(school) ?? throw new InvalidOperationException("لا توجد إعدادات شبكة محفوظة لهذه المدرسة.");
                     if (!await CurrentManager497()) throw new InvalidOperationException("تغير حساب المدير؛ لم تُعرض معلومات الاتصال.");
-                    await DisplayAlertAsync("معلومات الشبكة المحلية", "اسم الشبكة: " + saved.Ssid + "\nكلمة الشبكة: " + saved.Password + "\n\nهذه كلمة شبكة الجهاز، وليست كلمة حساب المدرسة.", "إغلاق");
+                    await DisplayAlertAsync(SchoolUiLanguage742.Text("معلومات الشبكة المحلية"), SchoolUiLanguage742.Text("اسم الشبكة: ") + saved.Ssid + SchoolUiLanguage742.Text("\nكلمة الشبكة: ") + saved.Password + SchoolUiLanguage742.Text("\n\nهذه كلمة شبكة الجهاز، وليست كلمة حساب المدرسة."), SchoolUiLanguage742.Text("إغلاق"));
                     result = new { ok = true, wifi = await SchoolLanNetwork435.StatusAsync(school) };
                 } else if (action == "wifi-settings") {
                     if (!await CurrentManager497()) throw new InvalidOperationException("تغير حساب المدير؛ لم تفتح الإعدادات.");
@@ -272,7 +272,7 @@ public sealed partial class MainPage
                 if (action == "wifi-start") {
                     if (WorkspacePolicy.Text(q, "ssid").Length > 0 || WorkspacePolicy.Text(q, "password").Length > 0)
                         throw new SchoolHotspotException497("HOTSPOT_CUSTOM_UNSUPPORTED497", "يولّد Android اسم الشبكة وكلمتها؛ لا يدعم هذا المسار حفظ إعدادات بث مخصصة.", await SchoolLocalHotspot497.StatusAsync(school));
-                    var approved = await DisplayAlertAsync("إنشاء شبكة محلية", "سيطلب التطبيق من Android شبكة محلية بلا مشاركة إنترنت، ويولّد النظام اسمها وكلمتها. خادم البيانات يبقى على الكمبيوتر الذي ينضم إليها. إنشاء الشبكة لا يشغّل خادمًا على الهاتف؛ ولم يُتحقق من مسار هذا الهاتف المضيف إلى الكمبيوتر. افحص اتصال خدمة المدرسة بعد ربط الأجهزة؛ المزامنة لا تصبح جاهزة بمجرد إنشاء الشبكة.", "إنشاء", "إلغاء");
+                    var approved = await LocalizedAlert742("إنشاء شبكة محلية", "سيطلب التطبيق من Android شبكة محلية بلا مشاركة إنترنت، ويولّد النظام اسمها وكلمتها. خادم البيانات يبقى على الكمبيوتر الذي ينضم إليها. إنشاء الشبكة لا يشغّل خادمًا على الهاتف؛ ولم يُتحقق من مسار هذا الهاتف المضيف إلى الكمبيوتر. افحص اتصال خدمة المدرسة بعد ربط الأجهزة؛ المزامنة لا تصبح جاهزة بمجرد إنشاء الشبكة.", "إنشاء", "إلغاء");
                     if (!approved || !await CurrentManager497()) throw new InvalidOperationException("أُلغي طلب الشبكة أو تغير حساب المدير؛ لم يبدأ الإنشاء.");
                     // The controller owns serialization of this asynchronous OS
                     // request. Status/stop must remain available while it is pending.
@@ -284,7 +284,7 @@ public sealed partial class MainPage
                 else if (action == "wifi-credentials") {
                     if (!await CurrentManager497()) throw new InvalidOperationException("تغير حساب المدير؛ لم تُعرض معلومات الاتصال.");
                     var credentials = SchoolLocalHotspot497.Credentials(school);
-                    await DisplayAlertAsync("معلومات الشبكة المحلية", "اسم الشبكة: " + credentials.Ssid + "\nكلمة الشبكة: " + credentials.Password + "\n\nانضم بالأجهزة من إعدادات Wi-Fi ثم افحص خدمة الكمبيوتر. هذه شبكة محلية بلا إنترنت؛ خادم المدرسة يبقى على الكمبيوتر، ومسار الهاتف الذي يبث الشبكة إليه غير متحقق.", "إغلاق");
+                    await DisplayAlertAsync(SchoolUiLanguage742.Text("معلومات الشبكة المحلية"), SchoolUiLanguage742.Text("اسم الشبكة: ") + credentials.Ssid + SchoolUiLanguage742.Text("\nكلمة الشبكة: ") + credentials.Password + SchoolUiLanguage742.Text("\n\nانضم بالأجهزة من إعدادات Wi-Fi ثم افحص خدمة الكمبيوتر. هذه شبكة محلية بلا إنترنت؛ خادم المدرسة يبقى على الكمبيوتر، ومسار الهاتف الذي يبث الشبكة إليه غير متحقق."), SchoolUiLanguage742.Text("إغلاق"));
                     result = new { ok = true, wifi = await SchoolLocalHotspot497.StatusAsync(school) };
                 } else if (action == "wifi-settings") {
                     await SchoolLocalHotspot497.OpenSettingsAsync(school, CurrentManager497);

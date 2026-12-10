@@ -1,0 +1,28 @@
+.school-entry-tools742{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-block:0 12px;color:#123451}
+.school-switch742{display:inline-flex;gap:2px;padding:2px;border:1px solid #ccd6e0;border-radius:9px;background:#f4f7fa}
+.school-switch742 button,.school-help742{font-weight:600;line-height:1.25;font-family:inherit;font-size:.88rem;min-height:38px;border:0;border-radius:7px;background:transparent;color:#123451;padding:5px 12px;cursor:pointer}
+.school-switch742 button[aria-pressed=true]{background:#143856;color:white}
+.school-help742{border:1px solid #c4cfd9;background:white}
+#drawer>.school-help742{display:block;width:calc(100% - 24px);margin:8px 12px}
+[data-school-guide742]{box-sizing:border-box;width:min(620px,94vw);max-height:85vh;overflow:auto;background:white;color:#122e44;border:1px solid #c6d3dd;border-radius:16px;padding:0 20px 20px;font:16px/1.65 system-ui,sans-serif;text-align:start}
+[data-school-guide742]::backdrop{background:#0b20348f}
+[data-school-guide742] header{display:flex;justify-content:space-between;align-items:center;padding:14px 0;gap:12px}
+[data-school-guide742] h2{font-size:1.25rem;margin:0}
+[data-school-guide742] button{background:#183a55;color:white;border:0;border-radius:8px;min-height:40px;padding:6px 16px;font:inherit;cursor:pointer}
+[data-school-guide742] label,[data-school-guide742] small{display:block;margin-block:7px}
+[data-school-guide742] input{box-sizing:border-box;width:100%;font:inherit;padding:8px 12px;border-radius:8px;border:1px solid #8098a8}
+[data-school-guide742] details{border-block-start:1px solid #dce3e9;padding:9px 0}
+[data-school-guide742] summary{font-weight:650;cursor:pointer;padding:4px 0;color:#123754}
+[data-school-guide742] ol{padding-inline-start:1.7rem}
+[data-school-guide742] li+li{margin-block-start:6px}
+html[lang=en] body,html[lang=en] #loginView,html[lang=en] #shellView,html[lang=en] #content,html[lang=en] #drawer,html[lang=en] #schoolPortal,html[lang=en] #spLoginPanel,html[lang=en] .rb-board{direction:ltr!important;text-align:start}
+html[lang=en] :is(button,summary,th,label,td,.field,.card,.modal,.form-grid,.sp-login-form-panel,.sw-dialog,.school-report-preview476){text-align:start}
+html[lang=en] :is(.sp-login-form-panel,.sw-dialog,.school-report-preview476,.rb-board .rb-grid,table:not([dir])){direction:ltr}
+html[lang=en] school-ui-label{display:inline}
+@media(max-width:480px){.school-entry-tools742{margin-block-end:6px}.school-switch742 button,.school-help742{min-height:36px}.school-entry-tools742 .school-help742{padding:4px 8px}}
+
+school-ui-label > [hidden]{display:none!important}
+html[lang=en].entry-design body #spLoginPanel .sp-brand,html[lang=en].entry-design body #spLoginPanel #spLoginSchoolName{direction:ltr;text-align:start!important}
+html[lang=en].entry-design body #spLoginPanel .sp-login-illustration{right:0!important;left:auto!important}
+html[lang=en].entry-design body #spLoginPanel .sp-login-brand-panel p{margin-left:0!important;margin-right:auto!important;text-align:left!important}
+html[lang=en] #spLoginForm input{direction:ltr;text-align:left!important}

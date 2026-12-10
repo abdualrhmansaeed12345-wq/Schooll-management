@@ -23,7 +23,7 @@ public sealed partial class MainPage
         const string restore = "استعادة نسخة المدرسة الحالية";
         const string independent = "استعادة بعد الفرمتة أو تغيير الاستضافة";
         const string original = "الرجوع إلى مساحة البيانات الأصلية";
-        var action = await DisplayActionSheetAsync("نسخ المدرسة واستعادتها", "إلغاء", null, export, restore, independent, original);
+        var action = await LocalizedActions742("نسخ المدرسة واستعادتها", "إلغاء", null, export, restore, independent, original);
         if (!Current() || !await IsManagementSessionAsync())
             throw new InvalidOperationException("تغيّر حساب المدرسة أثناء اختيار النسخة.");
         if (action == export) await ExportPasswordFreeBackupAsync("School_Backup.smedb");
@@ -101,7 +101,7 @@ public sealed partial class MainPage
             if (!await Allowed()) throw new InvalidOperationException("تغيرت جلسة الاسترداد؛ لم تتغير البيانات.");
             if (!management)
             {
-                var destination = await DisplayActionSheetAsync("أين تريد استعادة المدرسة؟", "إلغاء", null,
+                var destination = await LocalizedActions742("أين تريد استعادة المدرسة؟", "إلغاء", null,
                     "على هذا الجهاز", "على استضافتي عبر الإنترنت");
                 if (destination == "على استضافتي عبر الإنترنت")
                 {
@@ -126,7 +126,7 @@ public sealed partial class MainPage
             var restored = await Task.Run(() => LegacyRecovery387.RestoreSeparate(temporary, spaces, MaxNativeMappedImportBytes723, allowDemo: false, credentials576: credentials576));
             var school = await Task.Run(() => LegacyRecovery387.PrepareForReconnect574(restored.Path, MaxNativeMappedImportBytes723));
             if (!await Allowed()) throw new InvalidOperationException("تغيرت جلسة الاسترداد؛ بقيت البيانات الأصلية.");
-            var confirmed = await DisplayAlertAsync("استعادة المدرسة من النسخة المحلية",
+            var confirmed = await LocalizedAlert742("استعادة المدرسة من النسخة المحلية",
                 "رمز المدرسة في النسخة: " + school + "\nستفتح هذه المدرسة في مساحة منفصلة. لن يُستبدل الأصل أو تُغير هوية النسخة. المزامنة متوقفة حتى تأكيد الربط، وقد يلزم اعتماد الجهاز أو الترخيص مجددًا. لا يُنقل أي إقرار إلى خادم آخر تلقائيًا.",
                 "فتح النسخة المستعادة", "إلغاء");
             if (!confirmed) return;

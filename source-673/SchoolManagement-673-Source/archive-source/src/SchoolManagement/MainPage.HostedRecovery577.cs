@@ -28,7 +28,7 @@ public sealed partial class MainPage
     {
         if(!_pageReady || (_canViewRestoreProgress689!=null ? !await _canViewRestoreProgress689() : !await IsManagementSessionAsync()))return;
         if(_hostedRecoveryBusy577 && !string.IsNullOrEmpty(_restoreProgress689))
-            await DisplayAlertAsync("تقدم استعادة المدرسة",_restoreProgress689,"إغلاق");
+            await LocalizedAlert742("تقدم استعادة المدرسة",_restoreProgress689,"إغلاق");
         else await ShowJsToastAsync("افتح استعادة المدرسة من مركز المزامنة للاستعلام عن آخر إيصال.");
     }
     private sealed record HostedRecoveryInput577(string Endpoint,string Invite,string Username,string Password,string OldToken,string NewToken);
@@ -161,7 +161,7 @@ public sealed partial class MainPage
             try{stored=await SecureStorage.Default.GetAsync(jobKey);}
             catch(Exception ex){System.Diagnostics.Debug.WriteLine("Restore checkpoint unavailable: "+ex.GetType().Name);}
             JsonObject? resume=stored==null?null:JsonNode.Parse(stored)?.AsObject();
-            if(resume!=null && !await DisplayAlertAsync("استئناف استعادة المدرسة",priorStatus+"\nالاستضافة: "+RecoveryEndpoint577(Field577(resume,"endpoint")).Host+"\nهل تريد التحقق من نفس العملية ومتابعتها؟","استئناف","اختيار نسخة أخرى"))
+            if(resume!=null && !await LocalizedAlert742("استئناف استعادة المدرسة",priorStatus+"\nالاستضافة: "+RecoveryEndpoint577(Field577(resume,"endpoint")).Host+"\nهل تريد التحقق من نفس العملية ومتابعتها؟","استئناف","اختيار نسخة أخرى"))
                 resume=null;
             BackupSource? selected=null;
             HostedRecoveryInput577? input;
@@ -237,7 +237,7 @@ public sealed partial class MainPage
             }
             finally { if(File.Exists(temp))File.Delete(temp); }
             await Guard();
-            if(resume==null && !await DisplayAlertAsync("إرسال نسخة المدرسة للفحص","الاستضافة: "+endpoint.Host+"\nسيتم إرسال النسخة وبيانات المدير عبر HTTPS فقط. لا توافق إلا إذا كانت استضافتك الجديدة. المعاينة لا تنشئ المدرسة.","فحص الاستضافة","إلغاء"))return;
+            if(resume==null && !await LocalizedAlert742("إرسال نسخة المدرسة للفحص","الاستضافة: "+endpoint.Host+"\nسيتم إرسال النسخة وبيانات المدير عبر HTTPS فقط. لا توافق إلا إذا كانت استضافتك الجديدة. المعاينة لا تنشئ المدرسة.","فحص الاستضافة","إلغاء"))return;
             await Guard();
             var device=Preferences.Default.Get(NativeInstallationIdPreferenceKey,"");
             if(device.Length<8){device=Guid.NewGuid().ToString("N");Preferences.Default.Set(NativeInstallationIdPreferenceKey,device);}
@@ -391,7 +391,7 @@ public sealed partial class MainPage
             {
                 if(Field577(preview,"previewOnly")!="true"||!Regex.IsMatch(Field577(preview,"previewDigest577"),@"\A[a-f0-9]{64}\z"))throw new InvalidDataException("لم يصل تأكيد المعاينة.");
                 var summary="المدرسة: "+Field577(preview,"schoolName")+"\nالطلاب: "+Field577(preview,"students")+"\nالموظفون: "+Field577(preview,"staff")+"\nالفواتير: "+Field577(preview,"invoices")+"\nالمدفوعات: "+Field577(preview,"payments")+"\nالعمليات المحلية غير المحسومة: "+Field577(preview,"pendingLocalOperations")+"\n\nستستعاد صورة هذه النسخة فقط. التعديلات الأحدث منها وإقرارات الخادم المفقود ليست ضمن الاستعادة. لن تعاد العمليات تلقائياً. أكد أن الخادم القديم مفقود نهائياً.";
-                if(!await DisplayAlertAsync("مراجعة الاستعادة",summary,"استعادة المدرسة","إلغاء"))return;
+                if(!await LocalizedAlert742("مراجعة الاستعادة",summary,"استعادة المدرسة","إلغاء"))return;
                 await Guard();
                 request["apply577"]=true;request["acceptLostHistory577"]=true;request["previewDigest577"]=Field577(preview,"previewDigest577");
                 Progress("اكتمل الرفع؛ جارٍ اعتماد بيانات المدرسة ومرفقاتها على الخادم");
@@ -401,9 +401,9 @@ public sealed partial class MainPage
             if(Field577(receipt,"roundtripVerified")!="true")throw new InvalidDataException("لم يثبت اعتماد الاستعادة؛ لا تعِد إنشاء المساحة.");
             try{SecureStorage.Default.Remove(jobKey);}catch(Exception ex){System.Diagnostics.Debug.WriteLine("Restore checkpoint cleanup: "+ex.GetType().Name);}
             Progress("تم اعتماد النسخة على الخادم؛ يلزم تسجيل الدخول لتأكيد الربط");await PublishProgress();
-            if(!await DisplayAlertAsync("تم استرداد المدرسة على الخادم","تم التحقق من حفظ بيانات النسخة. افتح مساحة جديدة للتنزيل برمز المدرسة نفسه وبيانات المدير ورمز الأمان الجديد. لن تُحذف المساحة الحالية أو النسخة الأصلية. لا تعِد إرسال عمليات الخادم المفقود.","فتح شاشة الدخول","البقاء في النسخة الحالية"))return;
+            if(!await LocalizedAlert742("تم استرداد المدرسة على الخادم","تم التحقق من حفظ بيانات النسخة. افتح مساحة جديدة للتنزيل برمز المدرسة نفسه وبيانات المدير ورمز الأمان الجديد. لن تُحذف المساحة الحالية أو النسخة الأصلية. لا تعِد إرسال عمليات الخادم المفقود.","فتح شاشة الدخول","البقاء في النسخة الحالية"))return;
             await Guard();
-            if(identity is not null){await DisplayAlertAsync("الدخول إلى المدرسة المستعادة","رابط الاستضافة: "+endpoint.AbsoluteUri+"\nرمز المدرسة: "+school+"\nأدخل حساب المدير ورمز الأمان الجديد في شاشة الدخول.","إغلاق");return;}
+            if(identity is not null){await LocalizedAlert742("الدخول إلى المدرسة المستعادة","رابط الاستضافة: "+endpoint.AbsoluteUri+"\nرمز المدرسة: "+school+"\nأدخل حساب المدير ورمز الأمان الجديد في شاشة الدخول.","إغلاق");return;}
             await view.EvaluateJavaScriptAsync("window.SchoolAutoSync?.pause();document.activeElement?.blur();");
             await FlushDatabaseAsync();if(_saveTask is not null)await _saveTask;
             await Guard();
@@ -433,14 +433,14 @@ public sealed partial class MainPage
                 _=>"تعذر إكمال طلب الشبكة."
             };
             System.Diagnostics.Debug.WriteLine("Restore "+operation+" "+stage+" "+ex.HttpRequestError);
-            if(Current())await DisplayAlertAsync("تعذر الاتصال بالاستضافة",cause+"\n"+Interrupted()+"\n"+ex.HttpRequestError+" / "+ex.GetBaseException().GetType().Name,"إغلاق");
+            if(Current())await LocalizedAlert742("تعذر الاتصال بالاستضافة",cause+"\n"+Interrupted()+"\n"+ex.HttpRequestError+" / "+ex.GetBaseException().GetType().Name,"إغلاق");
         }
-        catch(IOException){if(Current())await DisplayAlertAsync("تعذر إكمال الاستعادة",Interrupted(),"إغلاق");}
+        catch(IOException){if(Current())await LocalizedAlert742("تعذر إكمال الاستعادة",Interrupted(),"إغلاق");}
 #if ANDROID
-        catch(global::Java.IO.IOException){if(Current())await DisplayAlertAsync("انقطع الاتصال أثناء الاستعادة",Interrupted(),"إغلاق");}
+        catch(global::Java.IO.IOException){if(Current())await LocalizedAlert742("انقطع الاتصال أثناء الاستعادة",Interrupted(),"إغلاق");}
 #endif
         catch(TaskCanceledException){if(Current())await ShowJsToastAsync(Interrupted());}
-        catch(Exception error){if(Current())await DisplayAlertAsync("تعذر الاستعادة",error is InvalidOperationException or InvalidDataException?error.Message:"لم يثبت اعتماد النسخة. بقي الأصل محفوظاً. رمز تشخيص الجهاز: "+error.GetType().Name,"إغلاق");}
+        catch(Exception error){if(Current())await LocalizedAlert742("تعذر الاستعادة",error is InvalidOperationException or InvalidDataException?error.Message:"لم يثبت اعتماد النسخة. بقي الأصل محفوظاً. رمز تشخيص الجهاز: "+error.GetType().Name,"إغلاق");}
         finally{
 #if ANDROID
             RestoreForeground689.End();

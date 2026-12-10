@@ -17,6 +17,22 @@ if(demo){
  let data=null;const initial401=document.getElementById('school-startup-data401');try{const b=w.__v139NativeDatabaseB64||w.__v138NativeDatabaseB64;if(initial401)data=JSON.parse(initial401.textContent);else if(b)data=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(b),c=>c.charCodeAt(0))));}catch(_){}
  if(!data?.settings?.demoOffline){try{data=JSON.parse(localStorage.getItem(DB)||'null');}catch(_){}}
  if(!data?.settings?.demoOffline||data.settings.publicDemoSchema!==2332)data=w.SchoolDemoSeed();
+ if (!data.settings.demoCalendar742Reviewed) {
+   // Repair only the exact built-in sample rows. Never recreate a user's removed or edited assignment.
+   const seedLesson = data.timetable?.find(row => row.id === 1 && row.staffId === 301 && row.classId === 401 && row.subjectId === 501 && row.yearId === 601 && row.period === 1 && row.time === '08:00');
+   if (seedLesson && !seedLesson.start && !seedLesson.end) Object.assign(seedLesson,{start:'08:00',end:'08:40'});
+   const samples = [[2,401,502,304,'معلم العربية التجريبي'],[3,401,503,305,'معلم العلوم التجريبي'],[4,401,504,306,'معلم التربية الإسلامية التجريبي'],[5,402,501,307,'معلم الرياضيات التجريبي']];
+   for (const [id,classId,subjectId,staffId,name] of samples) {
+     const sample = data.classSubjects?.find(row => row.id===id && row.classId===classId && row.subjectId===subjectId && row.staffId===staffId);
+     if (!sample || sample.weeklyPeriods != null) continue;
+     sample.weeklyPeriods = 4;
+     if (Array.isArray(data.staff) && !data.staff.some(member=>String(member.id)===String(staffId)))
+       data.staff.push({id:staffId,name,fullName:name,type:'معلم',active:true});
+   }
+   const cash = data.financialAccounts?.find(row=>row.id==='DEMO-CASH' && row.type==='cash' && row.name==='الصندوق التجريبي');
+   if (cash && !cash.glAccountId) cash.glAccountId='1101-CASH';
+   data.settings.demoCalendar742Reviewed=true;
+ }
  data.settings.syncUrl='';data.settings.syncApiUrl='';data.settings.syncV6={endpoint:'',schoolId:'DEMO-LOCAL',token:''};data.settings.syncToken='';data.settings.syncEnabled=false;data.settings.autoSync=false;data.v12.tenant={endpoint:'',schoolId:'DEMO-LOCAL',registered:false};
  const text=JSON.stringify(data);localStorage.setItem(DB,text);if(initial401)initial401.textContent=text;else{const bytes=new TextEncoder().encode(text);let bin='';for(const b of bytes)bin+=String.fromCharCode(b);w.__v139NativeDatabaseB64=btoa(bin);w.__v138NativeDatabaseB64=w.__v139NativeDatabaseB64;}
  const denied=()=>Object.assign(Error('هذه بيانات تجريبية على الجهاز فقط؛ لم يتم إرسالها أو مزامنتها.'),{code:'DEMO_ISOLATED'});

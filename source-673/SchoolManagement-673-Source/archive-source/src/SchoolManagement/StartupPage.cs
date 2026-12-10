@@ -24,11 +24,11 @@ internal sealed class StartupPage : ContentPage
         _retainedPage = retainedPage;
         _host = retainedPage is null ? this : retainedPage;
         _host.BackgroundColor = Color.FromArgb("#F2F8FC");
-        _status = new Label { Text = "جارٍ تجهيز النظام…", FontSize = 16, TextColor = Color.FromArgb("#17627A"), HorizontalTextAlignment = TextAlignment.Center };
+        _status = new Label { Text = SchoolUiLanguage742.Text("جارٍ تجهيز النظام…"), FontSize = 16, TextColor = Color.FromArgb("#17627A"), HorizontalTextAlignment = TextAlignment.Center };
         _progress = new ActivityIndicator { IsRunning = true, Color = Color.FromArgb("#079BA5"), HeightRequest = 40 };
-        _retry = new Button { Text = "إعادة المحاولة", IsVisible = false, BackgroundColor = Color.FromArgb("#0A4776"), TextColor = Colors.White };
+        _retry = new Button { Text = SchoolUiLanguage742.Text("إعادة المحاولة"), IsVisible = false, BackgroundColor = Color.FromArgb("#0A4776"), TextColor = Colors.White };
         _retry.Clicked += async (_, _) => await StartAsync();
-        _returnOriginal = new Button { Text = "الرجوع إلى مساحة البيانات الأصلية", IsVisible = false, BackgroundColor = Color.FromArgb("#0A4776"), TextColor = Colors.White };
+        _returnOriginal = new Button { Text = SchoolUiLanguage742.Text("الرجوع إلى مساحة البيانات الأصلية"), IsVisible = false, BackgroundColor = Color.FromArgb("#0A4776"), TextColor = Colors.White };
         _returnOriginal.Clicked += async (_, _) =>
         {
             if (_starting || _completed || !_returnOriginal.IsEnabled) return;
@@ -42,12 +42,12 @@ internal sealed class StartupPage : ContentPage
             }
             catch (Exception ex)
             {
-                _status.Text = "تعذر الرجوع إلى المساحة الأصلية؛ لم تُحذف الملفات. " + ex.Message;
+                _status.Text = SchoolUiLanguage742.Text("تعذر الرجوع إلى المساحة الأصلية؛ لم تُحذف الملفات. ") + ex.Message;
             }
             finally { _returnOriginal.IsEnabled = true; }
         };
         _host.Content = new VerticalStackLayout { Spacing = 20, Padding = new Microsoft.Maui.Thickness(24), VerticalOptions = LayoutOptions.Center, Children = {
-            new Label { Text = "نظام إدارة المدارس المتكامل", FontSize = 23, FontAttributes = FontAttributes.Bold, TextColor = Color.FromArgb("#083B64"), HorizontalTextAlignment = TextAlignment.Center }, _progress, _status, _returnOriginal, _retry } };
+            new Label { Text = SchoolUiLanguage742.Text("نظام إدارة المدارس المتكامل"), FontSize = 23, FontAttributes = FontAttributes.Bold, TextColor = Color.FromArgb("#083B64"), HorizontalTextAlignment = TextAlignment.Center }, _progress, _status, _returnOriginal, _retry } };
         _startupFrame = _host.Content;
         _host.Loaded += async (_, _) => await StartAsync();
     }
@@ -59,13 +59,13 @@ internal sealed class StartupPage : ContentPage
         _retry.IsVisible = false;
         _returnOriginal.IsVisible = false;
         _progress.IsRunning = true;
-        _status.Text = "جارٍ تجهيز النظام…";
+        _status.Text = SchoolUiLanguage742.Text("جارٍ تجهيز النظام…");
         try
         {
             // Yield to the native dispatcher so Android can finish displaying the
             // first window before WebView startup and packaged resources are loaded.
             await Task.Yield();
-            if (_host.Handler == null) { _status.Text = "نافذة النظام غير جاهزة. أعد المحاولة بعد ظهورها."; _retry.IsVisible = true; return; }
+            if (_host.Handler == null) { _status.Text = SchoolUiLanguage742.Text("نافذة النظام غير جاهزة. أعد المحاولة بعد ظهورها."); _retry.IsVisible = true; return; }
             // Resolve only an unavailable recovery selection before the
             // authorization wrapper can turn it into an unrecoverable retry loop.
             // Never open MainPage or authorize any workspace in this branch.
@@ -75,13 +75,13 @@ internal sealed class StartupPage : ContentPage
                 try { problem = SchoolStorage.UnavailableRecoverySelection387(); }
                 catch (Exception ex)
                 {
-                    _status.Text = "تعذر فحص مساحة الاسترداد؛ ملفات المدرسة محفوظة. " + ex.Message;
+                    _status.Text = SchoolUiLanguage742.Text("تعذر فحص مساحة الاسترداد؛ ملفات المدرسة محفوظة. ") + ex.Message;
                     _retry.IsVisible = true;
                     return;
                 }
                 if (problem is not null)
                 {
-                    _status.Text = problem + " يمكنك الرجوع إلى المساحة الأصلية دون حذف الملفات؛ سيُعاد التحقق من اعتماد الجهاز.";
+                    _status.Text = problem + SchoolUiLanguage742.Text(" يمكنك الرجوع إلى المساحة الأصلية دون حذف الملفات؛ سيُعاد التحقق من اعتماد الجهاز.");
                     _returnOriginal.IsVisible = true;
                     _retry.IsVisible = true;
                     return;
@@ -120,7 +120,7 @@ internal sealed class StartupPage : ContentPage
         {
             try { NativeStartupDiagnostics327.Record(SchoolStorage.BaseDataDirectory, "", "native-recovery-failed", 0, error: ex); }
             catch (Exception logError) { System.Diagnostics.Trace.WriteLine("Startup diagnostics unavailable: " + logError.GetType().Name); }
-            _host.Content = new NativeRecoveryView387(StartAsync, "تعذر إنشاء الواجهة. نوع الخطأ: " + ex.GetType().Name + ". ملفات المدرسة الأصلية محفوظة.");
+            _host.Content = new NativeRecoveryView387(StartAsync, SchoolUiLanguage742.Text("تعذر إنشاء الواجهة. نوع الخطأ: ") + ex.GetType().Name + SchoolUiLanguage742.Text(". ملفات المدرسة الأصلية محفوظة."));
         }
         finally { _starting = false; _progress.IsRunning = false; }
     }
