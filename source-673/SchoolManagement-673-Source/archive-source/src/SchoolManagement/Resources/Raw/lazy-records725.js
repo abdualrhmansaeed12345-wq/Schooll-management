@@ -78,10 +78,13 @@ function isMarker(value){
  return true;
 }
 function utf8Length(value){return new TextEncoder().encode(value).length;}
-function readPage(generation,hash,expected){
+function readPageRow(generation,hash,expected,offset){
  const settings=assertCurrent(generation);if(!sha(hash)||!Number.isInteger(expected)||expected<1||expected>pageSize)throw failure();
  if(cacheGeneration!==generation){cache.clear();cacheBytes=0;cacheGeneration=generation;}
- const key=hash+':'+expected,prior=cache.get(key);if(prior){cache.delete(key);cache.set(key,prior);return prior.rows;}
+ const key=hash+':'+expected,prior=cache.get(key);
+ if(prior && offset>=prior.start && offset<prior.start+prior.rows.length){
+  cache.delete(key);cache.set(key,prior);return prior.rows[offset-prior.start];
+ }
  let text;
  if(typeof settings.readPage==='function')text=settings.readPage(generation,hash);
  else if(root.document&&typeof root.SchoolAppHost?.readPage725==='function'){observeReadSite730('page');text=root.SchoolAppHost.readPage725(generation,hash);}
@@ -91,16 +94,42 @@ function readPage(generation,hash,expected){
   address.searchParams.set('generation',generation);address.searchParams.set('sha',hash);
   if(typeof root.XMLHttpRequest!=='function')throw failure();const request=new root.XMLHttpRequest();request.open('GET',address.href,false);request.send();if(request.status!==200)throw failure();text=request.responseText;
  }
- assertCurrent(generation);if(typeof text!=='string'||!text.length||text.length>maxPageBytes)throw failure();const bytes=utf8Length(text);if(bytes>maxPageBytes)throw failure();
+ assertCurrent(generation);if(typeof text!=='string'||!text.length||text.length>maxPageBytes)throw failure();let bytes=utf8Length(text);if(bytes>maxPageBytes)throw failure();
  let rows;try{rows=JSON.parse(text);}catch{throw failure();}if(!Array.isArray(rows)||rows.length!==expected)throw failure();
+ let start=0;
+ if(bytes>maxCacheBytes){
+  // Partition raw rows before hydration. Stable windows work in either scroll
+  // direction and measuring a row never invokes a lazy document getter.
+  bytes=2;let end=0;
+  for(;end<rows.length;end++){
+   const rowBytes=utf8Length(JSON.stringify(rows[end]));
+   if(bytes+rowBytes+(end>start?1:0)>maxCacheBytes){
+    if(offset<end)break;
+    start=end;bytes=2;
+    if(rowBytes+bytes>maxCacheBytes){
+     if(end===offset){
+      const single=[rows[end]];root.SchoolLazyMedia723?.hydrate?.(single);return single[0];
+     }
+     start=end+1;continue;
+    }
+   }
+   bytes+=rowBytes+(end>start?1:0);
+  }
+  rows=rows.slice(start,end);
+ }
  root.SchoolLazyMedia723?.hydrate?.(rows);
- if(bytes<=maxCacheBytes){while(cache.size>=maxCachePages||cacheBytes+bytes>maxCacheBytes){const first=cache.keys().next().value;if(first===undefined)break;cacheBytes-=cache.get(first).bytes;cache.delete(first);}cache.set(key,{rows,bytes});cacheBytes+=bytes;}
- return rows;
+ if(prior){cache.delete(key);cacheBytes-=prior.bytes;}
+ while(cache.size>=maxCachePages||cacheBytes+bytes>maxCacheBytes){
+  const first=cache.keys().next().value;cacheBytes-=cache.get(first).bytes;cache.delete(first);
+ }
+ cache.set(key,{rows,start,bytes});cacheBytes+=bytes;
+ return rows[offset-start];
 }
 function jsonCopy(value){if(value===undefined)return undefined;return root.SchoolLazyMedia723?.enabled?.()?root.SchoolLazyMedia723.cloneJson(value):JSON.parse(JSON.stringify(value));}
 function sourceAt(state,at){
  assertCurrent(state.generation);if(at>=state.beforeCount)return undefined;
- const page=Math.floor(at/pageSize),rows=readPage(state.generation,state.parts[page],Math.min(pageSize,state.beforeCount-page*pageSize));return rows[at%pageSize];
+ const page=Math.floor(at/pageSize);
+ return readPageRow(state.generation,state.parts[page],Math.min(pageSize,state.beforeCount-page*pageSize),at%pageSize);
 }
 function slot(state,at){if(state.values.has(at))return state.values.get(at);return sourceAt(state,at);}
 function sourceObject(state){let value=sourceAt(state.originArray,state.originIndex);for(const key of state.originPath)value=value[key];return value;}

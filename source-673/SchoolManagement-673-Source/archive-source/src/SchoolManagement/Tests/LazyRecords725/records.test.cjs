@@ -82,3 +82,22 @@ test('truncating then expanding cannot resurrect removed native records',()=>{
  const clone=value=>f.api.isArray(value)||f.api.isObject(value)?f.api.clone(value,clone):ordinary(value),copy=clone(f.record);assert.equal(copy[140],undefined);assert.equal(140 in copy,false);
  const projected=f.api.projectArray(f.record,ordinary);assert.equal(projected.pages.find(page=>page.index===1).rows[12],null);assert.equal(f.record[128].id,'R128');
 });
+
+test('large record pages reuse bounded windows during browsing and dirty-page serialization',()=>{
+ const f=fixture(128,{textBytes:72*1024});
+ const selected=f.record[2];
+ for(let i=0;i<128;i++)assert.equal(f.record[i].id,'R'+i);
+ assert.ok(f.reads()<=3,'Sequential access must not reopen a nine MiB page for each row');
+ const forwardReads=f.reads();
+ for(let i=127;i>=0;i--)assert.equal(f.record[i].id,'R'+i);
+ assert.ok(f.reads()-forwardReads<=2,'Reverse scrolling must also reuse the same windows');
+ selected.score=71;
+ const projected=f.api.projectArray(f.record,ordinary);
+ assert.equal(projected.pages.length,1);
+ assert.equal(projected.pages[0].rows.length,128);
+ assert.equal(projected.pages[0].rows[2].score,71);
+ assert.equal(projected.pages[0].rows[127].text,f.rows[127].text);
+ assert.equal(f.rows[2].score,2);
+ assert.ok(f.api.metrics().cachedBytes<=8*1024*1024);
+ assert.ok(f.reads()<=8,'A one-row edit must reuse windows while serializing its page');
+});
