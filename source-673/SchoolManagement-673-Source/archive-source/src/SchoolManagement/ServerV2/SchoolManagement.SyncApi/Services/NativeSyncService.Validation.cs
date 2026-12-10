@@ -194,6 +194,8 @@ internal sealed partial class NativeSyncService
         store.ResetYearMedia453();
         ValidateBootstrapChangeShapes504(changes, actor);
         using var validationReadTiming425=SyncPerformance425.Measure("scope_read");
+        if (actor.Admin && await ReadNewFund741Async(db, tx, actor, store, changes, ct) is { } fund)
+            return fund;
         // A later paper decision is an append. The JS replay verifies its actor,
         // original enrollment, open year, target section, capacity and exact fields.
         if(actor.Admin && operationId is not null && StudentDocumentDecision717(changes) is { } requestId &&

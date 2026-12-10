@@ -351,3 +351,9 @@ test('unsubmitted voucher attached through its bank account blocks cancellation'
  await assert.rejects(()=>f.review(),e=>e.code==='REPAIR_DEPENDENCIES'&&e.details.localChanges===true);
  assert.equal(f.decisions.size,0);assert.equal(f.local.financialVouchers.length,1);
 });
+test('an unsent user assignment to an allowed fund is retained for linked review',async()=>{
+ const f=await fixture({setup:rejectedFundSetup,change:rejectedFundCreate});
+ f.local.users[1].allowedFinancialAccountIds=['TEST-FUND'];
+ await assert.rejects(()=>f.review(),e=>e.code==='REPAIR_DEPENDENCIES'&&e.details.localChanges===true);
+ assert.equal(f.decisions.size,0);assert.deepEqual(f.local.users[1].allowedFinancialAccountIds,['TEST-FUND']);
+});
