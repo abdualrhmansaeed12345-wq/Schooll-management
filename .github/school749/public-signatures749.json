@@ -1,0 +1,32 @@
+{
+  "applicationTree": "4b05252be8aa72a8cf092236c0f176fa56f14727",
+  "buildRef": "refs/heads/build/749-restored-login",
+  "buildRun": 48628349719,
+  "candidateOnly": true,
+  "files": {
+    "BUILD_INPUTS.json": "bbe3834ee7f3f189ac9e1551c7ae7ceb66fa34fa015a291e3d1f1f465b3ae01d",
+    "SHA256SUMS.txt": "2bc949d33da8a7f2fce5a2fd3ce9c22d8f97d04b2e8f3884a028a20ffd594043",
+    "SOURCE_COMMIT.txt": "74d4cb6b1ce055b32b16caa7b7ce07f1ced23f613c0f91e44ae53fec0ae32872",
+    "apksigner.jar": "3716d9311e55d2b0918a2fd9d54ba9e406c5f6abeea700b287f11259bc163dec",
+    "app-tree.txt": "b4ba420d072243cb1ba7f1f04ff8f2b13773849e864db37fce0ee7ecc12a1f9a",
+    "bundletool.jar": "ced4fe9bfb4af1f196bbcefadbe5c64afb014cdc690dee0465cc8056edefeb18",
+    "manifest.txt": "7140c6fade91f73d6eb89582dd439dcdfd27edb4b5f03e97eebeea27406a2117",
+    "placeholder-749.aab.tmp": "1bc37ec623393f52bc5e8e49566a35b3b011f4d984a4887ca9652182fde4b49c",
+    "placeholder-749.apk.tmp": "709f31138d70ddc71c5b287cde922cf5ddc17712e96b750aec7d3e898fdf2775",
+    "request749.json": "48fe4800e9aee0d31d547a86bf2a114724d1f73c3831eef9f04dd150f1dbb531"
+  },
+  "largeRecordSchoolVerified": false,
+  "ownerCertificateSha256": "99e0116fbd587dff38008c65fa9a52c388319980169e3e107fecb2b8f47264dc",
+  "repository": "abdualrhmansaeed12345-wq/Schooll-management",
+  "requestSha256": "48fe4800e9aee0d31d547a86bf2a114724d1f73c3831eef9f04dd150f1dbb531",
+  "schemaVersion": 1,
+  "signatures": {
+    "aab": "CoVBgqgI4WyQbwssfbs8m8B8mr4QtOCPpdXYelv++X8Q/ACgVFLB8swXkhZ8xrRZT2V4SD+vKw2tBhd8jZ4PgTkTMiNrrSZQtyFTQdYEbaJoxijxjyLmoVdWH3P9Ypc1n0WPXf8BXm4swf1qaNv/mleWPQfU5UjPn+YbKicPm77eDDUIGK7oftPvL+vpTLkTSMkZzFLfEdFOxHeplm18Kq77X3PqWgXln19hqBBB9SLljDVR83Fy8Dr7UOpPAPBVSZo1cOc2o1Pd5pDDEA68Q0/gwvRodU4CVp71MzOZI3B1bthvxK0oj+ZuVqSriN/clnnIyr0q0LafFoq39nejBejWz3AtuaaC2A0e6CZR/acoQmNFg21YgAQyNXqi90/LwvKqoFexXs30mm4H1vwjilQ9FgmEQ/T/rnXpP0cwkli652M4aWhm2dHB0nHuTcg4yIuc/b3wcSMMA0Q7TETnYE7v2HDNrqhpAKQeXRX8zaycLSScOk8FyfalpTjbRTZPJpjQl26XPl5LvCDkGzkyGI2/CnnNx5hNJoqg4H7NBGwgFBRf6NfIezRxaO3x6C/FohNK4lHtvFeTbm5dz/aehbltDOTtfii7P4JxKS1sgmAScVXujJ3C1/smosVoV5l0TryRQwhEw9r2qx5k3yLIMABeW5GQahNrKYUv07wd8F0=",
+    "apk-7109871a-0104": "IqThW57O3pxHejsOVIFf5RvCj5BaG0h5aW9LCfy3J3L6yPMKkf5aIErxpNrEBI/rEtGAVH3V3IX6ULVz3gW2LHcT/vTftCaFUG7c5SNsgAggOwmQ9rYlzdSThAykIn85eyy8nwv8tAAPvnGdxLsM/+26AU/jSFVL61eK87R8ZqM76bAhunLnSJJxRfDt2anAhwTlcpvOFKml2IPWrbGWj+I2E4uUhfZvdSXzAdM66i4Tl8rtp6R2BVeYIlUQyGsfqHS9IqN/V62uZ6+Py79p+ZIIjLzjVjgtmAxLPcwQB4wPlxfCLMu/0PuMfyY7mGMV0MeYqqxBF6rTXUQUJzduPdT6nm4X7NjFpNwNS9lXMfAMr2Cpe44U9b8M6KVU8CrlHtlsD2jKBlMqUlmyNVxbzzf/0Civ4UijgdAPz7lSLnO4eRiLgqxt6/6aW0aFAGfEuww0gxvTyD+0QVRWWCbcSpPPDMJGSniN8ZwlczeXhIbwbQUPyoYASyVgT6q2ZZG1s5Q6/aBwzsMjiPVGSMS0O+16V9n2JfSZFTYHrDHbfGpVAzvZlyX4O3mu9eXZ4gABZUlO9k9hw8F9df7+imN+y00rS2npkejvkGE4qsoUDiZ0Gxy6MZH7n7X4608lvmpf0DfRz+SaOZ15XxnBfWSqYrqOK+fnFeV+NhD75pm8nL0=",
+    "apk-f05368c0-0104": "ZM5Cw/RTZ4sCqjgbM9GdfuYuOq8O/cNIAfngivr6I7owOo0/QeTHWKVxWL1JOLnaxUbn2kceCiC2tahgerKh1+ALXJsSlO7I0XkHDxeUjf/Nk00rN1IxfOTDO/3QtDUHm2GDrTLNFG8rq+awKL2o0jvUX6Gbqh1iiXpWC6LDtP0zY8jihfwPZIb7CWXR1I+rC/CXRVi4R6hZzsv0Uoc5XasdDq44PRYT8yaRjNplZVRrLrdTTnT9InHEqGqzurX82U8jt9k8vxvhCZObY/6m1o0zwrFlPhFPA3AYRJN26LWQVJ3amYBNmnjjS6hX20GZ3G+y0dSgn4TrsGBGVz7rttDZUIA8PsTM8EGD7y8TVj4kVwUUQzR73W0pa4dlQ4RgzYNMRs7F9ilTi4bgNwNfJ/Re7fMkL4rbES9xV2UwjZosBWeU42A9U+TmcWg65GiBBQOatb0l3rlujAY8jPWv55koySmSZHqK7vHFeGa4RjZrvPsrKobJDs78K6Aj/U57SflhzAqO0xKsDsSN169gr1MRAcRlZYeKYp0eVDQ9w/wygkGqsJxhPy0aowQkg+BzPfCEVCTJBQAsGqDIoSyJxgsW6+Q+M6w+nxWzJTLEJ789C5kMgO2RpGTC7xZtZ/p76PUrG/epdF7CbU9mjp17pRwKxhXtCovx2LnHWLhcUto="
+  },
+  "signingReportSha256": "3e769edd85eb38207f818166f42d15b20b20834ce2924daa4850e33a2bf430d0",
+  "sourceCommit": "ed121efedf7e3c9dce1155e0d014809f376d8b06",
+  "versionCode": 749,
+  "versionName": "13.10.557"
+}
