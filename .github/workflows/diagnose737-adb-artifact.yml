@@ -1,0 +1,49 @@
+name: Read immutable 737 Android ADB failure diagnostics
+on:
+  push:
+    branches: ['diagnostic/737-adb-pull-20261210']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  diagnose:
+    if: github.repository == 'abdualrhmansaeed12345-wq/Schooll-management'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Verify and inspect exact failed artifact without altering any gate
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import hashlib, json, os, pathlib, subprocess, tempfile, zipfile
+          artifact_id = 16371421586
+          expected_size = 41144797
+          expected_sha = "fc42b9def8e7a08c18f2ebbb8d3f57c83e80f17495288d33d7ab4c946701180c"
+          url = "https://api.github.com/repos/abdualrhmansaeed12345-wq/Schooll-management/actions/artifacts/%s/zip" % artifact_id
+          with tempfile.TemporaryDirectory() as temp:
+              archive = pathlib.Path(temp) / "failed-artifact.zip"
+              result = subprocess.run(["curl","--fail","--silent","--show-error","--location","--header","Authorization: Bearer " + os.environ["GH_TOKEN"],"--header","Accept: application/vnd.github+json",url,"--output",str(archive)],capture_output=True,timeout=180)
+              if result.returncode:
+                  raise SystemExit("Artifact retrieval failed; token and request details withheld.")
+              with archive.open("rb") as stream:
+                  actual_sha = hashlib.file_digest(stream, "sha256").hexdigest()
+              if archive.stat().st_size != expected_size or actual_sha != expected_sha:
+                  raise SystemExit("Immutable artifact identity differs.")
+              print(json.dumps({"artifactId":artifact_id,"archiveBytes":expected_size,"sha256":actual_sha,"sourceRun":48476837723,"sourceCommit":"b6f4827dfba92984293bb65a0f35878df3ffb819","diagnosticOnly":True,"applicationChanged":False,"acceptanceClaimed":False}))
+              with zipfile.ZipFile(archive) as bundle:
+                  names = bundle.namelist()
+                  selected = [name for name in names if any(word in name.lower() for word in ("adb","pull","stderr","redact","failure","diagnostic"))]
+                  print("DIAGNOSTIC_MEMBER_NAMES " + json.dumps(selected, ensure_ascii=True))
+                  for name in selected:
+                      lower = name.lower()
+                      if "redacted" in lower and any(word in lower for word in ("adb","pull","stderr")) and lower.endswith((".txt",".log")):
+                          info = bundle.getinfo(name)
+                          if info.file_size > 200000:
+                              print("SKIPPED_LARGE_REDACTED_MEMBER " + json.dumps(name))
+                              continue
+                          value = bundle.read(name).decode("utf-8",errors="replace")
+                          print("REDACTED_MEMBER " + json.dumps(name))
+                          print(value[:20000])
+          PY
