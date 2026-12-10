@@ -1,0 +1,68 @@
+name: School 740 signed upgrade and interface checks
+on:
+  push:
+    branches: ['ci/730-sync-740-storage-complete']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  phone:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - uses: actions/setup-java@v4
+        with: {distribution: temurin, java-version: '21'}
+      - run: bash .github/school723/prepare-runner-disk.sh android 18
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 48476837723
+          name: School-737-detached-signing-inputs-48476837723
+          path: ${{ runner.temp }}/inputs737
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 48549057512
+          name: School-740-signing-inputs
+          path: ${{ runner.temp }}/inputs740
+      - run: |
+          python3 -m pip install cryptography
+          script=source-673/SchoolManagement-673-Source/tools/update627/detached627.py
+          python3 .github/school725/finish-local.py --inputs "$RUNNER_TEMP/inputs737" --output "$RUNNER_TEMP/signed737" --detached-script "$script" --signed-request .github/school739/baseline-public737.json
+          python3 .github/school725/finish-local.py --inputs "$RUNNER_TEMP/inputs740" --output "$RUNNER_TEMP/signed740" --detached-script "$script" --signed-request .github/school740/public-signatures740.json
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - uses: ReactiveCircus/android-emulator-runner@324029e2f414c084d8b15ba075288885e74aef9c
+        with:
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          disk-size: 4096M
+          ram-size: 3072M
+          disable-animations: true
+          emulator-options: -no-metrics -no-snapshot -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          script: python3 -B .github/school740/phone.py
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: School740-phone-qualification
+          path: ${{ runner.temp }}/phone740-proof/
+
+  devices:
+    runs-on: windows-2025
+    steps:
+      - run: git config --global core.longpaths true
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - uses: actions/setup-dotnet@v4
+        with: {dotnet-version: '10.0.x'}
+      - working-directory: source-673/SchoolManagement-673-Source/archive-source/src/SchoolManagement
+        run: dotnet run -c Release --project Tests/DeviceAdmission731 -- "$env:RUNNER_TEMP/device-admission-740"
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: School740-device-admission
+          path: ${{ runner.temp }}/device-admission-740/*.json

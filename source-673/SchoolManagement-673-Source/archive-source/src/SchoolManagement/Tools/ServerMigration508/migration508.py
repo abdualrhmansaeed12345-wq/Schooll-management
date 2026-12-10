@@ -30,7 +30,9 @@ from cryptography.exceptions import InvalidSignature
 FORMAT = 508
 LOCK = (508, 435)
 REQUIRED_TABLES = frozenset({'schools','school_accounts','school_documents','school_collections','school_records','sync_operations','sync_changes','audit_log','year_close_batches','native_operations','native_transactions','native_parts','native_changes','native_devices','native_migrations','native_legacy_portal_receipts','native_legacy_state','native_student_index','native_registrations','native_online_proofs'})
-OPTIONAL_TABLES = frozenset({'native_hosted_invites489'})
+RECOVERY_TABLES = frozenset({'recovery_email621', 'recovery_challenge621'})
+UPLOAD_TABLES = frozenset({'hosted_restore676', 'hosted_restore_parts676'})
+OPTIONAL_TABLES = frozenset({'native_hosted_invites489'}) | RECOVERY_TABLES | UPLOAD_TABLES
 BINDING_FIELDS = ('transferId','schoolId','stableEndpoint','sourceNodeId','destinationNodeId','snapshotDigest','archiveSha256','bridgeIdentitySha256','readinessReceiptSha256','serverBootstrapCommitment508')
 
 
@@ -268,6 +270,11 @@ class Database508:
     def validate_source(self,school,require_hardened=True):
         tables = set(self.public_tables())
         require(REQUIRED_TABLES.issubset(tables) and tables.issubset(REQUIRED_TABLES|OPTIONAL_TABLES),'UNSUPPORTED_DATABASE_TABLE_SET')
+        for pair in (RECOVERY_TABLES, UPLOAD_TABLES):
+            require(not tables.intersection(pair) or pair.issubset(tables), 'INCOMPLETE_RECOVERY_SCHEMA')
+        if UPLOAD_TABLES.issubset(tables):
+            require(self.query('SELECT NOT EXISTS(SELECT 1 FROM public.hosted_restore676)') == 't',
+                    'HOSTED_RESTORE_IN_PROGRESS')
         require(self.query('SELECT count(*) FROM schools') == '1' and self.query('SELECT id FROM schools') == school,'DEDICATED_SAME_SCHOOL_REQUIRED')
         require(self.query('SELECT count(*) FROM pg_largeobject_metadata') == '0','EXTERNAL_LARGE_OBJECTS_UNSUPPORTED')
         role = literal(self.configuration['runtimeRole'])
@@ -643,6 +650,14 @@ def freeze_export508(database,identity,offer_file,destination_public_key,bridge_
     binding = {**offer,'offerReceiptSha256':receipt_hash(offer_file)}
     statement = "BEGIN; SELECT pg_advisory_xact_lock(508,435); DO $freeze508$ BEGIN IF NOT EXISTS(SELECT 1 FROM school_migration508.control WHERE singleton=true AND state='Active' AND transfer_id="+literal(state['transfer_id'])+' AND node_id='+literal(identity['nodeId'])+") THEN RAISE EXCEPTION 'MIGRATION_SOURCE_NOT_ACTIVE'; END IF; END $freeze508$;"
     statement += "UPDATE school_migration508.control SET state='Frozen',transfer_id="+literal(offer['transferId'])+',binding='+literal(canonical_json508(binding).decode())+'::jsonb,updated_at=clock_timestamp() WHERE singleton=true; COMMIT;'
+    # The state-row update drains outstanding runtime writers. Before committing
+    # the fence, reject a restore that began after the earlier readiness check.
+    if 'hosted_restore676' in database.public_tables():
+        statement = statement.removesuffix(' COMMIT;') + """ DO $pending508$ BEGIN
+            IF EXISTS(SELECT 1 FROM public.hosted_restore676) THEN
+                RAISE EXCEPTION 'HOSTED_RESTORE_IN_PROGRESS';
+            END IF;
+        END $pending508$; COMMIT;"""
     database.query(statement)
     output.mkdir(parents=True)
     protect_private508(output)

@@ -36,6 +36,7 @@ def main():
     parser.add_argument('--pg-lib',required=True)
     parser.add_argument('--server',required=True,type=Path)
     parser.add_argument('--output',required=True,type=Path)
+    parser.add_argument('--hosted-schema', action='store_true')
     parser.add_argument('--bridge',type=Path,default=ROOT/'DistributionTools/school-bridge-linux-amd64')
     parser.add_argument('--faketime',type=Path,required=True,help='libfaketime for only the synthetic lease-issuer API child; system/DB clocks remain unchanged')
     args = parser.parse_args()
@@ -158,7 +159,10 @@ def main():
         sql('CREATE DATABASE school_local435 OWNER school_runtime435;','postgres')
         sql('CREATE DATABASE destination508;','destination-postgres')
         source = ROOT/'ServerV2/SchoolManagement.SyncApi'
-        for path in sorted((source/'Sql').glob('*.sql')):
+        schema = sorted((source/'Sql').glob('*.sql'))
+        if args.hosted_schema:
+            schema.extend(sorted((source/'HostedSql').glob('*.sql')))
+        for path in schema:
             sql('SET ROLE school_runtime435;\n'+path.read_text(encoding='utf-8-sig'))
         # Match the exact original Windows435 ownership contract, including DB.
         check('synthetic source matches original Windows runtime ownership',sql("SELECT pg_get_userbyid(datdba) FROM pg_database WHERE datname='school_local435'") == 'school_runtime435' and sql("SELECT tableowner FROM pg_tables WHERE schemaname='public' AND tablename='schools'") == 'school_runtime435')
@@ -207,6 +211,15 @@ def main():
             return {'format':508,'host':'127.0.0.1','port':destpgport if db == 'destination508' else pgport,'database':db,'username':'synthetic508_owner','runtimeRole':role,'pgBin':str(args.pg_bin),'pgPassFile':str(pgpass)}
         src = M.Database508(configuration('school_local435','school_runtime435'))
         dest = M.Database508(configuration('destination508','destination508_app'))
+        sql("INSERT INTO recovery_email621(school_id,user_id,email,version) SELECT school_id,user_id,'admin@example.invalid',repeat('3',64) FROM school_accounts WHERE user_id='admin'")
+        sql("INSERT INTO recovery_challenge621(id,school_id,user_id,purpose,email,email_version,credential_version,digest,issued_at,expires_at,consumed_at) SELECT repeat('4',64),school_id,user_id,'verify-email',email,version,repeat('5',64),decode(repeat('77',32),'hex'),now()-interval '1 hour',now()-interval '10 minutes',now()-interval '12 minutes' FROM recovery_email621")
+        sql("CREATE TABLE migration_unknown_qa(id integer)")
+        reject('unknown source tables still block relocation',lambda:src.validate_source(school,False),'UNSUPPORTED_DATABASE_TABLE_SET')
+        sql("DROP TABLE migration_unknown_qa")
+        if args.hosted_schema:
+            sql("INSERT INTO hosted_restore676(slot,upload_key) VALUES(true,'qa-interrupted-upload')")
+            reject('pending hosted import blocks relocation',lambda:src.validate_source(school,False),'HOSTED_RESTORE_IN_PROGRESS')
+            sql("DELETE FROM hosted_restore676 WHERE upload_key='qa-interrupted-upload'")
         reject('unenrolled original runtime ownership refuses unsafe freeze',lambda:src.validate_source(school),'RUNTIME_ROLE_MUST_NOT_OWN_DATA_TABLES')
         original_rows = {name:src.stream_rows(name) for name in src.public_tables()}
         M.harden_original435508(src,school,work/'ownership508.json')
@@ -243,12 +256,15 @@ def main():
         check('offer binds real PostgreSQL cluster identity',bool(offer['payload']['destinationDatabase']['clusterSystemIdentifier']))
         derived_key = hashlib.sha256(fixture.bootstrap.decode('utf-8-sig').strip().encode()).hexdigest()
         check('public bootstrap commitment is not the attendance HMAC key',bootstrap_info['serverBootstrapCommitment508'] != derived_key and derived_key.encode() not in M.canonical_json508(offer))
-        downgraded = copy.deepcopy(offer['payload']); downgraded['destinationDatabase']['serverVersionNum'] = 160000
+        downgraded = copy.deepcopy(offer['payload']); downgraded['destinationDatabase']['serverVersionNum'] = (src.target_identity()['serverVersionNum']//10000 - 1) * 10000
         downgrade_path = work/'downgrade-offer508.json'; M.sign_receipt(downgraded,dest_identity,downgrade_path)
         reject('older destination PostgreSQL rejected before source fence',lambda:M.freeze_export508(src,source_identity,downgrade_path,dest_identity['publicKey'],fixture.config_path,work/'bad-downgrade-export',readiness),'POSTGRESQL_DOWNGRADE_REFUSED_BEFORE_FREEZE')
         check('downgrade failure leaves original DB unenrolled and writable',src.state() is None and api(source_url,{'action':'health'})[0] == 200)
         M.enroll_source508(src,source_identity,school)
-        check('all original20 tables have Always write fences',len(src.public_tables()) == 20 and M.assert_fence508(src) is None)
+        expected_tables = M.REQUIRED_TABLES | M.RECOVERY_TABLES
+        if args.hosted_schema:
+            expected_tables |= M.UPLOAD_TABLES | {'native_hosted_invites489'}
+        check('all supported source tables have Always write fences',set(src.public_tables()) == expected_tables and M.assert_fence508(src) is None)
         for label,statement in [('disable guard','ALTER TABLE schools DISABLE TRIGGER school_writer_fence508'),('drop control schema','DROP SCHEMA school_migration508 CASCADE'),('mutate control state',"UPDATE school_migration508.control SET state='Frozen'"),('truncate school data','TRUNCATE schools CASCADE')]:
             proc = subprocess.run(psql+['-d','school_local435'],input='SET ROLE school_runtime435; '+statement+';',env=environment,text=True,capture_output=True)
             check('runtime role cannot '+label,proc.returncode != 0)
@@ -282,7 +298,7 @@ def main():
         proc = subprocess.run(psql+['-d','school_local435'],input='SET ROLE school_runtime435; UPDATE schools SET name=name;',env=environment,text=True,capture_output=True)
         check('old direct database writer is fenced independently of API',proc.returncode != 0 and 'MIGRATION_FENCED508' in proc.stderr)
         manifest = json.loads((export_folder/'database-manifest.json').read_text())
-        check('export covers all20 tables and both inline/proof attachments',len(manifest['tables']) == 20 and manifest['tables']['native_online_proofs']['rows'] == 1 and manifest['tables']['school_records']['rows'] >= 3)
+        check('export covers the exact schema, recovery accounts and attachments',set(manifest['tables']) == expected_tables and manifest['tables']['recovery_email621']['rows'] == 1 and manifest['tables']['recovery_challenge621']['rows'] == 1 and manifest['tables']['native_online_proofs']['rows'] == 1 and manifest['tables']['school_records']['rows'] >= 3)
         bridge_bundle = work/'bridge.private.zip'; B.export_bridge508(fixture.config_path,exported,source_identity,bridge_bundle,controller=fixture.service)
         verified_path = work/'verified508.json'
         original_asset_restore = M.restore_assets508
