@@ -1,5 +1,8 @@
 [CmdletBinding()]
-param()
+param([ValidateSet('737','738')][int]$PackageRevision=737)
+# The client remains737. Only the Windows installer component sequence advances.
+$isRevision738=$PackageRevision -eq 738
+$proofType=if($isRevision738){'windows737-package738-from-verified734-and737-v1'}else{'windows737-from-verified734-carrier-v1'}
 # Separate737 build from exact saved734; the historical722/732 workflow is unchanged.
 $ErrorActionPreference='Stop'
 $inputs=Get-Content -LiteralPath (Join-Path $PSScriptRoot '../school725/inputs.json') -Raw | ConvertFrom-Json
@@ -47,6 +50,17 @@ $previousRelease=734
 $previousLabel='previous734'
 $previousExpected=$expected
 $previousDownload=$download
+if($isRevision738){
+ $interimDirectory=Join-Path $env:RUNNER_TEMP 'windows738-interim737'
+ $interimJson=& python -B (Join-Path $PSScriptRoot '../windows738/baseline737.py') verify-local --directory $interimDirectory --output (Join-Path $reports 'INTERIM737_INPUTS.json')
+ if($LASTEXITCODE){throw 'The exact previously delivered interim737 installer is required.'}
+ $previousInput=$interimJson | ConvertFrom-Json
+ if(!$previousInput.exactInterimVerified -or $previousInput.release -ne 737 -or $previousInput.displayVersion -cne $version -or $previousInput.architecture -cne $arch){throw 'Wrong interim737 package identity.'}
+ $previousRelease=737
+ $previousLabel='previous737f7'
+ $previousExpected=$previousInput.sha256
+ $previousDownload=Join-Path $interimDirectory $previousInput.filename
+}
 $area=Join-Path $root 'artifacts/SchoolSetup'
 New-Item -ItemType Directory -Path $area | Out-Null
 $original=Join-Path $area 'SchoolSetup-734-carrier.exe'
@@ -54,7 +68,7 @@ Copy-Item -LiteralPath $download -Destination $original
 $fresh=Join-Path $area 'Windows737-Fresh'
 $upgrade=Join-Path $area 'Windows737-CarrierTransaction'
 $publish=Join-Path $root 'artifacts/Build725'
-$candidate=Join-Path $area ("Release$releaseCode/Delivery/SchoolSetup.exe")
+$candidate=Join-Path $area ("Release$PackageRevision/Delivery/SchoolSetup.exe")
 $script:checks=[Collections.Generic.List[object]]::new()
 $script:preparedServices=[Collections.Generic.List[object]]::new()
 $script:completed=$false
@@ -109,7 +123,7 @@ function Signature725([string]$Path){
 function CheckComponents725([string]$Directory){
  $release=Get-Content -LiteralPath (Join-Path $Directory 'school-release.json') -Raw | ConvertFrom-Json
  Check725 ($release.Architecture -eq $arch -and $release.Format -eq 1 -and $release.Compatibility -eq 1) 'Original release format and selected architecture retained'
- foreach($part in @('Client','Sync','Setup')){Check725 ($release.Components.$part.Number -eq $releaseCode) ('Installed '+$part+' component is737')}
+ foreach($part in @('Client','Sync','Setup')){Check725 ($release.Components.$part.Number -eq $PackageRevision) ('Installed '+$part+' component is'+$PackageRevision)}
  Check725 ($release.Components.Client.Version -eq $version) 'Installed client display version matches compiled source'
  foreach($pair in @(@('Client/SchoolManagement.Mobile.dll','Windows/SchoolManagement.Mobile.dll'),@('artifacts/Build435/Runtime/Backend/SchoolManagement.SyncApi.dll','Backend/SchoolManagement.SyncApi.dll'),@('SchoolSetup.exe','Wizard/SchoolSetup.exe'),@("DistributionTools/school-bridge-windows-$arch.exe","school-bridge-windows-$arch.exe"))){
   Check725 ((FileHash725 (Join-Path $Directory $pair[0])) -ceq (FileHash725 (Join-Path $publish $pair[1]))) ('Installed current build matches '+$pair[0])
@@ -132,15 +146,26 @@ function PreparePending725([string]$Directory,[string]$School,[string]$Name){
  }
 }
 
+function CheckInterim738([string]$Directory,[string]$Label){
+ $old=Get-Content -LiteralPath (Join-Path $Directory 'school-release.json') -Raw | ConvertFrom-Json
+ Check725 ($old.Components.Client.Version -ceq $version -and $old.Components.Client.Number -eq 737) ($Label+' keeps the same application version')
+ $oldHash=FileHash725 (Join-Path $Directory 'Client/SchoolManagement.Mobile.dll')
+ Check725 ($oldHash -ceq $previousInput.clientSha256 -and $oldHash -cne $compiled.client.sha256) ($Label+' starts with the exact distinct f7 client bytes')
+}
 function VerifyPreviousReleaseUpgrade {
- $directory=Join-Path $area ("Windows$releaseCode-UpgradeFrom$previousRelease")
+ $directory=Join-Path $area ("Windows$PackageRevision-UpgradeFrom$previousRelease")
  if(Test-Path -LiteralPath $directory){throw 'The prior release upgrade fixture already exists.'}
+ if($isRevision738 -and (FileHash725 $previousDownload) -cne $previousExpected){throw 'The f7 baseline changed before CLI verification.'}
  [void](Run725 ($previousLabel+'-self-payload') $previousDownload @('--verify-self-payload'))
  [void](Run725 ($previousLabel+'-extract') $previousDownload @('--extract-test',$directory))
  [void](Run725 ($previousLabel+'-package') $previousDownload @('--verify-package',$directory))
  $oldRelease=Get-Content -LiteralPath (Join-Path $directory 'school-release.json') -Raw | ConvertFrom-Json
  Check725 ($oldRelease.Architecture -ceq $arch) 'Previously delivered architecture matches the selected installer'
  foreach($component in @('Client','Sync','Setup')){Check725 ($oldRelease.Components.$component.Number -eq $previousRelease) ("Previously delivered $component really is$previousRelease")}
+ if($isRevision738){
+  Check725 ((FileHash725 $previousDownload) -ceq $previousExpected) 'The CLI baseline is the exact previously delivered f7 EXE'
+  CheckInterim738 $directory 'CLI737'
+ }
  # School codes exclude 0 and 1; the fixture identity must not follow release numbers.
  PreparePending725 $directory 'SCH-PRVTEST' $previousLabel
  foreach($relative in @('Client/SchoolData/school731.db3','Client/SchoolData/outbox731.json','Client/SchoolData/selected-school731.json','Client/SchoolData/manager-authorization731.txt','Client/SchoolData/attachment731.bin')){
@@ -155,6 +180,9 @@ function VerifyPreviousReleaseUpgrade {
  CheckComponents725 $directory
  [void](Run725 ("actual$previousRelease-upgraded-package-verification") $candidate @('--verify-package',$directory))
  $backupCount=@(Get-ChildItem -LiteralPath (Join-Path $directory 'UpdateBackups') -Directory).Count
+ if($isRevision738){
+  Check725 ($backupCount -eq 1 -and !(Test-Path -LiteralPath (Join-Path $directory 'application-update.pending'))) 'CLI737 retains one completed rollback transaction'
+ }
  [void](Run725 ("actual$previousRelease-identical-current-update-is-idempotent") $candidate @('--update-application',$directory,'All'))
  Check725 (@(Get-ChildItem -LiteralPath (Join-Path $directory 'UpdateBackups') -Directory).Count -eq $backupCount) 'Repeated current update creates no extra replacement transaction'
  SameFiles725 $before (Files725 $directory -Unmanaged) 'Repeated current update preserves all unmanaged school files'
@@ -165,6 +193,12 @@ function VerifyPreviousReleaseUpgrade {
  $removed=Run725 ($previousLabel+'-service-removal-confirmed') (Join-Path $directory 'SchoolSetup.exe') @('--setup-service-info','IntegratedSchool-SCH-PRVTEST') | ConvertFrom-Json
  Check725 (!$removed.Exists) 'The previous release disposable service is absent before fresh-school preparation'
  $script:previousUpgrade=[ordered]@{release=$previousRelease;run=$previousInput.run;sourceCommit=$previousInput.sourceCommit;applicationTree=$previousInput.applicationTree;installerSha256=$previousExpected;architecture=$arch;passed=$true;allComponentsUpdated=$true;idempotent=$true;serviceRemainsUnapproved=$true;exactUnmanagedFilesPreserved=$before.Count;syntheticMarkersOnly=$true}
+ if($isRevision738){
+  $script:previousUpgrade['beforeClientSha256']=$previousInput.clientSha256
+  $script:previousUpgrade['afterClientSha256']=FileHash725 (Join-Path $directory 'Client/SchoolManagement.Mobile.dll')
+  $script:previousUpgrade['rollbackTransactions']=$backupCount
+  $script:previousUpgrade['packageRevision']=$PackageRevision
+ }
 }
 
 try {
@@ -199,8 +233,8 @@ try {
  [IO.File]::WriteAllText((Join-Path $reports 'COMPILED_COMPONENTS737.json'),($compiled | ConvertTo-Json -Depth 12),[Text.UTF8Encoding]::new($false))
  [void](Run725 'publish-matching-architecture-packager' 'dotnet' (@('publish','Tools/SchoolSetup/BundleRefresh/BundleRefresh.csproj')+$common+@('-o',(Join-Path $publish 'Packager'))))
  $packager=Join-Path $publish 'Packager/BundleRefresh.exe'
- [void](Run725 'full-current-package-retaining-only-prerequisites' $packager @('--full',$root,$original,(Join-Path $publish 'Windows'),(Join-Path $publish 'Backend'),(Join-Path $publish 'Wizard'),$candidate,([string]$releaseCode),(Join-Path $publish ("school-bridge-windows-$arch.exe"))))
- Copy-Item -LiteralPath (Join-Path $area ("Release$releaseCode/FULL_PACKAGE_BUILD462.json")) -Destination $reports
+ [void](Run725 'full-current-package-retaining-only-prerequisites' $packager @('--full',$root,$original,(Join-Path $publish 'Windows'),(Join-Path $publish 'Backend'),(Join-Path $publish 'Wizard'),$candidate,([string]$PackageRevision),(Join-Path $publish ("school-bridge-windows-$arch.exe"))))
+ Copy-Item -LiteralPath (Join-Path $area ("Release$PackageRevision/FULL_PACKAGE_BUILD462.json")) -Destination $reports
  [void](Run725 'candidate725-self-payload' $candidate @('--verify-self-payload'))
  [void](Run725 'candidate725-fresh-extract' $candidate @('--extract-test',$fresh))
  [void](Run725 'candidate725-fresh-package' $candidate @('--verify-package',$fresh))
@@ -230,11 +264,36 @@ try {
  $wizardHarness=Join-Path $env:RUNNER_TEMP 'windows737-wizard-uia'
  [void](Run725 'prepare-native-upgrade-wizard737-uia' 'python' @('-B',(Join-Path $PSScriptRoot 'upgrade_wizard737.py'),'--source-root',$root,'--output',$wizardHarness))
  Copy-Item -LiteralPath (Join-Path $wizardHarness 'UPGRADE_WIZARD737_ADAPTER.json') -Destination $reports
- [void](Run725 'native-full-installer-upgrade-wizard736' 'dotnet' @('run','--project',(Join-Path $wizardHarness 'UpgradeWizard736.csproj'),'-c','Release','--',$root,$candidate,$wizardFixture,$reports,'737'))
+ if($isRevision738){
+  [void](Run725 'native-full-installer-upgrade-wizard736' 'dotnet' @('run','--project',(Join-Path $wizardHarness 'UpgradeWizard736.csproj'),'-c','Release','--',$root,$candidate,$wizardFixture,$reports,'738'))
+ }else{
+  [void](Run725 'native-full-installer-upgrade-wizard736' 'dotnet' @('run','--project',(Join-Path $wizardHarness 'UpgradeWizard736.csproj'),'-c','Release','--',$root,$candidate,$wizardFixture,$reports,'737'))
+ }
  # This fixture was created above in the new disposable source directory. Its
  # completed JSON proof is retained; release its package/backup space before the
  # remaining independent install and update fixtures are prepared.
  Remove-Item -LiteralPath $wizardFixture -Recurse -Force
+ if($isRevision738){
+  # Execute the same generated UIA harness a second time with the actual f7 installer.
+  # Use a distinct fixture and report so neither native result can overwrite the other.
+  $interimFixture=Join-Path $area 'Windows738-NativeWizardFrom737'
+  $interimReports=Join-Path $reports 'Interim737'
+  Check725 ((FileHash725 $previousDownload) -ceq $previousExpected) 'The GUI baseline is the exact previously delivered f7 EXE'
+  [void](Run725 'wizard737f7-self-payload' $previousDownload @('--verify-self-payload'))
+  [void](Run725 'wizard737f7-extract' $previousDownload @('--extract-test',$interimFixture))
+  [void](Run725 'wizard737f7-package' $previousDownload @('--verify-package',$interimFixture))
+  CheckInterim738 $interimFixture 'GUI737'
+  [IO.File]::WriteAllText((Join-Path $interimFixture 'upgrade-wizard736.synthetic.json'),'{"synthetic":true,"purpose":"upgrade-wizard736"}',[Text.UTF8Encoding]::new($false))
+  foreach($relative in @('Client/SchoolData/wizard738.db3','Client/SchoolData/wizard738-outbox.json')){
+   $file=Join-Path $interimFixture $relative
+   if(Test-Path -LiteralPath $file){throw 'The f7 GUI marker would overwrite an existing file.'}
+   New-Item -ItemType Directory -Force -Path (Split-Path $file) | Out-Null
+   [IO.File]::WriteAllBytes($file,[Security.Cryptography.RandomNumberGenerator]::GetBytes(1024))
+  }
+  [void](Run725 'native-full-installer-upgrade-wizard737f7' 'dotnet' @('run','--no-build','--project',(Join-Path $wizardHarness 'UpgradeWizard736.csproj'),'-c','Release','--',$root,$candidate,$interimFixture,$interimReports,'738'))
+  CheckComponents725 $interimFixture
+  Remove-Item -LiteralPath $interimFixture -Recurse -Force
+ }
  [void](Run725 'setup-input-tests' 'dotnet' @('run','--project','Tests/SchoolSetup/Input/Input.csproj','-c','Release'))
  [void](Run725 'setup-installation-location-tests' 'dotnet' @('run','--project','Tests/SchoolSetup/InstallationLocation453/InstallationLocation453.Tests.csproj','-c','Release','--',(Join-Path $area 'PathTests725')))
  [void](Run725 'setup-network722-regressions' 'dotnet' @('run','--project','Tools/SchoolSetup/NetworkTests722/NetworkTests722.csproj','-c','Release'))
@@ -274,12 +333,14 @@ try {
  }finally{
   if((Test-Path -LiteralPath $pending) -and [IO.File]::ReadAllText($pending) -ceq $pendingBytes){Remove-Item -LiteralPath $pending}
  }
- [void](Run725 'real734-to737-all-component-update' $candidate @('--update-application',$upgrade,'All'))
- SameFiles725 $unmanagedBefore (Files725 $upgrade -Unmanaged) 'Real734-to737 update preserves all synthetic data, host identity, private certificate and authorization files'
+ $upgradeName=if($isRevision738){'real734-to738-all-component-update'}else{'real734-to737-all-component-update'}
+ [void](Run725 $upgradeName $candidate @('--update-application',$upgrade,'All'))
+ SameFiles725 $unmanagedBefore (Files725 $upgrade -Unmanaged) "Real734-to$PackageRevision update preserves all synthetic data, host identity, private certificate and authorization files"
  CheckComponents725 $upgrade
  [void](Run725 'real-upgraded-package-verification' $candidate @('--verify-package',$upgrade))
  $beforeBackups=@(Get-ChildItem -LiteralPath (Join-Path $upgrade 'UpdateBackups') -Directory).Count
- [void](Run725 'real-identical737-update-is-idempotent' $candidate @('--update-application',$upgrade,'All'))
+ $repeatName=if($isRevision738){'real-identical738-update-is-idempotent'}else{'real-identical737-update-is-idempotent'}
+ [void](Run725 $repeatName $candidate @('--update-application',$upgrade,'All'))
  Check725 (@(Get-ChildItem -LiteralPath (Join-Path $upgrade 'UpdateBackups') -Directory).Count -eq $beforeBackups) 'Repeated identical update creates no replacement transaction'
  SameFiles725 $unmanagedBefore (Files725 $upgrade -Unmanaged) 'Repeated identical update preserves all unmanaged school files'
  $upgradedService=Run725 'upgraded-pending-service' (Join-Path $upgrade 'SchoolSetup.exe') @('--setup-service-info','IntegratedSchool-SCH-UPTEST725') | ConvertFrom-Json
@@ -292,7 +353,8 @@ try {
  Check725 (!$removed.Exists) 'The first disposable service is absent before fresh-school preparation'
  VerifyPreviousReleaseUpgrade
  PreparePending725 $fresh 'SCH-FRTEST725' 'fresh737'
- $final=Join-Path $delivery ("SchoolSetup-$releaseCode-$arch.exe")
+ $finalName=if($isRevision738){"SchoolSetup-737-r738-$arch.exe"}else{"SchoolSetup-$releaseCode-$arch.exe"}
+ $final=Join-Path $delivery $finalName
  Copy-Item -LiteralPath $candidate -Destination $final
  Check725 ((FileHash725 $final) -ceq (FileHash725 $candidate)) 'Delivered EXE is exactly the tested complete installer'
  $script:completed=$true
@@ -311,9 +373,9 @@ try {
   }catch{$cleanupPassed=$false;Write-Warning ('Disposable service cleanup failed: '+$record.service)}
  }
  $report=[ordered]@{
-  format=1;proofType='windows737-from-verified734-carrier-v1';release=$releaseCode;displayVersion=$version;architecture=$arch;sourceCommit=$source;applicationTree=$appTree;buildRun=$env:GITHUB_RUN_ID
+  format=1;proofType=$proofType;release=$releaseCode;packageRevision=$PackageRevision;displayVersion=$version;architecture=$arch;sourceCommit=$source;applicationTree=$appTree;buildRun=$env:GITHUB_RUN_ID
   applicationId=$appId;baseRun=$carrier.run;baseTransferRun=$carrier.artifactTransfer.run;baseInstallerSha256=$expected;baseComponents=$baseRelease.Components;carrier=$carrier
-  original722UpgradeRetested=$false;original732UpgradeRetested=$false;original735UpgradeRetested=$false;actualCarrier734To737Upgrade=$script:completed;actualNativeUpgradeWizard=$script:completed
+  original722UpgradeRetested=$false;original732UpgradeRetested=$false;original735UpgradeRetested=$false;actualCarrier734To737Upgrade=($script:completed -and !$isRevision738);actualNativeUpgradeWizard=$script:completed
   runner='github-hosted'
   allComponentsRebuilt=($null -ne $compiled);compiledMetadata=$compiled;baseAuthenticode=$baseSignature;candidateAuthenticode=$candidateSignature
   completed=($script:completed -and $cleanupPassed);checks=$script:checks.ToArray();cleanupPassed=$cleanupPassed;freshServiceCleanupDeferredToUi=$script:completed
@@ -323,6 +385,13 @@ try {
   actualSchoolServiceStarted=$false;actualSchoolApproved=$false;actualAuthenticatedSchoolEdit=$false;largeWindowsSchoolCapacityTest=$false
   productionSchoolTouched=$false;windowsPublisherSigningKeyCreated=$false
   limitations=@('The original735 installer was not executed; the actual upgrade baseline here is the verified734 carrier.','Exact historical722 and732 installers were unavailable and were not retested; this is an explicit734-to737 build/upgrade proof.','The recovered734 receipt records earlier results; old GitHub execution and raw reports were not freshly reverified.','Pending synthetic schools only; no approved running school service tested.','Byte preservation and rollback checks do not prove authenticated editing or large-school capacity on Windows.','Desktop initial and cold admission checks are recorded separately.','Windows executable Authenticode status is reported; no new publisher key is invented.')
+ }
+ if($isRevision738){
+  $report['actualCarrier734To738Upgrade']=$script:completed
+  $report['actualInterim737To738Upgrade']=$script:completed
+  $report['interimInput']=$previousInput
+  $report.limitations[0]='Only verified734 and the exact interim737 f7 package were exercised as previous installations; original735 was not tested.'
+  $report.limitations[1]='Application737 / 13.10.545; Windows package revision738. Historical722 and732 not retested.'
  }
  [IO.File]::WriteAllText((Join-Path $reports 'WINDOWS737_BUILD.json'),($report | ConvertTo-Json -Depth 20),[Text.UTF8Encoding]::new($false))
  if(!$cleanupPassed){throw 'Disposable service cleanup did not complete safely.'}

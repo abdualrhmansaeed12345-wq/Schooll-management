@@ -1,5 +1,11 @@
 # Windows x64 delivery for737
 
+**Packaging revision:** [Windows package 738](../windows738/README.md) retains
+application 737 / 13.10.545 and separately advances Windows component Numbers.
+Use that route for an installed interim 737. Future Windows packages with changed
+files must exceed Number 738, even if the next application build is named 738.
+The original 737 workflow below describes historical delivery only.
+
 This adapter builds **737 /13.10.545** from the frozen application tree
 `b9b85d1c6f9c0b504d5781277ea751a9535e97b8`. The initial737 source was reviewed in
 commit `2ec25cc3ac295fcf63b2d4b4aa190fb8b8fc6381`. The current frozen tree also includes

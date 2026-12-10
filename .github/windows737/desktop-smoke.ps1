@@ -1,5 +1,5 @@
 ﻿[CmdletBinding()]
-param([Parameter(Mandatory=$true)][string]$Installation,[Parameter(Mandatory=$true)][string]$Reports)
+param([Parameter(Mandatory=$true)][string]$Installation,[Parameter(Mandatory=$true)][string]$Reports,[ValidateSet('737','738')][int]$PackageRevision=737)
 $ErrorActionPreference='Stop'
 if($env:RUNNER_ENVIRONMENT -ne 'github-hosted' -or $env:GITHUB_ACTIONS -ne 'true'){throw 'This UI check requires a disposable hosted runner or the explicit isolated local build.'}
 $Installation=[IO.Path]::GetFullPath($Installation).TrimEnd('\')
@@ -9,7 +9,8 @@ Add-Type -AssemblyName UIAutomationClient,UIAutomationTypes,System.Windows.Forms
 $client=Join-Path $Installation 'Client/SchoolManagement.Mobile.exe'
 $setup=Join-Path $Installation 'SchoolSetup.exe'
 $build=Get-Content -LiteralPath (Join-Path $Reports 'WINDOWS737_BUILD.json') -Raw | ConvertFrom-Json
-if(!$build.completed -or $build.release -ne 737 -or $build.proofType -cne 'windows737-from-verified734-carrier-v1' -or $build.applicationId -cne 'com.alhumairi.schoolmanagement'){throw 'The exact installer build and upgrade checks have not passed.'}
+$expectedProof=if($PackageRevision -eq 738){'windows737-package738-from-verified734-and737-v1'}else{'windows737-from-verified734-carrier-v1'}
+if(!$build.completed -or $build.release -ne 737 -or $build.packageRevision -ne $PackageRevision -or $build.proofType -cne $expectedProof -or $build.applicationId -cne 'com.alhumairi.schoolmanagement'){throw 'The exact installer build and upgrade checks have not passed.'}
 $runs=New-Object Collections.Generic.List[object]
 $script:active=$null
 $completed=$false
@@ -160,7 +161,7 @@ try {
  }catch{Write-Warning 'Disposable pending-service cleanup could not be verified.'}
  $report=[ordered]@{
   format=1;sourceCommit=$build.sourceCommit;applicationTree=$build.applicationTree;buildRun=$build.buildRun;architecture=$build.architecture
-  clientSha256=$build.compiledMetadata.client.sha256;applicationId=$build.applicationId;release=$build.release
+  clientSha256=$build.compiledMetadata.client.sha256;applicationId=$build.applicationId;release=$build.release;packageRevision=$build.packageRevision
   completed=($completed -and $cleanupPassed);cleanupPassed=$cleanupPassed;phases=$runs.ToArray()
   actualAuthenticatedSchoolEdit=$false;largeSchoolCapacityTest=$false
   scope='Exact installed desktop initial and cold admission UI; genuine SAPP481 request, no fabricated approval.'
