@@ -34,6 +34,24 @@ jobs:
               print(json.dumps({"artifactId":artifact_id,"archiveBytes":expected_size,"sha256":actual_sha,"sourceRun":48476837723,"sourceCommit":"b6f4827dfba92984293bb65a0f35878df3ffb819","diagnosticOnly":True,"applicationChanged":False,"acceptanceClaimed":False}))
               with zipfile.ZipFile(archive) as bundle:
                   names = bundle.namelist()
+                  allowed = {"operationCategory","event","readOnly","attempt","attempts","exitCode","transportError","stderr","stdoutBytes","stderrBytes","argvRecorded","mutationReplayed","phase","elapsedSeconds","probeCount","sameBoot","emulator","rootUid","transportCorroborated","qualifiedProbeCount","qualifiedSpanSeconds"}
+                  metadata_name = "phone724/diagnostics/adb-inspection724.jsonl"
+                  if metadata_name not in names:
+                      raise SystemExit("Required redacted ADB metadata missing.")
+                  if bundle.getinfo(metadata_name).file_size > 20000000:
+                      raise SystemExit("ADB metadata exceeds bounded inspection size.")
+                  records = []
+                  for line in bundle.read(metadata_name).decode("utf-8").splitlines():
+                      item = json.loads(line)
+                      if item.get("operationCategory") == "file-pull" or (item.get("exitCode") not in (None, 0) and item.get("operationCategory") == "emulator-identity"):
+                          row = {key:value for key,value in item.items() if key in allowed and isinstance(value,(str,int,float,bool,type(None)))}
+                          records.append(row)
+                  print("REDACTED_ADB_FILE_PULL_METADATA " + json.dumps(records[-30:], ensure_ascii=True))
+                  for meta_name in ("phone724/proof/BUILD_INPUTS724.json","phone724/proof/failure724.json"):
+                      if meta_name in names and bundle.getinfo(meta_name).file_size <= 1000000:
+                          item = json.loads(bundle.read(meta_name))
+                          selected_meta = {key:item[key] for key in ("sourceCommit","applicationTree","harnessRun","stage","error","elapsedSeconds","ok","success","passed") if key in item and isinstance(item[key],(str,int,float,bool,type(None)))}
+                          print("BOUNDED_PROOF_METADATA " + json.dumps({"name":meta_name,"fields":selected_meta},ensure_ascii=True))
                   selected = [name for name in names if any(word in name.lower() for word in ("adb","pull","stderr","redact","failure","diagnostic"))]
                   print("DIAGNOSTIC_MEMBER_NAMES " + json.dumps(selected, ensure_ascii=True))
                   for name in selected:
