@@ -111,6 +111,37 @@ internal static class Provisioning449
         if (result.SchoolId != id) throw new IOException("لم يتأكد حفظ هوية المدرسة المحلية.");
         return result;
     }
+    internal static string PrepareLocalOnly744(string root, bool newSchool, string enteredSchool)
+    {
+        if (SchoolInstallationProof476.HasNetworkProfile744(root))
+        {
+            var installed = SchoolInstallationProof476.ReadSchoolIdentity476(root);
+            if (!newSchool && installed != enteredSchool) throw new IOException("رمز المدرسة المدخل يختلف عن هوية التثبيت القائم.");
+            return installed; // Keep the established LAN profile and its service unchanged.
+        }
+        if (!newSchool && !SetupInput.ValidSchool(enteredSchool)) throw new IOException("أدخل رمز المدرسة القائمة من نسختها الأصلية.");
+        var modeFile = Public(root, SchoolInstallationProof476.LocalModeFile744);
+        if (File.Exists(modeFile))
+        {
+            var previous = SchoolInstallationProof476.LocalOnlySchool744(root);
+            if (!newSchool && previous != enteredSchool) throw new IOException("وضع التشغيل المحلي مرتبط بمدرسة أخرى.");
+            return previous;
+        }
+        var hasHost = Directory.Exists(Path.Combine(root, "HostAuthorization476"));
+        var school = newSchool ? (hasHost ? SchoolInstallationProof476.ReadSchoolIdentity476(root) : EnsureLocalIdentity488(root).SchoolId) : enteredSchool;
+        // For an existing installation the pending descriptor records explicit
+        // school intent only. An authentic administration permit is still needed.
+        var known = hasHost || File.Exists(State(root, "reservation.json"));
+        if (known && SchoolInstallationProof476.ReadSchoolIdentity476(root) != school)
+            throw new IOException("رمز المدرسة لا يطابق هوية التثبيت القائم.");
+        if (!known) _ = SchoolInstallationProof476.CreateHostRequest476(root, school);
+        var bytes = JsonSerializer.SerializeToUtf8Bytes(new { version = 1, mode = "local-only", schoolId = school });
+        try { AtomicBytes(modeFile, bytes, false); }
+        catch (IOException) when (File.Exists(modeFile)) { /* A concurrent preparation must select the same school. */ }
+        if (SchoolInstallationProof476.LocalOnlySchool744(root) != school) throw new IOException("تغيرت وجهة التهيئة. راجع المدرسة ووضع الشبكة.");
+        return school;
+    }
+
     private static JsonElement ValidateLocalIdentity488(byte[] bytes, RSA key, string fingerprint)
     {
         var envelope = Parse(bytes); Members(envelope, "payload", "signature");

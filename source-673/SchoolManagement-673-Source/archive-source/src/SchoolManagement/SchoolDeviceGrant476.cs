@@ -77,11 +77,23 @@ internal static class SchoolDeviceGrant476
         if (rsa.KeySize != 3072 || !rsa.VerifyData(payload, signature, HashAlgorithmName.SHA256, RSASignaturePadding.Pkcs1)) throw new CryptographicException("توقيع إدارة النظام غير صحيح.");
         using var document = JsonDocument.Parse(new UTF8Encoding(false, true).GetString(payload), new JsonDocumentOptions { MaxDepth = 4 }); var p = document.RootElement;
         Exact(p, "version", "appId", "purpose", "scope", "keyId", "schoolId", "deviceFingerprint", "dataDigest", "authorizationId", "issuedAt");
-        if (!p.GetProperty("version").TryGetInt32(out var version) || version != 1 || Text(p, "appId") != AppId || Text(p, "keyId") != KeyId || Text(p, "scope") != expected.Scope || Text(p, "purpose") != expected.Scope ||
-            Text(p, "schoolId") != expected.SchoolId || Text(p, "deviceFingerprint") != expected.DeviceFingerprint || Text(p, "dataDigest") != expected.DataDigest ||
-            !Regex.IsMatch(Text(p, "authorizationId"), @"\AAUTH476-[a-f0-9]{32}\z") ||
-            !DateTimeOffset.TryParse(Text(p, "issuedAt"), CultureInfo.InvariantCulture, DateTimeStyles.RoundtripKind, out var issued) || issued > (clock ?? DateTimeOffset.UtcNow).AddDays(1))
-            throw new InvalidDataException("التصريح يخص جهازًا أو مدرسة أو نسخة بيانات أخرى، أو أن وقته غير صالح.");
+        if (!p.GetProperty("version").TryGetInt32(out var version) || version != 1 || Text(p, "appId") != AppId || Text(p, "keyId") != KeyId)
+            throw new InvalidDataException("إصدار تصريح الإدارة أو معرّف البرنامج غير متوافق. راجع إصدار أداة إصدار التصاريح.");
+        if (Text(p, "scope") != expected.Scope || Text(p, "purpose") != expected.Scope)
+            throw new InvalidDataException("نوع التصريح لا يطابق الطلب. اعتمد الطلب الموحّد نفسه من أداة الإدارة.");
+        if (Text(p, "schoolId") != expected.SchoolId)
+            throw new InvalidDataException("رمز المدرسة في التصريح لا يطابق المدرسة المعروضة. أرسل الطلب المعروض لهذه المدرسة.");
+        if (Text(p, "deviceFingerprint") != expected.DeviceFingerprint)
+            throw new InvalidDataException("التصريح صادر لمفتاح جهاز آخر. انسخ الطلب المعروض من نفس الكمبيوتر وحساب Windows.");
+        if (Text(p, "dataDigest") != expected.DataDigest)
+            throw new InvalidDataException("التصريح مرتبط ببصمة طلب مختلفة. أرسل نص الطلب المعروض كاملًا للإدارة واستعمل الرد الخاص به.");
+        if (!Regex.IsMatch(Text(p, "authorizationId"), @"\AAUTH476-[a-f0-9]{32}\z"))
+            throw new InvalidDataException("تنسيق رقم تصريح الإدارة غير متوافق. أعد إصداره بأداة الإدارة المطابقة.");
+        if (!DateTimeOffset.TryParse(Text(p, "issuedAt"), CultureInfo.InvariantCulture, DateTimeStyles.RoundtripKind, out var issued))
+            throw new InvalidDataException("تاريخ الإصدار داخل التصريح غير صالح. راجع أداة إصدار التصاريح.");
+        var now = clock ?? DateTimeOffset.UtcNow;
+        if (issued > now.AddDays(1))
+            throw new InvalidDataException($"وقت إصدار التصريح {issued.UtcDateTime:yyyy-MM-dd HH:mm} UTC يتقدم على وقت هذا الجهاز {now.UtcDateTime:yyyy-MM-dd HH:mm} UTC بأكثر من يوم. صحح التاريخ والوقت على الجهاز الذي ساعته خاطئة ثم أعد المحاولة.");
         return issued.ToUniversalTime();
     }
 }

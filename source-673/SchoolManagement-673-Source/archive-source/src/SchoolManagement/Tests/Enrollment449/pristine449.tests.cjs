@@ -78,4 +78,26 @@ check('generic clients without a prepared installer keep existing startup behavi
 check('module is available before entry and identity startup scripts',()=>{
  const p=html.indexOf('src="school-provisioning449.js"');assert(p>0);assert(p<html.indexOf('src="entry-bootstrap.js"'));assert(p<html.indexOf('src="school-identity.js"'));
 });
+function localContext(){
+ const c=context();
+ const lan=c.w.__schoolPreparedSetup449;
+ delete c.w.__schoolPreparedSetup449;
+ c.w.__schoolLocalIdentity744={protocol:1,schoolId:lan.schoolId,mode:'local-only',pristine:true,workspaceEpoch:lan.workspaceEpoch,documentGeneration:lan.documentGeneration};
+ return c;
+}
+check('offline first start saves the approved school with no sync endpoint',()=>{
+ const c=localContext(),d=c.load();
+ assert.equal(d.settings.schoolCode,school);assert.equal(d.v12.tenant.schoolId,school);assert.equal(d.v12.tenant.registered,false);
+ assert.equal(d.settings.autoSync,false);assert.equal(d.settings.syncV6.endpoint,'');assert.equal(d.settings.syncApiUrl,'');assert.equal(d.v12.tenant.endpoint,'');
+ vm.runInContext(identity,c.c);assert.equal(c.w.SchoolIdentity.ensure(d).schoolCode,school);
+ assert.equal(c.w.SchoolProvisioning449.applyPristine(d),false);assert.equal(c.w.SchoolProvisioning449.preparedLocalWorkspace(d,school),false);
+ c.fire();assert.equal(c.state.saved,1);
+});
+for(const [name,mutate] of [
+ ['demo',c=>c.w.__workspaceDemo=true],['epoch',c=>c.w.__workspaceEpoch='stale'],
+ ['another school',c=>c.w.__workspaceSchool=other],['pending operations',(_,d)=>d._localSyncAck317={operations:[{id:'pending'}]}]
+])check('offline seed preserves existing state for '+name,()=>{
+ const c=localContext(),d=fresh();mutate(c,d);const old=JSON.stringify(d);
+ assert.throws(()=>c.w.SchoolProvisioning449.applyPristine(d));assert.equal(JSON.stringify(d),old);assert.equal(c.values.size,0);
+});
 const result={ok:true,checks:passed.length,passed};if(process.argv[2])fs.writeFileSync(process.argv[2],JSON.stringify(result,null,2)+'\n');console.log(JSON.stringify({ok:true,checks:passed.length}));

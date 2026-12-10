@@ -72,7 +72,7 @@ internal static class SchoolApplicationApprovalBridge481
                 !value.GetProperty("version").TryGetInt32(out var version) || version != 1 || Text(value, "requestId") != id || Text(value, "operation") != operation || Text(value, "schoolId") != school || Text(value, "requestSha256") != digest)
                 throw new InvalidDataException("نتيجة إكمال التهيئة لا تطابق الطلب الحالي.");
             var status = Text(value, "status");
-            if (process.ExitCode != 0 || operation == "prepare" && status != "request-ready" || operation == "apply" && status != "ready")
+            if (process.ExitCode != 0 || operation == "prepare" && status != "request-ready" || operation == "apply" && status is not ("ready" or "ready-local"))
                 throw new InvalidOperationException(Text(value, "message"));
             if (operation == "prepare")
             {
@@ -84,7 +84,10 @@ internal static class SchoolApplicationApprovalBridge481
                 _ = SchoolInstallationProof476.ReadHostRequest476(root, hostRequest);
                 return new(hostRequest);
             }
-            if (value.GetProperty("hostApproved").ValueKind != JsonValueKind.True || value.GetProperty("serviceReady").ValueKind != JsonValueKind.True)
+            var localOnly = SchoolInstallationProof476.LocalOnlySchool744(root) == school;
+            if (value.GetProperty("hostApproved").ValueKind != JsonValueKind.True ||
+                (localOnly ? status != "ready-local" || value.GetProperty("serviceReady").ValueKind != JsonValueKind.False
+                           : status != "ready" || value.GetProperty("serviceReady").ValueKind != JsonValueKind.True))
                 throw new InvalidDataException("لم تؤكد التهيئة اكتمال تشغيل المدرسة.");
             SchoolInstallationProof476.AssertRuntimeSchool(root, school);
             return new("");

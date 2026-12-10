@@ -1,0 +1,55 @@
+name: School 744 Windows local setup and device approval
+on:
+  push:
+    branches: ['build/744-windows-*']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+env:
+  SCHOOL_APP: source-673/SchoolManagement-673-Source/archive-source/src/SchoolManagement
+jobs:
+  windows:
+    runs-on: windows-2025
+    timeout-minutes: 100
+    steps:
+      - run: |
+          git config --global core.autocrlf false
+          git config --global core.longpaths true
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - run: python -B .github/school725/verify_inputs.py --github-env
+      - uses: actions/setup-dotnet@v4
+        with: {dotnet-version: '10.0.x'}
+      - name: Test offline setup, signed permit diagnostics and saved data
+        working-directory: ${{ env.SCHOOL_APP }}
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $PSNativeCommandUseErrorActionPreference = $true
+          node Tests/Enrollment449/pristine449.tests.cjs
+          dotnet run --project Tests/SchoolSetup/LocalApproval744/LocalApproval744.csproj -c Release
+          dotnet run --project Tests/DeviceAdmission731/DeviceAdmission731.csproj -c Release
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: ${{ env.SCHOOL_APP }}/Tools/Hybrid435/bridge/go.mod
+          cache: false
+      - name: Verify and extract the previous 743 installer
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $archive = Join-Path $env:RUNNER_TEMP 'baseline743.zip'
+          $url = 'https://api.github.com/repos/abdualrhmansaeed12345-wq/Schooll-management/actions/artifacts/16421203549/zip'
+          curl.exe --fail --silent --show-error --location --retry 2 -H "Authorization: Bearer $env:GH_TOKEN" -o $archive $url
+          if ($LASTEXITCODE -ne 0) { throw 'Baseline download failed' }
+          if ((Get-FileHash $archive).Hash -ne '8f790c19292228cd10419e853c1085a676c253e9f42946447ae4b7e89dbd512b') { throw 'Wrong 743 baseline archive' }
+          Expand-Archive -LiteralPath $archive -DestinationPath (Join-Path $env:RUNNER_TEMP 'baseline')
+      - shell: pwsh
+        run: ./.github/school744/windows.ps1
+      - uses: actions/upload-artifact@v4
+        with:
+          name: SchoolSetup-744-x64
+          path: ${{ runner.temp }}/school744-delivery/SchoolSetup-744-x64.exe
+          compression-level: 0
+          if-no-files-found: error

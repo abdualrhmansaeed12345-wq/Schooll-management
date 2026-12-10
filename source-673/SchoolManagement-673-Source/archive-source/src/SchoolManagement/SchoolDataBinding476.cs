@@ -326,7 +326,7 @@ internal static partial class SchoolDataBinding476
     }
     internal static string ApprovalDigest481(Context context)
     {
-        lock (Gate) return DataDigest(context.DataDirectory);
+        lock (Gate) return DataDigest(context.DataDirectory, ignoreEmptyWal: true);
     }
     internal static string CreateRequest(Context context, string school)
     {

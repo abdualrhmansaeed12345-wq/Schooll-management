@@ -618,6 +618,23 @@ public sealed partial class MainPage : ContentPage
                         SchoolStorage.RecoveredWorkspace387, _workspaceRecovery290, _schoolWorkspace, _schoolWorkspaceReady, preparedSetup449.SchoolId),
                     workspaceEpoch = _workspaceEpoch, documentGeneration = documentGeneration313
                 }) + ";</script>";
+            else if (databaseJson401.Length == 0 && streamedBytes720 == 0 && startupSeed447 is null &&
+                !_demoWorkspace && !OfficialWorkspaceLocked && !_schoolWorkspaceReady &&
+                !SchoolStorage.RecoveredWorkspace387 && string.IsNullOrEmpty(_workspaceRecovery290) &&
+                SchoolInstallationProof476.FindManagedRoot(AppContext.BaseDirectory) is { } localRoot744)
+            {
+                var school = SchoolInstallationProof476.LocalOnlySchool744(localRoot744);
+                if (school.Length > 0)
+                {
+                    SchoolInstallationProof476.AssertRuntimeSchool(localRoot744, school);
+                    if (!string.IsNullOrEmpty(_schoolWorkspace) && _schoolWorkspace != school)
+                        throw new InvalidDataException("مساحة المدرسة المختارة تختلف عن المدرسة المحلية المعتمدة.");
+                    bootstrap += "<script>window.__schoolLocalIdentity744=" + JsonSerializer.Serialize(new {
+                        protocol = 1, mode = "local-only", schoolId = school, pristine = true,
+                        workspaceEpoch = _workspaceEpoch, documentGeneration = documentGeneration313
+                    }) + ";</script>";
+                }
+            }
 #endif
             var template = await templateTask715;
             RecordStartupPhase327("assets-ready", template.Length);
