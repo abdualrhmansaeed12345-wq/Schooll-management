@@ -26,7 +26,7 @@ def metadata():
 def members():
     rows = []
     for name, length in [(PIN['filename'], PIN['bytes']), (B.RECEIPT, PIN['receiptBytes']),
-                         (B.SUMS, len(B.checksum(PIN)))]:
+                         (B.SUMS, 90)]:
         row = zipfile.ZipInfo(name)
         row.file_size = length
         rows.append(row)
@@ -81,6 +81,7 @@ class Baseline(unittest.TestCase):
     def test_exact_safe_archive_members_are_required(self):
         z = Mock()
         z.infolist.return_value = members()
+        z.read.return_value = B.checksums(PIN)[0]
         B.checked_members(z, PIN)
         for mode in ['duplicate', 'traversal', 'extra', 'link', 'encrypted', 'oversize']:
             rows = members()
@@ -99,6 +100,26 @@ class Baseline(unittest.TestCase):
             z.infolist.return_value = rows
             with self.subTest(mode=mode), self.assertRaises(ValueError):
                 B.checked_members(z, PIN)
+
+    def test_one_exact_ascii_checksum_line_with_lf_or_windows_crlf_only(self):
+        line = b'715d818da84e9997de12f5ce7c66b0717ee315a37d43edf7b054489e93e7ac3a  SchoolSetup-737-x64.exe'
+        archive = Mock()
+        for raw in (line + b'\n', line + b'\r\n'):
+            archive.infolist.return_value = members()
+            archive.infolist.return_value[-1].file_size = len(raw)
+            archive.read.return_value = raw
+            B.checked_members(archive, PIN)
+            B.check_checksum(raw, PIN)
+        for raw in (line, line + b'\r', line + b'\n\n', line + b'\r\r\n',
+                    line + b' \n', b'\xef\xbb\xbf' + line + b'\n',
+                    b'0' + line[1:] + b'\r\n', line.replace(b'737', b'738') + b'\n'):
+            with self.subTest(raw=raw):
+                archive.infolist.return_value[-1].file_size = len(raw)
+                archive.read.return_value = raw
+                with self.assertRaises(ValueError):
+                    B.checked_members(archive, PIN)
+                with self.assertRaises(ValueError):
+                    B.check_checksum(raw, PIN)
 
     def test_failure_occurs_before_reading_zip_or_running_any_installer(self):
         run, rows = metadata()

@@ -111,8 +111,8 @@ def download(path):
 
 
 def checked_members(archive, pin):
-    sizes = {pin['filename']: pin['bytes'], RECEIPT: pin['receiptBytes'],
-             SUMS: len(checksum(pin))}
+    sizes = {pin['filename']: (pin['bytes'],), RECEIPT: (pin['receiptBytes'],),
+             SUMS: tuple(map(len, checksums(pin)))}
     members = archive.infolist()
     C.exact(len(members), len(sizes), 'interim737 ZIP entry count')
     C.exact({item.filename for item in members}, set(sizes), 'interim737 ZIP membership')
@@ -120,12 +120,20 @@ def checked_members(archive, pin):
         C.need(not item.is_dir() and not item.flag_bits & 1
                and stat.S_IFMT(item.external_attr >> 16) in (0, stat.S_IFREG),
                'Unsafe interim737 ZIP member')
-        C.exact(item.file_size, sizes[item.filename], 'interim737 member size')
+        C.need(item.file_size in sizes[item.filename], 'Unexpected interim737 member size')
+    check_checksum(archive.read(SUMS), pin)
     return sizes
 
 
-def checksum(pin):
-    return (pin['sha256'] + '  ' + pin['filename'] + '\n').encode('ascii')
+def checksums(pin):
+    # The original Windows Path.write_text adds CRLF. The locally reconstructed
+    # receipt uses LF. Require exactly one complete, unchanged ASCII digest line.
+    line = (pin['sha256'] + '  ' + pin['filename']).encode('ascii')
+    return (line + b'\n', line + b'\r\n')
+
+
+def check_checksum(data, pin):
+    C.need(data in checksums(pin), 'Unexpected interim737 checksum receipt')
 
 
 def verify_local(directory):
@@ -139,7 +147,7 @@ def verify_local(directory):
     exe = directory / pin['filename']
     C.exact(exe.stat().st_size, pin['bytes'], 'interim737 EXE size')
     C.exact(C.digest(exe), pin['sha256'], 'interim737 EXE digest')
-    C.exact((directory / SUMS).read_bytes(), checksum(pin), 'interim737 checksum receipt')
+    check_checksum((directory / SUMS).read_bytes(), pin)
     receipt = directory / RECEIPT
     C.exact(receipt.stat().st_size, pin['receiptBytes'], 'interim737 delivery receipt size')
     C.exact(C.digest(receipt), pin['receiptSha256'], 'interim737 delivery receipt digest')
