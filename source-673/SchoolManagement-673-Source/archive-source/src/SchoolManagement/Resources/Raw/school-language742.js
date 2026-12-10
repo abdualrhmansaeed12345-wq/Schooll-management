@@ -10,11 +10,20 @@
   const phrases = /[\u0621-\u063a\u0640-\u065f\u0670\u0671]+(?:[ \t\xa0]+[\u0621-\u063a\u0640-\u065f\u0670\u0671]+)*/g;
   const skip = 'script,style,template,noscript,textarea,input,pre,code,math,school-ui-label,[translate="no"],[contenteditable]:not([contenteditable="false"]),[data-school-guide742]';
   const personal = '#schoolPortal .sp-brand strong,#schoolPortal .sp-brand small,#spLoginUsername,#spLoginPassword,#drawerUser,#headerContext,[data-record-name],[data-student-name],[data-person-name]';
-  const enumHeading = /^(الحالة|حالة السداد|حالة الرصد|حالة الطلب|الجنس|نوع العملية|نوع السند|الحضور|حالة الحضور|النتيجة|نوع الفاتورة)$/;
+  const enumHeading = /^(الحالة|حالة السداد|حالة الرصد|حالة الطلب|الجنس|نوع العملية|نوع السند|الحضور|حالة الحضور|النتيجة|نوع الفاتورة|التصنيف|حالة السجل|نوع الحركة)$/;
   const namedSelect = /(student|guardian|parent|staff|employee|teacher|driver|tailor|supplier|vendor|branch|account|school|bank|person|user|subject|item|warehouse|class|bus|route|year)/i;
   const originals = new WeakMap(), chartSources = new WeakMap();
   const monthNames = {'يناير':'January','فبراير':'February','مارس':'March','أبريل':'April','مايو':'May','يونيو':'June','يوليو':'July','أغسطس':'August','سبتمبر':'September','أكتوبر':'October','نوفمبر':'November','ديسمبر':'December'};
-  const captions = {...monthNames,'مرحباً':'Welcome','كل الحالات':'All statuses','هامش رسوم الزي المدرسي':'Uniform fee margin','هامش رسوم النقل':'Transport fee margin','هامش رسوم الكتب':'Textbook fee margin','ألف':'thousand','من التحضير':'of attendance records'};
+  const captions = {...monthNames,
+    'للمدرسة على الأطراف':'Amount owed to the school','على المدرسة للأطراف':'Amount the school owes',
+    'ذمم موجبة بحسب الطرف':'Receivables by counterparty','كما في نهاية الفترة':'at period end',
+    'صافي حساب ذمم الطلاب':'Net student receivables','صافي حساب ذمم الموردين':'Net supplier payables',
+    'الرصيد السالب دائن للطلاب':'A negative balance is a credit owed to students',
+    'الرصيد السالب مدين على الموردين':'A negative balance is a debit due from suppliers',
+    'رصيد الصناديق':'Cash on hand','رصيد البنوك':'Bank balances','صافي الحركة النقدية للفترة':'Net cash movement for the period',
+    'إيرادات الفترة المرحلة':'Posted revenue for the period','مصروفات الفترة المرحلة':'Posted expenses for the period',
+    'المخزون الدفتري':'Inventory book value','رصيد دفتري تراكمي':'Cumulative book balance',
+    'لا توجد قيود مرحلة في هذا النطاق':'No posted entries in this scope','مرحباً':'Welcome','مرحبًا':'Welcome','مرحبا':'Welcome','مرحبا بك':'Welcome','كل الفروع المسموحة':'All permitted branches','تراكمي حتى':'Cumulative through','جميع القيود المسموح بها':'All permitted journal entries','مكتمل من السجلات المتاحة':'Complete for the available records','القيود المرحلة':'Posted entries','المسودات والمستندات غير المرحلة خارج المجاميع':'Drafts and unposted documents are excluded from totals','رسوم الدراسة':'Tuition fees','كل الحالات':'All statuses','هامش رسوم الزي المدرسي':'Uniform fee margin','هامش رسوم النقل':'Transport fee margin','هامش رسوم الكتب':'Textbook fee margin','ألف':'thousand','من التحضير':'of attendance records'};
   const tableCaptions = /^(?:لا توجد بيانات|لا توجد سجلات|تراكمي حتى|جميع القيود المسموح بها|القيود المرحلة|المسودات والمستندات|مكتمل من السجلات المتاحة|غير مكتمل من السجلات المتاحة|كل الفروع المسموحة|رسوم (?:الدراسة|الكتب|النقل|الزي)|التكاليف المباشرة|إيراد النشاط|أساس التقرير)/;
   // Cloned form fragments and serialized previews can reinsert our light DOM.
   // Custom elements rebuild their presentation without changing business text.
@@ -50,7 +59,7 @@
   }
   function tableRecord(el) {
     const cell = el.closest('td');
-    if (!cell || el.closest('button,a,label,summary')) return false;
+    if (!cell || el.closest('button,a,label,summary') || cell.hasAttribute('data-school-ui-copy742')) return false;
     const table = cell.closest('table'), head = table?.tHead?.rows;
     const heading = head?.length ? head[head.length - 1].cells[cell.cellIndex]?.textContent.trim() : '';
     if (!heading && tableCaptions.test(cell.textContent.trim())) return false;
