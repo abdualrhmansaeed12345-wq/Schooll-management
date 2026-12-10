@@ -312,6 +312,10 @@ def adapted(name):
     elif name == 'run-first-download724.py':
         if code == 737:
             edits.append((
+                'from adb_inspection724 import AdbInspection724, ArchiveIncomplete724',
+                'from adb_inspection724 import ArchiveIncomplete724\n'
+                'from stopped_db737 import StoppedDb737 as AdbInspection724', 1))
+            edits.append((
                 '        nodes, text = dump()\n'
                 '        if (value in text if contains else match_text(nodes, value) is not None):',
                 '        nodes, text = dump()\n'
