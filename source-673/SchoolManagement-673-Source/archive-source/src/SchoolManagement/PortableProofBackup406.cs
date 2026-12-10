@@ -14,30 +14,38 @@ internal static class PortableProofBackup406
     internal static async Task<byte[]> PrepareAsync(byte[] snapshot, long maximum, Func<string, Task<string>> read)
     {
         if (snapshot.LongLength > maximum) throw new InvalidDataException("حجم النسخة يتجاوز حد الجهاز.");
-        if (!HasReferences411(snapshot)) return snapshot;
+        using var output = new MemoryStream();
+        return await WriteHydratedAsync(snapshot, output, maximum, read).ConfigureAwait(false) ? output.ToArray() : snapshot;
+    }
+
+    // Returns false before writing when no portal attachment requires hydration.
+    internal static async Task<bool> WriteHydratedAsync(ReadOnlyMemory<byte> snapshot, Stream destination, long maximum, Func<string, Task<string>> read)
+    {
+        if (snapshot.Length > maximum) throw new InvalidDataException("حجم النسخة يتجاوز حد الجهاز.");
+        if (!HasReferences411(snapshot.Span)) return false;
         using var document = JsonDocument.Parse(snapshot);
         var root = document.RootElement;
         if (root.ValueKind != JsonValueKind.Object) throw new InvalidDataException("بيانات النسخة ليست مساحة مدرسة.");
         bool References(JsonElement row) => row.ValueKind == JsonValueKind.Object && row.TryGetProperty("payload", out var p) && p.ValueKind == JsonValueKind.Object &&
             (p.TryGetProperty("proofStorageKey", out _) || p.TryGetProperty("attachmentStorageKeys", out _));
         if (!root.TryGetProperty("v12", out var v12) || v12.ValueKind != JsonValueKind.Object ||
-            !new[] { "portalQueue", "portalRejected" }.Any(name => v12.TryGetProperty(name, out var rows) && rows.ValueKind == JsonValueKind.Array && rows.EnumerateArray().Any(References))) return snapshot;
-        using var output = new LimitedOutput(maximum);
+            !new[] { "portalQueue", "portalRejected" }.Any(name => v12.TryGetProperty(name, out var rows) && rows.ValueKind == JsonValueKind.Array && rows.EnumerateArray().Any(References))) return false;
+        using var output = new LimitedOutput(destination, maximum);
         using var writer = new Utf8JsonWriter(output, new JsonWriterOptions { Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping });
         writer.WriteStartObject();
         foreach (var property in root.EnumerateObject())
         {
             writer.WritePropertyName(property.Name);
-            if (property.Name != "v12") { property.Value.WriteTo(writer); continue; }
+            if (property.Name != "v12") { WriteValue(property.Value, writer); continue; }
             writer.WriteStartObject();
             foreach (var table in v12.EnumerateObject())
             {
                 writer.WritePropertyName(table.Name);
-                if (table.Name is not ("portalQueue" or "portalRejected") || table.Value.ValueKind != JsonValueKind.Array) { table.Value.WriteTo(writer); continue; }
+                if (table.Name is not ("portalQueue" or "portalRejected") || table.Value.ValueKind != JsonValueKind.Array) { WriteValue(table.Value, writer); continue; }
                 writer.WriteStartArray();
                 foreach (var row in table.Value.EnumerateArray())
                 {
-                    if (!References(row)) row.WriteTo(writer);
+                    if (!References(row)) WriteValue(row, writer);
                     else
                     {
                         writer.WriteStartObject();
@@ -45,7 +53,7 @@ internal static class PortableProofBackup406
                         {
                             writer.WritePropertyName(field.Name);
                             if (field.Name == "payload") await WritePayload(field.Value, writer, read).ConfigureAwait(false);
-                            else field.Value.WriteTo(writer);
+                            else WriteValue(field.Value, writer);
                         }
                         writer.WriteEndObject();
                     }
@@ -55,10 +63,35 @@ internal static class PortableProofBackup406
             }
             writer.WriteEndObject();
         }
-        writer.WriteEndObject(); writer.Flush(); return output.ToArray();
+        writer.WriteEndObject(); writer.Flush(); return true;
     }
 
-    private static bool HasReferences411(byte[] snapshot)
+    private static void WriteValue(JsonElement value, Utf8JsonWriter writer)
+    {
+        if (writer.BytesPending >= 65536) writer.Flush();
+        switch (value.ValueKind)
+        {
+            case JsonValueKind.Array:
+                writer.WriteStartArray();
+                foreach (var item in value.EnumerateArray()) WriteValue(item, writer);
+                writer.WriteEndArray();
+                break;
+            case JsonValueKind.Object:
+                writer.WriteStartObject();
+                foreach (var property in value.EnumerateObject())
+                {
+                    writer.WritePropertyName(property.Name);
+                    WriteValue(property.Value, writer);
+                }
+                writer.WriteEndObject();
+                break;
+            default:
+                value.WriteTo(writer);
+                break;
+        }
+    }
+
+    private static bool HasReferences411(ReadOnlySpan<byte> snapshot)
     {
         var reader=new Utf8JsonReader(snapshot);
         if(!reader.Read()||reader.TokenType!=JsonTokenType.StartObject)throw new InvalidDataException("بيانات النسخة ليست مساحة مدرسة.");
@@ -96,7 +129,7 @@ internal static class PortableProofBackup406
         {
             if (field.Name is "proofStorageKey" or "attachmentStorageKeys" || proof != null && field.Name == "proofData") continue;
             writer.WritePropertyName(field.Name);
-            if (field.Name != "attachments" || references.Length == 0) { field.Value.WriteTo(writer); continue; }
+            if (field.Name != "attachments" || references.Length == 0) { WriteValue(field.Value, writer); continue; }
             writer.WriteStartArray(); int index = 0;
             foreach (var attachment in field.Value.EnumerateArray())
             {
@@ -136,10 +169,8 @@ internal static class PortableProofBackup406
         return data;
     }
 
-    private sealed class LimitedOutput(long maximum) : Stream
+    private sealed class LimitedOutput(Stream output, long maximum) : Stream
     {
-        private readonly MemoryStream output = new();
-        public byte[] ToArray() => output.ToArray();
         public override bool CanRead => false;
         public override bool CanSeek => false;
         public override bool CanWrite => true;
@@ -152,6 +183,6 @@ internal static class PortableProofBackup406
         public override void Write(ReadOnlySpan<byte> buffer)
         { if (Length + buffer.Length > maximum) throw new InvalidDataException("النسخة مع مرفقاتها تتجاوز حد الجهاز؛ لم يُحفظ ملف ناقص."); output.Write(buffer); }
         public override void Write(byte[] buffer, int offset, int count) => Write(buffer.AsSpan(offset, count));
-        protected override void Dispose(bool disposing) { if (disposing) output.Dispose(); base.Dispose(disposing); }
+
     }
 }

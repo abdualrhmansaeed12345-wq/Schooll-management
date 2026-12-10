@@ -324,6 +324,11 @@ internal sealed unsafe class SnapshotFile720 : System.Buffers.MemoryManager<byte
         file.Position=0;
         return new SnapshotFile720(file);
     }
+    internal Stream OpenReadStream()
+    {
+        ObjectDisposedException.ThrowIf(disposed, this);
+        return mapping.CreateViewStream(0, length, System.IO.MemoryMappedFiles.MemoryMappedFileAccess.Read);
+    }
     internal TextReader Reader720()
     {
         ObjectDisposedException.ThrowIf(disposed,this);file.Position=0;

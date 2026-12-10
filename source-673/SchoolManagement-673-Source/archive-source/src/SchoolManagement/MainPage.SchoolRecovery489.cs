@@ -96,7 +96,7 @@ public sealed partial class MainPage
         try
         {
             if (!await Allowed()) throw new InvalidOperationException("افتح استعادة النسخة من شاشة الدخول أو حساب مدير المدرسة.");
-            var selected = await FilePicker.Default.PickAsync(new PickOptions { PickerTitle = "اختر النسخة المحلية الكاملة .smedb" });
+            var selected = await BackupSource.PickAsync("اختر النسخة المحلية الكاملة .smedb");
             if (selected is null) return;
             if (!await Allowed()) throw new InvalidOperationException("تغيرت جلسة الاسترداد؛ لم تتغير البيانات.");
             if (!management)

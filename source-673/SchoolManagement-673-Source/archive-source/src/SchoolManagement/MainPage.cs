@@ -1018,13 +1018,13 @@ public sealed partial class MainPage : ContentPage
             if (!Current406()) throw new InvalidOperationException("تغيرت مساحة النسخ الاحتياطي.");
             var school406 = (await ReadUtf8JavaScriptAsync("String(window.db?.settings?.schoolCode||window.db?.v12?.tenant?.schoolId||'')")).ToUpperInvariant();
             var path406 = SchoolSqliteWorkspaceStore.DatabasePath(directory406, file406);
-            await AutomaticBackupService.ChooseCommitted406Async(url.Contains("folder", StringComparison.OrdinalIgnoreCase), school406 == "" ? "local" : school406,
+            await AutomaticBackupService.ChooseStagedAsync(url.Contains("folder", StringComparison.OrdinalIgnoreCase), school406 == "" ? "local" : school406,
                 async () =>
                 {
                     if (!Current406() || !await IsManagementSessionAsync()) throw new InvalidOperationException("تغير حساب النسخ الاحتياطي.");
                     await FlushDatabaseAsync();
                     if (!Current406()) throw new InvalidOperationException("تغيرت مساحة النسخ الاحتياطي.");
-                    return await ReadPortableBackup406Async(path406, school406, Current406);
+                    return await StagePortableBackupAsync(path406, school406, Current406);
                 }, Current406);
             await UpdateBackupStatusAsync();
             }
@@ -2073,8 +2073,8 @@ public sealed partial class MainPage : ContentPage
                     if (!CurrentDocument() || !AutomaticBackupService.CanQueue403(backupScope403)) return;
                     var path403 = SchoolSqliteWorkspaceStore.DatabasePath(savingDirectory387, savingFile);
                     var count403 = SchoolSqliteWorkspaceStore.ReadBackupCount403(path403, schoolId, MaxNativeDatabaseBytes);
-                    AutomaticBackupService.QueueCommitted406(count403, backupScope403,
-                        () => ReadPortableBackup406Async(path403, schoolId, CurrentDocument), CurrentDocument);
+                    AutomaticBackupService.QueueStaged(count403, backupScope403,
+                        () => StagePortableBackupAsync(path403, schoolId, CurrentDocument), CurrentDocument);
                 });
             }
         });
@@ -2507,13 +2507,8 @@ public sealed partial class MainPage : ContentPage
             // authority for a portable copy of the committed workspace.
             await view.EvaluateJavaScriptAsync("window.__v131BackupB64='';");
             var path = SchoolSqliteWorkspaceStore.DatabasePath(directory, workspaceFile);
-            var snapshot406 = await ReadPortableBackup406Async(path, school, Current);
-            using var encoded = await Task.Run(() =>
-            {
-                var plain = snapshot406.Bytes;
-                try { return BackupCodec.StageEncoded723(plain, FileSystem.Current.CacheDirectory, MaxNativeDatabaseBytes); }
-                finally { CryptographicOperations.ZeroMemory(plain); }
-            });
+            var snapshot406 = await StagePortableBackupAsync(path, school, Current);
+            using var encoded = snapshot406.File;
             if (!Current() || !await IsManagementSessionAsync()) throw new InvalidOperationException("تغيرت مساحة العمل أو المستخدم قبل حفظ النسخة.");
             await DocumentDestinationService.WriteFileAsync(destination,encoded.Path,Current);
             if (Current()) await ShowJsToastAsync("تم حفظ النسخة والتحقق من مطابقة الملف المحفوظ.");
@@ -2536,7 +2531,7 @@ public sealed partial class MainPage : ContentPage
             if (!await IsManagementSessionAsync()) throw new InvalidOperationException("استعادة نسخة المدرسة متاحة للإدارة فقط؛ استخدم شاشة الاسترداد عند تعذر الدخول.");
             var expectedSchool461 = (await ReadUtf8JavaScriptAsync("String(window.db?.settings?.schoolCode||window.db?.v12?.tenant?.schoolId||'')")).ToUpperInvariant();
             var expectedEndpoint461 = await ReadUtf8JavaScriptAsync("String(window.db?.settings?.syncUrl||window.db?.settings?.syncApiUrl||window.db?.settings?.syncV6?.endpoint||window.db?.v12?.tenant?.endpoint||'')");
-            var file = await FilePicker.Default.PickAsync(new PickOptions { PickerTitle = "اختر نسخة .smedb" });
+            var file = await BackupSource.PickAsync("اختر نسخة .smedb");
             if (file is null) return;
             if(!Current())throw new InvalidOperationException("تغيرت مساحة العمل؛ اختر النسخة من جديد في المساحة المقصودة.");
             await using var input = await file.OpenReadAsync();

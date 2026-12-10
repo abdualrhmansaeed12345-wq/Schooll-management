@@ -160,6 +160,14 @@ async function run(width){
    }
    __qa730.phase='navigation';
   });
+  if(process.env.SCHOOL_CHECK_REPORT_CATALOG==='1'){
+   const before=await preservedData(page);
+   report.reportCatalog=await require('./report-catalog.cjs').checkCatalog(page);
+   assert.deepEqual(await preservedData(page),before);
+   assert.deepEqual(report.reportCatalog.filter(row=>!row.passed),[]);
+   assert.deepEqual(report.errors,[]);
+   report.passed=true;return;
+  }
   const baseline=await preservedData(page);
   const catalog=await page.evaluate(()=>SchoolNavigation.catalog());report.authorizedCatalog=catalog;
   const groups=[...new Set(catalog.map(x=>x.group))];

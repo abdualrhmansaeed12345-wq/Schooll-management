@@ -14,23 +14,25 @@ function wizard(year){
  text=text.replace(/202[78]-/g,value=>(year+(value==='2028-'?1:0))+'-').replace('Synthetic next academic year','Synthetic cycle '+year+' academic year');
  const mod=new Module(filename,module);mod.filename=filename;mod.paths=Module._nodeModulePaths(path.dirname(filename));mod._compile(text,filename);return mod.exports;
 }
-async function initial(){
+async function initial(years=3){
+ const grades=Array.from({length:Math.max(4,years)-1},(_,i)=>i+2);
  const d=Q.fixture({withTarget:false}),u=d.users[0];
- for(const order of [3,4]){d.classes.push({...copy(d.classes[1]),id:'C'+order,name:'Synthetic grade'+order,gradeOrder:order,order,gradeLevelId:'LEVEL'+order});d.gradeLevels292.push({...copy(d.gradeLevels292[1]),id:'LEVEL'+order,name:'Synthetic grade'+order,gradeNumber:order,order});d.classCurricula.push({...copy(d.classCurricula[1]),id:'CUR'+order,classId:'C'+order});}
- for(const order of [2,3,4])Fees.saveDefinition(d,u,{id:'FP'+order,name:'Synthetic tuition '+order,classId:'C'+order,yearId:1,term:'الفصل الأول',feeType:'tuition',amount:1000,dueDate:'2026-11-01',revenueAccountId:'4101-FEES',active:true});
+ for(const order of grades.slice(1)){d.classes.push({...copy(d.classes[1]),id:'C'+order,name:'Synthetic grade'+order,gradeOrder:order,order,gradeLevelId:'LEVEL'+order});d.gradeLevels292.push({...copy(d.gradeLevels292[1]),id:'LEVEL'+order,name:'Synthetic grade'+order,gradeNumber:order,order});d.classCurricula.push({...copy(d.classCurricula[1]),id:'CUR'+order,classId:'C'+order});}
+ for(const order of grades)Fees.saveDefinition(d,u,{id:'FP'+order,name:'Synthetic tuition '+order,classId:'C'+order,yearId:1,term:'الفصل الأول',feeType:'tuition',amount:1000,dueDate:'2026-11-01',revenueAccountId:'4101-FEES',active:true});
  return (await wizard(2027).prepare(d)).after;
 }
-async function cycle({seed,step,negative,check,trace}={}){
+async function cycle({seed,step,negative,check,trace,years=3,keepSnapshots=true}={}){
  const assertions=[],timings=[],snapshots=[];
  function ok(condition,label){assert(condition,label);assertions.push(label);check?.(label,true);}
- let d=await initial();if(seed)d=await seed(d);
- async function act(label,mutate){const before=copy(d),next=copy(d),start=performance.now();await mutate(next);const changes=D.diff(before,next);ok(changes.length>0,label+' creates actual business changes');d=step?await step(label,before,next,changes):next;timings.push({label,changes:changes.length,ms:Math.round(performance.now()-start)});snapshots.push({label,changes,expected:copy(d)});trace?.(label);}
+ assert(Number.isInteger(years)&&years>=1&&years<=12);
+ let d=await initial(years);if(seed)d=await seed(d);
+ async function act(label,mutate){const before=copy(d),next=copy(d),start=performance.now();await mutate(next);const changes=D.diff(before,next);ok(changes.length>0,label+' creates actual business changes');d=step?await step(label,before,next,changes):next;timings.push({label,changes:changes.length,ms:Math.round(performance.now()-start)});if(keepSnapshots)snapshots.push({label,changes,expected:copy(d)});trace?.(label);}
  async function refuse(label,mutate){const before=copy(d),forged=copy(d);mutate(forged);if(negative)await negative(label,before,forged,D.diff(before,forged));ok(D.equal(d,before),label+' leaves working business image unchanged');}
  function balanced(){for(const j of d.v12.journalEntries.filter(x=>x.status==='posted'&&x.active!==false&&!x.cancelledAt)){const lines=d.v12.journalLines.filter(x=>same(x.journalId,j.id));ok(Math.abs(lines.reduce((sum,x)=>sum+Number(x.debit||0)-Number(x.credit||0),0))<0.005,'journal balanced '+j.id);}}
  const histories=[];
  await act('year1 first-day S2 invoice',next=>{const invoice=Q.E.invoice(next,next.users[0],{id:'CY518-I1-S2',number:'CY518-I1-S2',studentId:'S2',classId:'C1',date:'2026-09-01',term:'الفصل الأول',items:[{type:'fee',feePlanId:'FP1',quantity:1,unitPrice:1000}]});Q.F.postInvoiceJournal(next,next.users[0],invoice);});
  await act('year1 last-day S2 receipt',next=>Q.F.post(next,next.users[0],{id:'CY518-R1-S2',number:'CY518-R1-S2',type:'receipt',invoiceId:'CY518-I1-S2',studentId:'S2',yearId:1,date:'2027-08-31',method:'cash',accountId:'CASH1',amount:200,currency:'YER',exchangeRate:1,description:'Synthetic year1 final-day receipt'}));
- for(let year=1;year<=3;year++){
+ for(let year=1;year<=years;year++){
   const calendar=2025+year,originalYear=d.years.find(x=>same(x.id,year));ok(originalYear,'source year '+year+' exists');ok(Q.P.readiness(d,year).length===0,'year'+year+' strict approved results ready');
   const hist={year,grades:copy(d.grades.filter(x=>same(x.yearId,year))),monthly:copy(d.monthlyAssessments.filter(x=>same(x.yearId,year))),enrollments:d.enrollments.filter(x=>same(x.yearId,year)).map(x=>({id:x.id,studentId:x.studentId,classId:x.classId,yearId:x.yearId})),invoices:d.invoices.filter(x=>same(x.yearId,year)).map(x=>({id:x.id,total:x.total,paid:x.paid,yearId:x.yearId,date:x.date}))};histories.push(hist);
   await act('year'+year+' create next year from actual wizard',async next=>{const result=await wizard(calendar+1).create(next,{copyStructure449:true});for(const k of Object.keys(next))delete next[k];Object.assign(next,result.after);});
@@ -46,7 +48,7 @@ async function cycle({seed,step,negative,check,trace}={}){
   ok(amount('student','S1')===600+(year-1)*600,'exact S1 carry '+year);ok(amount('student','S2')===800+(year-1)*600,'exact S2 carry '+year);ok(amount('account','CASH1')===600+(year-1)*800,'cash counted once '+year);ok(amount('supplier','SUP1')===-5000,'supplier debt counted once '+year);
   for(const h of histories){ok(D.equal(d.grades.filter(x=>same(x.yearId,h.year)),h.grades),'historic grades immutable '+h.year);ok(D.equal(d.monthlyAssessments.filter(x=>same(x.yearId,h.year)),h.monthly),'historic monthly grades immutable '+h.year);for(const e of h.enrollments){const v=d.enrollments.find(x=>same(x.id,e.id));ok(v&&same(v.yearId,e.yearId)&&same(v.classId,e.classId)&&same(v.studentId,e.studentId),'historic enrollment identity '+e.id);}for(const i of h.invoices){const v=d.invoices.find(x=>same(x.id,i.id));ok(v&&v.total===i.total&&v.paid===i.paid&&v.date===i.date,'historic invoice not repriced '+i.id);}}
   balanced();await refuse('year'+year+' malicious closed grade edit',next=>{next.grades.find(x=>same(x.yearId,year)).termExam+=1;});
-  if(year===3)break;
+  if(year===years)break;
   for(const studentId of ['S1','S2']){
    await act('year'+(year+1)+' register and promote '+studentId,next=>{const clazz=next.classes.find(x=>same(x.yearId,year+1)&&Number(x.gradeOrder)===year+1);assert(clazz);return H.environment(next).SchoolYearRegistration292.registerStudent(studentId,{targetClassId:clazz.id,classId:clazz.id,registrationType:'returning',entryTerm:'first',registrationDate:(calendar+1)+'-09-01'});});
    const enrollment=d.enrollments.find(x=>same(x.yearId,year+1)&&x.studentId===studentId),clazz=d.classes.find(x=>same(x.id,enrollment.classId));ok(Number(clazz.gradeOrder)===year+1,'correct promotion '+studentId+' year'+(year+1));
@@ -59,7 +61,7 @@ async function cycle({seed,step,negative,check,trace}={}){
    }
   });
  }
- const result={ok:true,source:'actual shipped wizard and business engines',completedAcademicYears:3,emptyOpeningTargetYear:4,operatingYears:['2026/2027','2027/2028','2028/2029'],pupils:2,uniqueEnrollmentCount:d.enrollments.length,postedClosings:d.v12.yearClosings.filter(x=>x.status==='posted').length,assertions:assertions.length,steps:timings,historyPreserved:true,allSystemOperationsClaimed:false,physicalPhoneTested:false,productionTouched:false};
+ const result={ok:true,source:'actual shipped wizard and business engines',completedAcademicYears:years,emptyOpeningTargetYear:years+1,operatingYears:Array.from({length:years},(_,i)=>(2026+i)+'/'+(2027+i)),pupils:2,uniqueEnrollmentCount:d.enrollments.length,postedClosings:d.v12.yearClosings.filter(x=>x.status==='posted').length,assertions:assertions.length,steps:timings,historyPreserved:true,allSystemOperationsClaimed:false,physicalPhoneTested:false,productionTouched:false};
  return{result,database:d,snapshots};
 }
 module.exports={initial,cycle};

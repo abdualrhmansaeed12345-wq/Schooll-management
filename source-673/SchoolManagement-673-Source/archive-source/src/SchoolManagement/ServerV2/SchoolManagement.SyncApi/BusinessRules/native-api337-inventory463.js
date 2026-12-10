@@ -79,6 +79,11 @@ function validateDefinitions463(x,lifecycle349=false){
  I.init(work);
  const oldIds=new Set(oldLedger.map(r=>String(r.id))),oldOps=new Set(oldLedger.map(r=>String(r.operationId)));
  const fresh=nextLedger.filter(a=>!oldIds.has(String(a.id))&&a.kind==='inventoryManagement292'&&targets.has(a.table));
+ // Existing-row deltas omit updatedAt. Keep the latest accepted audit image
+ // per definition so a subsequent offline edit can prove its original clock.
+ const previousImage=new Map();
+ const recordKey=a=>JSON.stringify([a.table,String(a.recordId)]);
+ for(const row of oldLedger)if(row.kind==='inventoryManagement292'&&targets.has(row.table))previousImage.set(recordKey(row),row.after);
  const afterById=new Map(),duplicateIds=new Map();
  for(const row of nextLedger){
   const key=String(row.id??'');
@@ -146,7 +151,12 @@ function validateDefinitions463(x,lifecycle349=false){
   // Earlier clients captured an edited catalog/permission object as the before-image.
   // The replay above still started from the authoritative warehouse record.
   if(prior&&['warehousePermissions292','schoolSupplies','inventoryUnits292','inventoryCategories292'].includes(audit.table)&&D.equal(audit.before,generated.after))generated.before=generated.after;
+  if(generated.before&&audit.before&&!D.equal(generated.before,audit.before)&&D.equal(previousImage.get(recordKey(audit)),audit.before)){
+   const verified={...generated.before,updatedAt:audit.before.updatedAt};
+   if(D.equal(verified,audit.before))generated.before=verified;
+  }
   if(!D.equal(generated,audit))throw Error('تدقيق المخزون لا يطابق إعادة تطبيق الحارس الأصلي.');
+  previousImage.set(recordKey(audit),audit.after);
  }
  for(const key of targets)if(!tableReplayEqual(rows(work,key),rows(after,key),rows(before,key),key,changes))throw Error('تعريفات المخزون أو الصلاحيات لا تطابق السلسلة المدققة.');
  if(!clockReplayEqual(work.settings.inventoryManagement292,after.settings?.inventoryManagement292,before.settings?.inventoryManagement292,['settings','inventoryManagement292'],changes))throw Error('نسخة إعدادات المخزون لا تطابق السياسة المدققة.');

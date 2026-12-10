@@ -11,5 +11,5 @@
     <Compile Include="$(SchoolSourceRoot)/BackupCodec.Streaming723.cs" Link="Production/BackupCodec.Streaming723.cs" />
     <Compile Include="$(SchoolSourceRoot)/RecoveryCredentials576.cs" Link="Production/RecoveryCredentials576.cs" />
     <Compile Include="$(SchoolSourceRoot)/MainPage.SchoolRecovery489.cs" Link="Production/MainPage.SchoolRecovery489.cs" />
-  </ItemGroup>
+  <Compile Include="$(SchoolSourceRoot)/BackupSource.cs" /></ItemGroup>
 </Project>

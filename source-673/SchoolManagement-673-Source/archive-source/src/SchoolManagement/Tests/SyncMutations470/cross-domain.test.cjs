@@ -13,3 +13,10 @@ test('the loaded policy button saves both disable and re-enable through the same
  for(const active of [false,true]){const before=Q.clone(e.d);e.clock(active?'2026-10-25T10:00:04.000Z':Q.next);const button={dataset:{fee250:'toggle',id:'C1'}};for(const fn of listeners)fn({preventDefault(){},target:{closest:s=>s==='[data-fee250]'?button:null}});assert.equal(e.d.v12.feePolicies250[0].active,active);e.input=Q.packet(e,before,e.d);assert.ok(Q.validate(e));}
  assert.equal(saves,2);assert.deepEqual(notices,[]);
 });
+for(const field of ['updatedAt','name'])test('a follow-up inventory edit rejects an unverified prior '+field,()=>{
+ const e=Q.crossDomain('inventory-category',true);
+ const audit=e.input.after.v12.operationLedger.at(-1);
+ audit.before[field]=field==='updatedAt'?'2026-10-25T10:00:01.000Z':'Unstored name';
+ e.input.changes=Q.clone(e.c.SchoolDelta250.diff(e.input.before,e.input.after));
+ assert.throws(()=>Q.validate(e),/تدقيق المخزون/);
+});

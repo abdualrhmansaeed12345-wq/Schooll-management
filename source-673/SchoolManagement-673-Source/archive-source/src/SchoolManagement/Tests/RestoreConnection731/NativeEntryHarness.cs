@@ -88,7 +88,7 @@ namespace SchoolManagement.Mobile
         private Task RestorePasswordFreeBackupAsync()=>throw new Exception("Unexpected local restore.");
         private Task FlushDatabaseAsync(){LocalWorkspaceWrites731++;throw new Exception("Unexpected workspace save.");}
         private Task ReturnToLogin326Async()=>throw new Exception("Unexpected workspace remount.");
-        private Task RestoreHostedFromApp577Async(Microsoft.Maui.Storage.FileResult file,RecoveryCredentials576.Verified identity,RecoveryCredentials576.Input credentials)
+        private Task RestoreHostedFromApp577Async(BackupSource file,RecoveryCredentials576.Verified identity,RecoveryCredentials576.Input credentials)
         {
             Handoffs731++;Identity731=identity;
             if(credentials!=Fixture731.Credentials)throw new Exception("Original recovery credentials changed.");

@@ -60,7 +60,7 @@ async function acceptLoginCard462(value,options={}){
  remember(p);return{endpoint:p.localEndpoint,schoolId:p.schoolId};
 }
 
-async function pairDescriptor(info){if(!info.h)return null;const p=C.profile(info.h);if(p.schoolId!==info.s||p.localEndpoint!==info.e)throw Error('بطاقة الاتصال لا تطابق هوية الشبكة.');const data=w.db,actor=w.currentUser;const out=await native('pair',{profile:p});if(w.db!==data||w.currentUser!==actor)throw Error('تغيرت جلسة الجهاز أثناء الربط.');return remember(out.profile);}
+async function pairDescriptor(info){if(!info.h)return null;const p=C.profile(info.h);if(p.schoolId!==info.s||p.localEndpoint!==info.e)throw Error('بطاقة الاتصال لا تطابق هوية الشبكة.');const data=w.db,actor=w.currentUser,epoch=w.__workspaceEpoch;const out=await native('pair',{profile:p});if(w.db!==data||w.currentUser!==actor||epoch!==w.__workspaceEpoch)throw Error('تغيرت جلسة الجهاز أثناء الربط.');return remember(out.profile);}
 async function saveConfirmed(reason){if(typeof w.saveDb!=='function'||w.saveDb(reason)===false)throw Error('لم يُقبل الحفظ المحلي.');if(w.__schoolNativeHost){if(!w.SchoolOfflineData?.committed)throw Error('خدمة تأكيد الحفظ غير جاهزة.');await w.SchoolOfflineData.committed();}}
 function report(text){const e=d.getElementById('hybridStatus435');if(e)e.textContent=text;w.toast?.(text);}
 async function localWorkspace(){const data=w.db,actor=w.currentUser,plan=C.localPlan(data,actor);
@@ -75,14 +75,22 @@ async function localWorkspace(){const data=w.db,actor=w.currentUser,plan=C.local
  if(w.db!==data||w.currentUser!==actor)throw Error('حُفظت المساحة الأصلية؛ تغيرت الجلسة الحالية.');
  w.SchoolSyncCenter?.show();report('تم حفظ مساحة المدرسة محليًا. لا تحتاج VPS. لتزامن الجوالات جهز خدمة الكمبيوتر واقترن بها مبكرًا قبل إدخال مستندات مالية قائمة.');return true;
 }
-async function attach(){const text=String(d.getElementById('hybridProfile435')?.value||'').trim(),card=w.SchoolConnectionCore?.parse(text),p=card?.h?C.profile(card.h):C.parse(text),data=w.db,actor=w.currentUser;C.assertAttach(data,p,profile(p.schoolId));if(!C.manager(actor))throw Error('تهيئة اتصال الإدارة للمدير فقط.');const out=card?await native('pair-card',{card:text}):await native('pair',{profile:p});if(data!==w.db||actor!==w.currentUser)throw Error('تغيرت المدرسة أثناء الفحص.');remember(out.profile);
- const oldSettings=data.settings,oldTenant=data.v12?.tenant;
- data.settings={...oldSettings,syncV6:{...(oldSettings.syncV6||{})}};data.v12={...data.v12,tenant:{...oldTenant}};
- w.SchoolSyncProfileCore.apply(data,{endpoint:p.localEndpoint,schoolId:p.schoolId,token:w.SchoolSyncProfileCore.config(data).token},false);
- // Only local public metadata; not a server registration receipt or remote revision.
- data.settings.hybridLink435=p;
- try{if(typeof w.saveDb!=='function'||w.saveDb('حفظ اتصال خادم المدرسة المحلي المتحقق')===false){data.settings=oldSettings;data.v12.tenant=oldTenant;throw Error('رفض الحفظ المحلي.');}if(w.__schoolNativeHost)await w.SchoolOfflineData.committed();}
- catch(e){throw Error('ملف الثقة محفوظ، لكن لم يتأكد حفظ إعداد النموذج. لا تنشئ مساحة قبل مراجعة الحالة. '+e.message);}
+async function attach(){const text=String(d.getElementById('hybridProfile435')?.value||'').trim(),card=w.SchoolConnectionCore?.parse(text),p=card?.h?C.profile(card.h):C.parse(text),data=w.db,actor=w.currentUser,context=wifiContext497();C.assertAttach(data,p,profile(p.schoolId));if(!C.manager(actor))throw Error('تهيئة اتصال الإدارة للمدير فقط.');const out=card?await native('pair-card',{card:text}):await native('pair',{profile:p});if(!currentWifi497(context))throw Error('تغيرت المدرسة أثناء الفحص.');remember(out.profile);
+ const oldSettings=data.settings,oldV12=data.v12;
+ let accepted=false;
+ try{
+  data.settings={...oldSettings,syncV6:{...(oldSettings.syncV6||{})}};
+  data.v12={...oldV12,tenant:{...oldV12?.tenant}};
+  w.SchoolSyncProfileCore.apply(data,{endpoint:p.localEndpoint,schoolId:p.schoolId,token:w.SchoolSyncProfileCore.config(data).token},false);
+  data.settings.hybridLink435=p;
+  if(typeof w.saveDb!=='function'||w.saveDb('حفظ اتصال خادم المدرسة المحلي المتحقق')===false)throw Error('رفض الحفظ المحلي.');
+  accepted=true;
+  if(w.__schoolNativeHost)await w.SchoolOfflineData.committed();
+ }catch(e){
+  if(!accepted){data.settings=oldSettings;data.v12=oldV12;}
+  throw Error('ملف الثقة محفوظ، لكن لم يتأكد حفظ إعداد النموذج. لا تنشئ مساحة قبل مراجعة الحالة. '+e.message);
+ }
+ if(!currentWifi497(context))return false;
  w.SchoolSyncCenter?.show();report(C.label(out.route)+' — اختبر الاتصال ثم أنشئ المساحة على خدمة الكمبيوتر. هذا ليس نقلًا لمدرسة VPS قائمة.');return true;
 }
 // Only public network status is retained in JS. The password stays in the
@@ -151,7 +159,7 @@ async function runWifi497(action){
   paintWifi435();const status=d.getElementById('hybridWifiStatus435');if(status)status.textContent=e.message;w.toast?.(e.message);return false;
  }finally{if(operation&&wifiPending497===operation)wifiPending497=null;if(currentWifi497(context))paintWifi435();}
 }
-async function run(action){if(String(action).startsWith('wifi-'))return runWifi497(action);if(busy||wifiPending497&&currentWifi497(wifiPending497.context))return false;busy=true;try{if(!C.manager(w.currentUser)||w.SchoolEntryIsolation?.demo)throw Error('الإجراء متاح لمدير المدرسة الفعلية فقط.');if(action==='local')await localWorkspace();else if(action==='pair')await attach();else{const values=['wifi-start','wifi-save'].includes(action)?{ssid:d.getElementById('hybridSsid435')?.value||'',password:d.getElementById('hybridWifiPassword435')?.value||''}:{};const out=await native(action,values);if(out.wifi){rememberWifi435(out.wifi);if(out.wifi.settingsSaved&&d.getElementById('hybridWifiPassword435'))d.getElementById('hybridWifiPassword435').value='';paintWifi435();}if(out.profile)remember(out.profile);report(out.internetOnly?'تم التحقق من القناة البعيدة وتفعيل المزامنة عبر الإنترنت فقط. تبقى البيانات المحلية متاحة دون اتصال.':out.wifi?out.wifi.message+' '+(out.wifi.addresses||[]).join('، '):out.profile?C.label(out.route)+' — الكمبيوتر هو سلطة البيانات الوحيدة.':'لا يوجد ملف اتصال مقترن لهذه المدرسة.');}}catch(e){report(e.message);}finally{busy=false;}}
+async function run(action){if(String(action).startsWith('wifi-'))return runWifi497(action);if(busy||wifiPending497&&currentWifi497(wifiPending497.context))return false;const context=wifiContext497();busy=true;try{if(!C.manager(w.currentUser)||w.SchoolEntryIsolation?.demo)throw Error('الإجراء متاح لمدير المدرسة الفعلية فقط.');if(action==='local')await localWorkspace();else if(action==='pair')await attach();else{const values=['wifi-start','wifi-save'].includes(action)?{ssid:d.getElementById('hybridSsid435')?.value||'',password:d.getElementById('hybridWifiPassword435')?.value||''}:{};const out=await native(action,values);if(!currentWifi497(context))return false;if(out.wifi){rememberWifi435(out.wifi);if(out.wifi.settingsSaved&&d.getElementById('hybridWifiPassword435'))d.getElementById('hybridWifiPassword435').value='';paintWifi435();}if(out.profile)remember(out.profile);report(out.internetOnly?'تم التحقق من القناة البعيدة وتفعيل المزامنة عبر الإنترنت فقط. تبقى البيانات المحلية متاحة دون اتصال.':out.wifi?out.wifi.message+' '+(out.wifi.addresses||[]).join('، '):out.profile?C.label(out.route)+' — الكمبيوتر هو سلطة البيانات الوحيدة.':'لا يوجد ملف اتصال مقترن لهذه المدرسة.');}}catch(e){if(w.db===context.database&&w.currentUser===context.actor&&w.__workspaceEpoch===context.epoch&&C.currentSchool(w.db)===context.schoolId)report(e.message);}finally{busy=false;}}
 function refreshVisibleWifi497(){const box=d.getElementById('hybridWifiPane435');if(!d.hidden&&box&&!box.closest?.('[hidden]')&&C.manager(w.currentUser))refreshWifi497();}
 w.addEventListener?.('focus',refreshVisibleWifi497);d.addEventListener('visibilitychange',()=>{if(!d.hidden)refreshVisibleWifi497();});
 d.addEventListener('input',e=>{if(e.target?.id==='hybridSsid435')e.target.dataset.wifiDirty435='1';});

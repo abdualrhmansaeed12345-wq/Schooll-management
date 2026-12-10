@@ -105,7 +105,7 @@ public sealed class MainActivity : MauiAppCompatActivity
 
     protected override void OnActivityResult(int requestCode, Result resultCode, Intent? data)
     {
-        if (!DocumentDestinationService.HandleResult(requestCode, resultCode, data))
+        if (!AndroidBackupPicker.HandleResult(requestCode, resultCode, data) && !DocumentDestinationService.HandleResult(requestCode, resultCode, data))
             base.OnActivityResult(requestCode, resultCode, data);
     }
 }

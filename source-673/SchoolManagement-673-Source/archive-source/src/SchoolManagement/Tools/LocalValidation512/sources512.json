@@ -144,7 +144,7 @@
     },
     {
       "path": "Resources/Raw/year-closing292-core.js",
-      "sha256": "bfcc6b0d99ae6e0b604383466a79e628f712511c129011c64986b63d6cb2c32d"
+      "sha256": "fc4f0d3f55fa7424b69bf2fb18f2b669e82555538b900119752a08ce33b48b25"
     },
     {
       "path": "Resources/Raw/certificate-core.js",
@@ -212,7 +212,7 @@
     },
     {
       "path": "ServerV2/SchoolManagement.SyncApi/BusinessRules/native-api337-inventory463.js",
-      "sha256": "8de4406f08c7a3adfe8c70107ab30da396a666bfd75857d10320b3b7c9857a33"
+      "sha256": "8c532a6d16f747b45026b082f885c28b6c25dc10996c27b94e7a6aa1b2d51c81"
     },
     {
       "path": "Resources/Raw/audit-log527-core.js",
@@ -295,6 +295,6 @@
       "sha256": "da6f77d6a2d614e6b047852d6a11c5767789e7c7df22290105a39c030f5ea339"
     }
   ],
-  "sourceDigest": "15d6f537955c69aab508881b0031e6e1a24bea2c08986f68f5fd25d5d2e5e9b8",
-  "bundleSha256": "7dcdc0b66dfbcbe4f4ca54e4ccff4e61503e3e2c64aa2451ec48c7c32ebdac7a"
+  "sourceDigest": "d2382894dd526ae08589acb77bfe66e0852b95daad089a649f37ca193715fe50",
+  "bundleSha256": "2550d53a87d3df85e47fea67ae671c716f82f8ef882d2ac3c0702aba901b1794"
 }

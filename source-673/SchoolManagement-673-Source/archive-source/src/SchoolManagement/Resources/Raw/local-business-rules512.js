@@ -8294,7 +8294,7 @@ return {pending,pendingAsync378,academic,accounting,route,assertReady,financialA
 });
 
 }).call(realm,realm,realm,realm,undefined,undefined,undefined,undefined);
-// SOURCE: Resources/Raw/year-closing292-core.js SHA256: bfcc6b0d99ae6e0b604383466a79e628f712511c129011c64986b63d6cb2c32d
+// SOURCE: Resources/Raw/year-closing292-core.js SHA256: fc4f0d3f55fa7424b69bf2fb18f2b669e82555538b900119752a08ce33b48b25
 (function(window,globalThis,self,module,exports,require,document){
 (function(root,factory){const api=factory(root);if(typeof module==='object'&&module.exports)module.exports=api;else root.SchoolYearClosing292Core=api;})(typeof window!=='undefined'?window:globalThis,function(root){
 'use strict';
@@ -8432,7 +8432,16 @@ function cloneYearStructure(db,fromYear,toYear,actor=root?.currentUser){
  const changed=Object.values(changes).some(Number);return{grades:gradeMap.size,classes:classMap.size,curricula:db.classCurricula.filter(x=>active(x)&&same(x.yearId,toYear.id)).length,assignments:db.classSubjects.filter(x=>active(x)&&same(x.yearId,toYear.id)).length,changed,changes};
 }
 function repairCopiedYearStructures(db){init(db);const reports=[],closedIds=new Set(rows(db,'years').filter(x=>closed(db,x.id)).map(x=>String(x.id))),closings=rows(db.v12,'yearClosings').filter(x=>x.status==='posted'),years=rows(db,'years');for(const target of years){if(closedIds.has(String(target.id))||target.structureMode449==='manual')continue;const targetClasses=rows(db,'classes').filter(x=>active(x)&&same(x.yearId||x.academicYearId,target.id)&&x.copiedFromClassId);if(!targetClasses.length)continue;const linkedClosing=closings.find(x=>same(x.toYearId,target.id)),sourceClass=rows(db,'classes').find(x=>targetClasses.some(c=>same(c.copiedFromClassId,x.id))),previous=years.filter(x=>!same(x.id,target.id)&&x.end&&target.start&&String(x.end)<String(target.start)).sort((a,b)=>String(b.end).localeCompare(String(a.end)))[0],sourceId=target.copiedFromYearId||target.structureCopiedFromYearId||linkedClosing?.fromYearId||sourceClass?.yearId||sourceClass?.academicYearId||previous?.id,source=years.find(x=>same(x.id,sourceId));if(!source)continue;const result=cloneYearStructure(db,source,target);if(result.changed)reports.push({fromYearId:source.id,toYearId:target.id,...result.changes});}if(reports.length){db.v12.yearStructureRepairs=Array.isArray(db.v12.yearStructureRepairs)?db.v12.yearStructureRepairs:[];const at=new Date().toISOString();for(const report of reports)db.v12.yearStructureRepairs.unshift({id:'YSR-'+cleanId(report.toYearId)+'-'+hash([at,report]),at,...report});}return{changed:reports.length>0,reports};}
-function openingReferences326(db,sourceYear){const map=new Map(),put=(kind,id,currency,ref)=>{if(!id)return;const key=[kind,String(id),String(currency||db.settings.baseCurrency||'YER').toUpperCase()].join('|');if(!map.has(key))map.set(key,[]);const list=map.get(key);if(!list.some(x=>x.documentType===ref.documentType&&same(x.documentId,ref.documentId)))list.push(ref);};for(const [table,kind,type]of [['invoices','student','invoice'],['bookPurchases','supplier','purchase'],['purchaseInvoices','supplier','purchase']])for(const row of rows(db,table))if(active(row)&&same(row.yearId,sourceYear))put(kind,kind==='student'?row.studentId:row.supplierId||row.vendorId,row.currency,{documentType:type,documentId:String(row.id),number:String(row.number||''),yearId:String(sourceYear)});for(const row of rows(db,'openingBalances'))if(active(row)&&same(row.yearId,sourceYear)){const kind=row.partyType|| (row.studentId?'student':row.supplierId?'supplier':row.staffId?'staff':'account'),id=row.partyId||row.studentId||row.supplierId||row.staffId||row.accountId;put(kind,id,row.currency,{documentType:'opening',documentId:String(row.id),number:String(row.number||''),yearId:String(sourceYear)});for(const ref of row.sourceReferences||[])put(kind,id,row.currency,{documentType:String(ref.documentType||''),documentId:String(ref.documentId||''),number:String(ref.number||''),yearId:String(ref.yearId||'')});}for(const kind of ['student','supplier','staff'])for(const row of Y326().manualPartyAdjustments(db,kind))if(same(row.yearId,sourceYear))put(kind,row.partyId,row.currency,{documentType:'journalAdjustment',documentId:String(row.id),number:String(row.number),yearId:String(sourceYear)});return map;}
+function openingReferences326(db,sourceYear){const map=new Map(),seenByParty=new Map();
+ const put=(kind,id,currency,ref)=>{
+  if(!id)return;
+  const key=[kind,String(id),String(currency||db.settings.baseCurrency||'YER').toUpperCase()].join('|');
+  let seen=seenByParty.get(key);
+  if(!seen){seen=new Set();seenByParty.set(key,seen);map.set(key,[]);}
+  const documentKey=JSON.stringify([ref.documentType,ref.documentId]);
+  if(!seen.has(documentKey)){seen.add(documentKey);map.get(key).push(ref);}
+ };
+ for(const [table,kind,type]of [['invoices','student','invoice'],['bookPurchases','supplier','purchase'],['purchaseInvoices','supplier','purchase']])for(const row of rows(db,table))if(active(row)&&same(row.yearId,sourceYear))put(kind,kind==='student'?row.studentId:row.supplierId||row.vendorId,row.currency,{documentType:type,documentId:String(row.id),number:String(row.number||''),yearId:String(sourceYear)});for(const row of rows(db,'openingBalances'))if(active(row)&&same(row.yearId,sourceYear)){const kind=row.partyType|| (row.studentId?'student':row.supplierId?'supplier':row.staffId?'staff':'account'),id=row.partyId||row.studentId||row.supplierId||row.staffId||row.accountId;put(kind,id,row.currency,{documentType:'opening',documentId:String(row.id),number:String(row.number||''),yearId:String(sourceYear)});for(const ref of row.sourceReferences||[])put(kind,id,row.currency,{documentType:String(ref.documentType||''),documentId:String(ref.documentId||''),number:String(ref.number||''),yearId:String(ref.yearId||'')});}for(const kind of ['student','supplier','staff'])for(const row of Y326().manualPartyAdjustments(db,kind))if(same(row.yearId,sourceYear))put(kind,row.partyId,row.currency,{documentType:'journalAdjustment',documentId:String(row.id),number:String(row.number),yearId:String(sourceYear)});return map;}
 // The opening GL carries the historical base-currency book value, not today's FX rate.
 function openingValuation326(db,row,sourceYear){
  const base=String(db.settings.baseCurrency||'YER').toUpperCase(),currency=String(row.currency||base).toUpperCase(),originalAmount=Math.abs(Number(row.amount)||0);if(currency===base)return {baseCurrency:base,baseAmount:originalAmount,exchangeRate:1,valuationSource:'base-currency'};
@@ -11567,7 +11576,7 @@ root.SchoolNativeTransport337={validate,tables,replayCredit737};
 })(globalThis);
 
 }).call(realm,realm,realm,realm,undefined,undefined,undefined,undefined);
-// SOURCE: ServerV2/SchoolManagement.SyncApi/BusinessRules/native-api337-inventory463.js SHA256: 8de4406f08c7a3adfe8c70107ab30da396a666bfd75857d10320b3b7c9857a33
+// SOURCE: ServerV2/SchoolManagement.SyncApi/BusinessRules/native-api337-inventory463.js SHA256: 8c532a6d16f747b45026b082f885c28b6c25dc10996c27b94e7a6aa1b2d51c81
 (function(window,globalThis,self,module,exports,require,document){
 (function(root){'use strict';
 const I=root.SchoolInventoryManagement292Core,D=root.SchoolDelta250,rows=(d,k)=>Array.isArray(d?.[k])?d[k]:[],copy=x=>JSON.parse(JSON.stringify(x)),same=(a,b)=>String(a??'')===String(b??'');
@@ -11650,6 +11659,11 @@ function validateDefinitions463(x,lifecycle349=false){
  I.init(work);
  const oldIds=new Set(oldLedger.map(r=>String(r.id))),oldOps=new Set(oldLedger.map(r=>String(r.operationId)));
  const fresh=nextLedger.filter(a=>!oldIds.has(String(a.id))&&a.kind==='inventoryManagement292'&&targets.has(a.table));
+ // Existing-row deltas omit updatedAt. Keep the latest accepted audit image
+ // per definition so a subsequent offline edit can prove its original clock.
+ const previousImage=new Map();
+ const recordKey=a=>JSON.stringify([a.table,String(a.recordId)]);
+ for(const row of oldLedger)if(row.kind==='inventoryManagement292'&&targets.has(row.table))previousImage.set(recordKey(row),row.after);
  const afterById=new Map(),duplicateIds=new Map();
  for(const row of nextLedger){
   const key=String(row.id??'');
@@ -11717,7 +11731,12 @@ function validateDefinitions463(x,lifecycle349=false){
   // Earlier clients captured an edited catalog/permission object as the before-image.
   // The replay above still started from the authoritative warehouse record.
   if(prior&&['warehousePermissions292','schoolSupplies','inventoryUnits292','inventoryCategories292'].includes(audit.table)&&D.equal(audit.before,generated.after))generated.before=generated.after;
+  if(generated.before&&audit.before&&!D.equal(generated.before,audit.before)&&D.equal(previousImage.get(recordKey(audit)),audit.before)){
+   const verified={...generated.before,updatedAt:audit.before.updatedAt};
+   if(D.equal(verified,audit.before))generated.before=verified;
+  }
   if(!D.equal(generated,audit))throw Error('تدقيق المخزون لا يطابق إعادة تطبيق الحارس الأصلي.');
+  previousImage.set(recordKey(audit),audit.after);
  }
  for(const key of targets)if(!tableReplayEqual(rows(work,key),rows(after,key),rows(before,key),key,changes))throw Error('تعريفات المخزون أو الصلاحيات لا تطابق السلسلة المدققة.');
  if(!clockReplayEqual(work.settings.inventoryManagement292,after.settings?.inventoryManagement292,before.settings?.inventoryManagement292,['settings','inventoryManagement292'],changes))throw Error('نسخة إعدادات المخزون لا تطابق السياسة المدققة.');
@@ -17213,6 +17232,6 @@ function copyJson639(value, media723) {
 const copy=value=>copyJson639(value,host.SchoolLazyMedia723);
 return function check(input){const detached=copy(input),started=host.Date.now(),iterator=realm.SchoolNativeApi337.validateSteps484(detached);let step;do{step=iterator.next();if(host.Date.now()-started>12000)throw Object.assign(Error('استغرق التحقق من العملية وقتًا طويلًا؛ لم تُحفظ. راجع حجم الدفعة وأعد المحاولة.'),{code:'LOCAL_VALIDATION_TIMEOUT'});}while(!step.done);return {ok:true,canonicalChanges:copy(step.value?.canonicalChanges350||[])};};
 }
-const api=Object.freeze({version:512,sourceDigest:"15d6f537955c69aab508881b0031e6e1a24bea2c08986f68f5fd25d5d2e5e9b8",check(input){implementation??=loadRules();return implementation(input);}});
+const api=Object.freeze({version:512,sourceDigest:"d2382894dd526ae08589acb77bfe66e0852b95daad089a649f37ca193715fe50",check(input){implementation??=loadRules();return implementation(input);}});
 if(typeof module==='object'&&module.exports)module.exports=api;else host.SchoolLocalBusinessRules512=api;
 })(typeof window!=='undefined'?window:globalThis);

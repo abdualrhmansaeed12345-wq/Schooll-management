@@ -137,7 +137,17 @@ function responseView403(out,context){
 }
 function schedule403(delay=250){if(!eligible(w.currentUser))return;const context=session403();if(paused403)return;const now=Date.now(),at=Math.max(now+delay,next);if(timer&&timerAt403<=at&&timerContext403?.key===context.key&&timerContext403.db===context.db&&timerContext403.user===context.user)return;clearTimeout(timer);timerAt403=at;timerContext403=context;timer=setTimeout(()=>{timer=0;timerAt403=0;timerContext403=null;if(current403(context))run();},Math.max(0,at-now));}
 function saved(){if(!eligible(w.currentUser))return;generation403++;schedule403(250);}
-function transient403(error){const code=String(error?.code||'');if(/^(?:LOGIN|AUTH|ACCOUNT_|DEVICE_|SCHOOL_TOKEN|FULL_ADMIN|BUSINESS_|DOMAIN_|INVALID_|OPERATION_CONFLICT|OPERATION_ID_|OFFICE_RECEIPT|YEAR_RESET)/.test(code))return false;return error?.retryable===true||error?.pendingOnly===true||Number(error?.status)>=500||/NETWORK|TIMEOUT|TRANSPORT|CONNECTION|FETCH|HTTP_5\d\d/.test(code)||/network|failed to fetch|timed? ?out|connection/i.test(error?.message||'');}
+function transient403(error){
+ const details=error?.details,codes=[error?.code,details?.code].filter(Boolean).map(code=>String(code).toUpperCase());
+ const status=Number(error?.status||details?.httpStatus||details?.status);
+ if(error?.retryable===false||details?.retryable===false)return false;
+ const permanent=/^(?:LOGIN|AUTH|ACCOUNT_|DEVICE_|SCHOOL_TOKEN|FULL_ADMIN|BUSINESS_|DOMAIN_|INVALID_|OPERATION_CONFLICT|OPERATION_VALIDATION|OPERATION_ID_|HTTP_(?:401|403|409)$|OFFICE_RECEIPT|OFFICE_CONNECTION_REQUIRED|YEAR_RESET|TLS|CERTIFICATE)/;
+ if(codes.some(code=>permanent.test(code))||[401,403,409].includes(status))return false;
+ if(error?.retryable===true||details?.retryable===true||error?.pendingOnly===true||details?.pendingOnly===true)return true;
+ if([408,429].includes(status)||(status>=500&&status<600))return true;
+ return codes.some(code=>/NETWORK|TIMEOUT|TRANSPORT|CONNECTION|FETCH|^HTTP_(?:408|429|5\d\d)$/.test(code))||
+  /network|net_io_readfailure|failed to fetch|timed? ?out|connection|response ended prematurely/i.test(error?.message||'');
+}
 async function runCore403(context){
  const db=context.db,u=context.user;let adopted=false,pending=null,checkpointContext=context;
  try{

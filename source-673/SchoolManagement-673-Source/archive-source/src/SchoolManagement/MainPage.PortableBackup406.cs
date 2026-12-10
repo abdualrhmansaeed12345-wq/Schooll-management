@@ -24,6 +24,22 @@ public sealed partial class MainPage
         catch { CryptographicOperations.ZeroMemory(snapshot.Bytes); throw; }
     }
 
+    private async Task<(BackupCodec.StagedEncoded723 File, long Count)> StagePortableBackupAsync(string path, string school, Func<bool> current)
+    {
+        if (!current() || !await MainThread.InvokeOnMainThreadAsync(IsManagementSessionAsync))
+            throw new InvalidOperationException("تغير حساب الإدارة قبل تجهيز النسخة.");
+        var snapshot = await Task.Run(() => SchoolSqliteWorkspaceStore.StagePortableBackupAsync(path, school,
+            Microsoft.Maui.Storage.FileSystem.Current.CacheDirectory, MaxNativeMappedImportBytes723,
+            key => MainThread.InvokeOnMainThreadAsync(() => ReadBackupProof406Async(key, current))));
+        try
+        {
+            if (!current() || !await MainThread.InvokeOnMainThreadAsync(IsManagementSessionAsync))
+                throw new InvalidOperationException("تغير حساب الإدارة أثناء تجهيز النسخة.");
+            return snapshot;
+        }
+        catch { snapshot.File.Dispose(); throw; }
+    }
+
     private async Task<string> ReadBackupProof406Async(string key, Func<bool> current)
     {
         var view = _webView;

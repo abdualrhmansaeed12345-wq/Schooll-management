@@ -23,5 +23,5 @@
     <Compile Include="../../MainPage.HostedRecovery577.cs" />
     <Compile Include="../../Platforms/Android/RestoreForeground689.cs" />
     <Compile Include="../../BackupCodec.cs" /><Compile Include="../../RecoveryCredentials576.cs" />
-  </ItemGroup>
+  <Compile Include="../../BackupSource.cs" /></ItemGroup>
 </Project>

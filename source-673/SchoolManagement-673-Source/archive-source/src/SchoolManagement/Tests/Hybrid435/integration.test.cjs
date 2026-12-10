@@ -45,3 +45,37 @@ test('a selected VPN or tunnel endpoint resolves to the same paired school for i
   await assert.rejects(login(endpoint),/لا تطابق/);
  }
 });
+
+test('a LAN or VPN probe from the previous session cannot update the current school',async()=>{
+ const h=harness();let finish;
+ h.w.schoolAppNavigate=url=>{
+  const id=new URL(url).searchParams.get('id');
+  finish=()=>h.w.SchoolHybrid435.receive(id,{ok:true,profile,route:'private'});
+  return true;
+ };
+ const run=h.w.SchoolHybrid435.run('probe');
+ h.w.__workspaceEpoch='NEXT';finish();await run;
+ assert.equal(h.store.size,0);
+ assert.equal(h.calls.some(x=>x.message),false);
+});
+
+for(const outcome of ['refused','threw','uncertain'])test('network pairing keeps the correct settings on a '+outcome+' save',async()=>{
+ const h=harness(),oldSettings=h.db.settings,oldV12=h.db.v12;
+ h.fields.hybridProfile435={value:JSON.stringify(profile)};
+ h.w.schoolAppNavigate=url=>{
+  const id=new URL(url).searchParams.get('id');
+  queueMicrotask(()=>h.w.SchoolHybrid435.receive(id,{ok:true,profile,route:'local'}));
+  return true;
+ };
+ h.w.saveDb=()=>{if(outcome==='threw')throw Error('LOCAL_WRITE_STOPPED');return outcome==='uncertain';};
+ h.w.SchoolOfflineData.committed=async()=>{throw Error('ACK_MISSING');};
+ await h.w.SchoolHybrid435.run('pair');
+ if(outcome==='uncertain'){
+  assert.equal(h.db.settings.syncUrl,profile.localEndpoint);
+  assert.equal(h.db.v12.tenant.endpoint,profile.localEndpoint);
+ }else{
+  assert.equal(h.db.settings,oldSettings);
+  assert.equal(h.db.v12,oldV12);
+ }
+ assert(!h.calls.some(call=>call.message?.includes('اختبر الاتصال ثم أنشئ المساحة')));
+});

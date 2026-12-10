@@ -14,7 +14,7 @@ internal static class AutomaticBackupService
     private static readonly object State403 = new();
     private static long _configuration403;
     private static CancellationTokenSource? _delay;
-    private sealed record Pending(Func<Task<(byte[] Bytes, long Count)>> Read, Func<bool> Current, long Count, string Scope);
+    private sealed record Pending(Func<Task<(BackupCodec.StagedEncoded723 File, long Count)>> Read, Func<bool> Current, long Count, string Scope);
     private static Pending? _latest;
     public static int Interval => Preferences.Default.Get(Key + ".interval", 10);
     public static void SetInterval(int value) => Preferences.Default.Set(Key + ".interval", Math.Clamp(value, 1, 10000));
@@ -52,6 +52,9 @@ internal static class AutomaticBackupService
     }
 
     public static async Task ChooseCommitted406Async(bool folder, string scope, Func<Task<(byte[] Bytes, long Count)>> read, Func<bool> current)
+        => await ChooseStagedAsync(folder, scope, () => StageBytesAsync(read), current);
+
+    public static async Task ChooseStagedAsync(bool folder, string scope, Func<Task<(BackupCodec.StagedEncoded723 File, long Count)>> read, Func<bool> current)
     {
         if (!current()) return;
         long configuration;
@@ -71,7 +74,7 @@ internal static class AutomaticBackupService
         {
             lock (State403) { if (configuration != _configuration403 || !current()) return; }
             var snapshot = await read();
-            using var encoded = await Task.Run(() => { try { return BackupCodec.StageEncoded723(snapshot.Bytes, FileSystem.Current.CacheDirectory, snapshot.Bytes.LongLength); } finally { System.Security.Cryptography.CryptographicOperations.ZeroMemory(snapshot.Bytes); } });
+            using var encoded = snapshot.File;
             lock (State403) { if (configuration != _configuration403 || !current()) return; }
             await DocumentDestinationService.WriteFileAsync(target, encoded.Path, () => { lock (State403) return configuration == _configuration403 && current(); });
             lock (State403)
@@ -98,6 +101,9 @@ internal static class AutomaticBackupService
         => QueueCommitted406(count, scope, () => Task.FromResult(read()), current);
 
     public static void QueueCommitted406(long count, string scope, Func<Task<(byte[] Bytes, long Count)>> read, Func<bool> current)
+        => QueueStaged(count, scope, () => StageBytesAsync(read), current);
+
+    public static void QueueStaged(long count, string scope, Func<Task<(BackupCodec.StagedEncoded723 File, long Count)>> read, Func<bool> current)
     {
         lock (State403)
         {
@@ -144,6 +150,7 @@ internal static class AutomaticBackupService
                         pending!.Count - Preferences.Default.Get(Key + ".count", pending.Count) < Interval) return;
                 }
                 var snapshot = await pending!.Read().ConfigureAwait(false);
+                using var encoded = snapshot.File;
                 lock (State403)
                 {
                     if (!Current()) return;
@@ -151,7 +158,6 @@ internal static class AutomaticBackupService
                     if (snapshot.Count < baseline) { Preferences.Default.Set(Key + ".count", snapshot.Count); return; }
                     if (snapshot.Count - baseline < Interval) return;
                 }
-                using var encoded = EncodeSnapshot723(snapshot.Bytes);
                 lock (State403) { if (!Current()) return; }
                 #if WINDOWS
                 await DocumentDestinationService.WriteFileAsync(new Uri(destination), encoded.Path, () => { lock (State403) return Current(); });
@@ -206,6 +212,11 @@ internal static class AutomaticBackupService
         }
     }
 
+    private static async Task<(BackupCodec.StagedEncoded723 File, long Count)> StageBytesAsync(Func<Task<(byte[] Bytes, long Count)>> read)
+    {
+        var snapshot = await read();
+        return (await Task.Run(() => EncodeSnapshot723(snapshot.Bytes)), snapshot.Count);
+    }
     private static BackupCodec.StagedEncoded723 EncodeSnapshot723(byte[] bytes)
     {
         try { return BackupCodec.StageEncoded723(bytes, FileSystem.Current.CacheDirectory, bytes.LongLength); }

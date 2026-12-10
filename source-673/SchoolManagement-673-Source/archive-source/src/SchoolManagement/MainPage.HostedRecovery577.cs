@@ -86,7 +86,7 @@ public sealed partial class MainPage
         return output.ToArray();
     }
     private static string Field577(JsonNode? data,string key)=>data?[key]?.ToString()??"";
-    private async Task<FileResult?> PickHostedBackup577Async()
+    private async Task<BackupSource?> PickHostedBackup577Async()
     {
 #if WINDOWS
         // Bind the native file dialog to this MAUI window, not a background WebView.
@@ -97,12 +97,12 @@ public sealed partial class MainPage
         WinRT.Interop.InitializeWithWindow.Initialize(picker,WinRT.Interop.WindowNative.GetWindowHandle(owner));
         owner.Activate();
         var chosen=await picker.PickSingleFileAsync();
-        return chosen is null?null:new FileResult(chosen.Path);
+        return chosen is null?null:new BackupSource(new FileResult(chosen.Path).OpenReadAsync);
 #else
-        return await FilePicker.Default.PickAsync(new PickOptions{PickerTitle="اختر ملف النسخة الاحتياطية الأصلية .smedb"});
+        return await BackupSource.PickAsync("اختر ملف النسخة الاحتياطية الأصلية .smedb");
 #endif
     }
-    private async Task RestoreHostedFromApp577Async(FileResult? original=null, RecoveryCredentials576.Verified? identity=null, RecoveryCredentials576.Input? verifiedCredentials=null)
+    private async Task RestoreHostedFromApp577Async(BackupSource? original=null, RecoveryCredentials576.Verified? identity=null, RecoveryCredentials576.Input? verifiedCredentials=null)
     {
         if(_hostedRecoveryBusy577||(_independentRestoreBusy574 && identity is null)||_manualRestoreBusy406)
         {
@@ -163,7 +163,7 @@ public sealed partial class MainPage
             JsonObject? resume=stored==null?null:JsonNode.Parse(stored)?.AsObject();
             if(resume!=null && !await DisplayAlertAsync("استئناف استعادة المدرسة",priorStatus+"\nالاستضافة: "+RecoveryEndpoint577(Field577(resume,"endpoint")).Host+"\nهل تريد التحقق من نفس العملية ومتابعتها؟","استئناف","اختيار نسخة أخرى"))
                 resume=null;
-            FileResult? selected=null;
+            BackupSource? selected=null;
             HostedRecoveryInput577? input;
             if(resume!=null){
                 input=new(Field577(resume,"endpoint"),Field577(resume,"invite"),Field577(resume,"user"),Field577(resume,"password"),Field577(resume,"old"),Field577(resume,"new"));

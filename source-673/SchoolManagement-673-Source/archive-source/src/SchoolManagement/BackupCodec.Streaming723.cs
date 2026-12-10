@@ -37,6 +37,12 @@ internal static partial class BackupCodec
     internal static StagedEncoded723 StageEncoded723(byte[] plain, string directory, long maximum)
     {
         ArgumentNullException.ThrowIfNull(plain);
+        using var input = new MemoryStream(plain, writable: false);
+        return StageEncoded723(input, plain.LongLength, directory, maximum);
+    }
+
+    internal static StagedEncoded723 StageEncoded723(Stream input, long length, string directory, long maximum)
+    {
         CheckStreamLimit723(maximum);
         Directory.CreateDirectory(directory);
         var path = System.IO.Path.Combine(directory, "portable-backup723-" + Guid.NewGuid().ToString("N") + ".tmp");
@@ -45,10 +51,9 @@ internal static partial class BackupCodec
             var options = new FileStreamOptions { Mode = FileMode.CreateNew, Access = FileAccess.Write,
                 Share = FileShare.None, BufferSize = 65536, Options = FileOptions.WriteThrough };
             if (!OperatingSystem.IsWindows()) options.UnixCreateMode = UnixFileMode.UserRead | UnixFileMode.UserWrite;
-            using (var input = new MemoryStream(plain, writable: false))
             using (var output = new FileStream(path, options))
             {
-                EncodeTo723(input, output, plain.LongLength, maximum);
+                EncodeTo723(input, output, length, maximum);
                 output.Flush(flushToDisk: true);
             }
             return new(path);

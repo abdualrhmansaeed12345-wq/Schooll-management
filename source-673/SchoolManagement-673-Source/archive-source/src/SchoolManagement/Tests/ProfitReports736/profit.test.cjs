@@ -44,3 +44,17 @@ test('completed maintenance without a generic date exposes the actual service co
 test('legacy transport expense inherits bus branch consistently in global and branch totals',()=>{const f=transport();hire(f);f.db.fuelTransactions292=[{id:'F',yearId:'Y736',busId:'BUS',date:'2026-11-04',total:1000,expenseVoucherId:'VF',active:true}];f.db.financialVouchers=[{id:'VF',type:'payment',yearId:'Y736',date:'2026-11-04',amount:1000,status:'posted'}];assert.equal(f.month().expense,1000);assert.equal(f.month({branchId:'B'}).expense,1000);assert.equal(f.month({branchId:'B'}).profit,24000);assert.equal(f.month({branchId:'OTHER'}).expense,0);});
 
 test('year comparison preserves negative student balances rather than clamping overpayment to zero',()=>{const Y=require('../../Resources/Raw/year-comparison540.js'),db={years:[{id:'Y1',name:'السنة السابقة',archived:true},{id:'Y2',name:'السنة الحالية'}],invoices:[{id:'I1',yearId:'Y1',total:100,paid:140,status:'posted'},{id:'I2',yearId:'Y2',total:200,paid:50,status:'posted'}],enrollments:[]};const before=JSON.stringify(db),r=Y.compare(db);assert.deepEqual(r.map(x=>[x.yearId,x.total,x.paid,x.remaining]),[['Y1',100,140,-40],['Y2',200,50,150]]);assert.equal(JSON.stringify(db),before);});
+
+test('cancellation-only legacy invoices stay out of reports, yearly comparisons and installment demands',()=>{
+ const h=reportHost(),db=h.db,student=db.students[0];
+ const valid={id:'LIVE',number:'LIVE',studentId:student.id,classId:student.classId,yearId:1,branchId:'B1',date:'2026-10-03',currency:'YER',total:110,paid:10,discount:5};
+ db.invoices=[valid,{...valid,id:'OLD',number:'OLD',canceledAt:'2026-10-05'},{...valid,id:'VOID',number:'VOID',status:'ملغاة'}];
+ db.v12.installmentPlans=db.invoices.map(i=>({id:'P'+i.id,invoiceId:i.id,active:true,schedule:[{dueDate:'2026-10-22',amountCents:10000}]}));
+ const before=JSON.stringify(db);
+ for(const id of ['invoicesAll','invoicesDue','installmentsDue','discounts']){
+  const r=h.center.reportData(id);assert.equal(r.rows.length,1,id);assert.match(JSON.stringify(r.rows),/LIVE/,id);
+ }
+ const y=require('../../Resources/Raw/year-comparison540.js').compare(db).find(row=>row.yearId==='1');
+ assert.deepEqual([y.invoices,y.total,y.paid,y.remaining],[1,110,10,100]);
+ assert.equal(JSON.stringify(db),before);
+});

@@ -81,7 +81,7 @@ internal sealed class NativeRecoveryView387 : ContentView
     }
     private async Task RestoreAsync()
     {
-        var selected = await FilePicker.Default.PickAsync(new PickOptions { PickerTitle = "اختر نسخة smrec أو smedb قديمة" });
+        var selected = await BackupSource.PickAsync("اختر نسخة smrec أو smedb قديمة");
         if (selected == null) return;
         var temporary = Path.Combine(FileSystem.Current.CacheDirectory, "RecoveryInput387-" + Guid.NewGuid().ToString("N") + ".smrec");
         try

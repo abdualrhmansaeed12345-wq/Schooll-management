@@ -1,5 +1,5 @@
 <Project Sdk="Microsoft.NET.Sdk">
-  <PropertyGroup><OutputType>Exe</OutputType><TargetFramework>net10.0</TargetFramework><ImplicitUsings>enable</ImplicitUsings><Nullable>enable</Nullable><DefineConstants>WINDOWS</DefineConstants></PropertyGroup>
+  <PropertyGroup><AllowUnsafeBlocks>true</AllowUnsafeBlocks><OutputType>Exe</OutputType><TargetFramework>net10.0</TargetFramework><ImplicitUsings>enable</ImplicitUsings><Nullable>enable</Nullable><DefineConstants>WINDOWS</DefineConstants></PropertyGroup>
   <ItemGroup>
     <Compile Remove="Transport/**/*.cs" />
     <Compile Include="../../SchoolSqliteWorkspaceStore*.cs" Link="%(Filename)%(Extension)" />
@@ -19,5 +19,5 @@
     <Compile Include="../../HybridRestoreTrust461.cs" Link="HybridRestoreTrust461.cs" />
     <PackageReference Include="Microsoft.Data.Sqlite.Core" Version="10.0.12" />
     <PackageReference Include="SQLitePCLRaw.bundle_e_sqlite3" Version="3.0.5" />
-  </ItemGroup>
+  <Compile Include="../../SchoolNativeSaveCodec335.cs" /></ItemGroup>
 </Project>

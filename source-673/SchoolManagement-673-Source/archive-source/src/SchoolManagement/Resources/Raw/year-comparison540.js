@@ -1,4 +1,4 @@
-(function(root,factory){const api=factory();if(typeof module==='object'&&module.exports)module.exports=api;else root.SchoolYearComparison540=api;})(typeof window==='undefined'?globalThis:window,function(){'use strict';
+(function(root,factory){const api=factory(typeof module==='object'&&module.exports?require('./financial-year326-core.js'):root.SchoolFinancialYear326);if(typeof module==='object'&&module.exports)module.exports=api;else root.SchoolYearComparison540=api;})(typeof window==='undefined'?globalThis:window,function(financialYear){'use strict';
 const arr=(d,key)=>Array.isArray(d?.[key])?d[key]:[];
 const id=v=>String(v??'');
 const visible=r=>r&&r.deletedAt==null&&r.cancelledAt==null&&!['deleted','cancelled'].includes(String(r.status||'').toLowerCase());
@@ -12,7 +12,7 @@ function compare(db,{allowRow=()=>true,invoiceTotal=i=>Number(i?.total??i?.grand
   const seen=counts.get(key)||new Set();seen.add(sid);counts.set(key,seen);
  }
  for(const invoice of arr(db,'invoices')){
-  if(!isActive(invoice)||!allowRow(invoice))continue;
+  if(!isActive(invoice)||(financialYear&&!financialYear.activeInvoice(invoice))||!allowRow(invoice))continue;
   const key=id(invoice.yearId);if(!key)continue;
   const old=sums.get(key)||{count:0,total:0,paid:0};
   old.count++;old.total+=Number(invoiceTotal(invoice))||0;old.paid+=Number(invoicePaid(invoice))||0;sums.set(key,old);
