@@ -9,6 +9,7 @@ if(!core)throw Error('تعذر تحميل فحص العمليات قبل الح�
 let baseline=null,owner=null,active=null,projection=null,remoteBase=null,remoteRevision515=null,knownCheckpoint515=null,examinedCheckpoint529=null,knownRestore='',knownRepair513=null,examinedRepair730=null,reviewRequired=false,preparation730=null,authenticatedLocal580=null;
 const copy=value=>value===undefined?undefined:D.copy(value);
 const rejectedRollbacks529=new WeakMap();
+let accepted753=null;
 const school=database=>String(database?.settings?.schoolCode||database?.v12?.tenant?.schoolId||database?.settings?.syncV6?.schoolId||'');
 const session=()=>({database:w.db,actor:w.currentUser,actorId:String(w.currentUser?.id??''),epoch:w.__workspaceEpoch,school:school(w.db)});
 const same=(a,b)=>!!a&&!!b&&a.database===b.database&&a.actor===b.actor&&a.actorId===b.actorId&&a.epoch===b.epoch&&a.school===b.school;
@@ -65,7 +66,7 @@ function adopt(){
   if(entered&&!w.SchoolSchoolSetup?.localSession?.()&&preparedContext730())acceptServer();
   return true;
  }
- owner=next;baseline=owner.database?snapshot(owner.database):null;projection=null;knownRepair513=null;examinedRepair730=null;knownCheckpoint515=null;examinedCheckpoint529=null;reviewRequired=false;
+ accepted753=null;owner=next;baseline=owner.database?snapshot(owner.database):null;projection=null;knownRepair513=null;examinedRepair730=null;knownCheckpoint515=null;examinedCheckpoint529=null;reviewRequired=false;
  // Capture the checked local before-image now. The remote anchor stays absent
  // until the independently verified owned baseline is ready; pending is not a
  // missing base and must never bless a later live form as the remote image.
@@ -101,6 +102,18 @@ function acceptServer(){
  const checkpoint=w.SchoolAutoSync?.acknowledgedCheckpoint515?.(knownCheckpoint515);
  if(checkpoint)examinedCheckpoint529=checkpoint.token;
  const acknowledged=checkpoint&&checkpoint.token!==knownCheckpoint515&&checkpoint.remote===known.database&&checkpoint.revision===known.revision&&checkpoint.priorRevision===remoteRevision515&&checkpoint.before&&checkpoint.predicted&&school(checkpoint.predicted)===next.school&&!D.diff(remoteBase||baseline,checkpoint.before).length;
+ // Repeated session notifications may change only the actor. Reuse a
+ // successful check only for its exact immutable local before-image and
+ // an exactly equal, owned server image. Revisions alone never prove equality.
+ if(!reviewRequired&&!reviewed&&!acknowledged&&accepted753&&
+    accepted753.database===next.database&&accepted753.epoch===next.epoch&&
+    accepted753.document===w.__schoolUiGeneration313&&accepted753.baseline===baseline&&
+    accepted753.projection===projection&&accepted753.remote===remoteBase&&
+    known.revision===remoteRevision515&&newRestore===knownRestore&&D.equal(remote,remoteBase)){
+  const sameActor=same(owner,next);owner=next;preparation730={context:next,status:'ready',promise:null,error:null};
+  if(sameActor)prepareAuditHistory(next.database);
+  return true;
+ }
  if(newRestore&&newRestore!==knownRestore&&marker.schoolId===next.school&&marker.revision===known.revision){baseline=remote;projection=null;reviewRequired=false;}
  else{
   const restored=reviewed?reviewedFields513(baseline,remote,repair.changes):baseline;
@@ -111,10 +124,10 @@ function acceptServer(){
   // projection can advance this anchor, never a live UI image or plain event.
   const anchor=acknowledged?snapshot(checkpoint.predicted):(remoteBase||baseline);
   const result=w.SchoolSyncMerge?.mergeAcknowledged327?.(anchor,local,remote)||w.SchoolSyncMerge?.merge?.(anchor,local,remote);
-  if(!result?.ok){reviewRequired=true;owner=next;return false;}
+  if(!result?.ok){accepted753=null;reviewRequired=true;owner=next;return false;}
   baseline=snapshot(result.database);projection=core.rebaseProof(projection,baseline);reviewRequired=false;
  }
- remoteBase=remote;remoteRevision515=known.revision;knownRestore=newRestore;if(reviewed)knownRepair513=repair.token;if(acknowledged)knownCheckpoint515=checkpoint.token;const sameActor=same(owner,next);owner=next;preparation730={context:next,status:'ready',promise:null,error:null};if(sameActor)prepareAuditHistory(next.database);return true;
+ remoteBase=remote;remoteRevision515=known.revision;knownRestore=newRestore;if(reviewed)knownRepair513=repair.token;if(acknowledged)knownCheckpoint515=checkpoint.token;accepted753={database:next.database,epoch:next.epoch,document:w.__schoolUiGeneration313,baseline,projection,remote:remoteBase};const sameActor=same(owner,next);owner=next;preparation730={context:next,status:'ready',promise:null,error:null};if(sameActor)prepareAuditHistory(next.database);return true;
 }
 function refreshChecked515(){
  // An unresolved checkpoint stays unaccepted, but its full school snapshots
@@ -227,7 +240,7 @@ function run(callback,context,args){
   if(transaction.error)throw transaction.error;
   if(result===false)return false;
   if(!transaction.checked)beforeWrite(w.db);
-  baseline=transaction.candidate;projection=transaction.acceptedProof;owner=session();return result;
+  accepted753=null;baseline=transaction.candidate;projection=transaction.acceptedProof;owner=session();return result;
  }catch(error){
   if(error.localValidation512||error.code==='LOCAL_VALIDATION_CONTEXT_REQUIRED'){
    const now=session();

@@ -11,9 +11,18 @@ const passwordHash='PBKDF2-SHA256$600000$'+crypto.pbkdf2Sync(password,salt,60000
 function section(start,end){
  const matches=extracted.functions.filter(item=>item.start===start&&item.end===end);assert.equal(matches.length,1,'Exactly one recorded login/logout slice: '+start);
  const item=matches[0];assert.match(item.sha256,/^[a-f0-9]{64}$/);assert.equal(crypto.createHash('sha256').update(item.source).digest('hex'),item.sha256,'Stored slice digest: '+item.name);
- if(index===null)return item.source;
+ // Older standalone copies keep the original pinned fixture. Apply only
+ // the reviewed edits to it rather than duplicating the credential code.
+ const update=require('./session-edits753.json')[item.name];
+ let expected=item.source;
+ if(update){
+  for(const [start,end,replacement] of [...update.edits].reverse())
+   expected=expected.slice(0,start)+replacement+expected.slice(end);
+  assert.equal(crypto.createHash('sha256').update(expected).digest('hex'),update.sha256);
+ }
+ if(index===null)return expected;
  const a=index.lastIndexOf(start),b=index.indexOf(end,a);assert.ok(a>=0&&b>a,start);const current=index.slice(a,b);
- assert.equal(current,item.source,'Actual private index differs from tested login/logout slice: '+item.name);return current;
+ assert.equal(current,expected,'Actual private index differs from tested login/logout slice: '+item.name);return current;
 }
 const actualLogin=[
  section('async function verifyLocal(user,password)','function loginInputs'),

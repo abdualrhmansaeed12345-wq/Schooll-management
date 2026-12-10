@@ -192,3 +192,64 @@ test('same-length registered bodies with different hashes remain different and c
  assert.equal(result.database.studentDocuments[0].data,left);
  assert(e.counters.blobs>0,'Different hashes require actual body comparison even when byte lengths match');
 });
+
+test('the same verified server image is merged once across repeated session adoption',()=>{
+ const e=environment({count:2048,forbidReads:true}),api=e.w.SchoolSyncMerge;
+ let merges=0;
+ e.w.SchoolSyncMerge={...api,mergeAcknowledged327(...args){merges++;return api.mergeAcknowledged327(...args);}};
+ assert.equal(e.authenticate(),true);assert.equal(e.authenticate(),true);
+ assert.equal(merges,1);
+ // A changed body with the same reported revision still requires real reconciliation.
+ e.server.settings.schoolName='Updated synthetic name';
+ assert.equal(e.authenticate(),true);assert.equal(merges,2);
+ assert.equal(e.counters.writes,0);
+});
+
+test('unchanged valid paged audit histories remain paged while invalid identities retain their conflict',()=>{
+ const e=environment({count:4096,row:i=>({id:'A'+i,action:'test',value:i})});
+ const before={v6AuditLog:e.array(),v12:{operationLedger:e.array()},settings:{schoolCode:'SCH-MERGE730'}};
+ const result=e.merge(before,e.clone(before),e.clone(before));
+ assert.equal(result.ok,true);
+ for(const list of [result.database.v6AuditLog,result.database.v12.operationLedger]){
+  assert(e.w.SchoolLazyRecords725.isArray(list));assert.equal(list.length,4096);assert.equal(list[4095].id,'A4095');
+ }
+ const duplicates=environment({count:128,row:i=>({id:'same',action:'test',value:i})});
+ const invalid={v6AuditLog:duplicates.array(),v12:{operationLedger:duplicates.array()}};
+ const rejected=duplicates.merge(invalid,duplicates.clone(invalid),duplicates.clone(invalid));
+ assert.equal(rejected.ok,false);
+ assert(rejected.conflicts.some(x=>x.includes('operationLedger')));
+ assert(rejected.conflicts.some(x=>x.includes('v6AuditLog')));
+});
+
+test('discovering record tables skips registered document bodies and rejects stale references',()=>{
+ const e=environment({count:128,documents:4,forbidReads:true});
+ const value={documents:e.w.db.studentDocuments,rows:e.array()};
+ assert.equal(e.w.SchoolLazyRecords725.contains(value),true);assert.equal(e.counters.blobs,0);
+ e.w.__schoolUiGeneration313='changed';
+ assert.throws(()=>e.w.SchoolLazyRecords725.contains(value),{code:'LOCAL_MEDIA_UNAVAILABLE723'});
+ assert.equal(e.counters.blobs,0);
+});
+
+test('adding an event to a long native audit changes only its tail page',()=>{
+ const count=32768,e=environment({count,row:i=>({id:i+1,action:'event',createdAt:'2025-01-01'})});
+ const api=e.w.SchoolLazyRecords725,rows=e.array(),start=performance.now();
+ const newRow={id:count+1,action:'login',createdAt:'2024-01-01'};
+ api.appendAudit(rows,newRow);
+ const layout=api.state(rows);
+ assert.equal(rows.length,count+1);assert.equal(rows[0].id,1);assert.equal(rows[count-1].id,count);
+ assert.equal(api.recentAudit(rows,newRow.id),newRow);
+ assert.deepEqual([...layout.dirtyPages],[count/128]);assert.equal(layout.parts.length,count/128);
+ console.log(JSON.stringify({auditRows:count,changedPages:layout.dirtyPages.length,nativeReads:e.counters.pages.length,elapsedMs:Math.round(performance.now()-start)}));
+ const replacement={id:'business-entry',action:'new'};
+ rows[0]=replacement;assert.equal(api.recentAudit(rows,replacement.id),replacement);
+});
+
+test('normal user lookup returns the actual stored account and honors account changes',()=>{
+ const e=environment({count:256,row:i=>({id:i,username:'name'+i,active:true})});
+ const api=e.w.SchoolLazyRecords725,rows=e.array();
+ const account=api.findRow(rows,row=>row.username==='name189');
+ assert.equal(account,rows[189]);account.active=false;
+ assert.equal(api.findRow(rows,row=>row.username==='name189').active,false);
+ assert.equal(api.findRow(rows,row=>row.username==='unknown'),undefined);
+ assert.equal(api.hasId(rows,189),true);assert.equal(api.hasId(rows,'new'),false);
+});

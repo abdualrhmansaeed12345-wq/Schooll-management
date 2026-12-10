@@ -146,6 +146,17 @@ function mergeReadReceipts604(...lists){
  }
  return [...receipts.values()];
 }
+// Detached copies of an untouched native table have the same ordered, hashed
+// pages. Check row identities once before retaining the projected table. A
+// duplicate or malformed row must still use the normal audit conflict rules.
+function identicalHistory753(base,local,remote){
+ const pages=globalThis.SchoolLazyRecords725;
+ if(!pages?.isArray(base)||!pages.same(base,local)||!pages.same(base,remote))return false;
+ return pages.uniqueKeys(base,row=>{
+  const id=row?.id;
+  return (typeof id==='string'&&id.length>0||typeof id==='number'&&Number.isFinite(id))?String(id):null;
+ })===true;
+}
 function merge(base,local,remote,options={}){
  const deviceKeys=['_localSync302','_localSyncV2','_localSyncAck317','_localDeviceCommands326'],deviceLocal=local;
  const business=value=>{if(!value||typeof value!=='object')return value;const out={};for(const key of Object.keys(value))if(!deviceKeys.includes(key))out[key]=value[key];return out;};
@@ -212,7 +223,9 @@ function merge(base,local,remote,options={}){
  }
  // A snapshot can omit older audit rows. Retain exact known rows and flag
  // conflicting bodies rather than choosing a device clock or rewriting history.
- if(database&&[remote,local,base].some(d=>Array.isArray(d?.v6AuditLog))){
+ if(database&&identicalHistory753(base?.v6AuditLog,local?.v6AuditLog,remote?.v6AuditLog)){
+  database.v6AuditLog=copy(local.v6AuditLog);
+ }else if(database&&[remote,local,base].some(d=>Array.isArray(d?.v6AuditLog))){
   const audit=new Map();
   for(const image of [remote,local,base])for(const row of Array.isArray(image?.v6AuditLog)?image.v6AuditLog:[]){
    if(row?.id==null)continue;
@@ -229,7 +242,9 @@ function merge(base,local,remote,options={}){
   const audit=new Map(),images=[base,remote,local];
   const schools=new Set(images.map(image=>String(image?.settings?.schoolCode||image?.v12?.tenant?.schoolId||'').trim().toUpperCase()).filter(Boolean));
   if(schools.size>1)resolve('v12.operationLedger.school',undefined,local?.v12?.operationLedger,remote?.v12?.operationLedger,['v12','operationLedger']);
-  else{
+  else if(identicalHistory753(base?.v12?.operationLedger,local?.v12?.operationLedger,remote?.v12?.operationLedger)){
+   database.v12=database.v12||{};database.v12.operationLedger=copy(local.v12.operationLedger);
+  }else{
    for(const image of images){const seen=new Set();for(const row of Array.isArray(image?.v12?.operationLedger)?image.v12.operationLedger:[]){
     const id=String(row?.id??'');if(!id||seen.has(id)){resolve('v12.operationLedger.invalid',undefined,local?.v12?.operationLedger,remote?.v12?.operationLedger,['v12','operationLedger']);continue;}seen.add(id);
     const prior=audit.get(id);if(!prior)audit.set(id,copy(row));

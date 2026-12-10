@@ -200,12 +200,46 @@ function scan(value,visit){if(!arrays.has(value)||typeof visit!=='function')retu
 function changedIndices(a,b){const left=arrays.get(a),right=arrays.get(b);if(!left||!right||left.generation!==right.generation)return null;assertCurrent(left.generation);const out=[],count=Math.max(left.count,right.count);for(let page=0;page<Math.ceil(count/pageSize);page++){const lc=Math.max(0,Math.min(pageSize,left.count-page*pageSize)),rc=Math.max(0,Math.min(pageSize,right.count-page*pageSize));if(lc===rc&&!left.dirty.has(page)&&!right.dirty.has(page)&&left.parts[page]&&left.parts[page]===right.parts[page])continue;for(let at=page*pageSize;at<Math.min(count,(page+1)*pageSize);at++)out.push(at);}return out;}
 function equal(a,b,compare){const changed=changedIndices(a,b);if(changed===null)return null;if(a.length!==b.length)return false;return changed.every(at=>compare(rawAt(a,at),rawAt(b,at),at));}
 function readSlice(value,start,end){if(!arrays.has(value))return value.slice(start,end);const result=[];for(let at=start;at<Math.min(value.length,end);at++)result.push(rawAt(value,at));return result;}
+function findRow(rows,predicate){
+ if(!isArray(rows))return rows.find(predicate);
+ for(let at=0;at<rows.length;at++)if(predicate(rawAt(rows,at)))return rows[at];
+}
+function hasId(value,id){
+ const key=String(id);
+ for(let at=0;at<value.length;at++)if(String(rawAt(value,at)?.id)===key)return true;
+ return false;
+}
 function uniqueKeys(value,keyOf){if(!arrays.has(value))return null;const seen=new Set();for(let at=0;at<value.length;at++){const key=keyOf(rawAt(value,at));if(key===null||seen.has(key))return false;seen.add(key);}return true;}
 function sameKeyedRows(a,b){const changed=changedIndices(a,b);if(changed===null)return null;const key=value=>value&&typeof value==='object'&&!Array.isArray(value)&&value.id!=null?String(value.id):null,unique=value=>nativeUniqueKeys725(value)===true||uniqueKeys(value,key);if(unique(a)!==true||a.length!==b.length&&unique(b)!==true)return null;for(const at of changed){const x=at<a.length?key(rawAt(a,at)):null,y=at<b.length?key(rawAt(b,at)):null;if(at<a.length&&x===null||at<b.length&&y===null||at<a.length&&at<b.length&&x!==y)return null;}return changed;}
 
+// New audit entries only dirty the last native page. Keep the old physical
+// head to detect legacy writers that still prepend their latest event.
+const auditTails=new WeakMap();
+function appendAudit(rows,row){
+ const head=rows[0];
+ rows.push(row);
+ auditTails.set(rows,{head,latest:row});
+}
+function recentAudit(rows,summaryId){
+ if(!rows?.length)return null;
+ const head=rows[0],tracked=auditTails.get(rows);
+ if(tracked&&tracked.head===head&&rows[rows.length-1]===tracked.latest)return tracked.latest;
+ if(head?.id===summaryId)return head;
+ const tail=rows[rows.length-1];
+ return tail?.id!=null&&String(tail.id)===String(summaryId)?tail:head;
+}
 function isArray(value){return arrays.has(value);}
 function contains(value,seen=new WeakSet()){
- if(!value||typeof value!=='object'||seen.has(value))return false;if(arrays.has(value)||objects.has(value))return true;seen.add(value);for(const key of Object.keys(value))if(contains(value[key],seen))return true;return false;
+ if(!value||typeof value!=='object'||seen.has(value))return false;
+ if(arrays.has(value)||objects.has(value))return true;
+ seen.add(value);
+ for(const key of Object.keys(value)){
+  // The host registered this property as text. Discovering record arrays
+  // must not read a photograph or document into the UI process.
+  if(root.SchoolLazyMedia723?.reference?.(value,key)){root.SchoolLazyMedia723.field(value,key);continue;}
+  if(contains(value[key],seen))return true;
+ }
+ return false;
 }
 function same(a,b){
  const left=arrays.get(a),right=arrays.get(b);
@@ -401,5 +435,5 @@ function seal(value){const array=arrays.get(value);if(array){assertCurrent(array
 function sealValue(value,seen=new WeakSet()){if(!value||typeof value!=='object'||seen.has(value))return;seen.add(value);if(seal(value))return;for(const key of Object.keys(value)){if(root.SchoolLazyMedia723?.reference?.(value,key))continue;sealValue(value[key],seen);}Object.freeze(value);}
 function state(value){const array=arrays.get(value);if(!array)return null;assertCurrent(array.generation);return {generation:array.generation,beforeCount:array.beforeCount,count:array.count,parts:array.parts.slice(),dirtyPages:[...array.dirty].filter(at=>at<Math.ceil(array.count/pageSize))};}
 function metrics(){return {cachedPages:cache.size,cachedBytes:cacheBytes,maxCachePages,maxCacheBytes,canonical:{...canonicalMetrics,maxBytes:maxCanonicalBytes,maxRows:maxCanonicalRows}};}
-return {enabled,config,configure,contains,same,mapView,scan,rawAt,readSlice,changedIndices,equal,uniqueKeys,sameKeyedRows,isMarker,fromMarker,isArray,isObject,projectArray,clone,mediaReference,seal,state,metrics,observeCanonicalReads726,observeReadSite730};
+return {enabled,config,configure,appendAudit,recentAudit,contains,same,mapView,scan,rawAt,readSlice,changedIndices,equal,uniqueKeys,hasId,findRow,sameKeyedRows,isMarker,fromMarker,isArray,isObject,projectArray,clone,mediaReference,seal,state,metrics,observeCanonicalReads726,observeReadSite730};
 });
