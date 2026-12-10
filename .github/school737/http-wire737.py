@@ -27,7 +27,7 @@ ADMISSION_BRANCH737 = '''            elif case.get('expectedAdmission737'):
                 check(name+' exact restricted retry remains denied',retry_status737==403 and retry737.get('ok') is False and retry737.get('code')=='FULL_ADMIN_REQUIRED' and not retry737.get('acknowledgedOperationIds') and not retry737.get('acknowledged') and not retry737.get('operations'),retry737)
                 check(name+' authorization rejection keeps revision unchanged',sql("SELECT current_revision FROM schools WHERE id='"+school_id+"';")=='0')
                 receipt_status737,receipt737=api(enabled,{**auth,'action':'sync_status','operationIds':ids})
-                check(name+' authorization rejection persists no receipt',receipt_status737==200 and receipt737.get('operations')==[],receipt737)
+                check(name+' authorization rejection persists no receipt',receipt_status737==200 and receipt737.get('ok') is True and receipt737.get('serverRevision')==0 and receipt737.get('operations')==[{'operationId':operation_id,'status':'NotFound'} for operation_id in ids],receipt737)
                 check(name+' authorization rejection creates no operation or change',sql("SELECT count(*) FROM native_operations WHERE school_id='"+school_id+"';")=='0' and sql("SELECT count(*) FROM native_changes WHERE school_id='"+school_id+"';")=='0')
                 second='SYNTHETIC-AUTH-REJECTED-'+school_id
                 pull_status737,unchanged737=api(enabled,{**auth,'installationId':second,'deviceId':second,'action':'pull'})

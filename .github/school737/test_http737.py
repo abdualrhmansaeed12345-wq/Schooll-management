@@ -83,7 +83,7 @@ class Http737Contracts(unittest.TestCase):
 
     def test_actual_admission_branch_checks_retry_receipts_revision_and_financial_projection(self):
         branch = textwrap.dedent(WIRE.ADMISSION_BRANCH737).replace('elif ', 'if ', 1)
-        for fault in (None, 'wrong-code', 'ack', 'retry', 'receipt', 'revision', 'operation', 'projection'):
+        for fault in (None, 'wrong-code', 'ack', 'retry', 'receipt', 'missing-notfound', 'wrong-operation-id', 'notfound-revision', 'revision', 'operation', 'projection'):
             with self.subTest(fault=fault):
                 database = {'invoices': [{'id': 'INV737', 'paid': 5000}]}
                 def api(_url, request):
@@ -92,7 +92,16 @@ class Http737Contracts(unittest.TestCase):
                         return 403, {'ok': False, 'code': 'LOGIN_FAILED' if fault == 'retry' else 'FULL_ADMIN_REQUIRED'}
                     self.assertEqual(request['username'], 'administrator')
                     if request['action'] == 'sync_status':
-                        return 200, {'operations': [{'status': 'Failed'}] if fault == 'receipt' else []}
+                        records = [{'operationId': 'OP737', 'status': 'NotFound'}]
+                        if fault == 'receipt':
+                            records[0]['status'] = 'Failed'
+                        elif fault == 'missing-notfound':
+                            records = []
+                        elif fault == 'wrong-operation-id':
+                            records[0]['operationId'] = 'OTHER737'
+                        elif fault == 'notfound-revision':
+                            records[0]['revision'] = 1
+                        return 200, {'ok': True, 'serverRevision': 0, 'operations': records}
                     view = {'invoices': [{'id': 'INV737', 'paid': 0}]} if fault == 'projection' else database
                     return 200, {'ok': True, 'revision': 0, 'database': view}
                 def sql(query):

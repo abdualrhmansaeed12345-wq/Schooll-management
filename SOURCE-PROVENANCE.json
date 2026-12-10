@@ -2486,6 +2486,13 @@
     "explicitRestrictedEndpointCases": 1,
     "internalBranchReplayReachedByRestrictedHttpCase": false,
     "exactSourceNativeRebuild": "pending",
-    "privateSigningMaterialUploaded": false
+    "privateSigningMaterialUploaded": false,
+    "notFoundReceiptContract": {
+      "diagnosticRun": 48451033179,
+      "sourceApplicationChanged": false,
+      "observed": "StatusAsync returns an exact NotFound placeholder for each requested unadmitted operation ID.",
+      "correction": "Require exact original-ID NotFound placeholders, serverRevision0 and SQL absence; reject fabricated receipt fields.",
+      "localContractsPassed": 6
+    }
   }
 }
