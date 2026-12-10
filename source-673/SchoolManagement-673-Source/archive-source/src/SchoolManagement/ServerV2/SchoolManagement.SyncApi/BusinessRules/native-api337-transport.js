@@ -11,6 +11,58 @@ const norm=v=>text(v).trim().toLowerCase().replace(/[\u064B-\u065F\u0670\u0640]/
 const number=(v,fallback=0)=>{const n=Number(v??fallback);if(!Number.isFinite(n))throw Error('قيمة رقمية غير صالحة في المواصلات.');return n;};
 const integer=(v,fallback=0)=>Math.trunc(number(v,fallback));
 const requireRule=(ok,message)=>{if(!ok)throw Error(message);};
+function replayCredit737(x){
+ const {before,after,actor}=x,D=root.SchoolDelta250,T=root.SchoolTransportManagement292Core,Y=root.SchoolFinancialYear326,F=root.SchoolFinanceCore,copy=v=>JSON.parse(JSON.stringify(v));
+ const sourceTables=new Set(['invoices','studentInvoiceReturns','transportAssignments','transportHistory292','v12.journalEntries','v12.journalLines','v12.studentCreditApplications326']),pathKey=c=>c.path?.[0]==='v12'?'v12.'+c.path[1]:c.path?.[0];
+ if(x.changes&&!x.changes.some(c=>sourceTables.has(pathKey(c))))return false;
+ const read=(d,p)=>p.startsWith('v12.')?rows(d.v12,p.slice(4)):rows(d,p),index=(d,p)=>new Map(read(d,p).map(r=>[text(r.id),r]));
+ const oldHistory=index(before,'transportHistory292'),oldEntries=index(before,'v12.journalEntries'),oldCredits=index(before,'studentInvoiceReturns'),oldApps=index(before,'v12.studentCreditApplications326');
+ const newHistory=index(after,'transportHistory292'),newEntries=index(after,'v12.journalEntries'),newCredits=index(after,'studentInvoiceReturns'),newApps=index(after,'v12.studentCreditApplications326');
+ const events=rows(after,'transportHistory292').filter(h=>!oldHistory.has(text(h.id))&&h.transportCredit737!=null),apps=rows(after.v12,'studentCreditApplications326').filter(a=>!oldApps.has(text(a.id)));
+ const linkedApp=(a,entries=newEntries)=>{const parts=text(a.sourceAdjustmentId).split('|');if(parts.length!==4||parts[0]!=='MA326'||parts[2]!=='student')return false;let id;try{id=decodeURIComponent(parts[1]);}catch(_){return false;}return entries.get(id)?.transportCredit737?.version===737;};
+ const evidence=events.length||apps.some(a=>linkedApp(a))||rows(after,'studentInvoiceReturns').some(r=>r.transportCreditVersion737!=null&&!oldCredits.has(text(r.id)))||rows(after.v12,'journalEntries').some(j=>j.transportCredit737!=null&&!oldEntries.has(text(j.id)));
+ // A source credit and its audit remain immutable even after its available
+ // balance has been consumed or the original receipt has been cancelled.
+ for(const [old,next,marked]of [[oldCredits,newCredits,r=>r.transportCreditVersion737===737],[oldEntries,newEntries,r=>r.transportCredit737?.version===737],[oldHistory,newHistory,r=>r.transportCredit737?.version===737]])for(const r of old.values())if(marked(r))requireRule(same(r,next.get(text(r.id))),'تسوية النقل المرحّلة وأصلها ثابتان؛ لا تحذف أو تعكس جزءًا منهما منفردًا.');
+ for(const app of oldApps.values())if(linkedApp(app,oldEntries))requireRule(same(app,newApps.get(text(app.id))),'تخصيص رصيد النقل السابق ثابت ولا يستخدم أو يحذف مرة ثانية.');
+ if(!evidence)return false;
+ const allowed=new Set(['invoices','studentInvoiceReturns','transportAssignments','transportHistory292','v12.journalEntries','v12.journalLines','v12.studentCreditApplications326','v12.operationLedger','v12.notifications']);
+ const key=c=>c.path?.[0]==='v12'?'v12.'+c.path[1]:c.path?.[0],business=changes=>changes.filter(c=>allowed.has(key(c)));
+ requireRule((x.changes||D.diff(before,after)).every(c=>allowed.has(key(c))||key(c)==='v6AuditLog'||key(c)==='v12.auditChain'),'احفظ تسوية النقل مستقلة عن تغيير التعريفات أو أي حركة مالية أخرى.');
+ const expected={...before,settings:copy(before.settings||{}),v12:{...before.v12}};
+ for(const p of allowed){const parts=p.split('.');if(parts.length===2)expected.v12[parts[1]]=copy(read(before,p));else expected[p]=copy(read(before,p));}
+ const RealDate=root.Date,at=(stamp,action)=>{requireRule(typeof stamp==='string'&&Number.isFinite(Date.parse(stamp))&&new RealDate(stamp).toISOString()===stamp,'توقيت تسوية النقل غير صالح.');try{root.Date=class extends RealDate{constructor(...args){super(...(args.length?args:[stamp]));}static now(){return RealDate.parse(stamp);}};return action();}finally{root.Date=RealDate;}};
+ requireRule(events.length<=100,'قسّم تسويات النقل إلى عمليات مستقلة.');
+ for(const event of events){const command=event.transportCredit737;
+  requireRule(command?.version===737&&text(event.createdBy)===text(actor.id)&&text(event.assignmentId)===text(command.assignmentId)&&text(event.id)==='TRN-H-'+command.id,'مصدر أمر تسوية النقل أو منفذه غير مطابق.');
+  const assignment=rows(expected,'transportAssignments').find(a=>text(a.id)===text(command.assignmentId));
+  if(assignment&&!same(assignment,event.before)){
+   const businessRow=row=>{const result={...row};delete result.updatedAt;return result;},witnesses=rows(expected,'transportHistory292').filter(h=>text(h.assignmentId)===text(command.assignmentId)).concat(rows(expected.v12,'operationLedger').filter(a=>a.kind==='transportManagement292'&&a.table==='transportAssignments'&&text(a.recordId)===text(command.assignmentId)));
+   // Field deltas historically omit updatedAt. Only a previously persisted
+   // immutable audit may supply that exact clock; no business field is relaxed.
+   requireRule(same(businessRow(assignment),businessRow(event.before))&&witnesses.some(w=>same(w.after,event.before)),'الصورة السابقة لاشتراك النقل لا تطابق الأصل أو آخر تدقيق محفوظ.');
+   if(Object.hasOwn(event.before,'updatedAt'))assignment.updatedAt=event.before.updatedAt;else delete assignment.updatedAt;
+  }
+  const input={...copy(command),transportCreditVersion737:737,creditId:command.id,isOnline:true};
+  at(command.at,()=>command.action==='change'?T.changeAssignment(expected,actor,command.assignmentId,input):command.action==='cancel'?T.cancelAssignment(expected,actor,command.assignmentId,input):requireRule(false,'أمر تسوية النقل غير معتمد.'));
+ }
+ // A retained transport credit may settle a later verified base-currency
+ // invoice. Replay that exact application as well; invoice.paid is never
+ // accepted merely because the client supplied a plausible creditApplied.
+ for(const actual of apps){if(rows(expected.v12,'studentCreditApplications326').some(a=>text(a.id)===text(actual.id)))continue;
+  const adjustment=Y.studentAdjustments(expected).find(a=>text(a.id)===text(actual.sourceAdjustmentId)),journal=rows(expected.v12,'journalEntries').find(j=>text(j.id)===text(adjustment?.sourceJournalId)),meta=journal?.transportCredit737,credit=rows(expected,'studentInvoiceReturns').find(r=>text(r.id)===text(meta?.creditId)),target=rows(expected,'invoices').find(i=>text(i.id)===text(actual.targetInvoiceId)),base=text(expected.settings.baseCurrency||'YER').toUpperCase();
+  requireRule(meta?.version===737&&journal.status==='posted'&&journal.sourceType==='manualJournal'&&text(journal.sourceId)===text(journal.id)&&credit?.transportCreditVersion737===737&&text(credit.journalId)===text(journal.id)&&text(credit.sourceAdjustmentId)===text(actual.sourceAdjustmentId)&&text(credit.invoiceId)===text(meta.invoiceId)&&text(credit.studentId)===text(adjustment?.studentId)&&number(credit.total)===number(meta.amount)&&text(credit.currency).toUpperCase()===base,'الرصيد الدائن لا يطابق تسوية نقل مرحّلة موثقة.');
+  requireRule(target&&actual.targetInvoiceId&&!actual.targetOpeningBalanceId&&!actual.targetAdjustmentId&&!actual.sourceOpeningBalanceId&&text(target.currency||expected.settings.legacyCurrency||base).toUpperCase()===base,'رصيد النقل يستخدم على فاتورة طالب بالعملة الأساسية فقط.');
+  const originalInvoice=rows(expected,'invoices').find(i=>text(i.id)===text(meta.invoiceId)),original=rows(expected.v12,'journalEntries').find(j=>text(j.id)===text(meta.sourceJournalId));requireRule(active(credit)&&active(originalInvoice)&&active(journal)&&original?.sourceType==='invoice'&&original.status==='posted'&&text(original.sourceId)===text(meta.invoiceId)&&text(originalInvoice.studentId)===text(credit.studentId)&&text(originalInvoice.currency||expected.settings.legacyCurrency||base).toUpperCase()===base,'الفاتورة وقيدها الأصليان غير متاحين لإثبات رصيد النقل.');
+  const sourceLines=rows(expected.v12,'journalLines').filter(l=>text(l.journalId)===text(journal.id));requireRule(sourceLines.length===2&&sourceLines.some(l=>l.accountId===meta.revenueAccountId&&number(l.debit)===number(meta.amount)&&number(l.credit)===0)&&sourceLines.some(l=>l.accountId==='1103-AR'&&text(l.studentId)===text(credit.studentId)&&number(l.credit)===number(meta.amount)&&number(l.debit)===0),'قيد رصيد النقل لا يثبت طرفيه ومبلغه.');
+  const basis=Y.settlementBasis(expected,'invoice',target.id);requireRule(Math.abs(basis.base-basis.total)<.001,'قيمة فاتورة التسوية لا تطابق عملتها الأساسية.');
+  at(actual.createdAt,()=>F.applyStudentCredit(expected,actor,{id:actual.id,sourceAdjustmentId:actual.sourceAdjustmentId,targetInvoiceId:actual.targetInvoiceId,amount:actual.amount,date:actual.date}));
+ }
+ const canonical=changes=>business(changes).sort((a,b)=>JSON.stringify(a.path).localeCompare(JSON.stringify(b.path)));
+ requireRule(same(canonical(D.diff(before,expected)),canonical(D.diff(before,after))),'تسوية النقل لا تطابق كامل القيد وتخصيص الرصيد والفاتورة والتدقيق المعتمد.');
+ for(const table of ['invoices','transportAssignments']){const old=index(before,table),wanted=index(expected,table);for(const row of read(after,table)){const prior=old.get(text(row.id)),correct=wanted.get(text(row.id));if(prior&&correct&&!same(row.updatedAt,prior.updatedAt))requireRule(same(row.updatedAt,correct.updatedAt),'وقت المستند لا يطابق تسوية النقل المتحققة.');}}
+ return true;
+}
 function closed(d){return new Set([...(d.settings?.closedYearIds||[]).map(text),...rows(d.v12,'yearClosings').filter(r=>r.status==='posted'&&r.active!==false).map(r=>text(r.fromYearId))]);}
 // Replay staff transport commands against the same shared core used locally.
 // The payroll source is permitted only with its original subscription and audit.
@@ -44,7 +96,8 @@ function validateStaff509(before,after,actor){
  requireRule(same(replay,audits),'تدقيق اشتراك الموظف أو خصمه ناقص أو زائد أو لا يطابق إعادة التنفيذ.');
 }
 
-function validate(before,after,actor){
+function validate(before,after,actor,changes){
+ if(replayCredit737({before,after,actor,changes:changes||root.SchoolDelta250.diff(before,after)}))return;
  validateStaff509(before,after,actor);
  const oldClosings=map(before.v12,'yearClosings');
  for(const next of rows(after.v12,'yearClosings')){
@@ -225,5 +278,5 @@ function validate(before,after,actor){
  }
  for(const k of tables)for(const id of new Set([...old[k].keys(),...next[k].keys()]))if(changed(k,id,next[k].get(id)))requireRule(audited.has(k+'|'+id)||k==='transportHistory292'&&historyAudited432(next[k].get(id)),'تغيير النقل يحتاج قيد تدقيق باسم المنفذ: '+k);
 }
-root.SchoolNativeTransport337={validate,tables};
+root.SchoolNativeTransport337={validate,tables,replayCredit737};
 })(globalThis);

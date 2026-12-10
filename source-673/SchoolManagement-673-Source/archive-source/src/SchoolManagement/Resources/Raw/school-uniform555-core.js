@@ -111,7 +111,18 @@ function feeLink(db,user,input){
  if(existing)throw Error('يوجد رسم زي للصف؛ اختر تعريفه الحالي للربط بدلاً من إنشاء رسم مكرر.');
  return F.saveDefinition(db,user,{...(old||{}),id:old?.id,yearId,classId:cls.id,branchId:cls.branchId||'',feeType:'uniform',serviceCode:code,name:old?.name||'رسوم الزي المدرسي',term:'السنة كاملة',amount:p.salePrice,dueDate:input.dueDate,revenueAccountId:old?.revenueAccountId||'4102-BOOKS',active:true},false);
 }
-const validDoc571=r=>!!r&&r.active!==false&&!r.deletedAt&&!r.cancelled&&!r.cancelledAt&&!['cancelled','deleted','ملغاة'].includes(r.status);
+const validDoc571=r=>!!r&&r.active!==false&&!r.deletedAt&&!r.cancelled&&!r.cancelledAt&&!['cancelled','canceled','void','voided','deleted','reversed','ملغاة','ملغى','ملغي','محذوف'].includes(String(r.status||'').trim().toLowerCase());
+// Read-only allocation uses the frozen invoice policy and the same account
+// rounding as posting. Cash and applied credits are separate from revenue.
+function invoiceLineAmounts736(invoice){
+ const F=dep('finance-core','SchoolFinanceCore'),items=rows(invoice,'items'),gross=item=>Number(item.quantity||1)*Number(item.unitPrice??item.price??0),eligible=item=>(item.type==='fee'||!item.type&&!/بيع كتب|book sale/i.test(invoice.term||''))&&item.allowDiscount!==false;
+ const eligibleGross=items.filter(eligible).reduce((n,item)=>n+gross(item),0),discount=invoice.feePolicy250?.tuitionAllocation703?Math.min(eligibleGross,Number(invoice.feePolicy250.discountAmount)||0):0;
+ const weights=items.map(item=>gross(item)*(discount>0&&eligible(item)?1-discount/eligibleGross:1)),account=item=>String(item.revenueAccountId||(item.type==='book'?'4102-BOOKS':'4101-FEES')),groups=new Map(),credits=new Map(F.invoiceRevenueLines(invoice,invoice.total??invoice.grandTotal??invoice.netTotal??invoice.net??invoice.amount??Core().round(items.reduce((n,item)=>n+gross(item),0)-Number(invoice.discount??invoice.discountAmount??0))).map(line=>[line.accountId,Math.round(line.credit*100)]));
+ for(const [i,item]of items.entries()){const id=account(item),g=groups.get(id)||{gross:0,running:0,allocated:0};g.gross+=weights[i];groups.set(id,g);}
+ const nets=items.map((item,i)=>{const g=groups.get(account(item));g.running+=weights[i];const cumulative=g.gross?Math.round((credits.get(account(item))||0)*g.running/g.gross):0,value=cumulative-g.allocated;g.allocated=cumulative;return value;});
+ const total=nets.reduce((n,v)=>n+v,0),cash=Math.round((Number(invoice.paid??invoice.paidAmount??0)-Number(invoice.creditApplied||0))*100),credit=Math.round(Number(invoice.creditApplied||0)*100);let running=0;
+ return nets.map((net,lineIndex)=>{const prior=running;running+=net;const cut=value=>total?Math.round(value*running/total)-Math.round(value*prior/total):0,collected=cut(cash),creditApplied=cut(credit);return{lineIndex,billed:net/100,collected:collected/100,creditApplied:creditApplied/100,balance:(net-collected-creditApplied)/100};});
+}
 function financialRows571(db,yearId=db.settings?.academicYearId){
  const result=[],purchases=new Map(),journals=new Map();
  const entries=rows(db.v12,'journalEntries');
@@ -119,7 +130,7 @@ function financialRows571(db,yearId=db.settings?.academicYearId){
  for(const p of rows(db,'bookPurchases'))if(validDoc571(p)&&!purchases.has(String(p.id)))purchases.set(String(p.id),p);
  for(const j of entries)if(j.sourceType==='purchase'&&j.status==='posted'&&!reversed.has(String(j.id))&&!journals.has(String(j.sourceId)))journals.set(String(j.sourceId),j);
  for(const invoice of rows(db,'invoices')){
-  if(!validDoc571(invoice)||(yearId!=='*'&&!same(invoice.yearId,yearId)))continue;
+  if(!validDoc571(invoice)||invoice.returnId||['draft','pending'].includes(invoice.status)||(yearId!=='*'&&!same(invoice.yearId,yearId)))continue;
   const items=rows(invoice,'items');
   if(!items.some(item=>item.uniform571?.version===571))continue;
   const lineAmounts=items.map(item=>Math.round(Number(item.quantity??1)*Number(item.unitPrice??item.price??0)*100));
@@ -137,8 +148,8 @@ function financialRows571(db,yearId=db.settings?.academicYearId){
    const p=item.uniform571,price=lineAmounts[i]/100,netBilled=(lineAmounts[i]-discountCentsForLine)/100;
    const purchaseId='UNF571-'+Hash().sha256(String(invoice.id)+'|'+String(item.feePlanId)).slice(0,28).toUpperCase();
    const purchase=purchases.get(purchaseId),journal=purchase&&journals.get(purchaseId);
-   const paid=journal?Math.min(Number(purchase.total||0),Math.max(0,Number(purchase.paid||0))):0;
-   result.push({invoiceId:invoice.id,feePlanId:item.feePlanId,purchaseId,number:invoice.number,studentId:invoice.studentId,studentName:invoice.studentName,policyId:p.policyId,supplierId:p.supplierId,currency:p.currency,directTailor584:p.directTailor584===true,billed:price,netBilled,expectedCost:p.unitCost,expectedMargin:netBilled-p.unitCost,recognizedCost:journal?Number(purchase.total):null,paid,remaining:journal?Math.max(0,Number(purchase.total)-paid):null,margin:journal?netBilled-Number(purchase.total):null,recognized:!!journal});
+   const paid=journal?Number(purchase.paid||0):0,allocation=invoiceLineAmounts736(invoice)[i],net=allocation?.billed??netBilled;
+   result.push({invoiceId:invoice.id,lineIndex:i,feePlanId:item.feePlanId,purchaseId,number:invoice.number,studentId:invoice.studentId,studentName:invoice.studentName,policyId:p.policyId,supplierId:p.supplierId,currency:p.currency||invoice.currency||db.settings?.baseCurrency,directTailor584:p.directTailor584===true,billed:price,netBilled:net,collected:allocation?.collected||0,creditApplied:allocation?.creditApplied||0,balance:allocation?.balance??net,expectedCost:p.unitCost,expectedMargin:net-p.unitCost,recognizedCost:journal?Number(purchase.total):null,paid,remaining:journal?Core().round(Number(purchase.total)-paid):null,margin:journal?Core().round(net-Number(purchase.total)):null,recognized:!!journal});
   }
  }
  return result;
@@ -184,8 +195,8 @@ function productionFinance708(db,yearId=db.settings?.academicYearId){
   const issue=rows(db,'supplyMovements').find(r=>same(r.yearId,yearId)&&r.production672?.reference===ref),agreement=rows(db,'supplyMovements').find(r=>same(r.yearId,yearId)&&r.production672?.reference===ref&&r.production672.agreement)?.production672.agreement;
   const purchaseId='UNFP708-'+Hash().sha256(String(yearId)+'|'+String(ref)).slice(0,28).toUpperCase(),purchase=rows(db,'bookPurchases').find(p=>same(p.id,purchaseId)&&validDoc571(p));
   const lot=rows(db,'inventoryMovements292').find(r=>validDoc571(r)&&r.sourceType==='uniformBatch697'&&same(r.sourceId,ref)&&same(r.yearId,yearId));
-  const labor=Number(agreement?.labor??lot?.receipt697?.labor??0),paid=purchase?Math.min(Number(purchase.total),Math.max(0,Number(purchase.paid||0))):0;
-  out.push({reference:ref,yearId:String(yearId),warehouseId:issue.warehouseId,supplierId:issue.production672.supplierId,productId:issue.production672.productId,currency:issue.costSnapshot670?.currency||db.settings.baseCurrency,pieces:Number(agreement?.pieces??lot?.quantity??0),labor,purchaseId:purchase?.id||'',recognized:!!purchase,paid,remaining:purchase?Math.max(0,Number(purchase.total)-paid):null});
+  const labor=Number(agreement?.labor??lot?.receipt697?.labor??0),paid=purchase?Number(purchase.paid||0):0;
+  out.push({reference:ref,yearId:String(yearId),warehouseId:issue.warehouseId,supplierId:issue.production672.supplierId,productId:issue.production672.productId,currency:issue.costSnapshot670?.currency||db.settings.baseCurrency,pieces:Number(agreement?.pieces??lot?.quantity??0),labor,purchaseId:purchase?.id||'',recognized:!!purchase,paid,remaining:purchase?Core().round(Number(purchase.total)-paid):null});
  }
  return out;
 }
@@ -196,7 +207,8 @@ function stockFinance708(db,user,scope={}){
  const I=Core(),F=dep('finance-core','SchoolFinanceCore'),R=dep('role-permissions292-core','SchoolRolePermissions292Core'),readDb={...db,settings:{...db.settings,inventoryManagement292:{...db.settings?.inventoryManagement292}},v12:{...db.v12}},yearId=scope.yearId||db.settings?.academicYearId,currency=String(db.settings?.baseCurrency||'YER');
  const warehouses=new Set(rows(db,'schoolWarehouses').filter(w=>I.active(w)&&R.recordAllowed(db,user,w,{module:'inventory',dataType:'financial'})&&(!scope.warehouseId||same(w.id,scope.warehouseId))&&(!scope.branchId||same(w.branchId,scope.branchId))&&(!user?.branchId||user.isFullAdmin===true||same(w.branchId,user.branchId))&&I.permission(readDb,user,'view',w.id)&&I.permission(readDb,user,'viewCost',w.id)).map(w=>String(w.id)));
  const unscoped=I.admin(user)&&!user?.branchId&&!scope.branchId&&!scope.warehouseId&&warehouses.size===rows(db,'schoolWarehouses').filter(I.active).length,matchedDeliveries=new Set();
- const result=[],totals={billed:0,deliveredRevenue:0,postedCost:0,margin:0,deliveredQuantity:0},stages={raw:0,wip:0,finished:0,cogs:0};
+ const valued=r=>r.uniformAccounting708?.version===708&&r.uniformAccounting708.totalCost!=null&&Number.isFinite(Number(r.uniformAccounting708.totalCost))&&Number(r.uniformAccounting708.totalCost)>=0;
+ const result=[],totals={billed:0,collected:0,creditApplied:0,balance:0,deliveredRevenue:0,postedCost:0,margin:0,deliveredQuantity:0},stages={raw:0,wip:0,finished:0,cogs:0},issues=[];
  const inYear=r=>same(r.yearId,yearId),visibleDelivery=r=>warehouses.has(String(r.warehouseId))&&inYear(r)&&R.recordAllowed(db,user,r,{module:'inventory',dataType:'financial'});
  const byId=key=>new Map(rows(db,key).map(r=>[String(r.id),r])),students=byId('students'),classes=byId('classes'),products=byId('schoolSupplies'),byInvoice=new Map();
  const deliveries=rows(db,'studentItemDeliveries292').filter(r=>validDoc571(r)&&r.status==='delivered'&&!r.returnedAt&&r.itemType==='supply'&&products.get(String(r.itemId))?.type==='uniform'&&visibleDelivery(r));
@@ -205,9 +217,11 @@ function stockFinance708(db,user,scope={}){
  for(const invoice of rows(db,'invoices')){
   if(!inYear(invoice)||!rows(invoice,'items').some(item=>item.uniform571?.stockManaged708||item.type==='inventory'&&item.itemType==='supply'))continue;
   const student=students.get(String(invoice.studentId)),cls=classes.get(String(invoice.classId||student?.classId)),branch=invoice.branchId||student?.branchId||cls?.branchId||'';
-  if(!validDoc571(invoice)||!inYear(invoice)||!R.recordAllowed(db,user,invoice,{module:'finance',dataType:'financial'})||scope.branchId&&!same(branch,scope.branchId)||user?.branchId&&user.isFullAdmin!==true&&!same(branch,user.branchId))continue;
+  const invoiceDate=String(invoice.date||invoice.createdAt||'').slice(0,10);
+  if(!validDoc571(invoice)||invoice.returnId||['draft','pending'].includes(invoice.status)||!inYear(invoice)||!R.recordAllowed(db,user,invoice,{module:'finance',dataType:'financial'})||scope.branchId&&!same(branch,scope.branchId)||user?.branchId&&user.isFullAdmin!==true&&!same(branch,user.branchId)||scope.classId&&!same(invoice.classId,scope.classId)||scope.studentId&&!same(invoice.studentId,scope.studentId)||scope.from&&invoiceDate<scope.from||scope.to&&invoiceDate>scope.to)continue;
   const items=rows(invoice,'items'),rate=invoice.currency&&invoice.currency!==currency?Number(invoice.exchangeRate):1;
-  if(!Number.isFinite(rate)||rate<=0)continue;
+  if(!Number.isFinite(rate)||rate<=0){issues.push('الفاتورة '+(invoice.number||invoice.id)+' بلا سعر صرف محفوظ صالح');continue;}
+  const allocations=invoiceLineAmounts736(invoice);
   const eligible=item=>(item.type==='fee'||!item.type&&!/بيع كتب|book sale/i.test(invoice.term||''))&&item.allowDiscount!==false;
   const gross=item=>Number(item.quantity||1)*Number(item.unitPrice||0),eligibleGross=items.filter(eligible).reduce((n,item)=>n+gross(item),0),policyDiscount=invoice.feePolicy250?.tuitionAllocation703?Math.min(eligibleGross,Number(invoice.feePolicy250.discountAmount)||0):0;
   const raw=items.map(item=>gross(item)*(policyDiscount>0&&eligible(item)?1-policyDiscount/eligibleGross:1));
@@ -222,16 +236,33 @@ function stockFinance708(db,user,scope={}){
    if(itemWarehouse&&!warehouses.has(String(itemWarehouse))||!itemWarehouse&&!unscoped&&!matching.length)continue;
    if(scope.warehouseId&&!same(itemWarehouse,scope.warehouseId)&&!matching.length)continue;
    for(const delivery of matching)matchedDeliveries.add(String(delivery.id));
-   const quantity=Number(item.quantity||1),deliveredQuantity=matching.reduce((n,r)=>n+Number(r.quantity),0),unvaluedQuantity=matching.filter(r=>r.uniformAccounting708?.version!==708).reduce((n,r)=>n+Number(r.quantity),0),knownCost=I.round(matching.reduce((n,r)=>n+(r.uniformAccounting708?.version===708?Number(r.uniformAccounting708.totalCost):0),0)),deliveredRevenue=I.round(net*Math.min(quantity,deliveredQuantity)/quantity);
-   const row={invoiceId:invoice.id,number:invoice.number,studentName:invoice.studentName,itemId,quantity,deliveredQuantity,billed:net,deliveredRevenue,postedCost:unvaluedQuantity?null:knownCost,margin:unvaluedQuantity?null:I.round(deliveredRevenue-knownCost),missingCostQuantity:unvaluedQuantity,currency};result.push(row);missingCostQuantity+=unvaluedQuantity;
+   const quantity=Number(item.quantity||1),deliveredQuantity=matching.reduce((n,r)=>n+Number(r.quantity),0),unvaluedQuantity=matching.filter(r=>!valued(r)).reduce((n,r)=>n+Number(r.quantity),0),knownCost=I.round(matching.reduce((n,r)=>n+(valued(r)?Number(r.uniformAccounting708.totalCost):0),0)),deliveredRevenue=I.round(net*Math.min(quantity,deliveredQuantity)/quantity);
+   const allocation=allocations[i]||{},collected=I.round(Number(allocation.collected||0)*rate),creditApplied=I.round(Number(allocation.creditApplied||0)*rate);
+   const row={invoiceId:invoice.id,lineIndex:i,number:invoice.number,studentId:invoice.studentId,studentName:invoice.studentName,policyId:item.uniform571?.policyId||product.uniformPolicyId734||itemId,itemId,quantity,deliveredQuantity,billed:net,collected,creditApplied,balance:I.round(net-collected-creditApplied),deliveredRevenue,postedCost:unvaluedQuantity?null:knownCost,margin:unvaluedQuantity?null:I.round(deliveredRevenue-knownCost),missingCostQuantity:unvaluedQuantity,currency};result.push(row);missingCostQuantity+=unvaluedQuantity;
    for(const key of Object.keys(totals))totals[key]=I.round(totals[key]+(key==='postedCost'?knownCost:row[key]));
   }
  }
- for(const delivery of deliveries)if(!matchedDeliveries.has(String(delivery.id))&&delivery.freeDelivery===true){const known=delivery.uniformAccounting708?.version===708,cost=known?Number(delivery.uniformAccounting708.totalCost):null,row={invoiceId:'',number:delivery.receiptNumber,studentName:delivery.studentName,itemId:delivery.itemId,quantity:delivery.quantity,deliveredQuantity:delivery.quantity,billed:0,deliveredRevenue:0,postedCost:cost,margin:known?-cost:null,missingCostQuantity:known?0:Number(delivery.quantity),currency};result.push(row);missingCostQuantity+=row.missingCostQuantity;for(const key of Object.keys(totals))totals[key]=I.round(totals[key]+row[key]);}
+ for(const delivery of deliveries)if(!matchedDeliveries.has(String(delivery.id))&&delivery.freeDelivery===true&&(!scope.studentId||same(delivery.studentId,scope.studentId))&&(!scope.classId||same(delivery.classId,scope.classId))&&(!scope.from||String(delivery.date||delivery.deliveredAt||'').slice(0,10)>=scope.from)&&(!scope.to||String(delivery.date||delivery.deliveredAt||'').slice(0,10)<=scope.to)){const known=valued(delivery),cost=known?Number(delivery.uniformAccounting708.totalCost):null,row={invoiceId:'',number:delivery.receiptNumber,studentId:delivery.studentId,studentName:delivery.studentName,itemId:delivery.itemId,policyId:products.get(String(delivery.itemId))?.uniformPolicyId734||delivery.itemId,quantity:delivery.quantity,deliveredQuantity:delivery.quantity,billed:0,collected:0,creditApplied:0,balance:0,deliveredRevenue:0,postedCost:cost,margin:known?-cost:null,missingCostQuantity:known?0:Number(delivery.quantity),currency};result.push(row);missingCostQuantity+=row.missingCostQuantity;for(const key of Object.keys(totals))totals[key]=I.round(totals[key]+row[key]);}
  for(const line of rows(db.v12,'journalLines'))if(Object.hasOwn(stages,line.uniformStage708)&&inYear(line)&&warehouses.has(String(line.warehouseId)))stages[line.uniformStage708]=I.round(stages[line.uniformStage708]+Number(line.debit||0)-Number(line.credit||0));
- if(missingCostQuantity)totals.margin=null;
- return {yearId:String(yearId),currency,rows:result,totals,stages,missingCostQuantity,warehouseIds:[...warehouses]};
+ if(missingCostQuantity||issues.length)totals.margin=null;
+ return {yearId:String(yearId),currency,rows:result,totals,stages,missingCostQuantity,issues,warehouseIds:[...warehouses]};
 }
 
-return{stockFinance708,production708,validateProductionPurchase708,recognizeProductionCost708,productionFinance708,grades,policyGrades583,classMatchesGrade583,plan,details,validateInput,save,archive,feeLink,financialRows571,recognizeCost571};
+function profitability736(db,user,scope={}){
+ const I=Core(),R=dep('role-permissions292-core','SchoolRolePermissions292Core'),readDb={...db,settings:{...db.settings,inventoryManagement292:{...db.settings?.inventoryManagement292}},v12:{...db.v12}};
+ if(!I.permission(readDb,user,'view')||!I.permission(readDb,user,'viewCost'))throw Error('عرض أرباح الزي متاح للمخولين بعرض التكلفة.');
+ const stock=stockFinance708(db,user,scope),yearId=stock.yearId,invoiceMap=new Map(rows(db,'invoices').map(row=>[String(row.id),row])),result=stock.rows.map(row=>({...row,method:'stock',recognizedRevenue:row.deliveredRevenue,cost:row.postedCost,supplierPaid:null,supplierRemaining:null}));
+ for(const row of financialRows571(db,yearId)){
+  const invoice=invoiceMap.get(String(row.invoiceId)),line=invoice?.items?.[row.lineIndex],date=String(invoice?.date||invoice?.createdAt||'').slice(0,10),branch=invoice?.branchId||rows(db,'classes').find(c=>same(c.id,invoice?.classId))?.branchId||'';
+  if(!invoice||line?.externalUniform||line?.externalAgreement||invoice.returnId||scope.warehouseId||!R.recordAllowed(db,user,invoice,{module:'finance',dataType:'financial'})||scope.branchId&&!same(branch,scope.branchId)||user?.branchId&&user.isFullAdmin!==true&&!same(branch,user.branchId)||scope.classId&&!same(invoice.classId,scope.classId)||scope.studentId&&!same(invoice.studentId,scope.studentId)||scope.from&&date<scope.from||scope.to&&date>scope.to)continue;
+  result.push({...row,method:'tailor',itemId:row.policyId,billed:row.netBilled,recognizedRevenue:row.netBilled,cost:row.recognizedCost,supplierPaid:row.paid,supplierRemaining:row.remaining,missingCostQuantity:row.recognized?0:Number(line?.quantity||1)});
+ }
+ const groups=new Map(),policies=new Map();
+ function add(map,key,row){const value=map.get(key)||{currency:row.currency,policyId:row.policyId||row.itemId,billed:0,collected:0,creditApplied:0,balance:0,recognizedRevenue:0,cost:0,knownProfit:0,missingCostQuantity:0,supplierPaid:0,supplierRemaining:0};for(const field of ['billed','collected','creditApplied','balance','recognizedRevenue','cost','supplierPaid','supplierRemaining','missingCostQuantity'])value[field]=I.round(value[field]+Number(row[field]||0));value.knownProfit=I.round(value.knownProfit+Number(row.margin||0));value.profit=value.missingCostQuantity?null:value.knownProfit;value.marginPercent=value.profit!=null&&value.recognizedRevenue?I.round(value.profit*100/value.recognizedRevenue):null;map.set(key,value);}
+ for(const row of result){add(groups,row.currency,row);add(policies,JSON.stringify([row.currency,row.policyId||row.itemId]),row);}
+ if(stock.issues.length&&groups.has(stock.currency))groups.get(stock.currency).profit=null;
+ return {yearId,rows:result,groups:[...groups.values()],policies:[...policies.values()],stock,issues:stock.issues,complete:!stock.issues.length&&result.every(row=>row.cost!=null)};
+}
+
+return{invoiceLineAmounts736,profitability736,stockFinance708,production708,validateProductionPurchase708,recognizeProductionCost708,productionFinance708,grades,policyGrades583,classMatchesGrade583,plan,details,validateInput,save,archive,feeLink,financialRows571,recognizeCost571};
 });

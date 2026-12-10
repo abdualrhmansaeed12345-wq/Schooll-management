@@ -1,0 +1,156 @@
+name: School737 full Windows build from exact734 carrier
+on:
+  push:
+    branches: ['build/737-windows-*']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: school737-windows-${{ github.sha }}
+  cancel-in-progress: false
+env:
+  SCHOOL_APP: source-673/SchoolManagement-673-Source/archive-source/src/SchoolManagement
+jobs:
+  contract:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - uses: actions/setup-node@v4
+        with: {node-version: '22'}
+      - name: Check exact737 inputs and the independent734 carrier contract
+        run: |
+          python3 -B .github/school725/verify_inputs.py
+          python3 -B .github/windows735/test_carrier735.py
+          python3 -B .github/windows737/test_adapter737.py
+          python3 -B .github/windows737/test_delivery737.py
+          python3 -B .github/windows735/test_download735.py
+          python3 -B .github/school737/run-source-gate.py
+      - name: Retain exact737 source gate diagnostics
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: School-737-Windows-source-${{ github.run_id }}
+          path: ${{ runner.temp }}/school737-source-proof/
+          if-no-files-found: warn
+          retention-days: 14
+  regression:
+    uses: ./.github/workflows/school725-native.yml
+  browser:
+    uses: ./.github/workflows/school730-stability.yml
+  sync:
+    uses: ./.github/workflows/school730-sync.yml
+  windows:
+    name: Full737 installer, exact734 upgrade and desktop cold entry
+    needs: [contract, regression, browser, sync]
+    if: github.repository == 'abdualrhmansaeed12345-wq/Schooll-management' && github.repository_id == '1489506690'
+    runs-on: windows-2025
+    timeout-minutes: 100
+    env:
+      SCHOOL_ARCH: x64
+    steps:
+      - name: Keep committed LF bytes and long paths
+        shell: pwsh
+        run: |
+          git config --global core.autocrlf false
+          git config --global core.longpaths true
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - uses: actions/setup-dotnet@v4
+        with: {dotnet-version: '10.0.x'}
+      - uses: actions/setup-node@v4
+        with: {node-version: '22'}
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: ${{ env.SCHOOL_APP }}/Tools/Hybrid435/bridge/go.mod
+          cache: false
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - name: Require the exact committed737 application
+        shell: pwsh
+        run: |
+          python -B .github/school725/verify_inputs.py --github-env
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+      - name: Parse the exact build and desktop harness under both Windows shells
+        shell: pwsh
+        run: |
+          ./.github/windows737/test-script-syntax.ps1
+          & "$env:WINDIR/System32/WindowsPowerShell/v1.0/powershell.exe" -NoProfile -NonInteractive -ExecutionPolicy Bypass -File ./.github/windows737/test-script-syntax.ps1
+          if ($LASTEXITCODE) { throw 'Windows PowerShell5 harness syntax check failed.' }
+      - name: Retrieve and verify the exact saved734 carrier through its pinned transfer
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python -B .github/windows737/carrier737.py retrieve
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+      - name: Compile every current component and test fresh install, native upgrade button, rollback and actual734 upgrade
+        shell: pwsh
+        run: ./.github/windows737/build.ps1
+      - name: Start and cold reopen the exact installed737 desktop application
+        shell: powershell
+        run: >-
+          ./.github/windows737/desktop-smoke.ps1
+          -Installation "$env:RUNNER_TEMP/windows737-source/artifacts/SchoolSetup/Windows737-Fresh"
+          -Reports "$env:RUNNER_TEMP/windows737-delivery/Reports"
+      - name: Bind all737 proofs and split only the tested executable
+        id: delivery
+        shell: pwsh
+        run: |
+          python -B .github/windows737/split_delivery.py --directory "$env:RUNNER_TEMP/windows737-delivery" --architecture x64 --source "$env:GITHUB_SHA" --application-tree "$env:SCHOOL_EXPECTED_APP_TREE" --run "$env:GITHUB_RUN_ID"
+          if ($LASTEXITCODE) { throw 'Final Windows737 delivery validation failed.' }
+      - name: Retain the complete tested737 installer
+        uses: actions/upload-artifact@v4
+        with:
+          name: SchoolSetup-737-x64-${{ github.run_id }}
+          path: |
+            ${{ runner.temp }}/windows737-delivery/SchoolSetup-737-x64.exe
+            ${{ runner.temp }}/windows737-delivery/SHA256SUMS.txt
+            ${{ runner.temp }}/windows737-delivery/WINDOWS737_DELIVERY.json
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 14
+      - name: Retain exact first delivery segment
+        uses: actions/upload-artifact@v4
+        with:
+          name: SchoolSetup-737-x64-part00-${{ github.run_id }}
+          path: |
+            ${{ runner.temp }}/windows737-delivery/Parts/*.part00
+            ${{ runner.temp }}/windows737-delivery/WINDOWS737_DELIVERY.json
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 14
+      - name: Retain exact second delivery segment
+        if: steps.delivery.outputs.part01 == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: SchoolSetup-737-x64-part01-${{ github.run_id }}
+          path: |
+            ${{ runner.temp }}/windows737-delivery/Parts/*.part01
+            ${{ runner.temp }}/windows737-delivery/WINDOWS737_DELIVERY.json
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 14
+      - name: Retain exact third segment if needed
+        if: steps.delivery.outputs.part02 == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: SchoolSetup-737-x64-part02-${{ github.run_id }}
+          path: |
+            ${{ runner.temp }}/windows737-delivery/Parts/*.part02
+            ${{ runner.temp }}/windows737-delivery/WINDOWS737_DELIVERY.json
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 14
+      - name: Retain actual checks and failure diagnostics
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: SchoolSetup-737-x64-verification-${{ github.run_id }}
+          path: ${{ runner.temp }}/windows737-delivery/Reports/
+          if-no-files-found: warn
+          retention-days: 14

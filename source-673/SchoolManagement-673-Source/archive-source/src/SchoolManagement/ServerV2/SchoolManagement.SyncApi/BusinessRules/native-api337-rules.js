@@ -503,7 +503,7 @@ function* validateSteps484(x){
  yield 'financial-finish';
  root.SchoolNativeBooks350.validate(x);
  root.__nativeRulePhase350?.('transport');
- root.SchoolNativeTransport337.validate(d,after,u);
+ root.SchoolNativeTransport337.validate(d,after,u,changes);
  root.__nativeRulePhase350?.('grades');
  const notices=new Map(),published404=[],checkedCycles=new Set(),checkedGrades=new Set();
  // Manager transitions retain the original complete()/permission guards. Read

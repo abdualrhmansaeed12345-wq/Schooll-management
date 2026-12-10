@@ -23,9 +23,13 @@ function remapAccountReferences(value,map,seen=new Set()){
 function consolidateAccounts(d){
  d.v12=d.v12||{};const accounts=Array.isArray(d.v12.accounts)?d.v12.accounts:[];d.v12.journalLines=Array.isArray(d.v12.journalLines)?d.v12.journalLines:[];d.v12.ledger250=d.v12.ledger250||{};d.v12.ledger250.analytics=Array.isArray(d.v12.ledger250.analytics)?d.v12.ledger250.analytics:[];
  const byCode=new Map(),remap=new Map(),removed=[],dropRefs=new Set();
+ // A chart repair must never rename an account in a frozen journal. Keep a
+ // conflicting code for review once either account has historical postings.
+ const counts737=new Map();for(const a of accounts){const code=normCode(a?.code);if(code)counts737.set(code,(counts737.get(code)||0)+1);}
+ const protectedCodes737=new Set();if([...counts737.values()].some(n=>n>1)){const used=new Set(d.v12.journalLines.map(l=>String(l.accountId)));for(const a of accounts)if(counts737.get(normCode(a?.code))>1&&used.has(String(a.id)))protectedCodes737.add(normCode(a.code));}
  const defaultByCode=new Map(defaults.map(a=>[normCode(a.code),a.id]));
  const score=a=>(String(a.id)===String(defaultByCode.get(normCode(a.code)))?1000:0)+(a.system?100:0)+(a.active!==false?10:0)+(a.posting?2:0);
- for(const a of accounts){const code=normCode(a?.code);if(!a||!code)continue;const prior=byCode.get(code);if(!prior){byCode.set(code,a);continue;}const keep=score(a)>score(prior)?a:prior,drop=keep===a?prior:a;byCode.set(code,keep);dropRefs.add(drop);if(drop.id!=null&&keep.id!=null&&String(drop.id)!==String(keep.id))remap.set(String(drop.id),String(keep.id));removed.push({fromId:String(drop.id??''),toId:String(keep.id??''),code,name:String(drop.name||''),keptName:String(keep.name||'')});}
+ for(const a of accounts){const code=normCode(a?.code);if(!a||!code||protectedCodes737.has(code))continue;const prior=byCode.get(code);if(!prior){byCode.set(code,a);continue;}const keep=score(a)>score(prior)?a:prior,drop=keep===a?prior:a;byCode.set(code,keep);dropRefs.add(drop);if(drop.id!=null&&keep.id!=null&&String(drop.id)!==String(keep.id))remap.set(String(drop.id),String(keep.id));removed.push({fromId:String(drop.id??''),toId:String(keep.id??''),code,name:String(drop.name||''),keptName:String(keep.name||'')});}
  if(removed.length){
   for(const line of d.v12.journalLines)if(remap.has(String(line.accountId)))line.accountId=remap.get(String(line.accountId));
   for(const a of d.v12.ledger250.analytics)if(remap.has(String(a.accountId)))a.accountId=remap.get(String(a.accountId));
@@ -35,7 +39,7 @@ function consolidateAccounts(d){
   d.v12.accountConsolidationLog=Array.isArray(d.v12.accountConsolidationLog)?d.v12.accountConsolidationLog:[];d.v12.accountConsolidationLog.push({at:new Date().toISOString(),kind:'duplicate-code-merge',count:removed.length,rows:removed});d.v12.accountConsolidationLog=d.v12.accountConsolidationLog.slice(-30);
  }
  const valid=new Set((d.v12.accounts||[]).map(a=>String(a.id))),funds=rows(d,'financialAccounts');for(const f of funds){if(!f||f.deletedAt)continue;const expected=(f.type==='bank'?'1102-BANK':(f.type==='cash'||!f.type?'1101-CASH':''));if(expected&&valid.has(expected)&&(!f.glAccountId||!valid.has(String(f.glAccountId))))f.glAccountId=expected;}
- return{merged:removed.length,removed,remap:Object.fromEntries(remap)};
+ return{merged:removed.length,removed,remap:Object.fromEntries(remap),protectedCodes737:[...protectedCodes737]};
 }
 function init(d){d.settings=d.settings||{};d.v12=d.v12||{};d.v12.accounts=Array.isArray(d.v12.accounts)?d.v12.accounts:[];d.v12.journalEntries=Array.isArray(d.v12.journalEntries)?d.v12.journalEntries:[];d.v12.journalLines=Array.isArray(d.v12.journalLines)?d.v12.journalLines:[];for(const a of defaults)if(!d.v12.accounts.some(x=>same(x.id,a.id)))d.v12.accounts.push({...a});consolidateAccounts(d);d.schoolAssets=Array.isArray(d.schoolAssets)?d.schoolAssets:[];return d;}
 function id(prefix){return prefix+'-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,8);}
@@ -162,7 +166,7 @@ function businessTotals(d,filter={},reportBook){
  const derivedCost=reportBalances504(d,{entries:book.entries.filter(e=>['bookCost','bookCost-reversal'].includes(e.sourceType))},filter)('5102-GENERAL');result.bookCostOfSales=round(result.bookCostOfSales+derivedCost);result.purchaseExpense=round(result.purchaseExpense+derivedCost);result.otherExpense=round(result.otherExpense-derivedCost);
  result.revenue=round(result.invoiceIssued+result.otherRevenue);result.expenses=round(result.purchaseExpense+result.salaryExpense+result.otherExpense+result.depreciationExpense);result.profit=round(result.revenue-result.expenses);result.bookProfit=round(result.bookSales-result.bookCostOfSales);
  const inPeriod=row=>active(row)&&dateOk(row.date||row.createdAt,filter.from,filter.to)&&(!filter.yearId||filter.yearId==='*'||Y326().inYear(d,row,filter.yearId));
- for(const invoice of rows(d,'invoices').filter(inPeriod))result.unvaluedBookSales+=(invoice.items||[]).filter(l=>l.type==='book'&&l.costKnown!==true).length;
+ for(const invoice of rows(d,'invoices').filter(inPeriod))result.unvaluedBookSales+=(invoice.items||[]).filter(l=>l.type==='book'&&(invoice.accountingVersion737===737?l.bookCost737?.known!==true:l.costKnown!==true)).length;
  for(const voucher of rows(d,'financialVouchers').filter(inPeriod))if(voucher.type==='receipt'&&(voucher.invoiceId||(voucher.allocations||[]).some(a=>a.targetType==='invoice')))result.collected=round(result.collected+num(voucher.baseAmount??baseValue(d,voucher,voucher.amount)));
  for(const entry of book.entries)if(['purchase','bookPurchase','bookPurchases'].includes(entry.sourceType)&&inPeriod(entry))for(const line of entry.lines)if(line.accountId==='1104-BOOKS')result.inventoryPurchases=round(result.inventoryPurchases+num(line.debit)-num(line.credit));
  return result;
@@ -250,7 +254,7 @@ function bookMarginProof547(d,filter={},book,totals){
   const relevant=revenue.has(id)||costs.has(id)||activeEntries!==0;
   if(!relevant)continue;
   const books=(invoice.items||[]).filter(l=>l.type==='book');
-  if(books.some(l=>l.costKnown!==true||!Number.isFinite(Number(l.unitCost))||!Number.isFinite(Number(l.quantity??1)))){
+  if(books.some(l=>(invoice.accountingVersion737===737?(l.bookCost737?.known!==true||typeof l.bookCost737?.unitCost!=='number'||!Number.isFinite(l.bookCost737.unitCost)||l.bookCost737.unitCost<0):(l.costKnown!==true||!Number.isFinite(Number(l.unitCost))))||!Number.isFinite(Number(l.quantity??1)))){
    issues.push('فاتورة بيع كتب بلا تكلفة شراء مثبتة في تاريخها.');continue;
   }
   // The booked 4102 revenue must ALSO match the true book lines on the
@@ -271,6 +275,7 @@ function bookMarginProof547(d,filter={},book,totals){
   // A purchase is recorded at its own historical FX rate. A sale must not
   // revalue the unit purchase cost using the sale's currency/rate.
   const expected=books.reduce((sum,line)=>{
+   if(invoice.accountingVersion737===737)return sum+round(num(line.quantity??1)*num(line.bookCost737?.unitCost));
    const purchase=rows(d,'bookPurchases').find(p=>same(p.id,line.purchaseId));
    const value=num(line.quantity??1)*num(line.unitCost);
    return sum+(purchase?baseValue(d,purchase,value):round(value));
@@ -560,5 +565,192 @@ function statements(d,filter={}){
  return {asOf,from:period.from,months:filter.monthly?monthlyProfit(d,book,period):[],cashTotals,totals:{...t,basis:'accrual',receivables:position.receivables,advances:position.advances,supplierLiability:position.supplierLiability},position,assets,fixedCost,depreciation,fixedNet,cash,inventory,otherAssets,otherLiabilities,totalAssets,liabilities,equity,openingEquity,openingFunds,equityEntries:round(-sum('equity')-openingFunds),difference,diagnostics,balanced:Math.abs(difference)<.01&&diagnostics.length===0};
 }
 
-return {debitCredit593,invoiceBreakdown592,profitDetail592,init,consolidateAccounts,postJournal,reverseJournal,manualFinancialLines,manualAccountTotals,accountMovements,saveAsset,assetBookValue,businessTotals,statements,cashTotals524,profitComparison524,bookMarginProof547,withdrawalPreview524,postWithdrawal524,baseValue,active,round};
+// 737: Management's posted ledger. Unlike the legacy compatibility book this
+// read never initializes the chart, fabricates a journal, values an asset or
+// changes a historical rate. Missing postings remain visible as exceptions.
+function managerSummary737(d,filter={},user){
+ const dep=(file,name)=>typeof module==='object'&&module.exports?require('./'+file+'.js'):globalThis[name];
+ const management=dep('financial-management292-core','SchoolFinancialManagement292Core');
+ if(!management?.permission?.(user,'view'))throw Error('عرض الملخص المحاسبي يحتاج صلاحية الاطلاع المالي.');
+ const permissions=dep('role-permissions292-core','SchoolRolePermissions292Core'),readAllowed=permissions?.createReadScopeChecker?.(d,user),userScope=permissions?.effectiveScope?.(d,user),system=permissions?.isSystemAdmin?.(user)===true;
+ if(!readAllowed||!system&&!userScope?.dataTypes?.includes('financial'))throw Error('نطاق الحساب لا يسمح بعرض البيانات المالية.');
+ const permittedBranches=system||userScope.branchMode==='all'?null:new Set(userScope.branchMode==='selected'?userScope.branchIds.map(String):[String(user.branchId||'')].filter(Boolean));
+ const branches=dep('branches250-core','SchoolBranches250Core'),forcedBranch=String(branches?.scope?.(d,user)||'');
+ if(forcedBranch&&filter.branchId&&String(filter.branchId)!==forcedBranch)throw Error('الفرع المطلوب خارج نطاق الحساب.');
+ if(filter.branchId&&permittedBranches&&!permittedBranches.has(String(filter.branchId)))throw Error('الفرع المطلوب خارج نطاق الدور.');
+ const branchId=forcedBranch||String(filter.branchId||''),yearId=String(filter.yearId||''),year=rows(d,'years').find(y=>same(y.id,yearId));
+ if(yearId&&yearId!=='*'&&!year)throw Error('السنة المطلوبة غير موجودة.');
+ const currency=String(d.settings?.baseCurrency||'YER'),schoolId=String(d.v12?.tenant?.schoolId||d.settings?.schoolId||'');
+ if(filter.schoolId&&schoolId&&!same(filter.schoolId,schoolId)||user?.schoolId&&schoolId&&!same(user.schoolId,schoolId))throw Error('البيانات خارج نطاق المدرسة.');
+ const validDay=value=>/^\d{4}-\d{2}-\d{2}$/.test(value)&&Number.isFinite(Date.parse(value+'T12:00:00Z'))&&new Date(value+'T12:00:00Z').toISOString().slice(0,10)===value;
+ const from=String(filter.from||year?.start||''),to=String(filter.to||year?.end||new Date().toISOString().slice(0,10));
+ if(from&&!validDay(from)||!validDay(to)||from&&from>to)throw Error('حدد فترة محاسبية صحيحة.');
+ const issues=[],issueKeys=new Set(),issue=(code,message,table='',id='',severity='high',activity='',details={})=>{const key=code+'|'+table+'|'+id;if(!issueKeys.has(key)){issueKeys.add(key);issues.push({code,message,table,id:String(id||''),severity,...(activity?{activity}:{}),...details});}};
+ const chart=new Map(),codes=new Map();
+ for(const a of rows(d.v12,'accounts')){if(a?.id==null)continue;const key=String(a.id),code=normCode(a.code);if(chart.has(key)){issue('DUPLICATE_ACCOUNT_ID','معرف حساب محاسبي مكرر: '+key,'v12.accounts',key);continue;}chart.set(key,a);if(code){if(codes.has(code))issue('DUPLICATE_ACCOUNT_CODE','رمز حساب مكرر محفوظ للمراجعة دون تغيير قيوده: '+code,'v12.accounts',key);else codes.set(code,key);}}
+ const index=key=>new Map(rows(d,key).filter(r=>r?.id!=null).map(r=>[String(r.id),r]));
+ const invoices=index('invoices'),purchases=index('bookPurchases'),vouchers=index('financialVouchers'),funds=index('financialAccounts'),centers=index('financialCostCenters292'),warehouses=index('schoolWarehouses'),obligations=index('recurringObligations534');
+ const sourceDocs=new Map(),doc=(type,id,row)=>{if(id!=null&&!sourceDocs.has(type+'|'+id))sourceDocs.set(type+'|'+id,row);};
+ for(const row of invoices.values())for(const type of ['invoice','invoice-reversal','bookCost','bookCost-reversal'])doc(type,row.id,row);
+ for(const row of purchases.values()){for(const type of ['purchase','bookPurchase','bookPurchases'])doc(type,row.id,row);if(row.accountingRevision)doc('purchase-amendment',row.id+'-'+row.accountingRevision,row);}
+ for(const row of rows(d,'financialVouchers')){doc(row.journalSourceType||'voucher',row.journalSourceId||row.id,row);doc('payment','P-'+row.id,row);doc('expense','E-'+row.id,row);}
+ for(const [table,type]of [['payments','payment'],['expenses','expense']])for(const row of rows(d,table))doc(type,row.id,row);
+ const obligationJournals=new Map();
+ for(const key of ['recurringDues534','recurringPayments534'])for(const row of rows(d,key)){const o=obligations.get(String(row.obligationId));if(!o)continue;const source={...row,branchId:row.branchId||o.branchId,obligationId:o.id,obligationKind:o.kind};if(row.journalId)obligationJournals.set(String(row.journalId),source);for(const old of row.recognitionHistory||[])if(old.journalId)obligationJournals.set(String(old.journalId),source);const voucher=vouchers.get(String(row.voucherId));if(voucher)sourceDocs.set((voucher.journalSourceType||'expense')+'|'+(voucher.journalSourceId||'E-'+voucher.id),{...voucher,branchId:voucher.branchId||o.branchId,obligationId:o.id,obligationKind:o.kind});}
+ const allEntries=rows(d.v12,'journalEntries'),entryMap=new Map(),linesByJournal=new Map(),persistedSources=new Map(),transportCreditLinks=new Map();
+ const posted=j=>active(j)&&!j.cancelledAt&&!j.canceledAt&&['posted','reversed'].includes(String(j.status||''));
+ for(const entry of allEntries){if(entry?.id!=null&&!entryMap.has(String(entry.id)))entryMap.set(String(entry.id),entry);if(posted(entry)){const key=entry.sourceType+'|'+entry.sourceId,list=persistedSources.get(key)||[];list.push(entry);persistedSources.set(key,list);}}
+ for(const line of rows(d.v12,'journalLines')){const key=String(line.journalId??''),list=linesByJournal.get(key)||[];list.push(line);linesByJournal.set(key,list);}
+ function origin(entry){const seen=new Set();let old=entry;while(old?.reversesJournalId||old?.sourceType==='reversal'){if(seen.has(String(old.id)))return entry;seen.add(String(old.id));const prior=entryMap.get(String(old.reversesJournalId||old.sourceId));if(!prior)return old;old=prior;}return old||entry;}
+ function source(entry){const old=origin(entry);return transportCreditLinks.get(String(old.id))?.credit||sourceDocs.get(old.sourceType+'|'+old.sourceId)||obligationJournals.get(String(old.id))||obligationJournals.get(String(entry.id))||{};}
+ const sourceBranch=row=>String(row.branchId||invoices.get(String(row.invoiceId))?.branchId||purchases.get(String(row.purchaseId))?.branchId||centers.get(String(row.costCenterId))?.branchId||warehouses.get(String(row.warehouseId))?.branchId||'');
+ const lineBranch=(line,entry,row)=>String(line.branchId||entry.branchId||sourceBranch(row)||centers.get(String(line.costCenterId))?.branchId||funds.get(String(line.financialAccountId))?.branchId||warehouses.get(String(line.warehouseId))?.branchId||'');
+ const ownSchool=row=>!schoolId||!row.schoolId||same(row.schoolId,schoolId);
+ const inYear=row=>!yearId||yearId==='*'||Y326().inYear(d,row,yearId);
+ const day=row=>String(row.date||row.dueDate||row.acquisitionDate||row.createdAt||'').slice(0,10);
+ function authorized(row,branch=sourceBranch(row)){const at=day(row),candidate={...row,branchId:branch,yearId:row.yearId||row.academicYearId||Y326().yearId(d,{...row,date:at})};return (!permittedBranches||permittedBranches.has(branch))&&readAllowed(candidate,{module:'finance',dataType:'financial'});}
+ function documentScope(row,asOf=false){const at=day(row);return ownSchool(row)&&authorized(row)&&(!branchId||sourceBranch(row)===branchId)&&(asOf||inYear({...row,date:at}))&&(!at||at<=to)&&(asOf||!from||!at||at>=from);}
+ const managedOpenings=new Set(rows(d.v12,'yearClosings').filter(c=>c.status==='posted'&&active(c)).map(c=>String(c.openingJournalId)));
+ const accounts=new Map(),activities=new Map(Object.entries({...feeLabels592,unallocated:'مصروفات وإيرادات غير موزعة على نشاط'}).map(([key,label])=>[key,{key,label,revenueCents:0,expenseCents:0,journalIds:new Set()}]));
+ const accountRow=id=>{if(!accounts.has(id)){const a=chart.get(id)||{id,code:id,name:'حساب غير معرف',type:'unknown'};accounts.set(id,{id,code:a.code||id,name:a.name||id,type:a.type,openingCents:0,debitCents:0,creditCents:0,balanceCents:0,resultCents:0,journalIds:new Set()});}return accounts.get(id);};
+ const cents=v=>Math.round(Number(v||0)*100),parties=new Map(),journals=[],selectedIds=new Set(),seenEntries=new Set(),activityInvoiceShares=new Map(),uniformPurchaseLines=new Map(),assetPostings=new Set(),openingFundPostings=new Set(),uniformDeliveries=new Map(),uniformPurchases=new Map(),invoiceEffects=new Map(),bookCostEffects=new Map(),transportCreditEffects=new Map();
+ // A transport memo is classified from its exact saved two-sided posting.
+ // A label, return total or arbitrary manual credit is never posting evidence.
+ for(const credit of rows(d,'studentInvoiceReturns')){
+  if(credit.source!=='transport292'||credit.transportCreditVersion737!==737||!active(credit)||credit.cancelledAt||credit.status!=='posted')continue;
+  const entry=entryMap.get(String(credit.journalId)),meta=entry?.transportCredit737,invoice=invoices.get(String(credit.invoiceId)),original=entryMap.get(String(meta?.sourceJournalId)),amount=cents(credit.total),lines=linesByJournal.get(String(entry?.id))||[],originalLines=linesByJournal.get(String(original?.id))||[];
+  if(!invoice||!posted(entry)||entry.sourceType!=='manualJournal'||!same(entry.sourceId,entry.id)||!same(entry.id,'TRN-JV-'+credit.id)||meta?.version!==737||!same(meta.creditId,credit.id)||!same(meta.assignmentId,credit.assignmentId)||!same(meta.invoiceId,invoice.id)||!same(credit.studentId,invoice.studentId)||!same(credit.yearId,invoice.yearId)||!same(entry.yearId,invoice.yearId)||!same(meta.currency,credit.currency)||String(credit.currency||'').toUpperCase()!==currency.toUpperCase()||String(invoice.currency||currency).toUpperCase()!==currency.toUpperCase()||!(amount>0)||cents(meta.amount)!==amount||cents(entry.total)!==amount||!validDay(day(credit))||day(entry)!==day(credit))continue;
+  if(!posted(original)||original.sourceType!=='invoice'||!same(original.sourceId,invoice.id)||!same(original.yearId,invoice.yearId)||day(original)>day(entry)||(persistedSources.get('invoice|'+invoice.id)||[]).length!==1||chart.get(String(meta.revenueAccountId))?.type!=='revenue')continue;
+  const transport=(invoice.items||[]).filter(l=>feeCategory592(l)==='transport');if(transport.length!==1||!same(transport[0].revenueAccountId||'4101-FEES',meta.revenueAccountId))continue;
+  const debit=lines.find(l=>same(l.accountId,meta.revenueAccountId)&&cents(l.debit)===amount&&cents(l.credit)===0),receivable=lines.find(l=>l.accountId==='1103-AR'&&same(l.studentId,invoice.studentId)&&cents(l.credit)===amount&&cents(l.debit)===0);
+  if(lines.length!==2||!debit||!receivable||debit.studentId||[debit,receivable].some(l=>l.supplierId||l.staffId)||originalLines.reduce((n,l)=>n+cents(l.debit)-cents(l.credit),0)!==0||originalLines.filter(l=>l.accountId==='1103-AR'&&same(l.studentId,invoice.studentId)).reduce((n,l)=>n+cents(l.debit)-cents(l.credit),0)!==cents(invoice.total)||originalLines.filter(l=>same(l.accountId,meta.revenueAccountId)).reduce((n,l)=>n+cents(l.credit)-cents(l.debit),0)<amount)continue;
+  transportCreditLinks.set(String(entry.id),{credit,entry,meta,invoice,original,amount});
+ }
+ for(const movement of rows(d,'inventoryMovements292'))if(['fabricPurchase697','readyUniformPurchase708'].includes(movement.sourceType)){const key=String(movement.sourceId),set=uniformPurchaseLines.get(key)||new Set();set.add(Number(movement.receipt697?.lineIndex));uniformPurchaseLines.set(key,set);}
+ for(const delivery of rows(d,'studentItemDeliveries292'))if(delivery.invoiceId&&active(delivery)&&!delivery.returnedAt&&delivery.status==='delivered'){const key=String(delivery.invoiceId),list=uniformDeliveries.get(key)||[];list.push(delivery);uniformDeliveries.set(key,list);}
+ for(const purchase of purchases.values())if(purchase.uniformInvoiceId571&&active(purchase)){const key=String(purchase.uniformInvoiceId571),list=uniformPurchases.get(key)||[];list.push(purchase);uniformPurchases.set(key,list);}
+ const allocation=(value,weights)=>{const total=weights.reduce((n,x)=>n+x[1],0);if(!(total>0))return [['unallocated',value]];let assigned=0;return weights.map(([key,weight],i)=>{const part=i===weights.length-1?value-assigned:Math.round(value*weight/total);assigned+=part;return [key,part];});};
+ function invoiceShares(invoice,accountId,value){
+  let result=activityInvoiceShares.get(String(invoice.id));if(!result){result=new Map();const items=Array.isArray(invoice.items)?invoice.items:[],gross=l=>Number(l.quantity||1)*Number(l.unitPrice||0),eligible=l=>(l.type==='fee'||!l.type&&!/بيع كتب|book sale/i.test(invoice.term||''))&&l.allowDiscount!==false,eligibleGross=items.filter(eligible).reduce((n,l)=>n+gross(l),0),discount=invoice.feePolicy250?.tuitionAllocation703?Math.min(eligibleGross,num(invoice.feePolicy250.discountAmount)):0;
+   for(const item of items){const weight=gross(item)*(discount>0&&eligible(item)?1-discount/eligibleGross:1);if(!Number.isFinite(weight)||weight<=0)continue;const account=String(item.revenueAccountId||(item.type==='book'?'4102-BOOKS':'4101-FEES')),category=feeCategory592(item),group=result.get(account)||new Map();group.set(category,(group.get(category)||0)+weight);result.set(account,group);}activityInvoiceShares.set(String(invoice.id),result);}
+  const weights=[...(result.get(accountId)||[])];if(!weights.length)issue('UNALLOCATED_REVENUE','قيد إيراد لا يطابق تصنيف بنود الفاتورة المحفوظة.','invoices',invoice.id,'medium');return allocation(value,weights);
+ }
+ function activityParts(entry,line,row,value){
+  const old=origin(entry),type=String(old.sourceType||''),a=chart.get(String(line.accountId));
+  if(a?.type==='revenue'&&transportCreditLinks.has(String(old.id)))return [['transport',value]];
+  if(a?.type==='revenue'&&['invoice','invoice-reversal'].includes(type)&&row.items)return invoiceShares(row,String(line.accountId),value);
+  if(line.activity737==='books'||['bookCost','bookCost-reversal','bookGift392','bookGiftReturn392'].includes(type)||line.accountId==='5202-BOOK-COST')return [['books',value]];
+  if(line.uniformStage708||type.startsWith('uniformStock708-')||row.uniformInvoiceId571||row.uniformProduction708)return [['uniform',value]];
+  if(row.obligationKind==='transportHire'||String(row.expenseKind||'').toLowerCase().startsWith('transport')||['transport','transport292'].includes(String(centers.get(String(line.costCenterId||row.costCenterId))?.sourceType||'')))return [['transport',value]];
+  if(a?.type==='expense'&&['purchase','bookPurchase','bookPurchases','purchase-amendment'].includes(type)&&row.lines){const uniform=uniformPurchaseLines.get(String(row.id))||new Set(),weights=new Map();row.lines.forEach((l,i)=>{if(l.bookId)return;const n=num(l.quantity)*num(l.unitCost);if(n>0){const category=uniform.has(i)?'uniform':'unallocated';weights.set(category,(weights.get(category)||0)+n);}});return allocation(value,[...weights]);}
+  return [['unallocated',value]];
+ }
+ for(const entry of allEntries){
+  if(!posted(entry)||!ownSchool(entry))continue;
+  const at=day(entry);if(at&&at>to)continue;if(entry.sourceType==='yearOpening292'&&managedOpenings.has(String(entry.id)))continue;
+  const row=source(entry);if(!ownSchool(row)||sourceBranch(row)&&!authorized({...row,yearId:entry.yearId||row.yearId,date:at}))continue;
+  const allLines=linesByJournal.get(String(entry.id))||[],knownBranches=new Set(allLines.map(l=>lineBranch(l,entry,row)).filter(Boolean)),inherited=knownBranches.size===1?[...knownBranches][0]:'';
+  const selected=allLines.filter(line=>ownSchool(line)&&authorized({...row,...entry,...line,date:at,yearId:entry.yearId||line.yearId||row.yearId},lineBranch(line,entry,row)||inherited)&&(!branchId||(lineBranch(line,entry,row)||inherited)===branchId)&&(!filter.accountId||same(line.accountId,filter.accountId)));
+  if(!allLines.length&&authorized({...row,...entry,date:at})&&(!branchId||String(entry.branchId||sourceBranch(row))===branchId))issue('INCOMPLETE_JOURNAL','قيد مرحل بلا سطور محاسبية.','v12.journalEntries',entry.id);
+  if(!selected.length){if((branchId||permittedBranches)&&!knownBranches.size)issue('UNSCOPED_BRANCH_JOURNALS','توجد قيود بلا فرع محفوظ؛ استبعدت من عرض الفرع حتى مراجعة نطاقها.','','','high');continue;}
+  const jid=String(entry.id);if(seenEntries.has(jid)){issue('DUPLICATE_JOURNAL_ID','معرف قيد مكرر لم يحتسب مرتين.','v12.journalEntries',jid);continue;}seenEntries.add(jid);selectedIds.add(jid);
+  if(!validDay(at)){issue('INVALID_JOURNAL_DATE','قيد مرحل بلا تاريخ صالح؛ استبعد من المجاميع.','v12.journalEntries',jid);continue;}
+  if(allLines.length<2)issue('INCOMPLETE_JOURNAL','القيد المرحل لا يحتوي طرفين.','v12.journalEntries',jid);
+  if(allLines.some(l=>!Number.isFinite(Number(l.debit||0))||!Number.isFinite(Number(l.credit||0))||Number(l.debit||0)<0||Number(l.credit||0)<0||Number(l.debit||0)>0&&Number(l.credit||0)>0)){issue('INVALID_JOURNAL_AMOUNT','قيد ذو مبلغ غير صالح؛ استبعد من المجاميع.','v12.journalEntries',jid);continue;}
+  if(allLines.reduce((n,l)=>n+cents(l.debit)-cents(l.credit),0)!==0)issue('UNBALANCED_JOURNAL','قيد مرحل غير متوازن: '+(entry.number||jid),'v12.journalEntries',jid);
+  if((persistedSources.get(entry.sourceType+'|'+entry.sourceId)||[]).length>1)issue('DUPLICATE_SOURCE_POSTING','المصدر مرتبط بأكثر من قيد؛ تظهر جميع القيود الفعلية للمراجعة.','v12.journalEntries',jid);
+  const period=(!from||at>=from)&&inYear(entry),closing=['periodClose250','periodReopen250','yearOpening292','openingFund'].includes(String(entry.sourceType)),visible=[];
+  for(const line of selected){
+   const aid=String(line.accountId||''),a=chart.get(aid),dr=cents(line.debit),cr=cents(line.credit),net=dr-cr,result=accountRow(aid);
+   if(!a)issue('MISSING_ACCOUNT','حساب القيد غير موجود في الدليل: '+aid,'v12.journalEntries',jid);else if(a.posting===false||a.level!=null&&Number(a.level)!==5||!['asset','contraAsset','liability','equity','revenue','expense'].includes(a.type))issue('INVALID_POSTING_ACCOUNT','نوع أو مستوى حساب القيد يحتاج مراجعة: '+(a.name||aid),'v12.journalEntries',jid);
+   result.balanceCents+=net;result.journalIds.add(jid);if(period){result.debitCents+=dr;result.creditCents+=cr;}else result.openingCents+=net;
+   if(line.assetId)assetPostings.add(String(line.assetId));if(/^asset/.test(String(entry.sourceType)))assetPostings.add(String(entry.sourceId));if(entry.sourceType==='yearOpening292'&&line.financialAccountId)openingFundPostings.add(String(line.financialAccountId));
+   if(a?.type==='revenue'&&['invoice','invoice-reversal'].includes(String(origin(entry).sourceType))&&row.id)invoiceEffects.set(String(row.id),(invoiceEffects.get(String(row.id))||0)-net);
+   if(a?.type==='expense'&&String(origin(entry).sourceType)==='bookCost'&&row.id)bookCostEffects.set(String(row.id),(bookCostEffects.get(String(row.id))||0)+net);
+   const transportCredit=transportCreditLinks.get(String(origin(entry).id));if(a?.type==='revenue'&&transportCredit)transportCreditEffects.set(String(transportCredit.entry.id),(transportCreditEffects.get(String(transportCredit.entry.id))||0)+net);
+   if(period&&!closing&&['revenue','expense'].includes(a?.type)){result.resultCents+=net;for(const [key,value]of activityParts(entry,line,row,a.type==='revenue'?-net:net)){const target=activities.get(key)||activities.get('unallocated');target[a.type==='revenue'?'revenueCents':'expenseCents']+=value;target.journalIds.add(jid);}}
+   const controlled=['1103-AR','1105-ADVANCES',String(d.settings?.receivableAccountId||'')].includes(aid)||a?.type==='liability';
+   if(controlled){const detail=line.studentId||line.staffId||line.supplierId?line:row,partyId=String(detail.studentId||detail.staffId||detail.supplierId||row.obligationId||''),partyType=detail.studentId?'student':detail.staffId?'staff':detail.supplierId?'supplier':row.obligationId?'obligation':'unassigned',key=aid+'|'+partyType+'|'+partyId,party=parties.get(key)||{accountId:aid,partyType,partyId,balanceCents:0};party.balanceCents+=net;parties.set(key,party);if(!partyId&&['1103-AR','1105-ADVANCES','2101-AP','2102-SALARY'].includes(aid))issue('MISSING_CONTROL_PARTY','رصيد ذمم بلا طالب أو موظف أو مورد مرتبط.','v12.journalEntries',jid,'medium');}
+   visible.push({...line,debit:dr/100,credit:cr/100,accountId:aid,branchId:lineBranch(line,entry,row)||inherited});
+  }
+  journals.push({id:jid,number:entry.number||jid,date:at,yearId:entry.yearId||Y326().yearId(d,entry),branchId:String(entry.branchId||sourceBranch(row)||inherited),sourceType:entry.sourceType,sourceId:entry.sourceId,description:(branchId||permittedBranches)&&selected.length<allLines.length?'قيد مشترك — أطراف النطاق المسموح فقط':entry.description||'',status:entry.status,inPeriod:period,closing,lines:visible,debit:visible.reduce((n,l)=>n+cents(l.debit),0)/100,credit:visible.reduce((n,l)=>n+cents(l.credit),0)/100});
+ }
+ function hasSource(types,id){return types.some(type=>(persistedSources.get(type+'|'+id)||[]).some(j=>selectedIds.has(String(j.id))&&day(j)<=to));}
+ for(const invoice of invoices.values())if((active(invoice)&&!invoice.cancelledAt&&!['draft','pending','rejected'].includes(invoice.status)&&!['pending','rejected'].includes(invoice.approvalStatus)||invoiceEffects.get(String(invoice.id)))&&documentScope(invoice,true)){
+  if(!hasSource(['invoice'],invoice.id)&&num(invoice.total)>0)issue('UNPOSTED_INVOICE','فاتورة الطالب بلا قيد إيراد وذمم مرحل.','invoices',invoice.id);
+  const books=(invoice.items||[]).filter(l=>l.type==='book');if(books.length){const unknown=books.some(l=>invoice.accountingVersion737===737?l.bookCost737?.known!==true:l.costKnown!==true);if(unknown)issue('UNKNOWN_BOOK_COST','فاتورة كتب تحتوي تكلفة غير موثقة؛ هامش الكتب غير مكتمل.','invoices',invoice.id,'high','books');const expected=books.some(l=>invoice.accountingVersion737===737?l.bookCost737?.known===true&&num(l.bookCost737.unitCost)>0:l.costKnown===true&&num(l.unitCost)>0);if(expected&&!hasSource(['bookCost'],invoice.id))issue('MISSING_BOOK_COST_POSTING','تكلفة كتب الفاتورة لم ترحل فعلياً إلى اليومية.','invoices',invoice.id,'high','books');}
+  if(books.length&&invoice.accountingVersion737===737){const expected=books.filter(l=>l.bookCost737?.known===true).reduce((n,l)=>n+cents(num(l.quantity??1)*num(l.bookCost737.unitCost)),0);if(expected&&(bookCostEffects.get(String(invoice.id))||0)!==expected)issue('BOOK_COST_SCOPE_MISMATCH','تكلفة الكتب المرئية لا تطابق لقطة التكلفة المثبتة للفاتورة؛ راجع الربط ونطاق القيد.','invoices',invoice.id,'high','books');}
+  const uniforms=(invoice.items||[]).filter(l=>feeCategory592(l)==='uniform');if(uniforms.length){const deliveries=uniformDeliveries.get(String(invoice.id))||[],costPurchases=uniformPurchases.get(String(invoice.id))||[];
+   const pending=uniforms.some(l=>l.uniform571?.directTailor584===true?!costPurchases.some(p=>same(p.uniformFeePlanId571,l.feePlanId)&&hasSource(['purchase','purchase-amendment'],p.accountingRevision?p.id+'-'+p.accountingRevision:p.id)):deliveries.filter(r=>r.itemType==='supply'&&(!l.itemId||same(r.itemId,l.itemId)||same(r.uniformPolicyId734,l.uniform571?.policyId))&&r.uniformAccounting708&&hasSource(['uniformStock708-delivery'],r.id)).reduce((n,r)=>n+num(r.quantity),0)<num(l.quantity||1));
+   if(pending)issue('UNIFORM_COST_PENDING','إيراد زي مرحل وتكلفة تسليمه أو فاتورة الخياط لم تكتمل؛ راجع تقرير الزي قبل اعتماد هامشه.','invoices',invoice.id,'high','uniform');
+  }
+  for(const line of (invoice.items||[]).filter(l=>feeCategory592(l)==='transport')){const range=line.servicePeriod695;if(!range||!validDay(String(range.from||''))||!validDay(String(range.to||''))||range.to<range.from){issue('TRANSPORT_PERIOD_UNCONFIRMED','رسوم نقل مرحلة بلا فترة خدمة محفوظة يمكن مطابقتها مع تقرير النقل.','invoices',invoice.id,'high','transport');continue;}if((!from||range.to>=from)&&range.from<=to&&(from&&range.from<from||range.to>to||from&&day(invoice)<from))issue('TRANSPORT_RECOGNITION_TIMING','قيد رسوم النقل محسوب في تاريخ الفاتورة، وفترة الخدمة تتجاوز الفترة المعروضة؛ راجع ربح النقل بحسب أشهر الخدمة.','invoices',invoice.id,'high','transport');}
+ }
+ for(const purchase of purchases.values())if(active(purchase)&&!['draft','pending','rejected'].includes(purchase.status)&&num(purchase.total)>0&&documentScope(purchase,true)){const revision=num(purchase.accountingRevision),postedPurchase=revision?hasSource(['purchase-amendment'],purchase.id+'-'+revision):hasSource(['purchase','bookPurchase','bookPurchases'],purchase.id);if(!postedPurchase)issue('UNPOSTED_PURCHASE','فاتورة المورد بلا قيد مخزون أو مصروف وذمم مرحل.','bookPurchases',purchase.id);}
+ for(const voucher of rows(d,'financialVouchers'))if(active(voucher)&&!voucher.cancelledAt&&voucher.status!=='reversed'&&!['draft','pending','rejected'].includes(voucher.status)&&documentScope(voucher,true)&&num(voucher.amount)>0){const sourceId=voucher.journalSourceId||(voucher.type==='receipt'&&voucher.studentId?'P-'+voucher.id:voucher.type==='payment'?'E-'+voucher.id:voucher.id),type=voucher.journalSourceType||(voucher.type==='receipt'&&voucher.studentId?'payment':voucher.type==='payment'?'expense':'voucher');if(!hasSource([type],sourceId))issue('UNPOSTED_VOUCHER','سند مالي بلا قيد مرحل؛ لم يحتسب مرة أخرى من جدول السندات.','financialVouchers',voucher.id);}
+ const voucherSources=new Set(rows(d,'financialVouchers').filter(v=>v.journalSourceId!=null).map(v=>String(v.journalSourceId)));
+ for(const [table,type]of [['payments','payment'],['expenses','expense']])for(const row of rows(d,table))if(active(row)&&!row.cancelledAt&&row.status!=='reversed'&&!['draft','pending','rejected'].includes(row.status)&&num(row.amount)>0&&documentScope(row,true)&&!(row.voucherId&&vouchers.has(String(row.voucherId)))&&!voucherSources.has(String(row.id))&&!hasSource([type],row.id))issue('UNPOSTED_LEGACY_MOVEMENT','حركة مالية قديمة غير مرتبطة بسند أو قيد مرحل؛ لم يضاف لها قيد تقديري.',''+table,row.id,'high',String(row.expenseKind||'').toLowerCase().startsWith('transport')?'transport':'');
+ for(const due of rows(d,'recurringDues534')){const o=obligations.get(String(due.obligationId));if(!o||!active(due)||!documentScope({...due,date:due.dueDate,branchId:o.branchId},true))continue;if(!due.journalId||!selectedIds.has(String(due.journalId))||!posted(entryMap.get(String(due.journalId))))issue('UNPOSTED_OBLIGATION','استحقاق دوري لم يرحل إلى المصروف والالتزام.','recurringDues534',due.id,'high',o.kind==='transportHire'?'transport':'');}
+ // A configured school hire is not free merely because its monthly due has
+ // not been created yet. Reuse the transport service roster without calling
+ // init/report mutators; estimates only qualify completeness, never balances.
+ const contractedBuses=rows(d,'buses').filter(b=>active(b)&&!b.cancelledAt&&['monthly','perRider'].includes(b.contractMode692));
+ if(contractedBuses.length){
+  const transport=dep('transport-management292-core','SchoolTransportManagement292Core'),cutoff=[to,new Date().toISOString().slice(0,10)].sort()[0],hirePending=new Map(),dueGroups=new Map(),routeGroups=new Map(),expenseProof=new Map(),payrollGroups=new Map();
+  for(const due of rows(d,'recurringDues534')){const key=String(due.obligationId),list=dueGroups.get(key)||[];list.push(due);dueGroups.set(key,list);}
+  for(const route of rows(d,'routes'))if(active(route)&&route.status!=='inactive'&&!route.cancelledAt){const key=String(route.busId||route.vehicleId||''),list=routeGroups.get(key)||[];list.push(route);routeGroups.set(key,list);}
+  for(const journal of journals){const entry=entryMap.get(String(journal.id)),key=String(origin(entry).id),row=source(entry),value=journal.lines.filter(l=>chart.get(String(l.accountId))?.type==='expense').reduce((n,l)=>n+activityParts(entry,l,row,cents(l.debit)-cents(l.credit)).filter(([activity])=>activity==='transport').reduce((sum,[,amount])=>sum+amount,0),0);expenseProof.set(key,(expenseProof.get(key)||0)+value);}
+  for(const voucher of vouchers.values())if(active(voucher)&&!voucher.cancelledAt&&voucher.status!=='reversed'&&voucher.type==='payment'&&voucher.expenseKind==='driverMonthly'){const key=String(voucher.staffId)+'|'+String(voucher.expensePeriod),list=payrollGroups.get(key)||[];list.push(voucher);payrollGroups.set(key,list);}
+  const serviceYears=rows(d,'years').filter(y=>(!yearId||yearId==='*'||same(y.id,yearId))&&validDay(String(y.start||''))&&validDay(String(y.end||''))&&y.start<=cutoff&&(!from||y.end>=from));
+  for(const serviceYear of serviceYears){
+   const first=[serviceYear.start,from||serviceYear.start].sort().at(-1),last=[serviceYear.end,cutoff].sort()[0];if(first>last)continue;
+   for(let month=first.slice(0,7);month<=last.slice(0,7);month=new Date(Date.UTC(+month.slice(0,4),+month.slice(5),1)).toISOString().slice(0,7)){
+    const monthEnd=new Date(Date.UTC(+month.slice(0,4),+month.slice(5),0)).toISOString().slice(0,10),start=[first,month+'-01'].sort().at(-1),end=[last,monthEnd].sort()[0];
+    const buses=contractedBuses.filter(bus=>(!(bus.yearId||bus.academicYearId)||same(bus.yearId||bus.academicYearId,serviceYear.id))&&(!bus.createdAt||day({createdAt:bus.createdAt})<=end)&&documentScope({...bus,yearId:serviceYear.id,date:end}));if(!buses.length)continue;
+    if(!transport?.monthlyRoster695||!transport?.hireKey695||!transport?.contractEstimate){for(const bus of buses)issue('TRANSPORT_HIRE_PROOF_UNAVAILABLE','تعذر التحقق من استحقاقات عقود النقل؛ راجع تقرير النقل قبل اعتماد هامش النشاط.','buses',bus.id,'high','transport');continue;}
+    const roster=new Map();for(const passenger of transport.monthlyRoster695(d,serviceYear.id,month))if(passenger.start<=end&&passenger.end>=start){const key=String(passenger.busId),list=roster.get(key)||[];list.push(passenger);roster.set(key,list);}
+    for(const bus of buses){
+     const key=transport.hireKey695(bus.id,month),declared=obligations.get(key),passengers=roster.get(String(bus.id))||[],routes=(routeGroups.get(String(bus.id))||[]).filter(r=>same(r.yearId||r.academicYearId||d.settings?.academicYearId,serviceYear.id)&&(!r.createdAt||day({createdAt:r.createdAt})<=end));
+     if(!passengers.length&&!routes.length&&!(declared&&active(declared)&&!declared.cancelledAt))continue;
+     const recognized=(dueGroups.get(key)||[]).some(due=>{
+      if(due.period!==month||due.status!=='recognized'||!active(due)||due.cancelledAt||declared?.kind!=='transportHire'||!due.journalId||!selectedIds.has(String(due.journalId)))return false;
+      const journal=entryMap.get(String(due.journalId)),rate=!declared.currency||declared.currency===currency?1:Number(due.exchangeRate),expected=Number(due.expenseBaseCents??Math.round(Number(due.amountCents)*rate));
+      return posted(journal)&&same(journal.yearId,serviceYear.id)&&Number.isFinite(rate)&&rate>0&&Number.isFinite(expected)&&expected>0&&expenseProof.get(String(due.journalId))===expected;
+     });if(recognized)continue;
+     let expected;try{expected=transport.contractEstimate(bus,new Set(passengers.map(r=>String(r.studentId))).size);}catch(error){issue('TRANSPORT_CONTRACT_INVALID','عقد النقل يحتاج مراجعة قبل التحقق من التكلفة: '+String(error.message||error),'buses',bus.id,'high','transport');continue;}if(!(expected>0))continue;
+     const payroll=(payrollGroups.get(String(bus.driverId)+'|'+month)||[]).filter(v=>(!v.busId||same(v.busId,bus.id))&&documentScope({...v,branchId:sourceBranch(v)||funds.get(String(v.accountId))?.branchId||bus.branchId},true)&&day(v)<=end);
+     const pending=hirePending.get(String(bus.id))||{bus,expectedCents:0,periods:new Set(),payroll:new Set()};pending.expectedCents+=cents(expected);pending.periods.add(month);for(const v of payroll)pending.payroll.add(String(v.number||v.id));hirePending.set(String(bus.id),pending);
+    }
+   }
+  }
+  for(const pending of hirePending.values()){
+   const expectedAmount=pending.expectedCents/100,periods=[...pending.periods],review=pending.payroll.size>0,action=review?'reviewDriverPayroll':'approveHire695';
+   const message=review?'أجرة عقد النقل المتوقعة '+expectedAmount+' '+currency+' عن '+periods.join('، ')+' تحتاج ربطًا محاسبيًا. توجد سندات أجرة سائق: '+[...pending.payroll].join('، ')+'؛ راجع ربطها بالنقل قبل اعتماد أجرة أخرى، ولا تكرر السداد.':'أجرة نقل متوقعة غير مثبتة باستحقاق مكتمل: '+expectedAmount+' '+currency+' عن '+periods.join('، ')+'؛ افتح «النقل ← أجرة الحافلة» وراجع استحقاق الشهر وربط قيده، واعتمده إذا لم يُرحّل، ثم سجّل سداده عند الدفع. لم تضف هذه القيمة إلى المصروفات أو الالتزامات المرحلة.';
+   issue(review?'UNALLOCATED_TRANSPORT_PAYROLL':'TRANSPORT_HIRE_PENDING',message,'buses',pending.bus.id,'high','transport',{expectedAmount,currency,periods,action});
+  }
+ }
+ const visiblePostings=new Map(journals.map(j=>[String(j.id),j])),creditApplications=new Map(rows(d.v12,'studentCreditApplications326').map(a=>[String(a.id),a]));
+ for(const credit of rows(d,'studentInvoiceReturns'))if(active(credit)&&credit.source==='transport292'&&num(credit.total)>0&&documentScope(credit,true)){
+  const link=transportCreditLinks.get(String(credit.journalId)),visible=link&&visiblePostings.get(String(link.entry.id)),original=link&&visiblePostings.get(String(link.original.id)),application=creditApplications.get(String(credit.applicationId)),applied=cents(credit.appliedAmount737),retained=cents(credit.retainedAmount737);
+  const applicationValid=link&&same(credit.sourceAdjustmentId,Y326().adjustmentId(link.entry.id,'student',credit.studentId))&&applied>=0&&retained>=0&&applied+retained===link.amount&&(applied===0?!credit.applicationId:active(application)&&application.status==='posted'&&same(application.sourceAdjustmentId,credit.sourceAdjustmentId)&&same(application.targetInvoiceId,credit.invoiceId)&&same(application.studentId,credit.studentId)&&same(application.yearId,credit.yearId)&&same(application.currency,credit.currency)&&day(application)===day(credit)&&cents(application.amount)===applied&&cents(application.sourceBaseAmount326)===applied&&cents(application.targetBaseAmount326)===applied&&cents(application.realizedFx326)===0);
+  const verified=applicationValid&&visible?.lines.length===(linesByJournal.get(String(link.entry.id))||[]).length&&original?.lines.length===(linesByJournal.get(String(link.original.id))||[]).length&&transportCreditEffects.get(String(link.entry.id))===link.amount&&invoiceEffects.get(String(link.invoice.id))===cents(link.invoice.total);
+  if(!verified)issue('UNPOSTED_TRANSPORT_CREDIT','تسوية نقل محفوظة لا ترتبط بقيد تخفيض إيراد وذمم وتطبيق رصيد موثق داخل النطاق؛ راجع أصلها قبل اعتماد رصيد الطالب وهامش النقل.','studentInvoiceReturns',credit.id,'high','transport');
+ }
+ for(const journal of journals){const entry=origin(entryMap.get(String(journal.id)));if(entry.transportCredit737&&!transportCreditLinks.has(String(entry.id)))issue('UNVERIFIED_TRANSPORT_CREDIT_POSTING','قيد يحمل مرجع تسوية نقل دون مستند ومصدر وسطور متطابقة؛ يعرض أثره الفعلي مع بقاء هامش النقل قيد المراجعة.','v12.journalEntries',entry.id,'high','transport');}
+ if(!system&&(userScope.academicYearMode!=='all'||userScope.financialYearMode!=='all')&&allEntries.some(j=>posted(j)&&day(j)<from&&!readAllowed({...j,createdBy:user.id,branchId:branchId||[...(permittedBranches||[])][0]||''},{module:'finance',dataType:'financial'})))issue('POSITION_HISTORY_RESTRICTED','نطاق السنوات المسموح لا يتضمن كل القيود السابقة؛ المركز المالي المعروض محدود بالبيانات المصرح بها.','','','high');
+ for(const fund of funds.values())if(active(fund)&&authorized({...fund,date:fund.openingDate||''})&&num(fund.openingBalance)&&(!branchId||String(fund.branchId||'')===branchId)&&(!fund.openingDate||fund.openingDate<=to)&&!hasSource(['openingFund'],fund.id)&&!openingFundPostings.has(String(fund.id)))issue('UNPOSTED_FUND_OPENING','رصيد الصندوق أو البنك الافتتاحي ليس له قيد افتتاحي مرحل.','financialAccounts',fund.id);
+ for(const asset of rows(d,'schoolAssets'))if(active(asset)&&documentScope(asset,true)&&num(asset.baseCost??asset.cost)>0&&!selectedIds.has(String(asset.journalId))&&!assetPostings.has(String(asset.id)))issue('UNLINKED_ASSET_POSTING','الأصل المسجل لا يحمل رابط قيد اقتناء يمكن التحقق منه؛ لم يضف تقديره إلى الميزانية.','schoolAssets',asset.id);
+ for(const plan of rows(d,'feePlans').concat(rows(d,'feeRangePlans')))if(active(plan)&&authorized(plan)&&(!yearId||yearId==='*'||!plan.yearId||same(plan.yearId,yearId))&&(!branchId||String(plan.branchId||'')===branchId)&&plan.revenueAccountId){const a=chart.get(String(plan.revenueAccountId));if(!a||!active(a)||a.type!=='revenue'||a.posting===false)issue('MISSING_FEE_ACCOUNT','بند رسوم مرتبط بحساب إيراد غير صالح: '+(plan.name||plan.id),'feePlans',plan.id);}
+ const accountList=[...accounts.values()].map(a=>({id:a.id,code:a.code,name:a.name,type:a.type,opening:a.openingCents/100,debit:a.debitCents/100,credit:a.creditCents/100,balance:a.balanceCents/100,naturalBalance:(['liability','equity','revenue','contraAsset'].includes(a.type)?-1:1)*a.balanceCents/100,periodResult:a.resultCents/100,journalIds:[...a.journalIds]})).sort((a,b)=>String(a.code).localeCompare(String(b.code)));
+ const sum=(types,key='balance')=>round(accountList.filter(a=>types.includes(a.type)).reduce((n,a)=>n+a[key],0)),balance=id=>(accounts.get(id)?.balanceCents||0)/100;
+ const revenue=-sum(['revenue'],'periodResult'),expenses=sum(['expense'],'periodResult'),currentResult=-sum(['revenue','expense']),assets=sum(['asset','contraAsset']),liabilities=-sum(['liability']),equity=-sum(['equity'])+currentResult;
+ const receivable=[...parties.values()].reduce((n,p)=>n+Math.max(0,p.balanceCents),0)/100,payable=[...parties.values()].reduce((n,p)=>n+Math.max(0,-p.balanceCents),0)/100;
+ const cashRows=accountList.filter(a=>['1101-CASH','1102-BANK'].includes(a.id)),totals={revenue,expenses,profit:round(revenue-expenses),assets,liabilities,equity,currentResult,receivable,payable,studentReceivableNet:balance('1103-AR'),supplierPayableNet:-balance('2101-AP'),cash:balance('1101-CASH'),banks:balance('1102-BANK'),inventory:balance('1104-BOOKS'),cashOpening:round(cashRows.reduce((n,a)=>n+a.opening,0)),cashMovement:round(cashRows.reduce((n,a)=>n+a.debit-a.credit,0)),balanceDifference:round(assets-liabilities-equity)};
+ for(const key of Object.keys(totals))totals[key]=round(totals[key])||0;
+ if(!filter.accountId&&Math.abs(totals.balanceDifference)>=.01)issue('BALANCE_DIFFERENCE','الأصول لا تساوي الالتزامات وحقوق الملكية في النطاق المحدد. راجع القيود وحركات الفروع.');
+ const unallocated=activities.get('unallocated');if(unallocated.expenseCents||unallocated.revenueCents)issue('UNALLOCATED_ACTIVITY','توجد إيرادات أو مصروفات عامة غير موزعة؛ هوامش الأنشطة قبل تحميل هذه المبالغ.','','','medium');
+ const activityRows=[...activities.values()].map(a=>({key:a.key,label:a.label,revenue:a.revenueCents/100,expenses:a.expenseCents/100,margin:(a.revenueCents-a.expenseCents)/100,basis:'contribution-before-overhead',overheadAllocated:false,complete:!issues.some(i=>i.activity===a.key),journalIds:[...a.journalIds]}));
+ return {basis:'posted-ledger',currency,scope:{yearId,branchId,schoolId,from,to,profitFrom:from,positionFrom:journals.reduce((first,j)=>!first||j.date<first?j.date:first,''),positionTo:to,positionBasis:'cumulative-authorized-postings',accountId:String(filter.accountId||'')},totals,accounts:accountList,activities:activityRows,journals,parties:[...parties.values()].map(p=>({...p,balance:p.balanceCents/100,receivable:Math.max(0,p.balanceCents)/100,payable:Math.max(0,-p.balanceCents)/100})),issues,complete:!issues.some(i=>i.severity==='high'),balanced:Math.abs(totals.balanceDifference)<.01&&!issues.some(i=>['UNBALANCED_JOURNAL','MISSING_ACCOUNT','INVALID_POSTING_ACCOUNT','INVALID_JOURNAL_AMOUNT'].includes(i.code))};
+}
+return {managerSummary737,debitCredit593,invoiceBreakdown592,profitDetail592,init,consolidateAccounts,postJournal,reverseJournal,manualFinancialLines,manualAccountTotals,accountMovements,saveAsset,assetBookValue,businessTotals,statements,cashTotals524,profitComparison524,bookMarginProof547,withdrawalPreview524,postWithdrawal524,baseValue,active,round};
 });

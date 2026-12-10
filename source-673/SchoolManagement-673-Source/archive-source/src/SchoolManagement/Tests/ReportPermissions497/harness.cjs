@@ -3,8 +3,8 @@
 const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm'),assert=require('node:assert/strict');
 const root=path.resolve(__dirname,'../..'),raw=path.join(root,'Resources/Raw');
 const E=require(path.join(raw,'erp-core.js')),F=require(path.join(raw,'finance-core.js')),M=require(path.join(raw,'financial-management292-core.js')),P=require(path.join(raw,'role-permissions292-core.js'));
-// Exact financial category in the existing292 catalog. The seven base IDs also occur in v56 allTypes.
-const financialIds=['discounts','finance','cashbox','accountLedger','invoicesAll','invoicesDue','installmentsDue','paymentsAll','expensesAll','bankMovements','supplierBalances','tailorSummary591','tailorDetails591','journalEntries','trialBalance','openingBalances','costCenters','supplier','assets','profitLoss','balanceSheet'];
+// Exact financial category, including the requested cash/uniform summaries in736 and manager statement in737. The seven base IDs also occur in v56 allTypes.
+const financialIds=['managerFinance737','discounts','finance','cashbox','accountLedger','invoicesAll','invoicesDue','installmentsDue','paymentsAll','expensesAll','bankMovements','supplierBalances','tailorSummary591','tailorDetails591','journalEntries','trialBalance','openingBalances','costCenters','supplier','assets','profitLoss','balanceSheet','cashSummary736','uniformProfit736'];
 const clone=value=>JSON.parse(JSON.stringify(value));
 const strip=html=>String(html).replace(/<[^>]*>/g,'').replace(/&amp;/g,'&').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&quot;/g,'"').replace(/&#39;/g,"'");
 function host({mode='legacy',role='accountant',finance={view:true,print:true,export:true},reports={view:true,print:true,export:true}}={}){

@@ -187,3 +187,16 @@ html body :is(#erpDialog,#sfDialog).fm292-document [hidden],html body :is(#erpDi
 @media screen and (max-width:359px){
  html body :is(#erpDialog,#sfDialog).fm292-document :is(#erpForm,#sfForm) :is(.fm292-fields,.v40-grid,.fm712-main .cfg-grid){grid-template-columns:minmax(0,1fr)!important}
 }
+
+/* Posted-ledger manager report shared by the report and accounting screens. */
+.fm737-report{display:grid;gap:14px;min-width:0;color:#17314e}
+.fm737-report h2,.fm737-report h3,.fm737-report h4{margin:0 0 7px}
+.fm737-report p{line-height:1.7;margin:6px 0}
+.fm737-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px}
+.fm737-card{padding:14px;border:1px solid #d9e4ee;border-radius:12px;background:#fff;min-width:0}
+.fm737-card small{display:block;color:#52677d}.fm737-card strong{display:block;font-size:24px;margin-top:7px}.fm737-card strong span{font-size:12px;font-weight:500}.fm737-card p{font-size:12px;color:#586c81}.fm737-card.negative strong{color:#b3233e}
+.fm737-table{overflow:auto;border:1px solid #dce6ef;border-radius:10px;background:#fff;max-width:100%}.fm737-table table{border-collapse:collapse;width:100%}.fm737-table th,.fm737-table td{padding:9px;text-align:right;border-bottom:1px solid #e5edf3;vertical-align:top}.fm737-table th{background:#f0f5fa}.fm737-table bdi{white-space:nowrap}.fm737-table a{display:inline-block;color:#1269b1;padding:3px}.fm737-table td:last-child{min-width:130px;overflow-wrap:anywhere}
+.fm737-warning{padding:14px;border:1px solid #efc771;border-radius:10px;background:#fff9e9;color:#644b18}.fm737-warning ul{padding-inline-start:22px;line-height:1.8}.fm737-warning small{display:inline-block;font-size:11px;overflow-wrap:anywhere}.fm737-status,.fm737-note{padding:10px;border-radius:9px;background:#eff6fb;color:#335b7b}
+.fm737-trace{border:1px solid #dbe5ee;border-radius:10px;padding:10px;min-width:0}.fm737-trace>summary{cursor:pointer;font-weight:700;padding:5px}.fm737-journal{padding:12px 0;border-top:1px solid #e1e8ef;scroll-margin-top:80px}.fm737-journal p{overflow-wrap:anywhere}.fm737-journal:target{background:#fff9de}
+.fm737-dashboard{margin:14px 0}.fm737-dashboard>header{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}.fm737-dashboard>header button{padding:9px 13px;background:#176db3;color:white;border:0;border-radius:8px}.fm737-dashboard .fc-metrics{margin:10px 0}
+@media(max-width:600px){.fm737-cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.fm737-card{padding:10px}.fm737-card strong{font-size:19px}.fm737-card small,.fm737-card p{font-size:11px}.fm737-report{gap:10px}.fm737-table th,.fm737-table td{padding:7px}.fm737-table table{font-size:12px}}

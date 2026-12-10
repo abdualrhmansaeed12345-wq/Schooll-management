@@ -357,7 +357,7 @@ function validateProcurement583(x){
  return compareUniformJournals708(before,after,work,changes);
 }
 function saleSelected694(x){
- return x.changes.some(c=>c.path?.[0]==='invoices'&&c.path.length===2&&c.beforeExists===false&&c.after?.source==='inventory292'&&c.after.items?.[0]?.type==='inventory');
+ return x.changes.some(c=>c.path?.[0]==='invoices'&&c.path.length===2&&c.beforeExists===false&&c.after?.source==='inventory292'&&(c.after.items?.[0]?.type==='inventory'||c.after.accountingVersion737===737&&c.after.items?.[0]?.type==='book'));
 }
 function validateSale694(x){
  if(!saleSelected694(x))return null;
@@ -371,10 +371,11 @@ function validateSale694(x){
   const list=added.get(k)||[];list.push(c.after);added.set(k,list);
  }
  const one=k=>{const list=added.get(k)||[];if(list.length!==1)throw Error('عدد سجلات بيع الصنف غير مطابق.');return list[0];};
- const invoice=one('invoices'),reservation=one('inventoryReservations292'),journal=one('journalEntries'),witnesses=added.get('operationLedger')||[],lines=added.get('journalLines')||[];
+ const invoice=one('invoices'),reservation=one('inventoryReservations292'),journals=added.get('journalEntries')||[],journal=journals.find(j=>j.sourceType==='invoice'&&same(j.sourceId,invoice.id)),witnesses=added.get('operationLedger')||[],lines=added.get('journalLines')||[];
  const line=invoice.items?.[0],sale=witnesses.find(r=>r.action==='createInvoice'),hold=witnesses.find(r=>r.action==='reserve');
- if(!actor||actor.disabled===true||!root.SchoolRolePermissions292Core.activeUser(actor)||!line||invoice.items.length!==1||line.type!=='inventory'||line.itemType!=='supply'||witnesses.length!==2||!sale||!hold||lines.length!==2)throw Error('بيع المخزون يحتاج الفاتورة والحجز وشاهدي التدقيق.');
- const pupil=rows(before,'students').find(r=>same(r.id,invoice.studentId)),wh=rows(before,'schoolWarehouses').find(r=>same(r.id,line.warehouseId)),item=rows(before,'schoolSupplies').find(r=>same(r.id,line.itemId));
+ const book737=invoice.accountingVersion737===737&&line?.type==='book'&&line.itemType==='book'&&same(line.bookId,line.itemId);
+ if(!actor||actor.disabled===true||!root.SchoolRolePermissions292Core.activeUser(actor)||!line||invoice.items.length!==1||!book737&&(line.type!=='inventory'||line.itemType!=='supply')||witnesses.length!==2||!sale||!hold||!journal||!book737&&(journals.length!==1||lines.length!==2))throw Error('بيع المخزون يحتاج الفاتورة والحجز وشاهدي التدقيق.');
+ const pupil=rows(before,'students').find(r=>same(r.id,invoice.studentId)),wh=rows(before,'schoolWarehouses').find(r=>same(r.id,line.warehouseId)),item=rows(before,book737?'schoolBooks':'schoolSupplies').find(r=>same(r.id,line.itemId));
  if(!pupil||!wh||!item||invoice.currency!==(before.settings?.baseCurrency||'YER')||!same(invoice.yearId,before.settings?.academicYearId)||!same(invoice.branchId,pupil.branchId||wh.branchId||'')||wh.branchId&&pupil.branchId&&!same(wh.branchId,pupil.branchId)||actor.branchId&&!actor.isFullAdmin&&!same(actor.branchId,invoice.branchId))throw Error('الصنف أو الطالب أو المخزن خارج نطاق فاتورة البيع.');
  if(!I.admin(actor)&&(line.unitPrice!==Number(item.salePrice??item.price??0)||invoice.discount!==0))throw Error('تعديل سعر بيع الصنف أو خصمه يحتاج اعتماد الإدارة.');
  if(!invoice.number||invoice.number.length>160||!/^\d{4}-\d{2}-\d{2}$/.test(invoice.date)||!/^RES-[\w-]+$/.test(reservation.id))throw Error('معرف حجز البيع أو رقم الفاتورة أو تاريخها غير صالح.');
@@ -383,17 +384,20 @@ function validateSale694(x){
   if(!/^INV-AUD-[\w-]+$/.test(w.id)||!/^INV-OP-[\w-]+$/.test(w.operationId)||ids.has(w.id)||ops.has(w.operationId))throw Error('هوية تدقيق البيع مكررة أو غير صالحة.');
   ids.add(w.id);ops.add(w.operationId);
  }
- const dates=[invoice.createdAt,reservation.createdAt,hold.at,journal.createdAt,sale.at],ms=dates.map(Date.parse);
+ const costJournals=book737?journals.filter(j=>j!==journal):[];
+ if(costJournals.length>1||costJournals.some(j=>j.sourceType!=='bookCost'||!same(j.sourceId,invoice.id)||j.accountingVersion737!==737))throw Error('قيد تكلفة الكتاب لا يطابق فاتورة المخزون.');
+ const dates=[invoice.createdAt,reservation.createdAt,hold.at,journal.createdAt,...costJournals.map(j=>j.createdAt),sale.at],ms=dates.map(Date.parse);
  if(ms.some((t,i)=>!Number.isFinite(t)||i&&t<ms[i-1])||ms.at(-1)-ms[0]>60000)throw Error('توقيتات عملية بيع المخزون غير صالحة.');
  const work={...before,settings:copy(before.settings),v12:{...before.v12},invoices:[...rows(before,'invoices')],inventoryReservations292:[...rows(before,'inventoryReservations292')]};
  for(const k of ['operationLedger','journalEntries','journalLines'])work.v12[k]=[...rows(before.v12,k)];
  const Real=root.Date;let tick=0,result;
  try{
   root.Date=class extends Real{constructor(...args){super(...(args.length?args:[dates[tick++]]));}static now(){return ms[0];}};
-  result=I.createItemInvoice(work,actor,{id:invoice.id,number:invoice.number,date:invoice.date,studentId:pupil.id,yearId:invoice.yearId,itemType:'supply',itemId:item.id,warehouseId:wh.id,quantity:line.quantity,unitPrice:line.unitPrice,discount:invoice.discount,batchReceipt697:line.batchReceipt697},root.SchoolFinanceCore);
+  result=I.createItemInvoice(work,actor,{id:invoice.id,number:invoice.number,date:invoice.date,studentId:pupil.id,yearId:invoice.yearId,itemType:book737?'book':'supply',itemId:item.id,warehouseId:wh.id,quantity:line.quantity,unitPrice:line.unitPrice,discount:invoice.discount,batchReceipt697:line.batchReceipt697,...(invoice.accountingVersion737===737?{accountingVersion737:737}:{})},root.SchoolFinanceCore);
  }finally{root.Date=Real;}
  const expectedReservation=work.inventoryReservations292.at(-1),expectedAudits=work.v12.operationLedger.slice(-2);
- if(tick!==5||!D.equal(result,invoice)||!D.equal({...expectedReservation,id:reservation.id},reservation)||!D.equal(work.v12.journalEntries.at(-1),journal)||!work.v12.journalLines.slice(-2).every(l=>lines.some(r=>D.equal(l,r))))throw Error('فاتورة بيع المخزون أو الحجز أو القيد لا يطابق إعادة الحساب.');
+ const expectedJournals=work.v12.journalEntries.slice(rows(before.v12,'journalEntries').length),expectedLines=work.v12.journalLines.slice(rows(before.v12,'journalLines').length);
+ if(tick!==dates.length||!D.equal(result,invoice)||!D.equal({...expectedReservation,id:reservation.id},reservation)||expectedJournals.length!==journals.length||!expectedJournals.every(j=>journals.some(r=>D.equal(j,r)))||expectedLines.length!==lines.length||!expectedLines.every(l=>lines.some(r=>D.equal(l,r))))throw Error('فاتورة بيع المخزون أو الحجز أو القيد لا يطابق إعادة الحساب.');
  for(const [i,actual] of [hold,sale].entries()){
   const e=copy(expectedAudits[i]);e.id=actual.id;e.operationId=actual.operationId;
   if(i===0){e.recordId=reservation.id;e.after.id=reservation.id;}

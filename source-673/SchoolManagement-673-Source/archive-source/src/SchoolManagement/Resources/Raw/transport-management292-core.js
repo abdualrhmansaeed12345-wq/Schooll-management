@@ -159,10 +159,87 @@ function approveRequest(d,user,requestId,input={}){
 }
 function directAssign(d,user,input={}){requirePermission(d,user,'add');const existing=d.transportAssignments.find(row=>assignmentActive(row)&&same(row.studentId,input.studentId)&&same(row.yearId,input.yearId||d.settings.academicYearId));if(existing)return existing;const request=requestSave(d,user,{...input,source:'office'});return approveRequest(d,user,request.id,input);}
 function createAdjustmentInvoice(d,user,assignment,amount,route,input={}){if(amount<=0)return null;const service=erp(),student=d.students.find(row=>same(row.id,assignment.studentId)),classId=assignment.classId||studentClass(d,student.id,assignment.yearId),invoice=service.invoice(d,user,{id:input.invoiceId||makeId('TRN-ADJ'),studentId:student.id,classId,yearId:assignment.yearId,term:input.term||d.settings.activeTerm||'الفصل الأول',date:day(input.date||now()),discount:0,items:[{type:'fee',name:'فرق رسوم نقل - '+name(route),definitionName:'فرق رسوم نقل',isTransport:true,busId:assignment.busId,routeId:route.id,unitPrice:amount,quantity:1,feeType:'transportAdjustment',serviceCode:'transport-adjustment'}]});const accounting=finance();if(accounting?.postInvoiceJournal&&!d.v12.journalEntries.some(row=>row.sourceType==='invoice'&&same(row.sourceId,invoice.id)))accounting.postInvoiceJournal(d,user,invoice);return invoice;}
+// New clients opt in explicitly. Historical transport returns keep their old
+// meaning; a missing posting is never silently backfilled by this operation.
+function creditServices737(){return typeof module==='object'&&module.exports?{A:require('./accounting-v56-core.js'),Y:require('./financial-year326-core.js'),L:require('./ledger250-core.js'),R:require('./role-permissions292-core.js')}:{A:globalThis.SchoolAccountingV56Core,Y:globalThis.SchoolFinancialYear326,L:globalThis.SchoolLedger250,R:globalThis.SchoolRolePermissions292Core};}
+function creditAmount737(value,label){if(!(['number','string'].includes(typeof value))||typeof value==='string'&&!value.trim())throw Error(label+' مطلوب بقيمة رقمية صالحة.');return amount512(value,label);}
+function creditCommand737(d,action,assignmentId,input){
+ if(input.transportCreditVersion737!==737)throw Error('إصدار تسوية النقل غير معتمد.');
+ if(input.refundAccountId||Number(input.cashRefundAmount||0)>0)throw Error('هذه التسوية تخفض المديونية وتحفظ الزائد رصيدًا دائنًا؛ الاسترداد النقدي غير متاح من تغيير اشتراك النقل.');
+ const id=String(input.creditId||input.operationId||makeId('TC737'));if(!/^[A-Za-z0-9_-]{4,64}$/.test(id))throw Error('معرف تسوية النقل غير صالح.');
+ const prior=rows(d,'transportHistory292').find(h=>h.transportCredit737?.id===id),a=rows(d,'transportAssignments').find(a=>same(a.id,assignmentId)),stamp=String(input.at||prior?.transportCredit737?.at||now());
+ if(!a)throw Error('اشتراك النقل غير موجود.');if(!Number.isFinite(Date.parse(stamp))||new Date(stamp).toISOString()!==stamp)throw Error('توقيت تسوية النقل غير صالح.');
+ const reason=String(input.reason||'').trim();if(reason.length<5||reason.length>400)throw Error('اكتب سببًا واضحًا لتسوية النقل من خمسة أحرف إلى 400 حرف.');
+ const command={version:737,id,action,assignmentId:String(assignmentId),at:stamp,date:day(input.date||prior?.transportCredit737?.date||stamp),reason};
+ if(action==='change')Object.assign(command,{routeId:String(input.routeId||''),busId:String(input.busId||''),stopId:String(input.stopId||''),subscriptionType:String(input.subscriptionType||a.subscriptionType||'roundTrip'),fee:creditAmount737(input.fee,'الرسم الجديد'),overrideCapacity:input.overrideCapacity===true});
+ else if(action==='cancel')Object.assign(command,{refundAmount:policy({...d,settings:clone(d.settings),v12:{...d.v12}})?.refundMethod==='none'?0:creditAmount737(input.refundAmount,'مبلغ تخفيض رسوم النقل')});
+ else throw Error('عملية تسوية النقل غير معتمدة.');
+ if(prior&&!same(JSON.stringify(prior.transportCredit737),JSON.stringify(command)))throw Error('معرف تسوية النقل مستخدم بطلب مختلف.');
+ return {command,prior};
+}
+function assignmentCredit737(d,user,action,assignmentId,input){
+ const {command,prior}=creditCommand737(d,action,assignmentId,input),F=finance(),{A,Y,L,R}=creditServices737();
+ // An isolated financial draft keeps failed permission, lineage and account
+ // checks from leaving a changed route, partial credit or altered chart.
+ const detached=value=>globalThis.SchoolLazyMedia723?.enabled()?globalThis.SchoolLazyMedia723.cloneJson(value):clone(value),work={...d,settings:detached(d.settings||{}),v12:{...d.v12}};
+ const top=['invoices','transportAssignments','studentInvoiceReturns','transportHistory292','financialAccounts','financialVouchers','payments','expenses','bookPurchases'];
+ const nested=['journalEntries','journalLines','operationLedger','notifications','studentCreditApplications326','accounts','ledger250'];
+ for(const key of top)work[key]=detached(rows(d,key));for(const key of nested)work.v12[key]=detached(d.v12?.[key]??(key==='ledger250'?{}:[]));
+ requirePermission(work,user,'edit');assertSensitiveOnline(work,input.isOnline,'تسوية اشتراك النقل');erp().requireRight(work,user,'finance','add');L.admin(user);
+ const a=work.transportAssignments.find(a=>same(a.id,assignmentId));
+ if(R?.recordAllowed&&!R.recordAllowed(work,user,a,{module:'finance',dataType:'financial'})||user.branchId&&!user.isFullAdmin&&a.branchId&&!same(a.branchId,user.branchId))throw Error('اشتراك النقل خارج نطاق الفرع المسموح.');
+ if(prior){if(!same(prior.createdBy,user?.id))throw Error('منفذ تسوية النقل السابقة مختلف.');const credit=rows(d,'studentInvoiceReturns').find(r=>same(r.id,command.id));return action==='cancel'?{assignment:rows(d,'transportAssignments').find(a=>same(a.id,assignmentId)),refundAmount:command.refundAmount,financial:credit||null}:{assignment:rows(d,'transportAssignments').find(a=>same(a.id,assignmentId)),difference:Number(prior.difference||0),adjustment:credit||null};}
+ if(!assignmentActive(a)||a.externalTransport===true||staffPassenger509(a))throw Error('التسوية المالية تحتاج اشتراك طالب مدرسي فعالًا.');
+ if(!same(a.yearId,work.settings.academicYearId))throw Error('اختر سنة اشتراك النقل الحالية قبل التسوية.');Y.assertOpen(work,a.yearId);date512(work,a.yearId,command.date,'تاريخ تسوية النقل');F.assertFinancialDateOpen(work,command.date,a.yearId);
+ const before=clone(a);let amount,difference=0,route=null,vehicle=null,stop=null;
+ if(action==='change'){
+  route=work.routes.find(r=>same(r.id,command.routeId));vehicle=work.buses.find(b=>same(b.id,command.busId||route?.busId||route?.vehicleId));stop=command.stopId?rows(work,'routeStops292').find(s=>same(s.id,command.stopId)&&same(s.routeId,command.routeId)):null;
+  if(!active(route)||!active(vehicle)||['maintenance','out_of_service'].includes(String(vehicle.status))||command.stopId&&!active(stop)||route.busId&&!same(route.busId,vehicle.id))throw Error('اختر مسارًا ومركبة ومحطة متوافقة وفعالة.');
+  const occupancy=capacity(work,{routeId:route.id,busId:vehicle.id,yearId:a.yearId,excludeStudentId:a.studentId});if(occupancy.full&&!policy(work).allowOverCapacity&&!command.overrideCapacity)throw Error('المسار الجديد مكتمل السعة.');
+  difference=round(command.fee-Number(a.fee||0));if(difference>0)throw Error('تسوية التخفيض لا تنشئ زيادة رسوم؛ أصدر فاتورة فرق موثقة قبل تغيير الرسم.');amount=-difference;
+ }else{amount=command.refundAmount;if(amount>Number(a.fee||0)+.001)throw Error('التخفيض أكبر من رسوم الاشتراك المتبقية.');}
+ const invoice=work.invoices.find(i=>same(i.id,a.invoiceId)),currency=String(invoice?.currency||work.settings.legacyCurrency||work.settings.baseCurrency||'YER').toUpperCase(),base=String(work.settings.baseCurrency||'YER').toUpperCase();let credit=null;
+ if(amount>0){
+  if(!invoice||!active(invoice)||invoice.returnId||['pending','rejected'].includes(invoice.approvalStatus)||!same(invoice.studentId,a.studentId)||!same(invoice.yearId,a.yearId))throw Error('تخفيض النقل يحتاج فاتورة أصلية معتمدة وفعالة تخص الطالب والسنة.');
+  if(currency!==base)throw Error('تسوية النقل بهذه الشاشة متاحة بالعملة الأساسية فقط؛ لا تغيّر فاتورة العملة الأجنبية قبل تسوية سعرها الدفتري.');
+  if(command.date<day(invoice.date||invoice.createdAt))throw Error('تاريخ التخفيض لا يسبق الفاتورة الأصلية.');
+  if(R?.recordAllowed&&!R.recordAllowed(work,user,invoice,{module:'finance',dataType:'financial'}))throw Error('الفاتورة خارج نطاق صلاحية المستخدم.');
+  const existing=work.studentInvoiceReturns.filter(r=>active(r)&&same(r.invoiceId,invoice.id));
+  if(existing.some(r=>r.source!=='transport292'||r.transportCreditVersion737!==737||!work.v12.journalEntries.some(j=>same(j.id,r.journalId)&&j.status==='posted'&&j.transportCredit737?.version===737&&same(j.transportCredit737.creditId,r.id))))throw Error('توجد تسوية نقل تاريخية غير مربوطة بقيد محاسبي؛ راجع أصلها قبل إضافة تخفيض جديد.');
+  if(work.transportHistory292.some(h=>same(h.assignmentId,a.id)&&h.action==='changeSubscription'&&Number(h.difference)>0))throw Error('الاشتراك مرتبط بفاتورة زيادة سابقة؛ يلزم تحديد فواتير الفرق وتسويتها قبل التخفيض من هذه الشاشة.');
+  const amounts=invoiceTransport734(work,invoice),service=amounts.lines;
+  if(service.length!==1||Math.abs(Number(a.fee)-amounts.billed)>.011||amount>amounts.billed+.001)throw Error('رسوم الاشتراك لا تطابق بند النقل المتبقي في الفاتورة الأصلية؛ راجع الفترات وفواتير الفرق قبل التسوية.');
+  const source=work.v12.journalEntries.filter(j=>active(j)&&j.status==='posted'&&j.sourceType==='invoice'&&same(j.sourceId,invoice.id));
+  if(source.length!==1||work.v12.journalEntries.some(j=>active(j)&&(same(j.reversesJournalId,source[0]?.id)||j.sourceType==='invoice-reversal'&&same(j.sourceId,invoice.id))))throw Error('التسوية تحتاج قيد الفاتورة الأصلي المرحّل دون عكس.');
+  const original=source[0],lines=work.v12.journalLines.filter(l=>same(l.journalId,original.id)),ar=round(lines.filter(l=>l.accountId==='1103-AR'&&same(l.studentId,invoice.studentId)).reduce((n,l)=>n+Number(l.debit||0)-Number(l.credit||0),0)),item=invoice.items[service[0].lineIndex],revenueAccountId=String(item.revenueAccountId||'4101-FEES');
+  if(Math.abs(ar-Number(invoice.total))>.011||!lines.some(l=>l.accountId===revenueAccountId&&Number(l.credit)>0))throw Error('قيد الفاتورة لا يثبت قيمة الذمة وحساب إيراد النقل بالعملة الأساسية.');
+  for(const [accountId,type]of [[revenueAccountId,'revenue'],['1103-AR','asset']]){const account=work.v12.accounts.find(a=>same(a.id,accountId));if(!account||!active(account)||account.type!==type||account.posting===false||account.level!=null&&Number(account.level)!==5)throw Error('حساب إيراد النقل أو ذمم الطلاب غير صالح للترحيل.');}
+  const journalId='TRN-JV-'+command.id,applicationId='TRN-APPLY-'+command.id,applied=round(Math.min(amount,F.remaining(invoice))),branchId=String(invoice.branchId||a.branchId||''),chart=JSON.stringify(work.v12.accounts);
+  if(work.v12.journalEntries.some(j=>same(j.id,journalId))||work.studentInvoiceReturns.some(r=>same(r.id,command.id)))throw Error('معرف تسوية النقل مرتبط بعملية سابقة غير مكتملة.');
+  const journal=A.postJournal(work,user,{number:'TRC-'+command.id,date:command.date,yearId:invoice.yearId,reference:'TRC737|'+command.id,description:'تخفيض رسوم النقل — '+command.reason,lines:[{accountId:revenueAccountId,debit:amount,branchId},{accountId:'1103-AR',credit:amount,studentId:invoice.studentId,branchId}]});
+  if(chart!==JSON.stringify(work.v12.accounts))throw Error('دليل الحسابات يحتاج مراجعة قبل تسوية النقل؛ لم تحفظ العملية.');
+  const generated=journal.id;Object.assign(journal,{id:journalId,sourceId:journalId,createdAt:command.at,updatedAt:command.at,transportCredit737:{version:737,creditId:command.id,assignmentId:String(a.id),invoiceId:String(invoice.id),sourceJournalId:String(original.id),amount,currency,revenueAccountId}});
+  for(const line of work.v12.journalLines)if(same(line.journalId,generated)){line.journalId=journalId;line.id=journalId+'-'+line.line;}
+  const sourceAdjustmentId=Y.adjustmentId(journalId,'student',invoice.studentId);
+
+  credit={id:command.id,number:'TRC-'+command.id,invoiceId:String(invoice.id),invoiceNumber:String(invoice.number||''),studentId:String(a.studentId),classId:String(a.classId||invoice.classId||''),branchId,yearId:String(a.yearId),assignmentId:String(a.id),items:[{name:'تسوية نقل مدرسي',quantity:1,unitPrice:amount}],total:amount,currency,date:command.date,reason:command.reason,status:'posted',source:'transport292',transportCreditVersion737:737,journalId,sourceAdjustmentId,applicationId:applied>0?applicationId:'',appliedAmount737:applied,retainedAmount737:round(amount-applied),createdAt:command.at,createdBy:String(user.id),createdByName:name(user)};work.studentInvoiceReturns.push(credit);
+  if(applied>0){const application=F.applyStudentCredit(work,user,{id:applicationId,sourceAdjustmentId,targetInvoiceId:String(invoice.id),amount:applied,date:command.date});application.createdAt=command.at;invoice.updatedAt=command.at;const log=work.v12.operationLedger.find(l=>l.id==='AUD-'+applicationId);log.at=command.at;log.after=clone(application);}
+ }
+ if(action==='change')Object.assign(a,{routeId:String(route.id),busId:String(vehicle.id),stopId:String(stop?.id||''),driverId:String(route.driverId||vehicle.driverId||''),supervisorId:String(route.supervisorId||''),subscriptionType:command.subscriptionType,fee:command.fee,updatedAt:command.at,updatedBy:String(user.id)});
+ else Object.assign(a,{status:'cancelled',active:false,cancelledAt:command.at,cancelledBy:String(user.id),cancellationReason:command.reason,refundAmount:amount,refundRecordId:credit?.id||'',updatedAt:command.at});
+ const event=action==='change'?'changeSubscription':'cancelSubscription',extra=action==='change'?{difference,adjustmentId:credit?.id||''}:{refundAmount:amount,financialId:credit?.id||''};
+ work.transportHistory292.push({id:'TRN-H-'+command.id,assignmentId:String(a.id),studentId:String(a.studentId),yearId:String(a.yearId),action:event,reason:command.reason,before,after:clone(a),createdAt:command.at,createdBy:String(user.id),...extra,transportCredit737:command});
+ work.v12.operationLedger.push({id:'TRN-AUD-'+command.id,operationId:command.id,kind:'transportManagement292',action:event,table:'transportAssignments',recordId:String(a.id),reason:command.reason,userId:String(user.id),userName:name(user)||String(user.username||''),at:command.at,before,after:clone(a)});
+ const notification=notify(work,user,a.studentId,action==='change'?'تم تحديث اشتراك النقل':'تم إلغاء اشتراك النقل',amount>0?'خُفضت رسوم النقل بمبلغ '+amount+' '+currency+'، وخُصم المتبقي من المديونية وحُفظ الزائد رصيدًا دائنًا.':command.reason);if(notification){notification.id='TRN-NOT-'+command.id;notification.createdAt=command.at;}
+ for(const key of ['invoices','transportAssignments','studentInvoiceReturns','transportHistory292'])d[key]=work[key];d.v12=d.v12||{};for(const key of ['journalEntries','journalLines','operationLedger','notifications','studentCreditApplications326'])d.v12[key]=work.v12[key];
+ return action==='cancel'?{assignment:a,refundAmount:amount,financial:credit}:{assignment:a,difference,adjustment:credit};
+}
 function creditAdjustment(d,user,assignment,amount,reason,input={}){if(amount<=0)return null;const invoice=d.invoices.find(row=>same(row.id,assignment.invoiceId)),record={id:input.creditId||makeId('TRN-CREDIT'),number:'TRC-'+String(d.studentInvoiceReturns.length+1).padStart(6,'0'),invoiceId:String(invoice?.id||''),invoiceNumber:String(invoice?.number||''),studentId:String(assignment.studentId),classId:String(assignment.classId||''),branchId:String(assignment.branchId||''),yearId:String(assignment.yearId||''),items:[{name:'تسوية نقل مدرسي',quantity:1,unitPrice:round(amount)}],total:round(amount),currency:String(invoice?.currency||d.settings.baseCurrency||'YER'),reason,status:'posted',source:'transport292',createdAt:now(),createdBy:String(user?.id||''),createdByName:name(user)};d.studentInvoiceReturns.push(record);if(input.refundAccountId){const core=finance();if(!core?.post)throw Error('محرك سندات الصرف غير متاح.');record.refundVoucherId=(core.post(d,user,{id:'REF-'+record.id,number:'REF-'+String(d.financialVouchers.length+1).padStart(6,'0'),type:'payment',date:day(input.date||now()),method:input.refundMethod||d.financialAccounts.find(row=>same(row.id,input.refundAccountId))?.type||'cash',accountId:input.refundAccountId,studentId:assignment.studentId,amount:record.total,currency:record.currency,partyName:name(d.students.find(row=>same(row.id,assignment.studentId))),expenseKind:'transportRefund',category:'استرداد رسوم نقل',description:reason,reference:record.number})).id;}return record;}
 function changeAssignment(d,user,assignmentId,input={}){
+ if(input.transportCreditVersion737!=null)return assignmentCredit737(d,user,'change',assignmentId,input);
  requirePermission(d,user,'edit');init(d);assertSensitiveOnline(d,input.isOnline,'تغيير اشتراك النقل');const assignment=d.transportAssignments.find(row=>same(row.id,assignmentId));if(!assignmentActive(assignment))throw Error('اشتراك النقل غير نشط.');assertOpenYear(d,assignment.yearId);const route=d.routes.find(row=>same(row.id,input.routeId));if(!active(route))throw Error('المسار الجديد غير متاح.');const vehicle=d.buses.find(row=>same(row.id,input.busId||route.busId||route.vehicleId));if(!active(vehicle)||['maintenance','out_of_service'].includes(String(vehicle.status)))throw Error('المركبة الجديدة غير متاحة.');const occupancy=capacity(d,{routeId:route.id,busId:vehicle.id,yearId:assignment.yearId,excludeStudentId:assignment.studentId});if(occupancy.full&&!policy(d).allowOverCapacity&&!input.overrideCapacity)throw Error('المسار الجديد مكتمل السعة.');const stop=input.stopId?d.routeStops292.find(row=>same(row.id,input.stopId)&&same(row.routeId,route.id)):null;if(input.stopId&&!active(stop))throw Error('المحطة الجديدة غير متاحة.');const newFee=assignment.externalTransport===true?0:round(input.fee??calculateFee(d,route,stop,input.subscriptionType||assignment.subscriptionType)),oldFee=round(assignment.fee),difference=round(newFee-oldFee),before=clone(assignment),snapshot=snapshotTables(d,['invoices','studentInvoiceReturns','transportAssignments','transportHistory292','financialVouchers','expenses','v12.journalEntries','v12.journalLines','v12.operationLedger']);try{Object.assign(assignment,{routeId:String(route.id),busId:String(vehicle.id),stopId:String(stop?.id||''),driverId:String(route.driverId||vehicle.driverId||''),supervisorId:String(route.supervisorId||''),subscriptionType:String(input.subscriptionType||assignment.subscriptionType||'roundTrip'),fee:newFee,updatedAt:now(),updatedBy:String(user?.id||'')});let adjustment=null;if(difference>0)adjustment=createAdjustmentInvoice(d,user,assignment,difference,route,input);else if(difference<0)adjustment=creditAdjustment(d,user,assignment,Math.abs(difference),String(input.reason||'فرق رسوم تغيير مسار النقل'),input);history(d,user,assignment,'changeSubscription',before,String(input.reason||'تغيير المسار'),{difference,adjustmentId:adjustment?.id||''});notify(d,user,assignment.studentId,'تم تحديث مسار النقل','تغير اشتراك النقل إلى '+name(route)+'.','النقل المدرسي',{routeId:route.id});return {assignment,difference,adjustment};}catch(error){restoreTables(d,snapshot);throw error;}}
 function cancelAssignment(d,user,assignmentId,input={}){
+ if(input.transportCreditVersion737!=null)return assignmentCredit737(d,user,'cancel',assignmentId,input);
  requirePermission(d,user,'edit');init(d);assertSensitiveOnline(d,input.isOnline,'إلغاء اشتراك النقل');const assignment=d.transportAssignments.find(row=>same(row.id,assignmentId));if(!assignmentActive(assignment))return assignment;const reason=String(input.reason||'').trim();if(reason.length<5)throw Error('اكتب سبب إلغاء واضحاً من خمسة أحرف على الأقل.');assertOpenYear(d,assignment.yearId);const before=clone(assignment),amount=policy(d).refundMethod==='none'?0:Math.max(0,Math.min(Number(assignment.fee||0),input.refundAmount!=null?round(input.refundAmount):round(Number(assignment.fee||0)-Number(input.usedAmount||0)))),invoice=d.invoices.find(row=>same(row.id,assignment.invoiceId)),snapshot=snapshotTables(d,['invoices','studentInvoiceReturns','transportAssignments','transportRequests292','transportHistory292','financialVouchers','payments','expenses','v12.journalEntries','v12.journalLines','v12.notifications','v12.operationLedger']);
  try{let financial=null;if(invoice&&active(invoice)&&Number(invoice.paid||0)<=0&&invoice.items?.length&&invoice.items.every(l=>l.isTransport===true||l.serviceCode==='transport')){const service=erp();if(service?.returnStudentInvoice)financial=service.returnStudentInvoice(d,user,invoice.id,reason);}else if(amount>0&&input.approveRefund===true)financial=creditAdjustment(d,user,assignment,amount,reason,input);else if(amount>0){const refund={id:makeId('TRQ-REFUND'),number:'TRR-'+String(d.transportRequests292.length+1).padStart(6,'0'),type:'refund',source:'office',studentId:assignment.studentId,assignmentId:assignment.id,invoiceId:assignment.invoiceId||'',yearId:assignment.yearId,branchId:assignment.branchId||'',requestedFee:amount,notes:reason,status:'pending_finance',active:true,createdAt:now(),createdBy:String(user?.id||'')};d.transportRequests292.push(refund);financial=refund;}Object.assign(assignment,{status:'cancelled',active:false,cancelledAt:now(),cancelledBy:String(user?.id||''),cancellationReason:reason,refundAmount:amount,refundRecordId:financial?.id||'',updatedAt:now()});history(d,user,assignment,'cancelSubscription',before,reason,{refundAmount:amount,financialId:financial?.id||''});notify(d,user,assignment.studentId,'تم إلغاء اشتراك النقل','أُلغي الاشتراك بسبب: '+reason+'.','النقل المدرسي',{priority:'high'});return {assignment,refundAmount:amount,financial};}catch(error){restoreTables(d,snapshot);throw error;}}
 function bulkAssign(d,user,inputs=[]){requirePermission(d,user,'add');const snapshot=globalThis.SchoolLazyMedia723?.enabled()?globalThis.SchoolLazyMedia723.cloneJson(d):clone(d),results=[];try{for(const input of inputs)results.push(directAssign(d,user,input));return results;}catch(error){for(const key of Object.keys(d))delete d[key];Object.assign(d,snapshot);throw error;}}
@@ -295,6 +372,18 @@ function invoiceService695(d,invoice,line,subscription){
  if(!Number.isFinite(Date.parse(from))||!Number.isFinite(Date.parse(to))||to<from)return null;
  return {from,to};
 }
+// Historical reports do not reinterpret a saved invoice when today's billing
+// cycle changes. New invoices continue using invoiceService695 at creation.
+function historicalService736(d,invoice,line){
+ const termName=String(line.term||invoice.term||''),year=rows(d,'years').find(y=>same(y.id,invoice.yearId));
+ if(termName==='السنة كاملة')return year?.start&&year?.end?{from:year.start,to:year.end}:null;
+ const term=rows(d,'terms').find(t=>same(t.yearId||t.academicYearId,invoice.yearId)&&(same(t.id,termName)||t.name===termName));
+ if(term?.start&&term?.end)return {from:term.start,to:term.end};
+ const match=termName.match(/(?:^|[^\d])(\d{4}-(?:0[1-9]|1[0-2]))(?:$|[^\d])/);if(match){const month=match[1];return {from:month+'-01',to:new Date(Date.UTC(+month.slice(0,4),+month.slice(5),0)).toISOString().slice(0,10)};}
+ // A very old undated-period line is attributed on its saved invoice date,
+ // without deriving a new service period from mutable school settings.
+ const date=day(invoice.date||invoice.createdAt);return !termName&&/^\d{4}-\d{2}-\d{2}$/.test(date)&&Number.isFinite(Date.parse(date))?{from:date,to:date,legacyInvoiceDate736:true}:null;
+}
 function monthlyRoster695(d,yearId,month){
  const first=month+'-01',last=new Date(Date.UTC(+month.slice(0,4),+month.slice(5),0)).toISOString().slice(0,10);
  const history=new Map();
@@ -342,8 +431,12 @@ function invoiceTransport734(d,invoice,filter={}){
  const nets=lines.map((line,index)=>{const value=accounts.get(account(line));value.running+=weights[index];const total=value.gross?Math.round((posted.get(account(line))||0)*value.running/value.gross):0,net=total-value.assigned;value.assigned=total;return net;});
  const gross=nets.reduce((sum,value)=>sum+value,0),transportGross=nets.reduce((sum,value,index)=>sum+(isTransport(lines[index])?value:0),0);
  if(!(gross>0)||!(transportGross>0))return empty;
- const credits=rows(d,'studentInvoiceReturns').filter(row=>active(row)&&row.source==='transport292'&&same(row.invoiceId,invoice.id));
+ const allCredits=rows(d,'studentInvoiceReturns').filter(row=>active(row)&&row.source==='transport292'&&same(row.invoiceId,invoice.id));
+ const credits=allCredits.filter(row=>row.transportCreditVersion737!==737||!filter.to||day(row.date||row.createdAt)<=filter.to);
  const credit=credits.reduce((sum,row)=>sum+cents(row.total),0),refund=credits.filter(row=>row.refundVoucherId&&rows(d,'financialVouchers').some(v=>same(v.id,row.refundVoucherId)&&active(v)&&v.status!=='reversed')).reduce((sum,row)=>sum+cents(row.total),0);
+ // The same memo already reduced billed transport. Its application to this
+ // source invoice only consumes that credit; counting it again understates AR.
+ const memoSources=new Set(allCredits.filter(r=>r.transportCreditVersion737===737).map(r=>String(r.sourceAdjustmentId))),memoApplied=rows(d,'v12.studentCreditApplications326').filter(a=>active(a)&&same(a.targetInvoiceId,invoice.id)&&memoSources.has(String(a.sourceAdjustmentId))).reduce((sum,a)=>sum+cents(a.amount),0);
  const assignments=rows(d,'transportAssignments').filter(row=>same(row.invoiceId,invoice.id)&&same(row.studentId,invoice.studentId)&&!staffPassenger509(row));
  const list=[];let offset=0,transportOffset=0;
  for(let lineIndex=0;lineIndex<lines.length;lineIndex++){
@@ -354,8 +447,9 @@ function invoiceTransport734(d,invoice,filter={}){
   const scope={busId,routeId,driverId:line.driverId||assignment?.driverId||route?.driverId||bus?.driverId||'',branchId:invoice.branchId||rows(d,'classes').find(row=>same(row.id,invoice.classId))?.branchId||rows(d,'students').find(row=>same(row.id,invoice.studentId))?.branchId||bus?.branchId||route?.branchId||''};
   if(['busId','routeId','driverId','branchId'].some(key=>filter[key]&&!same(scope[key],filter[key])))continue;
   const cut=total=>Math.round(total*offset/gross)-Math.round(total*prior/gross),transportCut=total=>Math.round(total*transportOffset/transportGross)-Math.round(total*priorTransport/transportGross);
-  const billed=amount-transportCut(credit),collected=cut(cents(Math.max(0,Number(invoice.paid||0)-Number(invoice.creditApplied||0))))-transportCut(refund),creditApplied=cut(cents(invoice.creditApplied));
-  list.push({...scope,lineIndex,billed:billed/100,collected:collected/100,creditApplied:creditApplied/100,balance:(billed-collected-creditApplied)/100});
+  const billed=amount-transportCut(credit),collected=cut(cents(Math.max(0,Number(invoice.paid||0)-Number(invoice.creditApplied||0))))-transportCut(refund),creditApplied=cut(Math.max(0,cents(invoice.creditApplied)-memoApplied));
+  const creditEvents737=credits.filter(r=>r.transportCreditVersion737===737).map(r=>({id:r.id,date:day(r.date||r.createdAt),amount:transportCut(cents(r.total))/100}));
+  list.push({...scope,lineIndex,billed:billed/100,collected:collected/100,creditApplied:creditApplied/100,balance:(billed-collected-creditApplied)/100,...(creditEvents737.length?{creditEvents737}:{})});
  }
  const sum=key=>round(list.reduce((total,row)=>total+row[key],0));
  return {currency,lines:list,billed:sum('billed'),collected:sum('collected'),creditApplied:sum('creditApplied'),balance:sum('balance')};
@@ -371,20 +465,21 @@ function invoiceBalances734(d,user,filter={}){
   if(R?.recordAllowed&&!R.recordAllowed(d,user,invoice,{module:'finance',dataType:'financial'}))continue;
   const amounts=invoiceTransport734(d,invoice,{...filter,branchId});if(!amounts.lines.length)continue;
   const row={id:invoice.id,reference:invoice.number||invoice.id,studentId:invoice.studentId,date,...amounts};details.push(row);
-  const total=groups.get(row.currency)||{currency:row.currency,billed:0,collected:0,creditApplied:0,receivable:0,studentCredit:0,count:0};
+  const total=groups.get(row.currency)||{currency:row.currency,billed:0,collected:0,creditApplied:0,balance:0,receivable:0,studentCredit:0,count:0};
   for(const key of ['billed','collected','creditApplied'])total[key]=round(total[key]+row[key]);
-  total.receivable=round(total.receivable+Math.max(0,row.balance));total.studentCredit=round(total.studentCredit+Math.max(0,-row.balance));total.count++;groups.set(row.currency,total);
+  total.balance=round(total.balance+row.balance);total.receivable=round(total.receivable+Math.max(0,row.balance));total.studentCredit=round(total.studentCredit+Math.max(0,-row.balance));total.count++;groups.set(row.currency,total);
  }
  return {yearId,groups:[...groups.values()],details};
 }
 function monthlyFinance695(d,user,filter){
- requirePermission(d,user,'viewFinance');
+ if(!user||user.active===false||user.deletedAt||!basePermission(user,'viewFinance'))throw Error('ليست لديك صلاحية عرض مالية النقل.');
  if(['driver','student','parent','tailor'].includes(portal509()?.role(user)))throw Error('كشف ربحية المدرسة غير متاح لهذا الحساب.');
  const month=String(filter.month||''),yearId=filter.yearId||d.settings.academicYearId;
  if(!/^\d{4}-(0[1-9]|1[0-2])$/.test(month))throw Error('اختر شهر الخدمة.');
  const branch=user.branchId&&!user.isFullAdmin?user.branchId:filter.branchId;
  const matches=r=>(!branch||same(r.branchId,branch))&&['routeId','busId','driverId'].every(k=>!filter[k]||same(r[k],filter[k]));
- const roster=monthlyRoster695(d,yearId,month),details=[],issues=[];
+ const potentiallyMatches=(row,weights)=>Object.keys(weights).length?Object.keys(weights).some(routeId=>matches({...row,routeId})):matches(row);
+ const roster=monthlyRoster695(d,yearId,month),details=[],issues=[],periodNotes=[],pendingCosts=[],seenVouchers=new Set(),recognizedBuses=new Set(),currency=String(d.settings.baseCurrency||'YER');
  const first=Date.parse(month+'-01'),end=new Date(Date.UTC(+month.slice(0,4),+month.slice(5),1)).getTime(),ms=86400000;
  function share(cents,from,to,start,stop){
   const span=to-from+ms;
@@ -401,13 +496,20 @@ function monthlyFinance695(d,user,filter){
  for(const r of rows(d,'studentInvoiceReturns'))if(active(r)&&r.source==='transport292'){const k=String(r.invoiceId),list=returns.get(k)||[];list.push(r);returns.set(k,list);}
  for(const inv of rows(d,'invoices')){
   if(!same(inv.yearId,yearId)||!active(inv)||inv.returnId||branch&&inv.branchId&&!same(inv.branchId,branch))continue;
-  const allocations=new Map(invoiceTransport734(d,inv).lines.map(line=>[line.lineIndex,line]));
+  const allocations=new Map(invoiceTransport734(d,inv,{to:new Date(end-ms).toISOString().slice(0,10)}).lines.map(line=>[line.lineIndex,line]));
   for(const [lineIndex,line]of (inv.items||[]).entries()){
    const allocated=allocations.get(lineIndex);if(!allocated)continue;
-   const range=line.servicePeriod695||invoiceService695(d,inv,line);
+   const range=line.servicePeriod695||historicalService736(d,inv,line);
    if(!range||!Number.isFinite(Date.parse(range.from))||!Number.isFinite(Date.parse(range.to))||range.to<range.from){if(matches({busId:line.busId,routeId:line.routeId,driverId:line.driverId,branchId:inv.branchId}))issues.push(inv.number||inv.id);continue;}
-   const from=Date.parse(range.from),to=Date.parse(range.to);if(to<first||from>=end)continue;
-   const credits=returns.get(String(inv.id))||[],net=Math.round(allocated.billed*100),paid=Math.round(allocated.collected*100);
+   const from=Date.parse(range.from),to=Date.parse(range.to);
+   if(range.legacyInvoiceDate736&&matches(allocated))periodNotes.push('الفاتورة القديمة '+(inv.number||inv.id)+' محسوبة في تاريخ إصدارها لعدم وجود فترة خدمة محفوظة');
+   const rate=inv.currency&&inv.currency!==currency?Number(inv.exchangeRate):1;
+   if(!Number.isFinite(rate)||rate<=0){if(matches(allocated))issues.push('الفاتورة '+(inv.number||inv.id)+' بلا سعر صرف محفوظ');continue;}
+   const credits=returns.get(String(inv.id))||[],newCredits=allocated.creditEvents737||[],net=Math.round((allocated.billed+newCredits.reduce((sum,c)=>sum+c.amount,0))*rate*100),paid=Math.round(allocated.collected*rate*100);
+   // A new verified credit reduces revenue on its posted date. Do not spread
+   // it backwards over an annual service period and silently restate months.
+   if(matches(allocated))for(const credit of newCredits)if(credit.date.slice(0,7)===month)details.push({...allocated,kind:'transportCredit',id:credit.id,reference:credit.id,invoiceId:inv.id,studentId:inv.studentId,start:credit.date,end:credit.date,revenue:-Math.round(credit.amount*rate*100),collected:0,creditApplied:0});
+   if(to<first||from>=end)continue;
    const base={busId:line.busId||inv.busId,routeId:line.routeId||inv.routeId,driverId:line.driverId||'',branchId:inv.branchId||rows(d,'buses').find(b=>same(b.id,line.busId))?.branchId||''};
    const candidates=byInvoice.get(String(inv.studentId))||[];
    let linked=candidates.filter(r=>same(r.invoiceId,inv.id));
@@ -425,8 +527,7 @@ function monthlyFinance695(d,user,filter){
     const start=Math.max(first,from,Date.parse(seg.start)),stop=Math.min(end-ms,to,Date.parse(seg.end));
     const scope={...base,...seg,branchId:seg.branchId||base.branchId,driverId:seg.driverId||base.driverId};
     if(stop<start||!matches(scope))continue;
-    if(inv.currency&&inv.currency!==(d.settings.baseCurrency||'YER')){issues.push(inv.number||inv.id);break;}
-    details.push({...scope,kind:'invoice',id:inv.id,reference:inv.number||inv.id,studentId:inv.studentId,creditApplied:share(Math.round(allocated.creditApplied*100),from,to,start,stop),receipts:(receiptRefs.get(String(inv.id))||[]).map(v=>v.number||v.id).join('، '),receiptIds:(receiptRefs.get(String(inv.id))||[]).map(v=>v.id),credits:credits.map(r=>r.number||r.id).join('، '),revenue:share(net,from,to,start,stop),collected:share(paid,from,to,start,stop)});
+    details.push({...scope,kind:'invoice',id:inv.id,reference:inv.number||inv.id,studentId:inv.studentId,creditApplied:share(Math.round(allocated.creditApplied*rate*100),from,to,start,stop),receipts:(receiptRefs.get(String(inv.id))||[]).map(v=>v.number||v.id).join('، '),receiptIds:(receiptRefs.get(String(inv.id))||[]).map(v=>v.id),credits:credits.map(r=>r.number||r.id).join('، '),revenue:share(net,from,to,start,stop),collected:share(paid,from,to,start,stop)});
    }
   }
  }
@@ -437,7 +538,7 @@ function monthlyFinance695(d,user,filter){
   const pairs=Object.entries(weights).sort(([a],[b])=>a.localeCompare(b)),total=pairs.reduce((s,[,v])=>s+v,0);
   if(!total){if(matches(row))details.push(row);return;}
   let prior=0;for(const [routeId,n] of pairs){
-   const record={...row,routeId};if(matches(record)){for(const k of ['hire','paid','expense'])if(row[k]!=null)record[k]=Math.round(row[k]*(prior+n)/total)-Math.round(row[k]*prior/total);details.push(record);}
+   const record={...row,routeId};if(matches(record)){for(const k of ['hire','paid','settled','expense'])if(row[k]!=null)record[k]=Math.round(row[k]*(prior+n)/total)-Math.round(row[k]*prior/total);details.push(record);}
    prior+=n;
   }
  }
@@ -445,17 +546,36 @@ function monthlyFinance695(d,user,filter){
  for(const due of rows(d,'recurringDues534')){
   if(due.period!==month||due.status!=='recognized'||!active(due))continue;
   const o=obligations.get(String(due.obligationId)),bus=busMap.get(String(due.obligationId));
-  if(!o||!bus||!rows(d.v12,'journalEntries').some(j=>same(j.id,due.journalId)&&same(j.yearId,yearId)))continue;
+  if(!o||!bus||!rows(d.v12,'journalEntries').some(j=>same(j.id,due.journalId)&&same(j.yearId,yearId)&&j.status==='posted')||rows(d.v12,'journalEntries').some(j=>j.status==='posted'&&same(j.reversesJournalId,due.journalId)))continue;
+  if(!potentiallyMatches({busId:bus.id,branchId:o.branchId,driverId:due.hireDriver695||''},due.routeWeights695||weightsFor(bus.id)))continue;
   const links=allocations.filter(a=>same(a.dueId,due.id)&&active(a)&&paymentMap.has(String(a.paymentId)));
-  allocate({kind:'hire',id:due.id,reference:due.journalId,busId:bus.id,branchId:o.branchId,driverId:due.hireDriver695||'',beneficiary:o.beneficiary,hire:due.expenseBaseCents,paid:links.reduce((s,a)=>s+a.amountCents,0),voucherIds:links.map(a=>paymentMap.get(String(a.paymentId)).voucherId),vouchers:links.map(a=>paymentMap.get(String(a.paymentId)).voucherId).join('، ')},due.routeWeights695||weightsFor(bus.id));
+  const rate=o.currency&&o.currency!==currency?Number(due.exchangeRate):1,hire=Number(due.expenseBaseCents??Math.round(Number(due.amountCents)*rate));
+  if(!Number.isFinite(rate)||rate<=0||!Number.isFinite(hire)){issues.push('استحقاق السائق '+due.id+' بلا تكلفة بالعملة الأساسية');continue;}
+  const paid=links.reduce((s,a)=>s+Number(a.baseCents??Math.round(a.amountCents*rate)),0),settled=hire-Math.round((Number(due.amountCents)-links.reduce((s,a)=>s+Number(a.amountCents||0),0))*rate);
+  for(const a of links){const id=paymentMap.get(String(a.paymentId)).voucherId;if(id)seenVouchers.add(String(id));}recognizedBuses.add(String(bus.id));
+  allocate({kind:'hire',id:due.id,reference:due.journalId,busId:bus.id,branchId:o.branchId,driverId:due.hireDriver695||'',beneficiary:o.beneficiary,hire,paid,settled,voucherIds:links.map(a=>paymentMap.get(String(a.paymentId)).voucherId),vouchers:links.map(a=>paymentMap.get(String(a.paymentId)).voucherId).join('، ')},due.routeWeights695||weightsFor(bus.id));
  }
- const vouchers=new Map(rows(d,'financialVouchers').filter(active).map(v=>[String(v.id),v]));
+ const vouchers=new Map(rows(d,'financialVouchers').filter(v=>active(v)&&v.cancelled!==true&&v.status!=='reversed').map(v=>[String(v.id),v]));
+ const voucherBase=v=>{const saved=v.baseAmount!=null?Number(v.baseAmount):null,rate=!v.currency||v.currency===currency?1:Number(v.exchangeRate),value=saved??Number(v.amount)*rate;if(!Number.isFinite(value)||value<0||saved==null&&(!Number.isFinite(rate)||rate<=0)){issues.push('سند النقل '+(v.number||v.id)+' بلا قيمة أو سعر صرف محفوظ صالح');return null;}return Math.round(value*100);};
  for(const table of ['fuelTransactions292','vehicleMaintenance292','vehicleIncidents292'])for(const source of rows(d,table)){
-  const v=vouchers.get(String(source.expenseVoucherId));if(!v||!active(source)||String(source.date||v.date).slice(0,7)!==month||!same(source.yearId||v.yearId,yearId))continue;
-  allocate({kind:'expense',id:source.id,reference:v.number||v.id,voucherId:v.id,busId:source.busId,branchId:source.branchId||v.branchId,driverId:source.driverId||rows(d,'buses').find(b=>same(b.id,source.busId))?.driverId,expense:Math.round(100*Number(v.baseAmount??v.amount))},source.routeId?{[source.routeId]:1}:weightsFor(source.busId));
+  const v=vouchers.get(String(source.expenseVoucherId)),eventDate=source.completedDate||source.date||source.scheduledDate||v?.date;if(!active(source)||String(eventDate||'').slice(0,7)!==month||!same(source.yearId||v?.yearId,yearId))continue;
+  const sourceBus=rows(d,'buses').find(b=>same(b.id,source.busId)),sourceScope={...source,branchId:source.branchId||v?.branchId||sourceBus?.branchId,driverId:source.driverId||sourceBus?.driverId};if(!potentiallyMatches(sourceScope,source.routeId?{[source.routeId]:1}:weightsFor(source.busId)))continue;
+  if(!v){const amount=Number(source.total??source.cost??source.amount??0);if(amount>0)pendingCosts.push({kind:'expense',id:source.id,reference:source.number||source.id,amount,busId:source.busId});continue;}
+  if(seenVouchers.has(String(v.id)))continue;seenVouchers.add(String(v.id));
+  const expense=voucherBase(v);if(expense==null)continue;
+  allocate({kind:'expense',id:source.id,reference:v.number||v.id,voucherId:v.id,busId:sourceScope.busId,branchId:sourceScope.branchId,driverId:sourceScope.driverId,expense},source.routeId?{[source.routeId]:1}:weightsFor(source.busId));
+ }
+ for(const v of vouchers.values())if(!seenVouchers.has(String(v.id))&&v.type==='payment'&&same(v.yearId,yearId)&&String(v.date).slice(0,7)===month&&v.expenseKind!=='transportRefund'&&v.expenseKind!=='recurring534'&&(same(v.costCenterId,'CC-TRANSPORT-292')||String(v.expenseKind||'').startsWith('transport'))){seenVouchers.add(String(v.id));const bus=rows(d,'buses').find(b=>same(b.id,v.busId)),scope={busId:v.busId||'',routeId:v.routeId||'',branchId:v.branchId||bus?.branchId,driverId:v.driverId||bus?.driverId||''},weights=v.routeId?{[v.routeId]:1}:weightsFor(v.busId);if(!potentiallyMatches(scope,weights))continue;const expense=voucherBase(v);if(expense==null)continue;allocate({kind:'expense',id:v.id,reference:v.number||v.id,voucherId:v.id,...scope,expense},weights);}
+ const schoolYear=rows(d,'years').find(y=>same(y.id,yearId)),lastDay=new Date(end-ms).toISOString().slice(0,10),insideYear=(!schoolYear?.start||schoolYear.start<=lastDay)&&(!schoolYear?.end||schoolYear.end>=month+'-01');
+ for(const bus of rows(d,'buses'))if(insideYear&&active(bus)&&['monthly','perRider'].includes(bus.contractMode692)&&!recognizedBuses.has(String(bus.id))){
+  if((bus.yearId||bus.academicYearId)&&!same(bus.yearId||bus.academicYearId,yearId)||bus.createdAt&&day(bus.createdAt)>lastDay)continue;
+  const passengers=roster.filter(r=>same(r.busId,bus.id)),declared=obligations.get(hireKey695(bus.id,month)),routes=rows(d,'routes').filter(r=>active(r)&&same(r.busId||r.vehicleId,bus.id)&&same(r.yearId||r.academicYearId||d.settings.academicYearId,yearId)),scope={busId:bus.id,branchId:bus.branchId,driverId:bus.driverId,routeId:filter.routeId};
+  if(!passengers.length&&!routes.length&&!declared||!matches(scope)||filter.routeId&&!passengers.some(r=>same(r.routeId,filter.routeId))&&!routes.some(r=>same(r.id,filter.routeId)))continue;
+  const riders=new Set(passengers.map(r=>String(r.studentId))).size,amount=contractEstimate(bus,riders);if(amount>0)pendingCosts.push({kind:'hire',id:bus.id,reference:bus.name||bus.id,amount,busId:bus.id});
  }
  const sum=k=>round(details.reduce((n,r)=>n+(r[k]||0),0)/100),revenue=sum('revenue'),collected=sum('collected'),hire=sum('hire'),paid=sum('paid'),expense=sum('expense');
- return {revenue,collected,receivable:round(revenue-collected-sum('creditApplied')),hire,paid,payable:round(hire-paid),expense,profit:round(revenue-hire-expense),roster:roster.filter(matches),details,issues};
+ const knownProfit=round(revenue-hire-expense),complete=!issues.length&&!pendingCosts.length;
+ return {currency,revenue,collected,receivable:round(revenue-collected-sum('creditApplied')),hire,paid,settled:sum('settled'),payable:round(hire-sum('settled')),expense,knownProfit,profit:complete?knownProfit:null,complete,pendingCosts,periodNotes,allocatedCashBalance:round(collected-paid-expense),roster:roster.filter(matches),details,issues};
 }
 
 function contractEstimate(bus,riders){

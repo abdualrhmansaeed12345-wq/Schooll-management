@@ -57,6 +57,9 @@ jobs:
         with: {dotnet-version: '10.0.x'}
       - uses: actions/setup-node@v4
         with: {node-version: '22'}
+      - name: Verify the frozen 737 accounting source before compiling its Android payload
+        if: env.SCHOOL_RELEASE_CODE == '737'
+        run: python3 -B .github/school737/run-source-gate.py
       - name: Compile both native formats and retain exact inputs for local owner signing
         run: bash .github/school725/build-android.sh
       - uses: actions/upload-artifact@v4
@@ -66,6 +69,14 @@ jobs:
           if-no-files-found: error
           retention-days: 3
           compression-level: 0
+      - name: Preserve 737 source verification independently of native build success
+        if: always() && env.SCHOOL_RELEASE_CODE == '737'
+        uses: actions/upload-artifact@v4
+        with:
+          name: School-737-source-gate-${{ github.run_id }}
+          path: ${{ runner.temp }}/school737-source-proof/
+          if-no-files-found: warn
+          retention-days: 3
   first_download:
     name: Production APK, historical records plus one GiB media and offline reopen
     needs: android

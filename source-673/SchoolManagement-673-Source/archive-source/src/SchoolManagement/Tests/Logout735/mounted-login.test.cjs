@@ -159,10 +159,10 @@ test('removing only the authoritative accessibility cleanup reproduces the obser
   assert.equal(oldBehavior.after.drawerMaskHidden, true);
 });
 
-test('735 release metadata retains the original production identity and native version injection', () => {
+test('737 release metadata retains the original production identity and native version injection', () => {
   const project = read('SchoolManagement.Mobile.csproj');
-  assert.equal(project.match(/<ApplicationVersion>(\d+)<\/ApplicationVersion>/)?.[1], '735');
-  assert.equal(project.match(/<ApplicationDisplayVersion>([^<]+)<\/ApplicationDisplayVersion>/)?.[1], '13.10.543');
+  assert.equal(project.match(/<ApplicationVersion>(\d+)<\/ApplicationVersion>/)?.[1], '737');
+  assert.equal(project.match(/<ApplicationDisplayVersion>([^<]+)<\/ApplicationDisplayVersion>/)?.[1], '13.10.545');
   assert.equal(project.match(/<ApplicationId>([^<]+)<\/ApplicationId>/)?.[1], 'com.alhumairi.schoolmanagement');
   assert(project.includes('<AssemblyMetadata Include="SchoolClientBuild" Value="$(ApplicationVersion)" />'));
   assert(project.includes('<AssemblyMetadata Include="SchoolClientVersion" Value="$(ApplicationDisplayVersion)" />'));
@@ -177,16 +177,16 @@ function notice(packaged = {}) {
   vm.runInNewContext(read('Resources/Raw/update-notice250.js'), {window: w, document: d});
   return w;
 }
-test('the active browser fallback matches735 without rewriting a historical database version', () => {
+test('the active browser fallback matches737 without rewriting a historical database version', () => {
   const w = notice();
-  assert.equal(w.SchoolUpdateNotice250.BUILD, 735);
-  assert.equal(w.SchoolUpdateNotice250.VERSION, '13.10.543');
+  assert.equal(w.SchoolUpdateNotice250.BUILD, 737);
+  assert.equal(w.SchoolUpdateNotice250.VERSION, '13.10.545');
   assert.equal(w.db.settings.appVersion, '13.10.40');
 });
 test('packaged build and version still take precedence over the browser fallback', () => {
-  const w = notice({__schoolClientBuild: '736', __schoolClientVersion: '13.10.544'});
-  assert.equal(w.SchoolUpdateNotice250.BUILD, 736);
-  assert.equal(w.SchoolUpdateNotice250.VERSION, '13.10.544');
+  const w = notice({__schoolClientBuild: '738', __schoolClientVersion: '13.10.546'});
+  assert.equal(w.SchoolUpdateNotice250.BUILD, 738);
+  assert.equal(w.SchoolUpdateNotice250.VERSION, '13.10.546');
 });
 test('current title and footer render the packaged735 version through their actual controllers', () => {
   const w = notice({__schoolClientBuild: '735', __schoolClientVersion: '13.10.543'});

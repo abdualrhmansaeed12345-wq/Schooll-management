@@ -31,7 +31,7 @@ function book(d){init(d);const entries=[],diagnostics=[],accounts=new Map(d.v12.
  const invoiceEntries504=new Map(),invoiceReversals504=new Map(),costInvoices504=new Set(),purchases504=new Map(list(d,'bookPurchases').map(p=>[String(p.id),p]));
  for(const entry of entries){if(entry.sourceType==='invoice')invoiceEntries504.set(String(entry.sourceId),entry);if(entry.sourceType==='invoice-reversal')invoiceReversals504.set(String(entry.sourceId),entry);if(entry.sourceType==='bookCost'||entry.lines.some(l=>l.accountId==='5202-BOOK-COST'))costInvoices504.add(String(entry.invoiceId||entry.sourceId));}
  for(const invoice of list(d,'invoices')){
-  const original=invoiceEntries504.get(String(invoice.id));if(!original||costInvoices504.has(String(invoice.id)))continue;
+  const original=invoiceEntries504.get(String(invoice.id));if(!original||costInvoices504.has(String(invoice.id))||invoice.accountingVersion737===737)continue;
   const books=(invoice.items||[]).filter(l=>l.type==='book');if(!books.length)continue;
   if(books.some(l=>l.costKnown!==true))diagnostics.push('تكلفة كتاب غير محددة في الفاتورة: '+(invoice.number||invoice.id));
   // ERP snapshots unitCost from its purchase (or the base-currency book

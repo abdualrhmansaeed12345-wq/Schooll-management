@@ -19,7 +19,7 @@ function compare(db,{allowRow=()=>true,invoiceTotal=i=>Number(i?.total??i?.grand
  }
  return arr(db,'years').filter(visible).map(year=>{
   const key=id(year.id),amount=sums.get(key)||{count:0,total:0,paid:0};
-  return {yearId:key,year,students:counts.get(key)?.size||0,invoices:amount.count,total:amount.total,paid:amount.paid,remaining:Math.max(0,amount.total-amount.paid)};
+  return {yearId:key,year,students:counts.get(key)?.size||0,invoices:amount.count,total:amount.total,paid:amount.paid,remaining:amount.total-amount.paid};
  });
 }
 return {compare};

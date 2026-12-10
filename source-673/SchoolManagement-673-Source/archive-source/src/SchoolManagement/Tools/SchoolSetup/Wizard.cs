@@ -18,7 +18,7 @@ internal sealed class Wizard : Form
     private readonly Label location = new() { AutoSize = false, Dock = DockStyle.Fill, AutoEllipsis = true, Height = 26, RightToLeft = RightToLeft.No, TextAlign = ContentAlignment.MiddleLeft, Margin = new Padding(0, 8, 0, 0) };
     private readonly ToolTip locationTip = new() { AutoPopDelay = 10000 };
     private FlowLayoutPanel scopeRow = null!;
-    private readonly ComboBox updateScope = new() { Width = 285, DropDownStyle = ComboBoxStyle.DropDownList, RightToLeft = RightToLeft.Yes };
+    private readonly ComboBox updateScope = new() { Width = 285, DropDownStyle = ComboBoxStyle.DropDownList, RightToLeft = RightToLeft.Yes, Name = "applicationUpdateScope" };
     private readonly ComboBox setupMode = new() { Width = 285, DropDownStyle = ComboBoxStyle.DropDownList, RightToLeft = RightToLeft.Yes };
     private readonly TextBox installLocation = new() { Width = 610, RightToLeft = RightToLeft.No, Name = "installationPath" };
     private readonly Button browseLocation = new() { Text = "اختيار القرص أو المجلد…", AutoSize = true, Name = "browseInstallation" };
@@ -29,6 +29,7 @@ internal sealed class Wizard : Form
     private readonly Button next = new() { Text = "التالي", AutoSize = true, Name = "nextPage" };
     private readonly Label pagePosition = new() { AutoSize = true, Padding = new Padding(10, 7, 10, 0) };
     private readonly bool embedded = Package.Embedded;
+    private readonly bool setupRepairOnly = Package.SetupRepairOnly;
     private Button installAction = null!;
     private bool NewSchool => setupMode.SelectedIndex == 0;
     private bool busy, changingLocation, locationLocked, closeAfterRemoval, discoveringNetworks;
@@ -70,7 +71,8 @@ internal sealed class Wizard : Form
         Add(fileActions, "فتح برنامج المدرسة", OpenClient, admin: false);
         files.Controls.Add(Note("يمكنك اختيار D: أو قرص محلي ثابت آخر. زر الاختيار يحدد المجلد الأب ويضيف IntegratedSchool، أو يختار التثبيت القائم نفسه. يحفظ البرنامج بياناته المحلية داخل Client\\SchoolData في المسار المختار."));
         files.Controls.Add(Note("داخل Winlator / Wine استخدم مجلدًا عاديًا داخل قرص Windows المحلي، مثل C:\\IntegratedSchool. تبقى المسارات الشبكية والروابط وجذر القرص ومجلد Windows مرفوضة لحماية التثبيت."));
-        if (Package.SetupRepairOnly) files.Controls.Add(Note("هذا الملف تحديث صغير للمثبت القائم 719 فقط. اختر مجلد المدرسة الحالي. لا يحتوي برنامج المدرسة أو الخادم، ولا يصلح للتثبيت الأول أو لترقية إصدار مختلف."));
+        if (setupRepairOnly) files.Controls.Add(Note("هذا الملف تحديث صغير للمثبت القائم 719 فقط. اختر مجلد المدرسة الحالي. لا يحتوي برنامج المدرسة أو الخادم، ولا يصلح للتثبيت الأول أو لترقية إصدار مختلف."));
+        else if (embedded) files.Controls.Add(Note("لتحديث مدرسة قائمة اختر مجلدها الحالي ثم «تحديث النظام المثبت». تُحفظ نسخة رجوع للملفات قبل الاستبدال، وتبقى بيانات المدرسة والمرفقات والاعتماد في مسارها. أغلق برنامج المدرسة ومعالجها القديم قبل بدء التحديث."));
         files.Controls.Add(Section("الصيانة والإزالة"));
         var maintenanceActions = Row(); files.Controls.Add(maintenanceActions);
         Add(maintenanceActions, "استرداد تحديث متوقف", () => Task.Run(() => Package.RecoverApplication(installedRoot, Append)));
@@ -200,6 +202,13 @@ internal sealed class Wizard : Form
         if (installedRoot.Length > 0) { location.Text = "مسار التثبيت: " + installedRoot; locationTip.SetToolTip(location, installedRoot); }
         else location.Text = "اختر مسار التثبيت من تبويب ملفات البرنامج قبل تنفيذ أي خطوة.";
     }
+    private void UpdateInstallationActions()
+    {
+        var canUpgrade = Installed && embedded && !setupRepairOnly;
+        installAction.Text = !Installed ? "تثبيت ملفات البرنامج" : !embedded ? "فحص ملفات البرنامج" : setupRepairOnly ? "تحديث المثبت فقط" : "تحديث النظام المثبت";
+        scopeRow.Visible = canUpgrade;
+        updateScope.Enabled = canUpgrade;
+    }
     private void SetLocation(string value, string initialSchool = "", string initialMode = "Auto")
     {
         var root = InstallationLocation453.ValidateTarget(value);
@@ -218,8 +227,7 @@ internal sealed class Wizard : Form
         } finally { changingLocation = false; }
         if (selectedSchool.Length > 0 && initialSchool.Length > 0 && initialSchool != selectedSchool) Append("الرمز المدخل مختلف؛ أبقينا هوية المدرسة الموجودة في المسار المختار.");
         UpdateIdentityEditing(); UpdateLocationEditing();
-        installAction.Text = Installed && embedded ? "تحديث المثبت فقط" : "تثبيت ملفات البرنامج";
-        scopeRow.Visible = false; updateScope.Enabled = false;
+        UpdateInstallationActions();
         Append(Installed ? "تم اختيار التثبيت القائم. التحديث يحافظ على مساره وهوية المدرسة وبياناتها." : "مسار التثبيت الجديد: " + root);
         if (hasReservation) Append("توجد ملكية تهيئة محفوظة. المتابعة تستخدم المدرسة والرمز والمفتاح أنفسها دون إنشاء هوية جديدة.");
         if (Package.InstalledReleaseForDisplay(root) is { } release) Append("إصدار البرنامج المثبت: " + release.Components["Client"].Version + "؛ حزمة المزامنة: " + release.Components["Sync"].Number);
@@ -354,17 +362,31 @@ internal sealed class Wizard : Form
     private async Task Install()
     {
         if (!Installed) { await Task.Run(() => Package.Extract(installedRoot, Append)); Append("تم التحقق من بصمات ملفات الحزمة."); }
-        else if (Package.Embedded)
+        else if (embedded)
         {
-            await Task.Run(() => Package.UpdateSetupTools(installedRoot, Append));
+            // The small repair envelope may replace installer tools only. A full
+            // release must use the existing versioned transaction, including its
+            // integrity checks, owned-service lifecycle and rollback journal.
+            if (setupRepairOnly) await Task.Run(() => Package.UpdateSetupTools(installedRoot, Append));
+            else
+            {
+                var scope = (UpdateScope)updateScope.SelectedIndex;
+                await Task.Run(() => Package.UpdateReadyApplication(installedRoot, scope, Append));
+            }
             locationLocked = true; UpdateLocationEditing();
-            installAction.Text = "فحص تحديث المثبت";
-            Append("اكتمل تحديث ملفات المثبت فقط. يمكنك متابعة المدرسة والشبكة؛ لم تُعد تهيئة متطلبات البرنامج أو صلاحيات مجلد بياناته.");
+            UpdateInstallationActions();
+            if (setupRepairOnly) Append("اكتمل تحديث ملفات المثبت فقط. يمكنك متابعة المدرسة والشبكة؛ لم تُعد تهيئة متطلبات البرنامج أو صلاحيات مجلد بياناته.");
+            else
+            {
+                Append("اكتمل فحص وتحديث المكونات المختارة فوق التثبيت الحالي. يمكنك فتح برنامج المدرسة من المسار نفسه؛ لا يلزم حذف النظام أو إعادة إنشاء المدرسة.");
+                if (Package.InstalledReleaseForDisplay(installedRoot) is { } release)
+                    Append("إصدار البرنامج الآن: " + release.Components["Client"].Version + "؛ حزمة المزامنة: " + release.Components["Sync"].Number);
+            }
             return;
         }
         else { await Task.Run(() => Package.VerifyCompletePackage(installedRoot)); Append("فُحص التثبيت القائم."); }
         locationLocked = true; UpdateLocationEditing();
-        installAction.Text = embedded ? "تحديث المثبت فقط" : "فحص ملفات البرنامج"; scopeRow.Visible = false; updateScope.Enabled = false;
+        UpdateInstallationActions();
         await Runtime("InstallFiles");
     }
     private async Task Runtime(string action)

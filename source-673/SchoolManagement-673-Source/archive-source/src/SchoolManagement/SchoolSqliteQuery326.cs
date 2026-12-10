@@ -401,6 +401,17 @@ CREATE INDEX IF NOT EXISTS ix_query326_notice_user ON query_records326(school_id
         var args=new List<(string,object?)>{("$s",school),("$warehouse",warehouse),("$branch",branch),("$q",query),("$class",Value(request,"classId")),("$subject",Value(request,"subjectId")),("$category",Value(request,"categoryId")),("$kind",kind),("$reorder",reorder)};
         var predicate=books?E("r"):I("r");
         var warehousePredicate=books?E("w"):I("w");
+        // A ready-uniform grade policy is a fee description, not a selectable SKU.
+        // Keep policies with projected stock/reservation history visible for audit,
+        // including a zero balance after a return. Use the indexed projection rather
+        // than scanning the movement ledger for every catalog page.
+        const string uniformPolicyCatalog735 = @" AND (r.collection<>'schoolSupplies'
+ OR COALESCE(json_extract(r.payload_json,'$.type'),'')<>'uniform'
+ OR COALESCE(CAST(json_extract(r.payload_json,'$.uniformGradeId571') AS TEXT),'')=''
+ OR COALESCE(json_extract(r.payload_json,'$.uniformSupplyMode671'),'')<>'readyPurchase'
+ OR COALESCE(json_type(r.payload_json,'$.uniformComponents734'),'')<>'array'
+ OR EXISTS(SELECT 1 FROM query_inventory326 history735 WHERE history735.school_id=$s AND history735.item_type='supply' AND history735.item_id=r.entity_id))";
+        if(!books)predicate+=uniformPolicyCatalog735;
         var cte=$@"WITH warehouses AS(SELECT entity_id FROM query_records326 w WHERE w.school_id=$s AND w.collection='schoolWarehouses' AND {warehousePredicate} AND ($warehouse='' OR w.entity_id=$warehouse) "+(books?"":$"AND ($warehouse<>'' OR $branch='' OR {T("w","branchId")}='' OR {T("w","branchId")}=$branch)")+$@"),
  balances AS(SELECT b.item_type,b.item_id,sum("+(books?"b.physical":"school_round326(b.physical)")+@") physical,sum(b.book_available) sellable,sum(b.reserved) reserved FROM query_inventory326 b JOIN warehouses w ON w.entity_id=b.warehouse_id WHERE b.school_id=$s GROUP BY b.item_type,b.item_id),
  catalog AS(SELECT r.*,CASE WHEN collection='schoolBooks' THEN 'book' ELSE 'supply' END item_type FROM query_records326 r WHERE r.school_id=$s AND r.collection IN "+(books?"('schoolBooks')":"('schoolBooks','schoolSupplies')")+$@" AND {predicate} AND ($class='' OR r.class_id=$class) AND ($subject='' OR {T("r","subjectId")}=$subject) AND ($category='' OR {T("r","categoryId")}=$category)),

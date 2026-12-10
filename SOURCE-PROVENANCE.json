@@ -2267,6 +2267,64 @@
     "runtimeTimeoutSecondsUnchanged": 1800
   },
   "currentSource": {
+    "candidateRevision": 737,
+    "nativeVersionCode": 737,
+    "nativeVersionName": "13.10.545",
+    "currentApplicationTree": "2cf3542b084ec1843ada98819362a086f0f81c7f",
+    "canonicalApplicationPath": "source-673/SchoolManagement-673-Source/archive-source/src/SchoolManagement",
+    "baseLocalCommit": "066f0b16202b7b9e4cb8fd4563ee9588ba18013e",
+    "baseRemoteCommit": "62e0815ed5e378752b66b5f90352963a601d172a",
+    "previousCurrentSourceRecord": "historicalCurrentSourceBefore737",
+    "buildInputs": ".github/school725/inputs.json",
+    "sourceState": "Source-only candidate; 512 focused tests pass. Native compilation, HTTP/PostgreSQL, Windows/Android and browser gates have not run.",
+    "sourceValidation": "VALIDATION737.json",
+    "sourceManifest": "SOURCE737-MANIFEST.json",
+    "originalApplicationId": "com.alhumairi.schoolmanagement",
+    "signingIdentityChanged": false,
+    "liveSchoolDataChanged": false,
+    "finalReleaseAccepted": false,
+    "nativeArtifactsBuilt": []
+  },
+  "historicalCurrentSource732App408": {
+    "candidateRevision": 732,
+    "nativeVersionCode": 732,
+    "nativeVersionName": "13.10.540",
+    "currentApplicationTree": "40854a9475cbdd7b6fa5e22ca95597bb1b3226bb",
+    "canonicalApplicationPath": "source-673/SchoolManagement-673-Source/archive-source/src/SchoolManagement",
+    "buildInputs": ".github/school725/inputs.json",
+    "sourceState": "Candidate awaiting acceptance of packages built from the exact published source; seven Android source jobs plus the original-owner installation/upgrade gate remain required.",
+    "previousCurrentSourceRecord": "historicalCurrentSource730",
+    "applicationChanges": [
+      "Use existing detached D.copy for asset validation on native lazy-record schools without changing business guards.",
+      "Reserve local preparation before asynchronous baseline sealing and reject cancelled or superseded preparation while preserving waits and retries."
+    ],
+    "harnessCorrection": {
+      "applicationTreeChanged": false,
+      "failedRun": 47768331965,
+      "successfulJobs": 6,
+      "totalJobs": 7,
+      "observedFailure": "A new native save overlapped read-only navigation while earlier captures already showed background preparation.",
+      "deviceWritePayloadObserved": false,
+      "deviceCallerProven": false,
+      "change": "Keep original first-download ACK and server stop; prove disposable emulator OS offline, then wait for exact offline UI and all prior save ACK occurrences inside the original remaining readiness deadline before unchanged no-new-save navigation checks.",
+      "originalWaitHomeUnchanged": true,
+      "fixtureSizesUnchanged": true,
+      "seedRevisionGuardUnchanged": true,
+      "noNewSaveAssertionUnchanged": true,
+      "localTests": {
+        "navigation": 33,
+        "osOfflineControl": 20,
+        "originalFirstDownload": 13,
+        "releaseAdapters": 7
+      },
+      "correctedProductionAcceptance": "pending"
+    },
+    "originalApplicationId": "com.alhumairi.schoolmanagement",
+    "signingIdentityChanged": false,
+    "liveSchoolDataChanged": false,
+    "finalReleaseAccepted": false
+  },
+  "historicalCurrentSourceBefore736": {
     "candidateRevision": 732,
     "nativeVersionCode": 732,
     "nativeVersionName": "13.10.540",
@@ -2355,43 +2413,32 @@
       "currentCandidateCIExecuted": false
     }
   },
-  "historicalCurrentSource732App408": {
-    "candidateRevision": 732,
-    "nativeVersionCode": 732,
-    "nativeVersionName": "13.10.540",
-    "currentApplicationTree": "40854a9475cbdd7b6fa5e22ca95597bb1b3226bb",
+  "historicalCurrentSourceBefore737": {
+    "candidateRevision": 736,
+    "nativeVersionCode": 736,
+    "nativeVersionName": "13.10.544",
+    "currentApplicationTree": "c88260ea0fc1102612dee091f979e45fc371728e",
     "canonicalApplicationPath": "source-673/SchoolManagement-673-Source/archive-source/src/SchoolManagement",
+    "baseRemoteCommit": "62e0815ed5e378752b66b5f90352963a601d172a",
     "buildInputs": ".github/school725/inputs.json",
-    "sourceState": "Candidate awaiting acceptance of packages built from the exact published source; seven Android source jobs plus the original-owner installation/upgrade gate remain required.",
-    "previousCurrentSourceRecord": "historicalCurrentSource730",
-    "applicationChanges": [
-      "Use existing detached D.copy for asset validation on native lazy-record schools without changing business guards.",
-      "Reserve local preparation before asynchronous baseline sealing and reject cancelled or superseded preparation while preserving waits and retries."
-    ],
-    "harnessCorrection": {
-      "applicationTreeChanged": false,
-      "failedRun": 47768331965,
-      "successfulJobs": 6,
-      "totalJobs": 7,
-      "observedFailure": "A new native save overlapped read-only navigation while earlier captures already showed background preparation.",
-      "deviceWritePayloadObserved": false,
-      "deviceCallerProven": false,
-      "change": "Keep original first-download ACK and server stop; prove disposable emulator OS offline, then wait for exact offline UI and all prior save ACK occurrences inside the original remaining readiness deadline before unchanged no-new-save navigation checks.",
-      "originalWaitHomeUnchanged": true,
-      "fixtureSizesUnchanged": true,
-      "seedRevisionGuardUnchanged": true,
-      "noNewSaveAssertionUnchanged": true,
-      "localTests": {
-        "navigation": 33,
-        "osOfflineControl": 20,
-        "originalFirstDownload": 13,
-        "releaseAdapters": 7
-      },
-      "correctedProductionAcceptance": "pending"
-    },
+    "sourceState": "Source-only candidate;405 targeted tests pass; native build/Windows UI and browser gates not executed.",
+    "sourceValidation": "VALIDATION736.json",
+    "sourceManifest": "SOURCE736-MANIFEST.json",
     "originalApplicationId": "com.alhumairi.schoolmanagement",
     "signingIdentityChanged": false,
     "liveSchoolDataChanged": false,
-    "finalReleaseAccepted": false
+    "finalReleaseAccepted": false,
+    "nativeArtifactsBuilt": []
+  },
+  "deliveryPreparation737": {
+    "applicationTree": "2cf3542b084ec1843ada98819362a086f0f81c7f",
+    "baseLocalCommit": "2ec25cc3ac295fcf63b2d4b4aa190fb8b8fc6381",
+    "explicitPublicRepositoryUploadApproved": true,
+    "applicationSourceChanged": false,
+    "nativeBuildExecutedLocally": false,
+    "ownerPrivateKeyUploaded": false,
+    "sourceGateCases": 512,
+    "actualCiResults": "pending",
+    "readme": "BUILD737-README-AR.md"
   }
 }

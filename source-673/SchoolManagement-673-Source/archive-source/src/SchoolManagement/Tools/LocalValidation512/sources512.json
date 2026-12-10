@@ -36,19 +36,19 @@
     },
     {
       "path": "Resources/Raw/erp-core.js",
-      "sha256": "98f5985b1052163988ebced685ccc3e876ab9e25948234607fa9043a90ade1e2"
+      "sha256": "da92fa5b457008a7124c2d7af761726557e2edee6ba3ebb0b19b61febb04e14e"
     },
     {
       "path": "Resources/Raw/financial-year326-core.js",
-      "sha256": "0e0d813eba79c66f7a88f3d6939aee16aa221104b5a1a6f9b683efc6c354b230"
+      "sha256": "145ff5aa624067bac7115d24ef3d714fc8e9f3ff29c7555da0403fab4ae55399"
     },
     {
       "path": "Resources/Raw/finance-core.js",
-      "sha256": "868b267d1f384b9030fe5e72dfc3e77c3843a62c8adc512473b3171048df2114"
+      "sha256": "0c5289231a4b7ea7dc17a7d24f333d8c9a79f7f0d7640f79a4748574cf3ee2cb"
     },
     {
       "path": "Resources/Raw/transport-management292-core.js",
-      "sha256": "6e03a221747729e052e179d53336eab86ef2dd657f0237be53e394b6856bf6ed"
+      "sha256": "928b83dab24b1e8db4eca05b4bd4e398caeac25e6c4e610a8f373b4558d35252"
     },
     {
       "path": "Resources/Raw/v60-core.js",
@@ -76,15 +76,15 @@
     },
     {
       "path": "Resources/Raw/accounting-v56-core.js",
-      "sha256": "5e4967ca2960ae8705d69e4ebbad8cd2602b439d2b9fdceb973963582c4f2e66"
+      "sha256": "8b9862b7006ce044243712c69633b79f263505e1577d6456277a6106998ce421"
     },
     {
       "path": "Resources/Raw/ledger250-core.js",
-      "sha256": "152d9333a5465c8e0c74b8a3c5378cb5418e710025b96253191aeab3a3fbd856"
+      "sha256": "87c2c1109a694f7e0aae9132e12d17874a7b7309907a4a7ca05bac26d5f95727"
     },
     {
       "path": "Resources/Raw/financial-management292-core.js",
-      "sha256": "6d124677209862364ba614d62b3f740bde1ca5f92149185a9da976f4ae5cd7bb"
+      "sha256": "954f18b69be36ce13dc78dbfc6da0ebc5624357dc873eb994ef7746d445b912a"
     },
     {
       "path": "ServerV2/SchoolManagement.SyncApi/BusinessRules/native-api445-financial-management.js",
@@ -128,11 +128,11 @@
     },
     {
       "path": "Resources/Raw/inventory-management292-core.js",
-      "sha256": "b5d5ba167cd61a1ab5193ea7b3a30bbe51301e9fa5207fb96cbc9775adda33c4"
+      "sha256": "6956e83fe6d0e2125f8a34fb97afcf6ef5fba65e268ed6503031cb3624c917db"
     },
     {
       "path": "Resources/Raw/school-uniform555-core.js",
-      "sha256": "9755cf05907d08b84cd4948b73a342675d5d669d251100eee074d843cf4800df"
+      "sha256": "49504ec09eae2d34946ff2bb9c80df9ef55b0e7c258cc6eb68ae8a84f42d176c"
     },
     {
       "path": "Resources/Raw/academic-year-scope326.js",
@@ -208,11 +208,11 @@
     },
     {
       "path": "ServerV2/SchoolManagement.SyncApi/BusinessRules/native-api337-transport.js",
-      "sha256": "d0c2b5c192797265e9b530c0266d07b48b5a22fadbc12a505dfd7940b36d1997"
+      "sha256": "b28c7844e70d915b97ef7bf037c20557b52a7327d5d453636a08109a4f0679ba"
     },
     {
       "path": "ServerV2/SchoolManagement.SyncApi/BusinessRules/native-api337-inventory463.js",
-      "sha256": "d9a0294f88187ccc6ecf9ffb28022cf31d3e1104c86e2d38d54b28b21fd7972c"
+      "sha256": "8de4406f08c7a3adfe8c70107ab30da396a666bfd75857d10320b3b7c9857a33"
     },
     {
       "path": "Resources/Raw/audit-log527-core.js",
@@ -240,7 +240,7 @@
     },
     {
       "path": "ServerV2/SchoolManagement.SyncApi/BusinessRules/native-api337-financial.js",
-      "sha256": "c5056ee324b0dcc5915fa82f96363aa0ccc26e49e042209b640a76fd70dc3367"
+      "sha256": "56cd7753ee71702eacda019fb54ce5e275fd41ac18bcc06200b83197e28f09b5"
     },
     {
       "path": "ServerV2/SchoolManagement.SyncApi/BusinessRules/native-api337-books.js",
@@ -288,13 +288,13 @@
     },
     {
       "path": "ServerV2/SchoolManagement.SyncApi/BusinessRules/native-api337-rules.js",
-      "sha256": "5a9f0b684cbe3359d90ceeb0d6ed7559e726069c9032eb7dbdb172df7174d0ba"
+      "sha256": "c24aefd6b52deb96f94e4c0e1f42d5e57fd224a96d71963ff3c1089833a04aa8"
     },
     {
       "path": "ServerV2/SchoolManagement.SyncApi/BusinessRules/native-api337-office.js",
       "sha256": "da6f77d6a2d614e6b047852d6a11c5767789e7c7df22290105a39c030f5ea339"
     }
   ],
-  "sourceDigest": "4ce7e76d28e6e5714796e95a452519a5475a9b8c3df75a733b70ef6994c25d83",
-  "bundleSha256": "be18b9e353f7c4dc612b13c611e8487edc9a40cab983dd166a7d4ea3a2d79ecc"
+  "sourceDigest": "afe23eca6819def74768ba0a739490b1b10ce93689f87837051f9a099245f93c",
+  "bundleSha256": "c3b4f2227771c65c4980aaec340a3af8e2ea8357445d1b22e774adb64039a358"
 }

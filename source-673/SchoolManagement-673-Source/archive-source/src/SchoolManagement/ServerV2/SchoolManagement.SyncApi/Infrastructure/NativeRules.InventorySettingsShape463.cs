@@ -106,7 +106,13 @@ internal static class InventorySaleShape694
             if(path.Count==1&&c["beforeExists"]?.ToString()=="false"&&c["after"] is JsonArray {Count:0})continue;
             var nested=root=="v12";
             if(path.Count!=(nested?3:2)||path[^1] is not JsonObject {Count:1} key||key["id"] is null||c["beforeExists"]?.ToString()!="false"||c["afterExists"]?.ToString()!="true"||c["after"] is not JsonObject row||key["id"]?.ToString()!=row["id"]?.ToString())return false;
-            if(root=="invoices"&&row["source"]?.ToString()=="inventory292"&&row["items"] is JsonArray {Count:1} lines&&lines[0]?["type"]?.ToString()=="inventory"){invoices++;continue;}
+            if(root=="invoices"&&row["source"]?.ToString()=="inventory292"&&row["items"] is JsonArray {Count:1} lines){
+                var itemType=lines[0]?["type"]?.ToString();
+                // Book sales use the same atomic invoice/reservation contract,
+                // with their frozen cost and both journals replayed by JS.
+                var book737=itemType=="book"&&row["accountingVersion737"] is JsonValue marker&&marker.TryGetValue<int>(out var version)&&version==737;
+                if(itemType=="inventory"||book737){invoices++;continue;}
+            }
             if(root=="inventoryReservations292"){reservations++;continue;}
             if(root=="v6AuditLog"||nested&&(path[1]?.ToString() is "auditChain" or "operationLedger" or "journalEntries" or "journalLines"))continue;
             return false;

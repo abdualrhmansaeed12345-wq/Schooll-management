@@ -153,13 +153,13 @@ def prepare_packager(destination, code, version):
     Hosted535 deployment/backup/migration code and corruption tests all run.
     Every textual edit has an exact match-count guard and is reported.
     """
-    if (code, version) not in ((725, '13.10.533'), (730, '13.10.538'), (731, '13.10.539'), (732, '13.10.540'), (734, '13.10.542'), (735, '13.10.543')):
+    if (code, version) not in ((725, '13.10.533'), (730, '13.10.538'), (731, '13.10.539'), (732, '13.10.540'), (734, '13.10.542'), (735, '13.10.543'), (736, '13.10.544'), (737, '13.10.545')):
         raise ValueError('Unreviewed server package release.')
     original = SOURCE_ROOT / 'tools/update676'
     source = original / 'package_hosted676.py'
     text = source.read_text(encoding='utf-8')
-    text = replace_exact(text, "'720','723')", "'720','723','725','730','731','732','734','735')", 7)
-    text = replace_exact(text, "'723':'13.10.531'", "'723':'13.10.531','725':'13.10.533','730':'13.10.538','731':'13.10.539','732':'13.10.540','734':'13.10.542','735':'13.10.543'")
+    text = replace_exact(text, "'720','723')", "'720','723','725','730','731','732','734','735','736','737')", 7)
+    text = replace_exact(text, "'723':'13.10.531'", "'723':'13.10.531','725':'13.10.533','730':'13.10.538','731':'13.10.539','732':'13.10.540','734':'13.10.542','735':'13.10.543','736':'13.10.544','737':'13.10.545'")
     text = replace_exact(text, "if RELEASE == '723': prior.append('720')",
                          "if RELEASE in ('723','725','730','731','732','734'): prior.append('720')\n"
                          "                    if RELEASE in ('725','730','731','732','734'): prior.append('723')\n"
@@ -167,7 +167,9 @@ def prepare_packager(destination, code, version):
                          "                    if RELEASE in ('731','732','734'): prior.append('730')\n"
                          "                    if RELEASE in ('732','734'): prior.append('731')\n"
                          "                    if RELEASE == '734': prior.append('732')\n"
-                         "                    if RELEASE == '735': prior.extend(['720','723','725','730','731','732','734'])")
+                         "                    if RELEASE == '735': prior.extend(['720','723','725','730','731','732','734'])\n"
+                         "                    if RELEASE == '736': prior.extend(['720','723','725','730','731','732','734','735'])\n"
+                         "                    if RELEASE == '737': prior.extend(['720','723','725','730','731','732','734','735','736'])")
     text = replace_exact(text,
         'هذا الفحص يثبت سلامة التجميع فقط؛ نتائج التثبيت والترقية وsystemd وHTTPS موثقة في ملفات HOSTED المرفقة بالإصدار. لم يُجرَ نشر على مدرسة فعلية. لا تتجاوز رفض التحقق.',
         'تقرير SYNC725_BUILD.json المرفق يحدد نتائج البناء وHTTP وPostgreSQL الفعلية. لم يُختبر تثبيت systemd أو HTTPS أو ترقية مثيل قائم بهذه البوابة، ولم يُنشر على مدرسة فعلية. لا تتجاوز رفض التحقق.')
@@ -196,7 +198,7 @@ def prepare_packager(destination, code, version):
 def main():
     config, commit = read_inputs()
     code, version = config['versionCode'], config['versionName']
-    if (code, version) not in ((725, '13.10.533'), (730, '13.10.538'), (731, '13.10.539'), (732, '13.10.540'), (734, '13.10.542'), (735, '13.10.543')):
+    if (code, version) not in ((725, '13.10.533'), (730, '13.10.538'), (731, '13.10.539'), (732, '13.10.540'), (734, '13.10.542'), (735, '13.10.543'), (736, '13.10.544'), (737, '13.10.545')):
         raise ValueError('Review the packaging adapter for this unapproved release.')
     if sys.platform != 'linux' or os.environ.get('GITHUB_ACTIONS') != 'true' or os.environ.get('RUNNER_ENVIRONMENT') != 'github-hosted':
         raise ValueError('This build gate runs only on a disposable GitHub-hosted Linux runner.')
@@ -241,6 +243,9 @@ def main():
 
     try:
         run('generated-rules', ['node', 'Tools/LocalValidation512/generate.cjs', '--check'])
+        if code == 737:
+            run('source737-gate', [sys.executable, '-B', ROOT / '.github/school737/run-source-gate.py',
+                '--reports', proof / 'source737'], cwd=ROOT)
         run('admin720-regression', ['node', '--test', 'Tests/Admin720/accounts.test.cjs'])
         runtime = area / 'runtime'
         run('publish-linux-server', ['dotnet', 'publish', 'ServerV2/SchoolManagement.SyncApi/SchoolManagement.SyncApi.csproj',
@@ -311,6 +316,36 @@ def main():
             raise ValueError('The exact published runtime failed734 archive scope HTTP/PostgreSQL acceptance.')
         report['httpArchiveScope734'] = verify_business_http730(archive_http, archive_fixtures)
         shutil.copyfile(archive_area / 'HTTP_REGISTRATION510.json', proof / 'HTTP_ARCHIVE_SCOPE734.json')
+        if code == 737:
+            accounting_fixtures = area / 'accounting737.json'
+            run('accounting737-http-fixtures', ['node', ROOT / '.github/school737/http-fixtures737.cjs', accounting_fixtures])
+            accounting_area = area / 'http-accounting737-private-fixture'
+            try:
+                run('accounting737-real-http-postgresql', [sys.executable, '-B', ROOT / '.github/school737/http-wire737.py',
+                    '--pg-bin', pg / 'bin', '--pg-lib', pg / 'lib', '--server', runtime / 'SchoolManagement.SyncApi',
+                    '--source', app / 'ServerV2/SchoolManagement.SyncApi', '--cases', accounting_fixtures, '--output', accounting_area])
+            except (RuntimeError, subprocess.TimeoutExpired):
+                report['httpAccounting737Failure'] = retain_http_failure730(accounting_area, proof)
+                raise
+            accounting_http = json.loads((accounting_area / 'HTTP_REGISTRATION510.json').read_text(encoding='utf-8'))
+            if (any(accounting_http.get(key) is not True for key in ('realPostgreSQL', 'realHttp', 'syntheticOnly', 'processesStopped'))
+                    or accounting_http.get('failures') or not accounting_http.get('checks')
+                    or not all(item['passed'] for item in accounting_http['checks'])
+                    or accounting_http['serverAssemblySha256'] != runtime_before['SchoolManagement.SyncApi.dll']
+                    or accounting_http['serverSha256'] != runtime_before['SchoolManagement.SyncApi']):
+                raise ValueError('The exact published runtime failed737 accounting HTTP/PostgreSQL acceptance.')
+            wire = json.loads((accounting_area / 'HTTP_WIRE737.json').read_text(encoding='utf-8'))
+            if (wire.get('exitCode') != 0 or wire.get('sourceCommit') != commit
+                    or wire.get('applicationTree') != config['applicationTree']
+                    or wire.get('originalRunnerSha256') != sha(app / 'Tests/RegistrationSync510/http510.py')
+                    or wire.get('fixtureSha256') != sha(accounting_fixtures)
+                    or wire.get('applicationOrServerSourceModified') is not False
+                    or wire.get('storedActorAuthentication') is not True):
+                raise ValueError('The scoped737 HTTP fixture is not bound to the reviewed source and actual actor.')
+            report['httpAccounting737'] = {**verify_business_http730(accounting_http, accounting_fixtures),
+                'storedScopedActorTested': True, 'sourceFixtureSha256': sha(accounting_fixtures)}
+            shutil.copyfile(accounting_area / 'HTTP_REGISTRATION510.json', proof / 'HTTP_ACCOUNTING737.json')
+            shutil.copyfile(accounting_area / 'HTTP_WIRE737.json', proof / 'HTTP_WIRE737.json')
         restore_area = area / 'restore731-private-fixture'
         restore_script = ROOT / '.github/school731/verify_restore.py'
         try:

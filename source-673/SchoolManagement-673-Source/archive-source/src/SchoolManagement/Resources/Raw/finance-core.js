@@ -194,12 +194,68 @@ function reversePurchaseJournal(d,user,purchase){
  journal(d,'purchase-reversal',original.id,new Date().toISOString().slice(0,10),'عكس فاتورة شراء '+(purchase.number||purchase.id),originalLines.map(l=>({accountId:l.accountId,debit:Number(l.credit||0),credit:Number(l.debit||0),supplierId:l.supplierId||purchase.supplierId})),purchase.yearId||d.settings.academicYearId,user);
  const reversed=d.v12.journalEntries.find(j=>j.sourceType==='purchase-reversal'&&same(j.sourceId,original.id));reversed.reversesJournalId=original.id;return reversed;
 }
+// 737 opt-in invoices carry their purchase cost in base currency. Persist the
+// same invoice-time cost that the legacy ledger used to project only on reads.
+// A replay of an older invoice never creates a new historical journal.
+function bookCostPlan737(d,invoice){
+ if(invoice?.accountingVersion737!==737)return null;
+ const base=String(d.settings?.baseCurrency||'YER').toUpperCase(),lines=[];let missing=0,totalCents=0;
+ for(const item of invoice.items||[]){
+  if(item.type!=='book')continue;
+  const snap=item.bookCost737,quantity=Number(item.quantity??1);
+  if(!snap||snap.version!==737||typeof snap.known!=='boolean'||snap.baseCurrency!==base||!Number.isFinite(quantity)||quantity<=0)throw Error('لقطة تكلفة الكتاب غير صالحة؛ أعد اختيار الكتاب قبل حفظ الفاتورة.');
+  if(!snap.known){missing++;continue;}
+  const unitCost=snap.unitCost,cents=Math.round(quantity*unitCost*100);
+  if(typeof unitCost!=='number'||!Number.isFinite(unitCost)||unitCost<0||!Number.isSafeInteger(cents)||cents<0||cents>1e14)throw Error('تكلفة الكتاب المثبتة غير صالحة.');
+  totalCents+=cents;if(!Number.isSafeInteger(totalCents)||totalCents>1e14)throw Error('إجمالي تكلفة الكتب خارج النطاق المسموح.');
+  if(!cents)continue;
+  const dimensions={studentId:invoice.studentId,invoiceId:invoice.id,bookId:item.bookId,warehouseId:item.warehouseId||invoice.warehouseId||'',activity737:'books'};
+  lines.push({...dimensions,accountId:'5102-GENERAL',debit:cents/100,credit:0},{...dimensions,accountId:'1104-BOOKS',debit:0,credit:cents/100});
+ }
+ if(totalCents){
+  const chart=[...rows(d.v12||{},'accounts'),...rows(d.v12||{},'chartAccounts')];
+  for(const [id,kind]of [['5102-GENERAL','expense'],['1104-BOOKS','asset']]){
+   const a=chart.find(row=>same(row.id,id));
+   if(a&&(!active(a)||a.isPosting===false||a.posting===false||a.type&&a.type!==kind))throw Error('الحساب '+id+' غير صالح لترحيل تكلفة الكتب؛ راجع دليل الحسابات.');
+  }
+ }
+ return {lines,total:totalCents/100,missing,baseCurrency:base};
+}
+function postBookCost737(d,user,invoice,prepared){
+ if(invoice?.accountingVersion737!==737)return null;
+ if(['pending','rejected'].includes(invoice.approvalStatus))return null;
+ const prior=sourceJournal484(d,'bookCost',invoice.id);if(prior)return prior;
+ const plan=prepared||bookCostPlan737(d,invoice);if(!plan?.total)return null;
+ const day=String(invoice.date||invoice.createdAt||'').slice(0,10),yearId=invoice.yearId||d.settings?.academicYearId;
+ assertFinancialDateOpen(d,day,yearId);
+ journal(d,'bookCost',invoice.id,day,'تكلفة كتب الفاتورة '+(invoice.number||invoice.id),plan.lines,yearId,user);
+ const entry=sourceJournal484(d,'bookCost',invoice.id);
+ Object.assign(entry,{invoiceId:invoice.id,accountingVersion737:737,currency:plan.baseCurrency,bookCostIncomplete737:plan.missing});
+ return entry;
+}
+function reverseBookCost737(d,user,invoice,input={}){
+ if(invoice?.accountingVersion737!==737)return null;
+ const original=sourceJournal484(d,'bookCost',invoice.id);if(!original)return null;
+ const prior=sourceJournal484(d,'bookCost-reversal',invoice.id);if(prior)return prior;
+ const originalLines=rows(d.v12||{},'journalLines').filter(l=>same(l.journalId,original.id));
+ if(original.accountingVersion737!==737||originalLines.length<2||round(originalLines.reduce((sum,l)=>sum+Number(l.debit||0)-Number(l.credit||0),0))!==0)throw Error('قيد تكلفة الكتب الأصلي غير صالح للعكس؛ راجع المستند الأصلي.');
+ const day=String(input.date||new Date().toISOString()).slice(0,10),yearId=original.yearId||invoice.yearId||d.settings?.academicYearId;
+ assertFinancialDateOpen(d,day,yearId);
+ const lines=originalLines.map(l=>({accountId:l.accountId,debit:Number(l.credit||0),credit:Number(l.debit||0),studentId:l.studentId,invoiceId:invoice.id,bookId:l.bookId,warehouseId:l.warehouseId||'',activity737:'books'}));
+ journal(d,'bookCost-reversal',invoice.id,day,'عكس تكلفة كتب الفاتورة '+(invoice.number||invoice.id)+(input.reason?' — '+String(input.reason):''),lines,yearId,user);
+ const entry=sourceJournal484(d,'bookCost-reversal',invoice.id);
+ Object.assign(entry,{invoiceId:invoice.id,reversesJournalId:original.id,accountingVersion737:737,currency:original.currency,bookCostIncomplete737:original.bookCostIncomplete737||0});
+ return entry;
+}
 function postInvoiceJournal(d,user,invoice,exchangeRate=1){
+ if(invoice?.accountingVersion737===737&&['pending','rejected'].includes(invoice.approvalStatus))return null;
  init(d);if(!invoice||!invoice.id||!invoice.studentId)throw Error('فاتورة الطالب غير صالحة للقيد المحاسبي.');
  const value=round(totalOf(invoice)*Number(exchangeRate));if(!Number.isFinite(value)||value<0)throw Error('قيمة قيد الفاتورة غير صالحة.');if(value===0)return null;
  const date=String(invoice.date||invoice.createdAt||new Date().toISOString()).slice(0,10);
  const prior=sourceJournal484(d,'invoice',invoice.id);if(prior)return prior;assertFinancialDateOpen(d,date,invoice.yearId||d.settings?.academicYearId);assertInvoiceAccounts(d,invoice);
+ const bookCost737=bookCostPlan737(d,invoice);
  journal(d,'invoice',invoice.id,date,'فاتورة '+(invoice.number||invoice.id),[{accountId:'1103-AR',debit:value,studentId:invoice.studentId},...invoiceRevenueLines(invoice,value)],invoice.yearId||d.settings.academicYearId,user);
+ if(bookCost737)postBookCost737(d,user,invoice,bookCost737);
  return sourceJournal484(d,'invoice',invoice.id);
 }
 function postLegacy326(d,user,input,settlement326){
@@ -336,5 +392,5 @@ function invoiceSettlementInput392(d,user,target,input){
  Y326().assertOpen(d,target.yearId);assertFinancialDateOpen(d,input.date,target.yearId);
  return {...input,type:'receipt',invoiceId:invoice.id,studentId:invoice.studentId,amount:target.amount,currency:target.currency,method:account.type==='bank'?'bank':'cash',accountExchangeRate:input.exchangeRate,invoiceExchangeRate:invoice.exchangeRate||input.exchangeRate,description:input.description||'سداد جماعي — فاتورة '+target.number};
 }
-return {postUniformStockJournal708,scopedDocumentTotals595,dashboardReceivables575,replayJournals484,replayVouchers484,accountInBranch,authorizeAccount,canSettleAll392,invoiceSettlementTargets392,invoiceSettlementInput392,assertInvoiceAccounts,assertFinancialDateOpen,linked:isLinked,rows,same,name,round,amount,method,totalOf,salaryOf,remaining,balance,active,invoiceRevenueLines,postInvoiceJournal,postPurchaseJournal,reversePurchaseJournal,post,supplierTargets,supplierPaymentTables,settleSupplier,cancel,deleteVoucher,deleteAllFinancialOperations,correct,orphaned,link,unifiedTotals,salaryCommitment524,openingRemaining,studentTargets,allocationPlan,applyStudentCredit};
+return {postBookCost737,reverseBookCost737,postUniformStockJournal708,scopedDocumentTotals595,dashboardReceivables575,replayJournals484,replayVouchers484,accountInBranch,authorizeAccount,canSettleAll392,invoiceSettlementTargets392,invoiceSettlementInput392,assertInvoiceAccounts,assertFinancialDateOpen,linked:isLinked,rows,same,name,round,amount,method,totalOf,salaryOf,remaining,balance,active,invoiceRevenueLines,postInvoiceJournal,postPurchaseJournal,reversePurchaseJournal,post,supplierTargets,supplierPaymentTables,settleSupplier,cancel,deleteVoucher,deleteAllFinancialOperations,correct,orphaned,link,unifiedTotals,salaryCommitment524,openingRemaining,studentTargets,allocationPlan,applyStudentCredit};
 });
