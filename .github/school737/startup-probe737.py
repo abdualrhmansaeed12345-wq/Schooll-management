@@ -26,6 +26,7 @@ ARTIFACT, ARCHIVE_BYTES = 16358516260, 127078776
 ARCHIVE_SHA = 'fc9edb39cab63047e32e72205b2258fff71a938c1acc1e110658254e949e8005'
 ARTIFACT_NAME = 'School-737-detached-signing-inputs-48452493941'
 PACKAGE, PROBE_PACKAGE = 'com.alhumairi.schoolmanagement', 'school.qa.startupprobe737'
+PROBE_MIN_API = 24
 OWNER_CERT = '99e0116fbd587dff38008c65fa9a52c388319980169e3e107fecb2b8f47264dc'
 AREA = Path(os.environ.get('RUNNER_TEMP', '/tmp')) / 'startup-probe737'
 PRIVATE, PROOF = AREA / 'private', AREA / 'proof'
@@ -44,8 +45,28 @@ def host(*args, timeout=90, env=None, output=None):
     result = subprocess.run([str(arg) for arg in args], capture_output=output is None,
                             stdout=output, stderr=subprocess.PIPE if output else None,
                             timeout=timeout, env=env)
-    require(result.returncode == 0, 'command-failed-' + Path(str(args[0])).name)
+    if result.returncode != 0:
+        tool = Path(str(args[0])).name
+        operation = str(args[1]) if tool == 'apksigner' and len(args) > 1 and args[1] in ('sign', 'verify') else ''
+        detail = {'tool': tool, 'operation': operation, 'exitCode': result.returncode}
+        if tool in {'javac', 'd8', 'aapt2', 'zipalign', 'keytool', 'apksigner'}:
+            message = (result.stderr or b'').decode(errors='replace')
+            for name, value in (env if env is not None else os.environ).items():
+                if value and any(part in name.upper() for part in ('PASSWORD', '_PASS', 'TOKEN', 'SECRET', 'CREDENTIAL', 'PRIVATE_KEY')):
+                    message = message.replace(value, '[redacted]')
+            message = re.sub(r'https?://[^\s]+', '[url-redacted]', message)
+            detail['stderrTail'] = message.replace(str(PRIVATE), '<diagnostic-private>')[-2400:]
+        error = RuntimeError('command-failed-' + tool + ('-' + operation if operation else ''))
+        error.command737 = detail
+        raise error
     return result.stdout
+
+def instrumentation_manifest():
+    return ('<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="' + PROBE_PACKAGE +
+            '" android:versionCode="1" android:versionName="diagnostic737"><uses-sdk android:minSdkVersion="' +
+            str(PROBE_MIN_API) + '" android:targetSdkVersion="35"/><application android:testOnly="true" ' +
+            'android:label="Startup diagnostic 737"/><instrumentation android:name="school.qa.startupprobe737.StartupProbe737" ' +
+            'android:targetPackage="' + PACKAGE + '" android:functionalTest="true"/></manifest>')
 
 def gh(path):
     return json.loads(host('gh', 'api', 'repos/' + REPO + '/' + path, timeout=60))
@@ -136,9 +157,9 @@ def prepare():
     classes = PRIVATE / 'classes'; dex = PRIVATE / 'dex'; classes.mkdir(); dex.mkdir()
     java = ROOT / '.github/school737/StartupProbe737.java'
     host('javac', '-source', '8', '-target', '8', '-cp', android, '-d', classes, java)
-    host(tools / 'd8', '--min-api', '23', '--lib', android, '--output', dex, *sorted(classes.rglob('*.class')))
+    host(tools / 'd8', '--min-api', str(PROBE_MIN_API), '--lib', android, '--output', dex, *sorted(classes.rglob('*.class')))
     manifest = PRIVATE / 'AndroidManifest.xml'
-    manifest.write_text('<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="' + PROBE_PACKAGE + '" android:versionCode="1" android:versionName="diagnostic737"><uses-sdk android:minSdkVersion="23" android:targetSdkVersion="35"/><application android:testOnly="true" android:label="Startup diagnostic 737"/><instrumentation android:name="school.qa.startupprobe737.StartupProbe737" android:targetPackage="' + PACKAGE + '" android:functionalTest="true"/></manifest>')
+    manifest.write_text(instrumentation_manifest())
     unsigned = PRIVATE / 'probe-unsigned.apk'
     host(tools / 'aapt2', 'link', '--manifest', manifest, '-I', android, '-o', unsigned)
     with ZipFile(unsigned, 'a', compression=ZIP_DEFLATED) as zipped:
@@ -251,6 +272,7 @@ if __name__ == '__main__':
     except Exception as error:
         proof = json.loads(REPORT.read_text()) if REPORT.exists() else {'diagnosticOnly': True, 'acceptedRelease': False}
         proof.update(diagnosticErrorType=type(error).__name__, diagnosticErrorCode=str(error) if isinstance(error, RuntimeError) else None)
+        if hasattr(error, 'command737'): proof['diagnosticCommand'] = error.command737
         write(proof)
-        print(json.dumps({'diagnosticOnly': True, 'acceptedRelease': False, 'errorType': type(error).__name__, 'code': proof['diagnosticErrorCode']}))
+        print(json.dumps({'diagnosticOnly': True, 'acceptedRelease': False, 'errorType': type(error).__name__, 'code': proof['diagnosticErrorCode'], 'command': proof.get('diagnosticCommand')}))
         raise SystemExit(1)

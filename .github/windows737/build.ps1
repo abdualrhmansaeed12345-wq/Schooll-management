@@ -225,8 +225,8 @@ try {
   New-Item -ItemType Directory -Force -Path (Split-Path $file) | Out-Null
   [IO.File]::WriteAllBytes($file,[Security.Cryptography.RandomNumberGenerator]::GetBytes(1024))
  }
- # Read the live WinForms ComboBox through its supported ValuePattern. The
- # separate generated harness retains every other frozen native GUI assertion.
+ # Read the live WinForms ComboBox through ValuePattern and open the actual
+ # collapsed details before reading its log. Preserve all frozen GUI assertions.
  $wizardHarness=Join-Path $env:RUNNER_TEMP 'windows737-wizard-uia'
  [void](Run725 'prepare-native-upgrade-wizard737-uia' 'python' @('-B',(Join-Path $PSScriptRoot 'upgrade_wizard737.py'),'--source-root',$root,'--output',$wizardHarness))
  Copy-Item -LiteralPath (Join-Path $wizardHarness 'UPGRADE_WIZARD737_ADAPTER.json') -Destination $reports

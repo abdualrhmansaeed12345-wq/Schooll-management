@@ -7,6 +7,7 @@ import subprocess
 import tempfile
 import unittest
 from unittest.mock import patch
+import xml.etree.ElementTree as ET
 from zipfile import ZipFile, ZIP_DEFLATED, ZIP_STORED
 
 HERE = Path(__file__).resolve().parent
@@ -15,6 +16,32 @@ probe = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(probe)
 
 class StartupDiagnostic737(unittest.TestCase):
+    def test_instrumentation_min_sdk_supports_the_retained_v2_v3_only_signature(self):
+        manifest = ET.fromstring(probe.instrumentation_manifest())
+        android = '{http://schemas.android.com/apk/res/android}'
+        sdk = manifest.find('uses-sdk')
+        self.assertEqual(int(sdk.get(android + 'minSdkVersion')), 24)
+        self.assertEqual(int(sdk.get(android + 'targetSdkVersion')), 35)
+        self.assertEqual(manifest.find('instrumentation').get(android + 'targetPackage'), probe.PACKAGE)
+        self.assertEqual(manifest.find('application').get(android + 'testOnly'), 'true')
+
+    def test_failing_tool_detail_is_bounded_and_redacts_environment_secrets(self):
+        secret = 'disposable-secret-that-must-not-leak'
+        detail = ('x' * 2500 + '\nDOES NOT VERIFY\n' + secret + '\n' + str(probe.PRIVATE) +
+                  '/instrumentation737.apk\nhttps://example.invalid/private?signature=secret\n').encode()
+        result = subprocess.CompletedProcess(['apksigner', 'verify'], 1, b'', detail)
+        with patch.object(probe.subprocess, 'run', return_value=result):
+            with self.assertRaisesRegex(RuntimeError, 'command-failed-apksigner-verify') as caught:
+                probe.host('/sdk/build-tools/apksigner', 'verify', env={'SCHOOL737_QA_PASS': secret})
+        command = caught.exception.command737
+        self.assertEqual((command['tool'], command['operation'], command['exitCode']), ('apksigner', 'verify', 1))
+        self.assertLessEqual(len(command['stderrTail']), 2400)
+        self.assertIn('DOES NOT VERIFY', command['stderrTail'])
+        self.assertIn('[redacted]', command['stderrTail'])
+        self.assertNotIn(secret, command['stderrTail'])
+        self.assertNotIn(str(probe.PRIVATE), command['stderrTail'])
+        self.assertNotIn('https://', command['stderrTail'])
+
     def inputs(self, directory):
         config = {'applicationTree': probe.APP_TREE, 'versionCode': 737}
         request = {'synthetic': 'public-digest-only'}

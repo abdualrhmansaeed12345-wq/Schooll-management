@@ -10,7 +10,7 @@
     "SchoolManagement-734-Complete-Source-Under26MB.zip"
   ],
   "listedFiles": 3715,
-  "totalBytes": 70992862,
+  "totalBytes": 70999840,
   "hashPolicy": "SHA256 for every source file; Git application tree is pinned separately. Redundant per-file Git SHA1 was omitted to keep the full source archive below26MB.",
   "records": [
     {
@@ -676,8 +676,8 @@
     {
       "path": ".github/school737/startup-probe737.py",
       "mode": "100644",
-      "sha256": "a094244052aef86708b3c8ef36fd5dee06f216c97953669a7625e238aa2ef061",
-      "bytes": 17322
+      "sha256": "c740818c728b8e0887fce69cc1261c86a5af03e78cec3eb0ea55448546958a44",
+      "bytes": 18592
     },
     {
       "path": ".github/school737/test_baseline_transfer737.py",
@@ -712,8 +712,8 @@
     {
       "path": ".github/school737/test_startup_probe737.py",
       "mode": "100644",
-      "sha256": "51cccc6203a2cc770f3f0a88942168d9adbb4d650db6826e2ba7c50f283402a0",
-      "bytes": 9486
+      "sha256": "30c3ce87ad86799c986a18a1d8493ec5dc04b2599e191e055af9c26423058310",
+      "bytes": 11348
     },
     {
       "path": ".github/six-year/desktop-smoke.ps1",
@@ -1036,14 +1036,14 @@
     {
       "path": ".github/windows737/README.md",
       "mode": "100644",
-      "sha256": "611bb8df1ec99d7e755ecfd35c116379682a270ed3d65532042376e20ed0121e",
-      "bytes": 6324
+      "sha256": "7e5877e0e0a686064a1c1f59435473227053e237866c0e34d5dd134e6a9d277e",
+      "bytes": 6594
     },
     {
       "path": ".github/windows737/build.ps1",
       "mode": "100644",
-      "sha256": "57f8dd75951b39f2c230dca78672b81e63a6476567756cfeeea25addb333bb49",
-      "bytes": 31328
+      "sha256": "3acccca1f6f50de7630a4404d8ab78c7cfc24f7f35cdf4f52ce90f8d5436ce8b",
+      "bytes": 31331
     },
     {
       "path": ".github/windows737/carrier737.py",
@@ -1078,8 +1078,8 @@
     {
       "path": ".github/windows737/test_adapter737.py",
       "mode": "100644",
-      "sha256": "ccb75d370343f0d1c644a47599ea8f292f6cd6d05307098b666025cd1bdad39a",
-      "bytes": 14309
+      "sha256": "7365aa21f816c53924655feb0c8905e4e713be3fcfce05143f18c65d766b6de5",
+      "bytes": 16156
     },
     {
       "path": ".github/windows737/test_delivery737.py",
@@ -1090,8 +1090,8 @@
     {
       "path": ".github/windows737/upgrade_wizard737.py",
       "mode": "100644",
-      "sha256": "91103b6ab2d76b6d7b5c312b25d64635a6d4a677dde2260afb5e06cd122af78c",
-      "bytes": 3853
+      "sha256": "a30680fae8bfd13c2c56ae305f3f6beddd231e4e776d275aa10a38a461ef0563",
+      "bytes": 5579
     },
     {
       "path": ".github/workflows/android-720.yml",

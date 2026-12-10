@@ -168,10 +168,12 @@ class NativeScopeObservationAdapter(unittest.TestCase):
         self.source_root=C.ROOT/inputs['applicationPath']
         self.original=(self.source_root/U.PROGRAM).read_bytes()
 
-    def test_only_supported_live_scope_observation_changes_and_all_native_assertions_remain(self):
+    def test_only_live_scope_and_details_observations_change_and_all_native_assertions_remain(self):
         adapted=U.adapt_source(self.original)
-        self.assertEqual(adapted.replace(U.REPLACEMENT,U.ANCHOR,1),self.original)
+        restored=adapted.replace(U.LOG_REPLACEMENT,U.LOG_ANCHOR,1).replace(U.REPLACEMENT,U.ANCHOR,1)
+        self.assertEqual(restored,self.original)
         self.assertEqual(adapted.count(U.REPLACEMENT),1)
+        self.assertEqual(adapted.count(U.LOG_REPLACEMENT),1)
         self.assertNotIn(U.ANCHOR,adapted)
         checks=re.findall(r'Check\([\s\S]*?,\s*"([^"\n]+)"\);',adapted.decode())
         self.assertEqual(checks,D.WIZARD_CHECKS)
@@ -191,6 +193,7 @@ class NativeScopeObservationAdapter(unittest.TestCase):
     def test_changed_or_already_adapted_input_is_rejected(self):
         for source in [self.original+b'\n',self.original.replace(b'expected < 736',b'expected < 1'),
                        self.original.replace(U.ANCHOR,b''),U.adapt_source(self.original),
+                       self.original.replace(U.LOG_ANCHOR,b''),
                        self.original.replace('تحديث البرنامج والمزامنة'.encode(),'تحديث البرنامج فقط'.encode())]:
             with self.subTest(sha=U.digest(source)),self.assertRaisesRegex(ValueError,'exact frozen original test'):
                 U.adapt_source(source)
@@ -205,9 +208,29 @@ class NativeScopeObservationAdapter(unittest.TestCase):
             self.assertEqual(report['originalHarnessSha256'],U.PROGRAM_SHA256)
             self.assertEqual(report['adaptedHarnessSha256'],U.digest((output/'Program.cs').read_bytes()))
             self.assertEqual(report['projectSha256'],U.PROJECT_SHA256)
-            self.assertIs(report['onlyScopeObservationChanged'],True)
+            self.assertIs(report['onlyScopeAndLogVisibilityAdapted'],True)
+            self.assertIs(report['actualLogDetailsButtonRequiredWhenCollapsed'],True)
             self.assertIs(report['nativeExecutionPerformed'],False)
             self.assertEqual(json.loads((output/'UPGRADE_WIZARD737_ADAPTER.json').read_text()),report)
+
+    def test_real_details_toggle_precedes_original_log_read_and_update_completion_is_unchanged(self):
+        adapted=U.adapt_source(self.original)
+        body=U.LOG_REPLACEMENT.decode()
+        for requirement in ['existingLog is null || existingLog.Current.IsOffscreen',
+                            'Find(window, "toggleSetupLog")',
+                            '!details.Current.IsEnabled || details.Current.IsOffscreen',
+                            'details.Current.Name != "عرض التفاصيل"',
+                            '((InvokePattern)details.GetCurrentPattern(InvokePattern.Pattern)).Invoke();',
+                            'visibleLog != null && !visibleLog.Current.IsOffscreen',
+                            'Find(window, "toggleSetupLog").Current.Name != "إخفاء التفاصيل"']:
+            self.assertIn(requirement,body)
+        self.assertLess(body.index('((InvokePattern)details.'),body.index('        var oldLog = Log(window);'))
+        self.assertEqual(adapted.split(U.LOG_ANCHOR,1)[1],self.original.split(U.LOG_ANCHOR,1)[1])
+        for unchanged in ['((InvokePattern)button.GetCurrentPattern(InvokePattern.Pattern)).Invoke();',
+                          'next.Contains("لم تكتمل الخطوة:", StringComparison.Ordinal)',
+                          'button.Current.IsEnabled && next.Contains("اكتمل فحص وتحديث المكونات المختارة", StringComparison.Ordinal)',
+                          '}, 240, "Native update button completion");']:
+            self.assertIn(unchanged.encode(),adapted)
 
     def test_existing_or_application_output_and_changed_project_are_rejected_without_overwrite(self):
         with tempfile.TemporaryDirectory() as temp:

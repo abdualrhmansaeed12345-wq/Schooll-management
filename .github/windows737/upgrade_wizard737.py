@@ -1,9 +1,10 @@
-"""Adapt only the frozen GUI test's ComboBox observation; never edit application files.
+"""Adapt frozen GUI observations to the actual UI; never edit application files.
 
 WinForms exposes ValuePattern on ComboBox itself. SelectionPattern is delegated
 to the child list, so requesting it from the combo fails before the update click.
-The supported pattern still reads the actual selected Arabic All label. Every
-other assertion and the real button/file transaction remain byte-for-byte intact.
+The supported pattern still reads the actual selected Arabic All label. The
+execution log starts collapsed, so expose it with its real details button before
+reading it. Every original assertion/update invocation remains byte-for-byte intact.
 """
 from __future__ import annotations
 
@@ -20,6 +21,23 @@ ANCHOR = '''            var selected = ((SelectionPattern)scope.GetCurrentPatter
             Check(selected.Length == 1 && selected[0].Current.Name == "تحديث البرنامج والمزامنة", "All components remain the selected update scope");'''.encode('utf-8')
 REPLACEMENT = '''            var selected = ((ValuePattern)scope.GetCurrentPattern(ValuePattern.Pattern)).Current.Value;
             Check(selected == "تحديث البرنامج والمزامنة", "All components remain the selected update scope");'''.encode('utf-8')
+LOG_ANCHOR = b'        var oldLog = Log(window);'
+LOG_REPLACEMENT = '''        var existingLog = window.FindFirst(TreeScope.Descendants, new PropertyCondition(AutomationElement.AutomationIdProperty, "setupLog"));
+        if (existingLog is null || existingLog.Current.IsOffscreen)
+        {
+            var details = Find(window, "toggleSetupLog");
+            if (!details.Current.IsEnabled || details.Current.IsOffscreen || details.Current.Name != "عرض التفاصيل")
+                throw new IOException("The real execution-log details button is not ready.");
+            ((InvokePattern)details.GetCurrentPattern(InvokePattern.Pattern)).Invoke();
+            Wait(() =>
+            {
+                var visibleLog = window.FindFirst(TreeScope.Descendants, new PropertyCondition(AutomationElement.AutomationIdProperty, "setupLog"));
+                return visibleLog != null && !visibleLog.Current.IsOffscreen;
+            }, 20, "Visible native execution log after opening actual details");
+            if (Find(window, "toggleSetupLog").Current.Name != "إخفاء التفاصيل")
+                throw new IOException("The actual execution-log details did not expand.");
+        }
+        var oldLog = Log(window);'''.encode('utf-8')
 
 
 def digest(value: bytes) -> str:
@@ -27,11 +45,12 @@ def digest(value: bytes) -> str:
 
 
 def adapt_source(source: bytes) -> bytes:
-    if digest(source) != PROGRAM_SHA256 or source.count(ANCHOR) != 1:
+    if digest(source) != PROGRAM_SHA256 or source.count(ANCHOR) != 1 or source.count(LOG_ANCHOR) != 1:
         raise ValueError('The native GUI adapter requires the exact frozen original test.')
-    adapted = source.replace(ANCHOR, REPLACEMENT, 1)
-    if adapted.replace(REPLACEMENT, ANCHOR, 1) != source:
-        raise ValueError('The adapter changed more than the selected-scope observation.')
+    adapted = source.replace(ANCHOR, REPLACEMENT, 1).replace(LOG_ANCHOR, LOG_REPLACEMENT, 1)
+    restored = adapted.replace(LOG_REPLACEMENT, LOG_ANCHOR, 1).replace(REPLACEMENT, ANCHOR, 1)
+    if restored != source:
+        raise ValueError('The adapter changed more than the live scope/log UI observations.')
     return adapted
 
 
@@ -51,13 +70,18 @@ def prepare(source_root: Path, output: Path) -> dict:
     (output / PROJECT.name).write_bytes(project)
     report = {
         'format': 1,
-        'purpose': 'native-wizard737-winforms-scope-observation',
+        'purpose': 'native-wizard737-winforms-ui-observation',
         'originalHarnessSha256': digest(original),
         'adaptedHarnessSha256': digest(adapted),
         'projectSha256': digest(project),
         'observationPattern': 'ValuePattern.Current.Value',
         'expectedActualScopeLabel': 'تحديث البرنامج والمزامنة',
-        'onlyScopeObservationChanged': True,
+        'onlyScopeAndLogVisibilityAdapted': True,
+        'actualLogDetailsButtonRequiredWhenCollapsed': True,
+        'logControl': 'setupLog',
+        'logToggleControl': 'toggleSetupLog',
+        'collapsedLogLabel': 'عرض التفاصيل',
+        'expandedLogLabel': 'إخفاء التفاصيل',
         'nativeExecutionPerformed': False,
     }
     (output / 'UPGRADE_WIZARD737_ADAPTER.json').write_text(
