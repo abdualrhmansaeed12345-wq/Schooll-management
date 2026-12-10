@@ -63,6 +63,7 @@ def main() -> None:
         and report["buildRun"] > 0
         and (
             report["buildRef"] == "refs/heads/feature/726-fees-grades-large-workspace" if code == 726
+            else report["buildRef"] == "refs/heads/build/749-restored-login" if code == 749
             else re.fullmatch(r"refs/heads/build/725-android-[A-Za-z0-9._/-]+", report["buildRef"])
         )
     ):

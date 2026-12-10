@@ -63,19 +63,71 @@ test('native receipts require opt-in and the native capability; the existing bro
  const other=host(),large=receiptFixture(other);await assert.rejects(other.w.SchoolReliableSync.request(endpoint,{action:'account_login',schoolId:school,username:user.username,installationId:installation},large.raw),{code:'NATIVE_BOOTSTRAP_INVALID724'});
  const old=host(),legacy=receiptFixture(old),rawLegacy=async(ep,q)=>{const out=await legacy.raw(ep,q);delete out.nativeBootstrap724;return out;};await assert.rejects(old.w.SchoolReliableSync.request(endpoint,{action:'account_login',schoolId:school},rawLegacy),{code:'BOOTSTRAP_PAGE_INVALID'});assert.equal(legacy.calls.length,1);
 });
-function installWorker(h,{wrongLength=false,onRead,summary=false,mutateSummary}={}){
+function installWorker(h,{wrongLength=false,onRead,summary=false,mutateSummary,userPages,missingPage=false}={}){
  const body='data:image/png;base64,'+'A'.repeat(65536),sha=crypto.createHash('sha256').update(body).digest('hex'),db=metadata();db.students=[{id:'S1',name:'طالب'}];db.studentAttachments292=Array.from({length:4},(_,i)=>({id:'A'+i,studentId:'S1',name:'image '+i,data:{$schoolLazyBlob723:sha,bytes:Buffer.byteLength(body)}}));
+ const recordPages=new Map();
+ if(userPages){
+  const parts=userPages.map(rows=>{
+   const text=JSON.stringify(rows),hash=crypto.createHash('sha256').update(text).digest('hex');
+   recordPages.set(hash,text);return hash;
+  });
+  db.users={$schoolLazyArray725:1,count:userPages.flat().length,parts};
+ }
  const urls=new Map(),messages=[],counts={reads:0,terminated:0,summaryBatches:0};let serial=0;
  h.w.Blob=class{constructor(parts){this.parts=parts;}};h.w.URL=class extends URL{static createObjectURL(blob){const id='blob:stage-'+(++serial);urls.set(id,blob.parts.join(''));return id;}static revokeObjectURL(id){urls.delete(id);}};
  h.w.Worker=class{constructor(url){const owner=this,worker={console,setTimeout,clearTimeout,TextEncoder,TextDecoder,crypto:crypto.webcrypto,URL,postMessage(value){messages.push(clone(value));queueMicrotask(()=>owner.onmessage?.({data:structuredClone(value)}));}};worker.globalThis=worker;
-  worker.XMLHttpRequest=class{open(method,address,async){assert.equal(method,'GET');assert.equal(async,false);this.url=new URL(address);}send(){assert.equal(this.url.origin,'https://school.local');assert.equal(this.url.searchParams.get('token'),token);assert.equal(this.url.searchParams.get('generation'),generation);this.status=200;if(this.url.pathname==='/__school_bootstrap724')this.responseText=JSON.stringify(db);else if(this.url.pathname==='/__school_bootstrap_signatures724'){assert(summary);assert.equal(this.url.searchParams.get('after'),'0');assert.equal(this.url.searchParams.get('count'),'512');counts.summaryBatches++;const signature=h.w.binarySignature(body),parts=signature.slice(8).split(':').map(Number);let extra=0x9e3779b9;for(let i=0;i<body.length;i++)extra=Math.imul(extra^body.charCodeAt(i),2246822519);const batch={version:1,generation,after:0,next:1,total:1,complete:true,items:[{sha,bytes:Buffer.byteLength(body),signature,fingerprint:[parts[0],parts[1],extra>>>0]}]};mutateSummary?.(batch);this.responseText=JSON.stringify(batch);}else{assert.equal(this.url.pathname,'/__school_bootstrap_blob724');assert.equal(this.url.searchParams.get('sha'),sha);counts.reads++;onRead?.();this.responseText=wrongLength?'invalid':body;}}};
+  worker.XMLHttpRequest=class{open(method,address,async){assert.equal(method,'GET');assert.equal(async,false);this.url=new URL(address);}send(){assert.equal(this.url.origin,'https://school.local');assert.equal(this.url.searchParams.get('token'),token);assert.equal(this.url.searchParams.get('generation'),generation);this.status=200;if(this.url.pathname==='/__school_bootstrap724')this.responseText=JSON.stringify(db);else if(this.url.pathname==='/__school_bootstrap_page725'){
+   const hash=this.url.searchParams.get('sha');assert(recordPages.has(hash));
+   if(missingPage){this.status=404;this.responseText='';}else this.responseText=recordPages.get(hash);
+  }else if(this.url.pathname==='/__school_bootstrap_canonical725'){
+   const command=JSON.parse(this.url.searchParams.get('request')),handle='c'.repeat(64);
+   const ordered=userPages.flat().sort((a,b)=>a.id<b.id?-1:a.id>b.id?1:0);
+   let response;
+   if(command.action==='open'){
+    assert.deepEqual(command.descriptor.parts,db.users.parts);
+    response={supported:true,token:handle,count:ordered.length,windowRows726:1024};
+   }else{
+    assert.equal(command.token,handle);
+    if(command.action==='close')response={closed:true};
+    else{
+     assert.equal(command.action,'read-window726');
+     const rows=ordered.slice(command.after,command.after+command.count);
+     response={token:handle,after:command.after,next:command.after+rows.length,count:ordered.length,rows};
+    }
+   }
+   this.responseText=JSON.stringify({version:1,...response});
+  }else if(this.url.pathname==='/__school_bootstrap_signatures724'){assert(summary);assert.equal(this.url.searchParams.get('after'),'0');assert.equal(this.url.searchParams.get('count'),'512');counts.summaryBatches++;const signature=h.w.binarySignature(body),parts=signature.slice(8).split(':').map(Number);let extra=0x9e3779b9;for(let i=0;i<body.length;i++)extra=Math.imul(extra^body.charCodeAt(i),2246822519);const batch={version:1,generation,after:0,next:1,total:1,complete:true,items:[{sha,bytes:Buffer.byteLength(body),signature,fingerprint:[parts[0],parts[1],extra>>>0]}]};mutateSummary?.(batch);this.responseText=JSON.stringify(batch);}else{assert.equal(this.url.pathname,'/__school_bootstrap_blob724');assert.equal(this.url.searchParams.get('sha'),sha);counts.reads++;onRead?.();this.responseText=wrongLength?'invalid':body;}}};
   this.context=vm.createContext(worker);vm.runInContext(urls.get(url),this.context);}
   postMessage(value){queueMicrotask(()=>this.context.onmessage({data:structuredClone(value)}));}terminate(){counts.terminated++;this.context.onmessage=()=>{};}};
  h.load('operation-delta250.js');const signature=source('admin-auto-sync.js');vm.runInContext(signatureDeclarations730(signature)+'\n'+signature.slice(signature.indexOf('function signatureHash('),signature.indexOf('function adoptSignatureCandidate368(')),h.context);
  h.w.__schoolBackgroundWorkerSource349=workerAssets.map(source).join('\n');
- const plain=clone(db);for(const row of plain.studentAttachments292)row.data=body;const expected=h.w.signatureCore(plain,true,true,true,false,true,false,true);
+ const plain=clone(db);if(userPages)plain.users=userPages.flat();for(const row of plain.studentAttachments292)row.data=body;const expected=h.w.signatureCore(plain,true,true,true,false,true,false,true);
  return{counts,messages,expected,database:db};
 }
+function restoredLoginStage(h){
+ const out=final();
+ Object.assign(out.nativeBootstrapComplete724,{records725:true,canonical725:true,pageUrl:'https://school.local/__school_bootstrap_page725?token='+token});
+ return h.w.SchoolNativeBootstrap724.selection(out);
+}
+test('restored school signs paged accounts even when the manager is on the second page',async()=>{
+ const h=host(),others=Array.from({length:128},(_,i)=>({id:'U'+i,username:'staff'+i,role:'teacher'}));
+ const f=installWorker(h,{userPages:[others,[user]]}),before=JSON.stringify(h.w.db);
+ assert.equal(await h.w.SchoolNativeBootstrap724.signature(restoredLoginStage(h)),f.expected);
+ assert.equal(JSON.stringify(h.w.db),before);
+});
+test('restored school rejects ambiguous accounts, missing managers and unreadable pages before mount',async()=>{
+ for(const [rows,missingPage,diagnostic724] of [
+  [[user,{...user,id:'another-manager'}],false,'FD724-ACCOUNT-MISMATCH'],
+  [[{...user,username:'another-name'}],false,'FD724-ACCOUNT-MISMATCH'],
+  [[],false,'FD724-ACCOUNT-MISMATCH'],
+  [[user],true,'FD724-ACCOUNT-STATUS404']
+ ]){
+  const h=host(),before=JSON.stringify(h.w.db);
+  installWorker(h,{userPages:rows.length?[rows]:[],missingPage});
+  await assert.rejects(h.w.SchoolNativeBootstrap724.signature(restoredLoginStage(h)),{diagnostic724});
+  assert.equal(JSON.stringify(h.w.db),before);
+ }
+});
 test('the isolated production signature worker reads staged lazy files, returns only the exact original signature, and preserves the live generation',async()=>{
  const h=host(),f=installWorker(h),stage=h.w.SchoolNativeBootstrap724.selection(final(),{endpoint,schoolId:school,username:user.username,installationId:installation}),before=JSON.stringify(h.w.db);let guards=0;
  const result=await h.w.SchoolNativeBootstrap724.signature(stage,()=>{guards++;});assert.equal(result,f.expected);assert.equal(f.counts.reads,1);assert.equal(f.counts.terminated,1);assert.equal(h.w.__schoolUiGeneration313,'LIVE-UNCHANGED');assert.equal(JSON.stringify(h.w.db),before);assert(guards>=2);for(const reply of f.messages)assert.deepEqual(Object.keys(reply).sort(),reply.progress724?['progress724','reads']:['signature724']);

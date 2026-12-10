@@ -55,7 +55,7 @@ function signatureFailure724(reply){
   snapshot:['SNAPSHOT','تعذرت قراءة النسخة المنزلة من مساحة التنزيل المحلية.',['read','status','empty','size']],
   parse:['PARSE','تعذر تحليل بيانات النسخة المنزلة.',['failed']],
   identity:['IDENTITY','تعذر التحقق من هوية النسخة المنزلة.',['failed','mismatch']],
-  account:['ACCOUNT','تعذر التحقق من حساب الإدارة في النسخة المنزلة.',['failed','mismatch']],
+  account:['ACCOUNT','تعذر التحقق من حساب الإدارة في النسخة المنزلة.',['failed','mismatch','read','status']],
   hydrate:['HYDRATE','تعذر تجهيز مراجع مرفقات النسخة المنزلة.',['failed']],
   summary:['SUMMARY','تعذر التحقق من ملخصات المرفقات المحلية.',['failed','read','status']],
   signature:['SIGNATURE','تعذر إكمال توقيع النسخة المنزلة.',['failed','read','status']],
@@ -88,11 +88,21 @@ function stageSignatureWorker724(){
    const database=JSON.parse(request.responseText);
    phase724='identity';
    if(!database||typeof database!=='object'||Array.isArray(database)||database.settings?.schoolCode!==stage.schoolId||database.settings?.demoOffline===true||database.v12?.scopedBootstrap===true||['_localSync302','_localSyncV2','_localSyncAck317','_localDeviceCommands326'].some(key=>Object.hasOwn(database,key))){reason724='mismatch';throw Error('Invalid stage snapshot.');}
-   phase724='account';
-   const accounts=(database.users||[]).filter(user=>String(user?.id)===stage.userId||String(user?.username||'').trim().toLowerCase()===stage.username);
-   if(accounts.length!==1||String(accounts[0].id)!==stage.userId||String(accounts[0].username||'').trim().toLowerCase()!==stage.username){reason724='mismatch';throw Error('Stage account changed.');}
    phase724='hydrate';
    scope.SchoolLazyMedia723.configure({enabled:true,generation:stage.generation,url:stage.blobUrl,signatureUrl:stage.signatureUrl||'',records725:stage.records725===true,canonical:stage.canonical725===true,pageUrl:stage.pageUrl||''});scope.SchoolLazyMedia723.hydrate(database);
+   // SQLite can stage users as a page descriptor even when the download is complete.
+   // Read the authenticated account through the same staged view used for signing.
+   phase724='account';
+   let matches=0;
+   if(Array.isArray(database.users)){
+    for(const user of database.users){
+     const sameId=String(user?.id)===stage.userId;
+     const sameName=String(user?.username||'').trim().toLowerCase()===stage.username;
+     if(!sameId&&!sameName)continue;
+     if(!sameId||!sameName||++matches>1){reason724='mismatch';throw Error('Ambiguous stage account.');}
+    }
+   }
+   if(matches!==1){reason724='mismatch';throw Error('Stage account missing.');}
    phase724='summary';
    await scope.SchoolLazyMedia723.preloadTextProofs724(progress=>scope.postMessage({progress724:true,reads:progress.count,summary724:true}));
    phase724='signature';transport724=null;
