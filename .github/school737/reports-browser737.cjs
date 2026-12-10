@@ -44,7 +44,7 @@ function adaptSource737(source) {
 function main() {
   const root = path.resolve(__dirname, '../..');
   const config = JSON.parse(fs.readFileSync(path.join(root, '.github/school725/inputs.json'), 'utf8'));
-  assert.equal(config.versionCode, 737, 'this report interaction adapter is scoped to release 737');
+  assert.ok([737, 739].includes(config.versionCode), 'unsupported release for report interaction checks');
   const target = path.join(root, config.applicationPath, 'Tests/Update734/reports.browser.cjs');
   const compiled = new Module(target, module);
   compiled.filename = target;
