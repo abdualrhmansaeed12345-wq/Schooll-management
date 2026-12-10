@@ -34,7 +34,7 @@ internal static class SetupNetwork722
             // A provider that hangs must not hang the wizard. The worker owns its
             // lists; a late result cannot mutate the result returned to the UI.
             var native = await Task.Run(DiscoverNative, cancellation).WaitAsync(TimeSpan.FromSeconds(3), cancellation);
-            candidates.AddRange(native.Candidates);
+            candidates.AddRange(native.Candidates.Where(CanOfferAddress744));
             diagnostics.AddRange(native.Diagnostics);
         }
         catch (TimeoutException) { diagnostics.Add("تأخر Windows في تعداد واجهات الشبكة؛ جرى الانتقال إلى طريقة بديلة."); }
@@ -48,7 +48,10 @@ internal static class SetupNetwork722
                 {
                     var addresses = await Dns.GetHostAddressesAsync(Dns.GetHostName(), deadline.Token);
                     foreach (var address in addresses.Where(IsPrivateIPv4))
-                        candidates.Add(new(address.ToString(), "عنوان اسم هذا الجهاز", "dns"));
+                    {
+                        var candidate = new NetworkCandidate722(address.ToString(), "عنوان اسم هذا الجهاز", "dns");
+                        if (CanOfferAddress744(candidate)) candidates.Add(candidate);
+                    }
                 }
                 catch (OperationCanceledException) when (!cancellation.IsCancellationRequested)
                 { diagnostics.Add("انتهت مهلة البحث عن عناوين اسم هذا الجهاز."); }
@@ -59,7 +62,7 @@ internal static class SetupNetwork722
             if (OperatingSystem.IsWindows())
             {
                 var fallback = await ReadIpConfigAsync(cancellation);
-                candidates.AddRange(fallback.Candidates);
+                candidates.AddRange(fallback.Candidates.Where(CanOfferAddress744));
                 diagnostics.AddRange(fallback.Diagnostics);
             }
         }
@@ -68,6 +71,22 @@ internal static class SetupNetwork722
         if (unique.Length == 0)
             diagnostics.Add("لم يُكتشف عنوان خاص للشبكة. يمكنك إدخال IPv4 الفعلي يدويًا، أو اختيار التشغيل المحلي على هذا الجهاز، أو الاستضافة الخارجية.");
         return new(unique, diagnostics.ToArray());
+    }
+
+    // DNS and virtual adapters can retain a private address after its interface
+    // disappears. Binding an ephemeral port checks ownership without starting
+    // a service. Other restrictions are diagnosed by the normal connection test.
+    internal static bool CanOfferAddress744(NetworkCandidate722 candidate)
+    {
+        if (!IPAddress.TryParse(candidate.Address, out var address)) return false;
+        try
+        {
+            using var socket = new Socket(AddressFamily.InterNetwork, SocketType.Stream, ProtocolType.Tcp);
+            socket.Bind(new IPEndPoint(address, 0));
+            return true;
+        }
+        catch (SocketException error) { return error.SocketErrorCode != SocketError.AddressNotAvailable; }
+        catch (PlatformNotSupportedException) { return true; }
     }
 
     private static DiscoveryReport722 DiscoverNative()

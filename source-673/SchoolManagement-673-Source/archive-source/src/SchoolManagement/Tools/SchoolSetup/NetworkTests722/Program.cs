@@ -83,4 +83,14 @@ using (var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(15)))
         Check(SetupNetwork722.ValidateAddress(candidate.Address, SetupConnectionMode722.Lan) == candidate.Address, "real discovery candidate is a valid private IPv4");
     Console.WriteLine("Native discovery candidates: " + report.Candidates.Count + "; diagnostics: " + report.Diagnostics.Count);
 }
+Check(SetupNetwork722.CanOfferAddress744(new("127.0.0.1", "loopback", "test")), "owned loopback is bindable");
+Check(!SetupNetwork722.CanOfferAddress744(new("invalid", "stale", "test")), "malformed discovery candidate excluded");
+Check(!SetupNetwork722.CanOfferAddress744(new("192.0.2.249", "unassigned fixture", "test")), "unassigned address excluded before selection");
+if (args.Contains("--require-lan"))
+{
+    var live = await SetupNetwork722.DiscoverAsync(true);
+    if (live.Candidates.Count == 0) throw new IOException("Windows runner has no private LAN interface to test.");
+    await SetupNetwork722.VerifyBindableAsync(live.Candidates[0].Address, SetupConnectionMode722.Lan);
+    Check(true, "real TCP bind, connect and nonce exchange on a discovered private LAN address");
+}
 Console.WriteLine("NETWORK_TESTS722_PASSED=" + passed);

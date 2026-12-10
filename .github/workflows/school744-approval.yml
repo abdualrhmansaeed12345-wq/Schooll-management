@@ -28,6 +28,7 @@ jobs:
           $ErrorActionPreference = 'Stop'
           $PSNativeCommandUseErrorActionPreference = $true
           node Tests/Enrollment449/pristine449.tests.cjs
+          dotnet run --project Tools/SchoolSetup/NetworkTests722/NetworkTests722.csproj -c Release -- --require-lan
           dotnet run --project Tests/SchoolSetup/LocalApproval744/LocalApproval744.csproj -c Release
           dotnet run --project Tests/DeviceAdmission731/DeviceAdmission731.csproj -c Release
       - uses: actions/setup-go@v5
