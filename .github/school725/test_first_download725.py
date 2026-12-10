@@ -144,7 +144,8 @@ class HarnessIntegration725(unittest.TestCase):
         old, new = functions(original), functions(adapted)
         self.assertEqual(set(old), set(new))
         # Permit only the strict IME read, exact collapsed school-card opener
-        # and scoped Save geometry helper. Keep ordinary edit fields, ACK predicates,
+        # scoped Save geometry helper and737-only observed launcher recovery.
+        # Keep ordinary edit fields, ACK predicates,
         # input validation and every other UI/home verifier unchanged in the AST.
         observation = ('    keyboard = shell("dumpsys", "input_method").stdout.decode(errors="replace")\n'
                        '    if "mInputShown=true" in keyboard or "isInputViewShown=true" in keyboard:')
@@ -153,9 +154,19 @@ class HarnessIntegration725(unittest.TestCase):
         self.assertEqual(original.count(school_opener), 1)
         school_save = '    click("حفظ بيانات المدرسة", scroll=30, timeout=150)'
         self.assertEqual(original.count(school_save), 1)
-        expected = functions(original.replace(observation, '    if observe_ime_visibility734(ADB):')
-                             .replace(school_opener, '    open_school_profile734(globals(), scroll=4)')
-                             .replace(school_save, '    click_school_save734(globals(), scroll=30, timeout=150)'))
+        expected_source = (original.replace(observation, '    if observe_ime_visibility734(ADB):')
+                           .replace(school_opener, '    open_school_profile734(globals(), scroll=4)')
+                           .replace(school_save, '    click_school_save734(globals(), scroll=30, timeout=150)'))
+        if json.loads((gate.ROOT / '.github/school725/inputs.json').read_text())['versionCode'] == 737:
+            post_read = ('        nodes, text = dump()\n'
+                         '        if (value in text if contains else match_text(nodes, value) is not None):')
+            self.assertEqual(expected_source.count(post_read), 1)
+            expected_source = expected_source.replace(post_read,
+                '        nodes, text = dump()\n'
+                '        nodes, text = close_pixel_launcher737(globals(), nodes, text,\n'
+                '            expected=value, deadline=deadline, release=737)\n'
+                '        if (value in text if contains else match_text(nodes, value) is not None):')
+        expected = functions(expected_source)
         for name in set(old) - {'snapshot', 'main'}:
             self.assertEqual(ast.dump(expected[name]), ast.dump(new[name]), name)
         old_assertions = [ast.dump(node) for node in ast.walk(old['snapshot']) if isinstance(node, ast.Call)

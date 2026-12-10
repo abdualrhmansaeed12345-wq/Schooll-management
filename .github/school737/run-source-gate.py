@@ -125,6 +125,7 @@ def main():
                 or any(startup_totals.get(key) != 0 for key in ('fail', 'cancelled', 'skipped', 'todo'))):
             raise ValueError('The Android packaged-script source regression did not fully pass.')
         report['androidStartupSource'] = startup_totals
+        run('android-system-modal737-contracts', [sys.executable, '-B', str(HERE / 'test_pixel_launcher737.py')], ROOT)
         run('release737-adapter', [sys.executable, '-B', str(HERE / 'test_release737.py')], ROOT)
         run('http737-orchestration-contracts', [sys.executable, '-B', str(HERE / 'test_http737.py')], ROOT)
         after, after_commit = read_inputs()

@@ -9,8 +9,8 @@
   "remoteRetainedHistoricalArchives": [
     "SchoolManagement-734-Complete-Source-Under26MB.zip"
   ],
-  "listedFiles": 3717,
-  "totalBytes": 71016898,
+  "listedFiles": 3719,
+  "totalBytes": 71036509,
   "hashPolicy": "SHA256 for every source file; Git application tree is pinned separately. Redundant per-file Git SHA1 was omitted to keep the full source archive below26MB.",
   "records": [
     {
@@ -250,8 +250,8 @@
     {
       "path": ".github/school725/first-download725.py",
       "mode": "100644",
-      "sha256": "aace4d4421ac94d98d193f70cebb2e51471b0448c64cc8cf6a5527f4bc5148fe",
-      "bytes": 39665
+      "sha256": "463f9918b5914c686d2d1c2acafbbb24f5299197a76df1d6e801f9473f293190",
+      "bytes": 40310
     },
     {
       "path": ".github/school725/first-download726.py",
@@ -300,6 +300,12 @@
       "mode": "100644",
       "sha256": "0353b894b7ba56b44e6aaced472f3a133303c3f78f0c1335e559235dcb033110",
       "bytes": 11428
+    },
+    {
+      "path": ".github/school725/pixel_launcher737.py",
+      "mode": "100644",
+      "sha256": "ef7324c63b183ae893b392b9f8407e6c37028cea3dd3602f7ee9fa7cb74c7425",
+      "bytes": 5763
     },
     {
       "path": ".github/school725/probe-canonical-temp.py",
@@ -352,8 +358,8 @@
     {
       "path": ".github/school725/test_first_download725.py",
       "mode": "100644",
-      "sha256": "690b3de42b3aac36c8a98ee0f550750d21558032959a5a317228e279efa99acf",
-      "bytes": 40568
+      "sha256": "61f10703a961c0116bbc829a0e26fa2d635395c63991d6c662933d7efa7a3847",
+      "bytes": 41376
     },
     {
       "path": ".github/school725/test_ime_visibility734.py",
@@ -676,8 +682,8 @@
     {
       "path": ".github/school737/run-source-gate.py",
       "mode": "100644",
-      "sha256": "fe20bc86964625f864c1f7383559c68fe6df0218af58c80e076cd50827e7fa63",
-      "bytes": 8114
+      "sha256": "d1d360994f5b5d86ef9efb838a4867b618ee3aa3df20b9c86bd523baf9ccdeb1",
+      "bytes": 8234
     },
     {
       "path": ".github/school737/startup-probe737.py",
@@ -702,6 +708,12 @@
       "mode": "100644",
       "sha256": "c10b1c8690c09781d019a455419727bc48479c46da6b16e09ee145c408712961",
       "bytes": 22253
+    },
+    {
+      "path": ".github/school737/test_pixel_launcher737.py",
+      "mode": "100644",
+      "sha256": "e0ac74b80186044912a609a7e64fec3639c9e516fd70656b10c3c5c91f3c75b7",
+      "bytes": 12275
     },
     {
       "path": ".github/school737/test_release737.py",

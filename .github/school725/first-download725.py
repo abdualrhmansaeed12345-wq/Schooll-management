@@ -32,6 +32,7 @@ from manager_identity732 import write_manager_identity732
 from cold_login734 import guarded_cold_login734
 from ime_visibility734 import observe_ime_visibility734
 from school_save_geometry734 import click_school_save734
+from pixel_launcher737 import close_pixel_launcher737
 
 ORIGINAL = ROOT / '.github/school723'
 APP_PATH = 'source-673/SchoolManagement-673-Source/archive-source/src/SchoolManagement'
@@ -309,6 +310,14 @@ def adapted(name):
              '("regression / native (ubuntu-24.04)", "regression / native (windows-2025)", "regression / large-records", "android")', 1),
         ]
     elif name == 'run-first-download724.py':
+        if code == 737:
+            edits.append((
+                '        nodes, text = dump()\n'
+                '        if (value in text if contains else match_text(nodes, value) is not None):',
+                '        nodes, text = dump()\n'
+                '        nodes, text = close_pixel_launcher737(globals(), nodes, text,\n'
+                '            expected=value, deadline=deadline, release=737)\n'
+                '        if (value in text if contains else match_text(nodes, value) is not None):', 1))
         edits += [
             # Package/display setup may invalidate the boot-time network.
             # Keep its single bounded preflight immediately before first use.
@@ -528,7 +537,8 @@ def main():
               'guarded_cold_login734': guarded_cold_login734,
                'open_school_profile734': open_school_profile734,
               'observe_ime_visibility734': observe_ime_visibility734,
-              'click_school_save734': click_school_save734})
+              'click_school_save734': click_school_save734,
+              'close_pixel_launcher737': close_pixel_launcher737})
     finally:
         sys.argv = previous_argv
         if args.reuse_reviewed_build and args.action == 'prepare':
