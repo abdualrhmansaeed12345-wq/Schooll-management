@@ -1,0 +1,102 @@
+name: Transfer verified 748 build archives
+on:
+  push:
+    branches: ['ci/748-artifact-transfer']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  transfer:
+    runs-on: ubuntu-24.04
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: Verify the exact original archives before splitting for download
+        shell: bash
+        run: |
+          set -euo pipefail
+          fetch() {
+            local artifact="$1" digest="$2" name="$3"
+            curl -fsSL --retry 3 -H "Authorization: Bearer $GH_TOKEN" "https://api.github.com/repos/$GITHUB_REPOSITORY/actions/artifacts/$artifact/zip" -o "$name.zip"
+            echo "$digest  $name.zip" | sha256sum -c -
+            unzip -tq "$name.zip"
+            split -d -a 2 -b 55MiB "$name.zip" "$name-"
+          }
+          fetch 16445235010 6169af9b090ecfc31d15a1d312f1def7428bbacd9ff0b382cd5b890d3f5c33c1 win
+      - uses: actions/upload-artifact@v4
+        with:
+          name: win-00
+          path: win-00
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 3
+      - uses: actions/upload-artifact@v4
+        with:
+          name: win-01
+          path: win-01
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 3
+      - uses: actions/upload-artifact@v4
+        with:
+          name: win-02
+          path: win-02
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 3
+      - uses: actions/upload-artifact@v4
+        with:
+          name: win-03
+          path: win-03
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 3
+      - uses: actions/upload-artifact@v4
+        with:
+          name: win-04
+          path: win-04
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 3
+      - uses: actions/upload-artifact@v4
+        with:
+          name: win-05
+          path: win-05
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 3
+      - uses: actions/upload-artifact@v4
+        with:
+          name: win-06
+          path: win-06
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 3
+      - uses: actions/upload-artifact@v4
+        with:
+          name: win-07
+          path: win-07
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 3
+      - uses: actions/upload-artifact@v4
+        with:
+          name: win-08
+          path: win-08
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 3
+      - uses: actions/upload-artifact@v4
+        with:
+          name: win-09
+          path: win-09
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 3
+      - uses: actions/upload-artifact@v4
+        with:
+          name: win-10
+          path: win-10
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 3
