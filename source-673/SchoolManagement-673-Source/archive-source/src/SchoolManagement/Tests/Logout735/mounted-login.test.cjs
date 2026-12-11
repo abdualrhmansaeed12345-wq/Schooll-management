@@ -159,10 +159,10 @@ test('removing only the authoritative accessibility cleanup reproduces the obser
   assert.equal(oldBehavior.after.drawerMaskHidden, true);
 });
 
-test('737 release metadata retains the original production identity and native version injection', () => {
+test('754 release metadata retains the original production identity and native version injection', () => {
   const project = read('SchoolManagement.Mobile.csproj');
-  assert.equal(project.match(/<ApplicationVersion>(\d+)<\/ApplicationVersion>/)?.[1], '737');
-  assert.equal(project.match(/<ApplicationDisplayVersion>([^<]+)<\/ApplicationDisplayVersion>/)?.[1], '13.10.545');
+  assert.equal(project.match(/<ApplicationVersion>(\d+)<\/ApplicationVersion>/)?.[1], '754');
+  assert.equal(project.match(/<ApplicationDisplayVersion>([^<]+)<\/ApplicationDisplayVersion>/)?.[1], '13.10.562');
   assert.equal(project.match(/<ApplicationId>([^<]+)<\/ApplicationId>/)?.[1], 'com.alhumairi.schoolmanagement');
   assert(project.includes('<AssemblyMetadata Include="SchoolClientBuild" Value="$(ApplicationVersion)" />'));
   assert(project.includes('<AssemblyMetadata Include="SchoolClientVersion" Value="$(ApplicationDisplayVersion)" />'));
@@ -177,10 +177,10 @@ function notice(packaged = {}) {
   vm.runInNewContext(read('Resources/Raw/update-notice250.js'), {window: w, document: d});
   return w;
 }
-test('the active browser fallback matches737 without rewriting a historical database version', () => {
+test('the active browser fallback matches754 without rewriting a historical database version', () => {
   const w = notice();
-  assert.equal(w.SchoolUpdateNotice250.BUILD, 737);
-  assert.equal(w.SchoolUpdateNotice250.VERSION, '13.10.545');
+  assert.equal(w.SchoolUpdateNotice250.BUILD, 754);
+  assert.equal(w.SchoolUpdateNotice250.VERSION, '13.10.562');
   assert.equal(w.db.settings.appVersion, '13.10.40');
 });
 test('packaged build and version still take precedence over the browser fallback', () => {
@@ -201,11 +201,11 @@ test('current title and footer render the packaged735 version through their actu
   assert.equal(footer.textContent, 'نسخة 13.10.543');
   assert.equal(w.db.settings.appVersion, '13.10.40');
 });
-test('the reviewed script-order fixture still covers the exact current index and all319 external scripts', () => {
+test('the reviewed script-order fixture still covers the exact current index and all 323 external scripts', () => {
   const fixture = JSON.parse(read('Tests/TransportRepair512/index-script-order512.json'));
   const scripts = [...html.matchAll(/<script[^>]*src="([^"]+)"[^>]*>/g)].map(x => x[1]);
   assert.equal(fixture.indexSha256, crypto.createHash('sha256').update(html).digest('hex'));
-  assert.equal(scripts.length, 319);
+  assert.equal(scripts.length, 323);
   assert.deepEqual(scripts, fixture.scripts);
-  assert.equal(fixture.scriptsSha256, '34115092ca80bd2d853af6fee5dbf5b84ed666dc45b9b6a8d05a10cddd9cd484');
+  assert.equal(fixture.scriptsSha256, '20a49d5d1343fbc1486ebc0511f471a5862506e856cf664bf8c8986512892b49');
 });

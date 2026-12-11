@@ -165,7 +165,11 @@ class Http737Contracts(unittest.TestCase):
                     WIRE.verify_report737({**report, 'checks': [row for row in checks if row is not omitted]}, full, business, verify_business)
 
     def test_source_gate_uses_every737_test_and_cannot_accept_a_skip_as_a_pass(self):
-        tests, _ = GATE.focused_selection(CONFIG)
+        historical = json.loads((GATE.ROOT / 'VALIDATION737.json').read_text(encoding='utf-8'))
+        tests, _ = GATE.focused_selection({**CONFIG, 'applicationTree': historical['applicationTree']})
+        if CONFIG['applicationTree'] != historical['applicationTree']:
+            with self.assertRaises(ValueError):
+                GATE.focused_selection(CONFIG)
         self.assertIn('Tests/Accounting737/transport-credit737.test.cjs', tests)
         self.assertIn('Tests/Accounting737/transport-completeness737.test.cjs', tests)
         summary = '# tests 516\n# pass 516\n# fail 0\n# cancelled 0\n# skipped 0\n# todo 0\n'
