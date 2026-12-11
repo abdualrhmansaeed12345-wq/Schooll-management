@@ -4728,7 +4728,7 @@ function* applySteps635(base,changes){const scoped=true,result=copy(base),maps=n
 return{diff,diffView566,diffSteps635,apply,applyReplay566,applySteps635,equal,operationEqual,ignore,copy,uploadSnapshot346,uploadView719};});
 
 }).call(realm,realm,realm,realm,undefined,undefined,undefined,undefined);
-// SOURCE: Resources/Raw/student-attachments292-core.js SHA256: 1a51c39329db52bf6bd6f3f608f51cdc2633fdb19594ad6976613a602d092598
+// SOURCE: Resources/Raw/student-attachments292-core.js SHA256: df2ac32f13f9db0deb689215c73f50af4815047a33e819c83e0a9be0696784a3
 (function(window,globalThis,self,module,exports,require,document){
 (function (root, factory) {
   'use strict';
@@ -5094,8 +5094,10 @@ return{diff,diffView566,diffSteps635,apply,applyReplay566,applySteps635,equal,op
     result.managed=true;
     const current=managed.filter(r=>r.current===true&&!r.deletedAt&&r.active!==false);
     if(current.length!==1)return result;
-    const r=current[0],data=typeof r.data==='string'?r.data:'';
-    if((includeInternal||r.administrationOnly700!==true)&&r.status==='approved'&&data.length<=2000023&&['image/jpeg','image/png','image/webp'].includes(r.mime)&&data.startsWith('data:'+r.mime+';base64,')&&/^data:image\/(?:jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(data))result.photo=data;
+    const r=current[0];
+    if ((!includeInternal && r.administrationOnly700===true) || r.status!=='approved' || !['image/jpeg','image/png','image/webp'].includes(r.mime)) return result;
+    const data=r.data;
+    if (typeof data==='string' && data.length<=2000023 && data.startsWith('data:'+r.mime+';base64,') && /^data:image\/(?:jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(data)) result.photo=data;
     return result;
   }
   function displayPhoto599(db,pupil,actor,source) {
@@ -17237,6 +17239,6 @@ function copyJson639(value, media723) {
 const copy=value=>copyJson639(value,host.SchoolLazyMedia723);
 return function check(input){const detached=copy(input),started=host.Date.now(),iterator=realm.SchoolNativeApi337.validateSteps484(detached);let step;do{step=iterator.next();if(host.Date.now()-started>12000)throw Object.assign(Error('استغرق التحقق من العملية وقتًا طويلًا؛ لم تُحفظ. راجع حجم الدفعة وأعد المحاولة.'),{code:'LOCAL_VALIDATION_TIMEOUT'});}while(!step.done);return {ok:true,canonicalChanges:copy(step.value?.canonicalChanges350||[])};};
 }
-const api=Object.freeze({version:512,sourceDigest:"de0334cb26a53d6f5edcf30677b8308881f52aa1cb29fede06fdcf61b0c02518",check(input){implementation??=loadRules();return implementation(input);}});
+const api=Object.freeze({version:512,sourceDigest:"d90ff3f6b09860f0e0f7f5ce261400598664c13082e46c39b3ac5f1e76c41f22",check(input){implementation??=loadRules();return implementation(input);}});
 if(typeof module==='object'&&module.exports)module.exports=api;else host.SchoolLocalBusinessRules512=api;
 })(typeof window!=='undefined'?window:globalThis);

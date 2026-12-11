@@ -362,8 +362,10 @@
     result.managed=true;
     const current=managed.filter(r=>r.current===true&&!r.deletedAt&&r.active!==false);
     if(current.length!==1)return result;
-    const r=current[0],data=typeof r.data==='string'?r.data:'';
-    if((includeInternal||r.administrationOnly700!==true)&&r.status==='approved'&&data.length<=2000023&&['image/jpeg','image/png','image/webp'].includes(r.mime)&&data.startsWith('data:'+r.mime+';base64,')&&/^data:image\/(?:jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(data))result.photo=data;
+    const r=current[0];
+    if ((!includeInternal && r.administrationOnly700===true) || r.status!=='approved' || !['image/jpeg','image/png','image/webp'].includes(r.mime)) return result;
+    const data=r.data;
+    if (typeof data==='string' && data.length<=2000023 && data.startsWith('data:'+r.mime+';base64,') && /^data:image\/(?:jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(data)) result.photo=data;
     return result;
   }
   function displayPhoto599(db,pupil,actor,source) {
