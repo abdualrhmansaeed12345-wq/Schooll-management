@@ -142,7 +142,7 @@ async function collectPages373(endpoint,body,result,raw,options){
  collections.sort((a,b)=>Math.max(b.collection.count,(b.collection.bytes||0)/1024)-Math.max(a.collection.count,(a.collection.bytes||0)/1024));
  let nextCollection=0,downloadError=null;
  const staged609=typeof options.bootstrap609==='function';
- const emit609=info=>{if(staged609&&!options.signal?.aborted)options.bootstrap609(info);};
+ const emit609=info=>{if(options.signal?.aborted)return;if(staged609)options.bootstrap609(info);else options.confirmationProgress?.(info);};
  const cancel609=()=>{if(downloadError)throw downloadError;if(options.signal?.aborted)throw Object.assign(Error('ألغي تنزيل المدرسة؛ البيانات المحلية محفوظة.'),{code:'BOOTSTRAP_CANCELLED'});};
  // A transient interruption pauses this verified cursor instead of restarting the entire snapshot.
  // Only explicitly requested first-login staging gets the longer retry window.

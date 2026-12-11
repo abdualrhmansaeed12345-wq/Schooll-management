@@ -86,7 +86,19 @@ function reconcileInitial526(submitted,current,remote,actor){
  if(!target.ok)throw Error('تغيرت بيانات التهيئة على الجهاز والخادم؛ أعد معاينة النسخة المعتمدة قبل المزامنة.');
  const merged=target.database,account=rows(merged,'users').find(u=>same(u.id,actor.id)&&String(u.username).toLowerCase()===String(actor.username).toLowerCase());
  if(!account||!manager(account)||String(account.role)!==String(actor.role)||(account.isFullAdmin===true)!==(actor.isFullAdmin===true))throw Error('لم تتطابق صلاحية مدير التهيئة مع نسخة الخادم.');
- for(const key of ['setupRegistration323','setupRegistrationReceipt'])if(Object.hasOwn(current.settings,key))merged.settings[key]=current.settings[key];
+ // A registration download omits device-local connection fields. The
+ // verified registration receipt belongs to the connection used to upload.
+ // Never import another device's owner, local mode or pending route.
+ for(const key of ['setupRegistration323','setupRegistrationReceipt','localWorkspace435','hybridLink435','localSetupOwnerId','localSetupPending','syncUrl','syncApiUrl','syncToken','syncValidatedAt','syncValidatedEndpoint']){
+  if(Object.hasOwn(current.settings,key))merged.settings[key]=current.settings[key];
+  else delete merged.settings[key];
+ }
+ if(current.settings.syncV6)merged.settings.syncV6??={};
+ if(current.v12?.tenant){merged.v12??={};merged.v12.tenant??={};}
+ for(const [dest,source] of [[merged.settings.syncV6,current.settings.syncV6],[merged.v12?.tenant,current.v12?.tenant]]){
+  if(!dest||!source)continue;
+  for(const key of ['endpoint','token'])if(Object.hasOwn(source,key))dest[key]=source[key];
+ }
  for(const key of Object.keys(actor))if(!Object.hasOwn(account,key))delete actor[key];
  Object.assign(actor,account);merged.users[merged.users.indexOf(account)]=actor;
  for(const key of Object.keys(current))delete current[key];Object.assign(current,merged);

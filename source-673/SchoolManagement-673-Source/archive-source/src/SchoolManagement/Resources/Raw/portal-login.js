@@ -294,6 +294,18 @@ function init() {
   if (!form || form.getAttribute('data-login-bound') === 'true') return;
   form.setAttribute('data-login-bound', 'true');
 
+  // Verification belongs to the mounted workspace. Login still awaits the
+  // real verifier, which rejects stale generations and coalesces callers.
+  function prepareMountedSchool(){
+    if(window.currentUser||!window.__schoolNativeHost||!window.__workspaceSchoolReady||
+       !window.SchoolEntryIsolation?.locked?.()||window.SchoolEntryIsolation.demo||
+       !window.SchoolEntryIsolation.officialData?.(window.db)||!window.SchoolLazyMedia723?.enabled?.()||
+       !window.SchoolAutoSync?.prepareBaseline730||window.SchoolAutoSync.baselinePreparation730?.().ready!==false)return;
+    window.SchoolAutoSync.prepareBaseline730().catch(error=>window.console?.debug?.('Local baseline preparation',error?.code));
+  }
+  if(window.requestIdleCallback)window.requestIdleCallback(prepareMountedSchool,{timeout:1500});
+  else window.setTimeout(prepareMountedSchool,300);
+  form.addEventListener('focusin',prepareMountedSchool);
   restoreRememberedUsername();
   if (byId('spRememberUsername')) byId('spRememberUsername').onchange = function () {
     if (!this.checked) { rememberReads406++;byId('spLoginPassword').value='';try { window.localStorage.removeItem(rememberKey); } catch (_) {} persistRemembered406(byId('spLoginUsername').value,''); }

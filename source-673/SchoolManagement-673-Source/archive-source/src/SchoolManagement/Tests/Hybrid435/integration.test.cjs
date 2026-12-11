@@ -79,3 +79,17 @@ for(const outcome of ['refused','threw','uncertain'])test('network pairing keeps
  }
  assert(!h.calls.some(call=>call.message?.includes('اختبر الاتصال ثم أنشئ المساحة')));
 });
+
+test('local initialization retains the saved LAN or VPN route through a durable local commit',async()=>{
+ for(const endpoint of [profile.localEndpoint,'https://100.70.11.9:7443/api/sync']){
+  const h=harness();
+  Object.assign(h.db.settings,{syncUrl:endpoint,syncValidatedAt:'2026-12-01',syncValidatedEndpoint:endpoint});
+  await h.w.SchoolHybrid435.localWorkspace();
+  assert.equal(h.w.SchoolSyncProfileCore.config(h.db).endpoint,endpoint);
+  assert.equal(h.db.v12.tenant.endpoint,endpoint);
+  assert.equal(h.db.settings.syncV6.endpoint,endpoint);
+  assert.equal(h.db.settings.autoSync,false);
+  assert.equal(h.db.v12.tenant.registered,false);
+  assert.ok(h.calls.includes('commit'));
+ }
+});

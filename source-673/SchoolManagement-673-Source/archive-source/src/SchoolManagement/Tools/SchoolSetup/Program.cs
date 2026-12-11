@@ -214,12 +214,7 @@ internal static partial class Package
             {
                 var target = SafePath(staging, entry.FullName);
                 Directory.CreateDirectory(Path.GetDirectoryName(target)!);
-                using var file = new FileStream(target, FileMode.CreateNew, FileAccess.Write, FileShare.None);
-                using var digest = SHA256.Create();
-                using var verified = new CryptoStream(file, digest, CryptoStreamMode.Write);
-                stream.CopyTo(verified);
-                verified.FlushFinalBlock();
-                actual = Convert.ToHexString(digest.Hash!);
+                actual = StageAndHash(stream, target);
                 if (seen.Count % 75 == 0) progress?.Invoke($"فك ملفات التشغيل: {seen.Count} / {manifest.Count}");
             }
             if (!actual.Equals(expected, StringComparison.OrdinalIgnoreCase))
@@ -300,8 +295,8 @@ internal sealed class PayloadStream(FileStream file, long start, long length) : 
     public override bool CanRead => true; public override bool CanSeek => true; public override bool CanWrite => false;
     public override long Length => length;
     public override long Position { get => position; set => Seek(value, SeekOrigin.Begin); }
-    public override int Read(byte[] buffer, int offset, int count) { file.Position=start+position; var read=file.Read(buffer,offset,(int)Math.Min(count,length-position)); position+=read;return read; }
-    public override int Read(Span<byte> buffer) { file.Position=start+position;var read=file.Read(buffer[..(int)Math.Min(buffer.Length,length-position)]);position+=read;return read; }
+    public override int Read(byte[] buffer, int offset, int count) { if (file.Position != start + position) file.Position = start + position; var read=file.Read(buffer,offset,(int)Math.Min(count,length-position)); position+=read;return read; }
+    public override int Read(Span<byte> buffer) { if (file.Position != start + position) file.Position = start + position;var read=file.Read(buffer[..(int)Math.Min(buffer.Length,length-position)]);position+=read;return read; }
     public override long Seek(long offset, SeekOrigin origin) { var next=origin switch{SeekOrigin.Begin=>offset,SeekOrigin.Current=>position+offset,_=>length+offset};if(next<0||next>length)throw new IOException("Payload seek outside bounds");return position=next; }
     public override void Flush() { }
     public override void SetLength(long value)=>throw new NotSupportedException();
