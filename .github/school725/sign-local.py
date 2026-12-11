@@ -63,6 +63,7 @@ def main() -> None:
         and report["buildRun"] > 0
         and (
             report["buildRef"] == "refs/heads/feature/726-fees-grades-large-workspace" if code == 726
+            else report["buildRef"] == "refs/heads/fix/756-sync-navigation" if code == 756
             else report["buildRef"] == "refs/heads/fix/755-local-workflows" if code == 755
             else report["buildRef"] == "refs/heads/build/754-navigation" if code == 754
             else report["buildRef"] == "refs/heads/build/753-returning-local-login" if code == 753

@@ -12,7 +12,7 @@
     },
     {
       "path": "Resources/Raw/academic-core.js",
-      "sha256": "71c6ffe9c3ebd874836b513b8952d35a117d4f744ecd55d3f2b12ca58c54f4b0"
+      "sha256": "171969c55a4496f6bab456e2fbc19ae58ac7b96498cd5465461b9a4ba3588b08"
     },
     {
       "path": "Resources/Raw/exam-grid-core.js",
@@ -160,7 +160,7 @@
     },
     {
       "path": "Resources/Raw/year-registration292.js",
-      "sha256": "4dfd0f4056a19bd581f9031ae74b6bd23f32dd6198bd60cf0c9ceac6ddd8ea2f"
+      "sha256": "3849f32bf9bcfb3688430ca1f62493efb7323fbf931a4dcc4d8763270f99c933"
     },
     {
       "path": "ServerV2/SchoolManagement.SyncApi/BusinessRules/native-api337-registration.js",
@@ -295,6 +295,6 @@
       "sha256": "da6f77d6a2d614e6b047852d6a11c5767789e7c7df22290105a39c030f5ea339"
     }
   ],
-  "sourceDigest": "2e3027beceff8d5d25573617a9e68306658d9348a7b94cf9cd1a13d0c90a40e3",
-  "bundleSha256": "086bf4686fef122cbf8b906b1c6a6b2b2348c7fbc57bb701846c6a9a418460e6"
+  "sourceDigest": "9d556e684c1a8062a0df7306e82bbb5e0f5f8088a09087464d499bed9fe73920",
+  "bundleSha256": "cb59619338edb4f39bf895f52a70358367a5b5d614a8ef21e015b8c41254746d"
 }
