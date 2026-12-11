@@ -1,10 +1,11 @@
 {
   "format": 512,
   "origin": "Resources/Raw/index.html",
-  "indexSha256": "554951346cef6afd7346f3fb7897355fab33549f26572bb0ae2d24245326cfaa",
+  "indexSha256": "f012e6d606e7d0b3789d4388e0fc36f55f54500fc70b3cf3bb1fbe5f275c3e6c",
   "selection": "Exact script src values in index document order; no inline scripts, school data, configuration or credentials.",
-  "scriptsSha256": "34115092ca80bd2d853af6fee5dbf5b84ed666dc45b9b6a8d05a10cddd9cd484",
+  "scriptsSha256": "20a49d5d1343fbc1486ebc0511f471a5862506e856cf664bf8c8986512892b49",
   "scripts": [
+    "school-language742.js",
     "hybrid-school435-core.js",
     "school-provisioning449.js",
     "hybrid-school435.js",
@@ -323,6 +324,9 @@
     "local-business-rules512.js",
     "local-validation512-core.js",
     "local-validation512.js",
-    "staff-card536.js"
+    "staff-card536.js",
+    "school-english742.js",
+    "school-manager-guide743.js",
+    "school-guide742.js"
   ]
 }
