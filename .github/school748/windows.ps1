@@ -28,8 +28,11 @@ function RunSetup([string]$Exe, [string[]]$Arguments) {
     $info = [Diagnostics.ProcessStartInfo]::new($Exe)
     $info.UseShellExecute = $false
     foreach ($arg in $Arguments) { [void]$info.ArgumentList.Add($arg) }
+    $timer = [Diagnostics.Stopwatch]::StartNew()
     $p = [Diagnostics.Process]::Start($info)
     $p.WaitForExit()
+    $timer.Stop()
+    Write-Host ("Setup timing: {0} {1} {2} ms" -f ([IO.Path]::GetFileName($Exe)), $Arguments[0], $timer.ElapsedMilliseconds)
     if ($p.ExitCode -ne 0) { throw "Setup check failed ($($p.ExitCode)) $Arguments" }
 }
 RunSetup $old @('--verify-self-payload')

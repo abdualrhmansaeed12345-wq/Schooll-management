@@ -159,9 +159,9 @@ internal static partial class Package
         {
             if (!desired.ContainsKey(key)) continue;
             var file = SafePath(staged, key); Directory.CreateDirectory(Path.GetDirectoryName(file)!);
-            using var input = key == ReleaseFile ? new MemoryStream(mergedBytes) :
+            using var stagedInput = key == ReleaseFile ? new MemoryStream(mergedBytes) :
                 (zip.GetEntry(key) ?? throw new IOException("ملف مفقود: " + key)).Open();
-            if (!StageAndHash(input, file).Equals(desired[key], StringComparison.OrdinalIgnoreCase)) throw new IOException("ملف تحديث تالف؛ لم يبدأ استبدال التثبيت: " + key);
+            if (!StageAndHash(stagedInput, file).Equals(desired[key], StringComparison.OrdinalIgnoreCase)) throw new IOException("ملف تحديث تالف؛ لم يبدأ استبدال التثبيت: " + key);
         }
         var manifest = "payload-manifest.json"; changes.Add(manifest);
         File.WriteAllBytes(SafePath(staged, manifest), JsonSerializer.SerializeToUtf8Bytes(desired, JsonOptions));
