@@ -122,7 +122,7 @@ jobs:
           $url = 'https://api.github.com/repos/abdualrhmansaeed12345-wq/Schooll-management/actions/artifacts/16471718744/zip'
           curl.exe --fail --silent --show-error --location --retry 2 -H "Authorization: Bearer $env:GH_TOKEN" -o $archive $url
           if ($LASTEXITCODE -ne 0) { throw 'Baseline download failed' }
-          if ((Get-FileHash $archive).Hash -ne 'c285bed888bd3ed619672f53c7b70abf977ea18791c518c76dce92280ebae60') { throw 'Wrong 754 baseline archive' }
+          if ((Get-FileHash $archive).Hash -ne 'c285bed888bd3ed619672f53c7b70ab4f977ea18791c518c76dce92280ebae60') { throw 'Wrong 754 baseline archive' }
           Expand-Archive -LiteralPath $archive -DestinationPath (Join-Path $env:RUNNER_TEMP 'baseline')
       - shell: pwsh
         run: ./.github/school748/windows.ps1 -Release 755 -Previous 754 -DisplayVersion 13.10.563

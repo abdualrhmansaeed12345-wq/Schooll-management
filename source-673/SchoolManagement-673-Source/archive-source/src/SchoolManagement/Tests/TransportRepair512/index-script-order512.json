@@ -1,7 +1,7 @@
 {
   "format": 512,
   "origin": "Resources/Raw/index.html",
-  "indexSha256": "b439cf258ce608b79686eea8c466974457c10be432148c9a5d7142b41dc711de",
+  "indexSha256": "80e3454d000299276a672e697f633ae962c2dfc7377f02449838ee408fcc5333",
   "selection": "Exact script src values in index document order; no inline scripts, school data, configuration or credentials.",
   "scriptsSha256": "20a49d5d1343fbc1486ebc0511f471a5862506e856cf664bf8c8986512892b49",
   "scripts": [

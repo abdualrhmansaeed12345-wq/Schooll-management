@@ -179,6 +179,21 @@ async function run(width){
    report.passed=true;return;
   }
   const baseline=await preservedData(page);
+  await action(page,report,'promotion:open',()=>page.evaluate(()=>window.go('promotionV12')),
+   ()=>page.waitForFunction(()=>document.querySelectorAll('#content .v12-promo-check').length===10));
+  await action(page,report,'promotion:search',()=>page.locator('#v266PromoSearch').fill('0006'),
+   ()=>page.waitForFunction(()=>document.querySelectorAll('#content .v12-promo-check').length===1&&document.querySelector('.v12-promo-check')?.value==='S6'));
+  await action(page,report,'promotion:class',()=>page.locator('#v12PromoFrom').selectOption('C1',{force:true}),
+   ()=>page.waitForFunction(()=>document.getElementById('v12PromoFrom')?.value==='C1'&&document.querySelectorAll('.v12-promo-check').length===0));
+  await action(page,report,'promotion:leave-search',async()=>{
+   await page.evaluate(()=>{
+    const input=document.getElementById('v266PromoSearch');input.value='0020';input.dispatchEvent(new Event('input',{bubbles:true}));
+    window.go('students');
+   });
+   await page.locator('#sm292Search').waitFor({state:'visible'});
+   await page.waitForTimeout(450);
+  },()=>page.locator('#sm292Search').waitFor({state:'visible'}));
+  assert.deepEqual(await preservedData(page),baseline);
   const catalog=await page.evaluate(()=>SchoolNavigation.catalog());report.authorizedCatalog=catalog;
   const groups=[...new Set(catalog.map(x=>x.group))];
   assert.deepEqual(groups.filter(group=>!S.sections.some(x=>x.group===group)),[],'Uncovered authorized department');
