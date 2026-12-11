@@ -298,11 +298,15 @@ function captureLocalBoundary510(database){
  const journal=scope(original,cfg.endpoint,{schoolId:cfg.schoolId})?original:null;
  if(journal&&(!Array.isArray(journal.operations)||!Array.isArray(journal.groups)))throw boundaryError510('دفتر العمليات المحلي غير مكتمل؛ افتح مركز المزامنة دون حذف البيانات.');
  const pending=(journal?.groups||[]).filter(group=>!group.completed),used=new Set(),proofs=[],ordered=[];
+ const members=new Map();
+ if(pending.length)for(const op of journal.operations){
+  // A duplicate stays ambiguous even when only one group references its ID.
+  members.set(op.operationId,members.has(op.operationId)?null:op);
+ }
  for(const group of pending){
   if(!Array.isArray(group.operationIds)||!group.operationIds.length||!Array.isArray(group.changes))throw boundaryError510('عضوية أصل العملية غير مكتملة.');
-  const ops=group.operationIds.map(id=>journal.operations.find(op=>op.operationId===id));
-  if(ops.some(op=>!op||op.status==='Skipped'||used.has(op.operationId)||journal.operations.filter(row=>row.operationId===op.operationId).length!==1))throw boundaryError510('توجد عضوية مكررة أو عملية غير محسومة؛ راجع دفتر المزامنة.');
-  ops.forEach(op=>used.add(op.operationId));
+  const ops=group.operationIds.map(id=>members.get(id));
+  if(ops.some(op=>{if(!op||op.status==='Skipped'||used.has(op.operationId))return true;used.add(op.operationId);return false;}))throw boundaryError510('توجد عضوية مكررة أو عملية غير محسومة؛ راجع دفتر المزامنة.');
   const last=group.transactionId?ops.find(op=>op.payload?.commit===true):ops[0],proof=last&&localHashPlan510(originalProofPlan510(journal,last),hash);
   if(!proof||!sameBoundaryChanges528(proof.changes,group.changes)||ops.length!==(group.transactionId?last.payload.partCount:1)||String(group.transactionId||'')!==String(last.payload?.transactionId||''))throw boundaryError510('لم تطابق بيانات المجموعة أصولها المحفوظة؛ بقيت جميع العمليات دون تعديل.');
   proofs.push(proof);ordered.push(...proof.changes);
