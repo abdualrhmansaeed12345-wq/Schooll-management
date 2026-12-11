@@ -143,7 +143,7 @@
     if(button.matches('[data-sn-route]')&&q('.sn-child-label,.sn-home-label',button))continue;
     const old=q('.sr-action-label',button);
     // Navigation supplies its own visible caption, even while the drawer is closed.
-    if(button.matches('summary[data-sn-group],#v12TopTabs button[data-sr-route],#srTopQuickAdd')){
+    if(button.matches('summary[data-sn-group],#v12TopTabs button[data-sr-route],[data-sr-top-quick-add]')){
      if(old&&button.dataset.srRecoveredLabel==='1')updates.push({button,old,remove:true});
      continue;
     }
@@ -212,12 +212,17 @@
  function run(){
   if(running)return;
   running=true;
-  const roots=[...dirtyRoots];dirtyRoots.clear();
+  const roots=[...dirtyRoots].filter(node=>{
+   if(!node.isConnected && node!==d)return false;
+   for(let parent=node.parentNode;parent;parent=parent.parentNode)if(dirtyRoots.has(parent))return false;
+   return true;
+  });
+  const initial=!dirtyRoots.size;dirtyRoots.clear();
   // The decorators change labels, notes and attributes themselves.  Pausing
   // the observer prevents those harmless writes from triggering repeated
   // whole-page scans while a large class distribution table is being built.
   observer?.disconnect();
-  try{injectStyle();ensureGlobalSearch();compactInvoiceNumbers();decorateDistributionRows();decorateActionButtons(roots);}
+  try{injectStyle();ensureGlobalSearch();compactInvoiceNumbers();decorateDistributionRows();if(initial||roots.length)decorateActionButtons(roots);}
   finally{running=false;observer?.observe(d.body,{childList:true,subtree:true,attributes:true,attributeFilter:['aria-label','title','disabled','class','hidden']});}
  }
  w.SchoolActionLabels={refresh:()=>queueRun(d),audit:()=>qa('button,[role="button"]').filter(b=>b.getBoundingClientRect().width>0&&b.getBoundingClientRect().height>0&&!visibleWords(b)&&!/^\d+$/.test(text(b))).map(b=>({tag:b.tagName,id:b.id,label:explicitLabel(b),html:b.outerHTML.slice(0,500)}))};
@@ -231,7 +236,12 @@
      else if(target?.closest?.('button,[role="button"]'))dirtyRoots.add(target.closest('button,[role="button"]'));
      return;
     }
-    if(record.type==='attributes'||target?.closest?.('button,[role="button"]')||[...record.addedNodes].some(node=>node.nodeType===1&&(node.matches('button,[role="button"],input,select')||node.querySelector('button,[role="button"],#erpDistributionRows'))))dirtyRoots.add(target||d);
+    const owner=target?.closest?.('button,[role="button"]');
+    if(owner){dirtyRoots.add(owner);return;}
+    if(record.type==='attributes'){dirtyRoots.add(target||d);return;}
+    for(const node of record.addedNodes){
+     if(node.nodeType===1&&(node.matches('button,[role="button"],input,select,#erpDistributionRows')||node.querySelector('button,[role="button"],#erpDistributionRows')))dirtyRoots.add(node);
+    }
    });
    if(dirtyRoots.size)queueRun();
   });

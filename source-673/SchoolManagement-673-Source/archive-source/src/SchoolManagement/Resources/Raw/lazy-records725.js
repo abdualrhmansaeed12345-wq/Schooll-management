@@ -197,6 +197,32 @@ function fromMarker(marker,generation=config().generation){
 }
 function rawAt(value,at){const array=arrays.get(value);if(!array)return value[at];assertCurrent(array.generation);if(at>=array.count)return undefined;if(array.values.has(at)){const next=array.values.get(at);if(next===hole)return undefined;const object=objects.get(next);if(object)assertCurrent(object.state.generation);return object?objectValue(object.state,object.path):next;}return at<array.liveCount?sourceAt(array,at):undefined;}
 function scan(value,visit){if(!arrays.has(value)||typeof visit!=='function')return false;for(let at=0;at<value.length;at++)visit(rawAt(value,at),at);return true;}
+// Only cache offsets from immutable native pages. Edited pages can contain ordinary
+// mutable objects, so always evaluate their current rows, including inserted photos.
+const photoOffsetsByArray = new WeakMap();
+function scanStudentPhotos(value, visit) {
+ const state = arrays.get(value);
+ if (!state || typeof visit !== 'function') return false;
+ assertCurrent(state.generation);
+ let pages = photoOffsetsByArray.get(value);
+ if (!pages) { pages = new Map(); photoOffsetsByArray.set(value, pages); }
+ for (let start = 0; start < state.count; start += pageSize) {
+  const page = start / pageSize, end = Math.min(start + pageSize, state.count);
+  const clean = !state.dirty.has(page) && end <= state.liveCount;
+  const cached = clean && pages.get(page);
+  if (cached) {
+   for (const offset of cached) visit(rawAt(value, start + offset));
+   continue;
+  }
+  const offsets = [];
+  for (let at = start; at < end; at++) {
+   const row = rawAt(value, at);
+   if (row?.typeId === 'studentPhoto') { offsets.push(at - start); visit(row); }
+  }
+  if (clean) pages.set(page, Uint8Array.from(offsets));
+ }
+ return true;
+}
 function changedIndices(a,b){const left=arrays.get(a),right=arrays.get(b);if(!left||!right||left.generation!==right.generation)return null;assertCurrent(left.generation);const out=[],count=Math.max(left.count,right.count);for(let page=0;page<Math.ceil(count/pageSize);page++){const lc=Math.max(0,Math.min(pageSize,left.count-page*pageSize)),rc=Math.max(0,Math.min(pageSize,right.count-page*pageSize));if(lc===rc&&!left.dirty.has(page)&&!right.dirty.has(page)&&left.parts[page]&&left.parts[page]===right.parts[page])continue;for(let at=page*pageSize;at<Math.min(count,(page+1)*pageSize);at++)out.push(at);}return out;}
 function equal(a,b,compare){const changed=changedIndices(a,b);if(changed===null)return null;if(a.length!==b.length)return false;return changed.every(at=>compare(rawAt(a,at),rawAt(b,at),at));}
 function readSlice(value,start,end){if(!arrays.has(value))return value.slice(start,end);const result=[];for(let at=start;at<Math.min(value.length,end);at++)result.push(rawAt(value,at));return result;}
@@ -435,5 +461,5 @@ function seal(value){const array=arrays.get(value);if(array){assertCurrent(array
 function sealValue(value,seen=new WeakSet()){if(!value||typeof value!=='object'||seen.has(value))return;seen.add(value);if(seal(value))return;for(const key of Object.keys(value)){if(root.SchoolLazyMedia723?.reference?.(value,key))continue;sealValue(value[key],seen);}Object.freeze(value);}
 function state(value){const array=arrays.get(value);if(!array)return null;assertCurrent(array.generation);return {generation:array.generation,beforeCount:array.beforeCount,count:array.count,parts:array.parts.slice(),dirtyPages:[...array.dirty].filter(at=>at<Math.ceil(array.count/pageSize))};}
 function metrics(){return {cachedPages:cache.size,cachedBytes:cacheBytes,maxCachePages,maxCacheBytes,canonical:{...canonicalMetrics,maxBytes:maxCanonicalBytes,maxRows:maxCanonicalRows}};}
-return {enabled,config,configure,appendAudit,recentAudit,contains,same,mapView,scan,rawAt,readSlice,changedIndices,equal,uniqueKeys,hasId,findRow,sameKeyedRows,isMarker,fromMarker,isArray,isObject,projectArray,clone,mediaReference,seal,state,metrics,observeCanonicalReads726,observeReadSite730};
+return {enabled,config,configure,appendAudit,recentAudit,contains,same,mapView,scan,scanStudentPhotos,rawAt,readSlice,changedIndices,equal,uniqueKeys,hasId,findRow,sameKeyedRows,isMarker,fromMarker,isArray,isObject,projectArray,clone,mediaReference,seal,state,metrics,observeCanonicalReads726,observeReadSite730};
 });

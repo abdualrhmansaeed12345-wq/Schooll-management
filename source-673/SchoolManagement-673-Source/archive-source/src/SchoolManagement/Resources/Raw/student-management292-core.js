@@ -342,8 +342,24 @@
     docs.forEach((doc, index) => { const tokens = [...new Set(doc.normalized.split(' ').filter(Boolean))]; doc.tokens = tokens; for (const token of tokens) for (let size = 1; size <= Math.min(5, token.length); size++) { const key = token.slice(0, size); const list = prefixes.get(key) || []; if (list[list.length - 1] !== index) list.push(index); prefixes.set(key, list); } });
     function find(query, filters, limit) {
       const q = normalize(query), terms = q.split(' ').filter(Boolean), seed = terms.length ? (prefixes.get(terms[0].slice(0, Math.min(5, terms[0].length))) || []) : docs.map((_, index) => index), out = [];
+      // Group current rows only when a candidate needs these filters. Later
+      // searches, including on the same index after a sync, see current data.
+      const groups = new Map();
+      function recordsFor(collection, studentId) {
+        if (!groups.has(collection)) {
+          const byStudent = new Map();
+          for (const row of rows(db, collection)) {
+            if (row?.studentId == null) continue;
+            const id = String(row.studentId);
+            if (!byStudent.has(id)) byStudent.set(id, []);
+            byStudent.get(id).push(row);
+          }
+          groups.set(collection, byStudent);
+        }
+        return groups.get(collection).get(String(studentId)) || [];
+      }
       for (const index of seed) {
-        const doc = docs[index], s = doc.student, e = doc.enrollment, file = filters?.file ? attachmentState(db, s.id).code : '';
+        const doc = docs[index], s = doc.student, e = doc.enrollment;
         if (terms.length && !terms.every(term => doc.normalized.includes(term))) continue;
         if (filters?.branchId && !same(doc.branch?.id, filters.branchId)) continue;
         if (filters?.stageId && !same(doc.stage?.id, filters.stageId)) continue;
@@ -355,8 +371,14 @@
         if (filters?.enrollment === 'not_enrolled' && e) continue;
         if (filters?.enrollment === 'archived' && !s.archivedAt && statusCode(s.status) !== 'archived') continue;
         if (filters?.guardian === 'missing' && (doc.guardians.length || s.guardianId)) continue;
-        if (filters?.result && annualResult(db, s.id, filters.yearId) !== filters.result) continue;
-        if (filters?.file && file !== filters.file) continue;
+        if (filters?.result) {
+          const view = { __proto__: db, certificates: recordsFor('certificates', s.id), enrollments: recordsFor('enrollments', s.id) };
+          if (annualResult(view, s.id, filters.yearId) !== filters.result) continue;
+        }
+        if (filters?.file) {
+          const view = { __proto__: db, students: [s], studentAttachments292: recordsFor('studentAttachments292', s.id) };
+          if (attachmentState(view, s.id).code !== filters.file) continue;
+        }
         out.push(doc); if (limit && out.length >= limit) break;
       }
       return out;

@@ -3,7 +3,7 @@ const test=require('node:test'),assert=require('node:assert/strict'),fs=require(
 const {chromium}=require('playwright');
 const root=path.resolve(__dirname,'../..'),source=fs.readFileSync(process.env.SCHOOL_LABEL_SOURCE||path.join(root,'Resources/Raw/operations-redesign.js'),'utf8');
 let browser;
-test.before(async()=>{browser=await chromium.launch({channel:'msedge',headless:true});});
+test.before(async()=>{browser=await chromium.launch({...(process.env.CHROME_BIN ? {executablePath:process.env.CHROME_BIN} : {channel:'msedge'}),headless:true});});
 test.after(async()=>{await browser?.close();});
 async function page(extra='',css=''){
  const p=await browser.newPage({viewport:{width:1200,height:850}});

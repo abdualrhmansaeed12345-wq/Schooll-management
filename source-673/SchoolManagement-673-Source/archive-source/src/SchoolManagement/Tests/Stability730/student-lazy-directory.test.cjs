@@ -72,3 +72,28 @@ test('copied attachment media remains bound to its original native document gene
  f.w.__schoolUiGeneration313='ANOTHER-DOCUMENT';assert.throws(()=>projected.data,/تغيرت/);
  assert.equal(f.h.counts.bodies,0);assert.equal(f.calls.writes,0);
 });
+
+test('photo-only directory reopens without rereading clean document pages and sees edits, appends and actor changes',async t=>{
+ const f=directory({photo:true});
+ f.db.settings.studentCenter292={columns:['name','class']};
+ const start=performance.now();await f.show();
+ const cold=performance.now()-start,reads=f.h.counts.pages;
+ assert.equal(reads,f.parts.length);
+ assert.equal(f.calls.views.at(-1).studentAttachments292.length,6);
+ const html=f.results.innerHTML;
+ f.setBudget(reads+3);
+ const next=performance.now();await f.show();const warm=performance.now()-next;
+ assert.equal(f.results.innerHTML,html);
+ assert(f.h.counts.pages-reads<=1,'Only the native page containing photos can be read again');
+ const photos=f.db.studentAttachments292;
+ photos[0].typeId='studentPhoto';
+ photos[0].status='rejected';
+ photos.push({...f.records[0],id:'ADDED',typeId:'studentPhoto',status:'pending_review'});
+ f.setBudget(f.h.counts.pages+5);await f.show();
+ assert.equal(f.calls.views.at(-1).studentAttachments292.length,8);
+ assert.equal((f.results.innerHTML.match(/<img /g)||[]).length,0,'Two current photos for a student are ambiguous');
+ f.w.currentUser.active=false;
+ const priorReads=f.h.counts.pages,views=f.calls.views.length;await f.show();
+ assert.equal(f.calls.views.length,views);assert.equal(f.h.counts.pages,priorReads);
+ assert.equal(f.calls.writes,0);t.diagnostic(JSON.stringify({coldMs:cold,warmMs:warm,coldReads:reads}));
+});
