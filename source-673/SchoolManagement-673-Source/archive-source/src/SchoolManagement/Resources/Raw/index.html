@@ -3811,7 +3811,8 @@ function showPromotion(){
  const activeYearId=String(db.settings?.academicYearId||arr('years').find(y=>y.active)?.id||'');
  if(V12.promoActiveYear!==undefined&&V12.promoActiveYear!==activeYearId){V12.promoYear=activeYearId;V12.promoFrom='';V12.promoTo='';}V12.promoActiveYear=activeYearId;
  if(!arr('years').some(y=>String(y.id)===String(V12.promoYear)))V12.promoYear=activeYearId;
- const yearId=String(V12.promoYear||activeYearId),scope=window.SchoolRolePermissions292Core,allowed=row=>!scope?.recordAllowed||scope.recordAllowed(db,window.currentUser,row,{module:'students'});
+ const yearId=String(V12.promoYear||activeYearId),scope=window.SchoolRolePermissions292Core,readScope=scope?.createReadScopeChecker?.(db,window.currentUser);
+ const allowed=row=>readScope?readScope(row,{module:'students'}):!scope?.recordAllowed||scope.recordAllowed(db,window.currentUser,row,{module:'students'});
  const classes=(window.SchoolAcademicStructure292Core?.classesForYear?.(db,yearId)||arr('classes').filter(c=>c.active!==false&&!c.deletedAt&&(!c.yearId&&!c.academicYearId||String(c.yearId||c.academicYearId)===yearId))).filter(allowed),classMap=new Map(classes.map(c=>[String(c.id),c])),branches=new Map([...(db.v12?.branches250||[]),...arr('branches')].map(b=>[String(b.id),b.name||b.fullName||'']));
  const className=id=>{const c=classMap.get(String(id));return c?[c.name||c.fullName,c.section?'شعبة '+c.section:'',branches.get(String(c.branchId))||c.branchId||''].filter(Boolean).join(' · '):'';};
  if(!classMap.has(String(V12.promoFrom)))V12.promoFrom='';if(!classMap.has(String(V12.promoTo)))V12.promoTo='';
@@ -3819,8 +3820,15 @@ function showPromotion(){
  for(const e of arr('enrollments'))if(String(e.yearId)===yearId&&!e.deletedAt&&!['excluded','notCopied','غير منسوخ'].includes(e.status)&&classMap.has(String(e.classId))&&allowed(e)&&!enrollmentMap.has(String(e.studentId)))enrollmentMap.set(String(e.studentId),e);
  const studentClass=s=>enrollmentMap.get(String(s.id))?.classId||(!db.settings?.strictAcademicBoundaries&&yearId===activeYearId?s.classId:'');
  const sex=s=>/أنثى|انثى|female|بنت/i.test(String(s.gender||s.sex||''))?'إناث':'ذكور';
- const candidates=arr('students').filter(s=>!s.deletedAt&&(yearId!==activeYearId||s.active!==false)&&classMap.has(String(studentClass(s)))&&allowed({...s,studentId:s.id,classId:studentClass(s),yearId})&&(!from||String(studentClass(s))===from)&&(!gender||sex(s)===gender)&&(!search||String(s.name||s.fullName||'').toLowerCase().includes(search)||String(s.studentNo||s.code||'').toLowerCase().includes(search))).sort((a,b)=>className(studentClass(a)).localeCompare(className(studentClass(b)),'ar')||sex(a).localeCompare(sex(b),'ar')||String(a.name||a.fullName||'').localeCompare(String(b.name||b.fullName||''),'ar'));
- const shown=candidates.slice(0,search?50:10),groups=new Map();for(const student of shown){const label=className(studentClass(student))+' · '+sex(student),list=groups.get(label)||[];list.push(student);groups.set(label,list);}
+ const compareText=new Intl.Collator('ar').compare;
+ const candidates=arr('students').filter(s=>{
+  const id=String(studentClass(s));
+  return !s.deletedAt&&(yearId!==activeYearId||s.active!==false)&&classMap.has(id)&&(!from||id===from)&&(!gender||sex(s)===gender)&&
+   (!search||String(s.name||s.fullName||'').toLowerCase().includes(search)||String(s.studentNo||s.code||'').toLowerCase().includes(search))&&
+   allowed({...s,studentId:s.id,classId:studentClass(s),yearId});
+ }).map(student=>({student,room:className(studentClass(student)),gender:sex(student),name:String(student.name||student.fullName||'')}));
+ candidates.sort((a,b)=>compareText(a.room,b.room)||compareText(a.gender,b.gender)||compareText(a.name,b.name));
+ const shown=candidates.slice(0,search?50:10).map(entry=>entry.student),groups=new Map();for(const student of shown){const label=className(studentClass(student))+' · '+sex(student),list=groups.get(label)||[];list.push(student);groups.set(label,list);}
  // Keep all enrollment and definition witnesses. Only the displayed pupils'
  // grade/history rows need calculation indexes in this one synchronous render.
  const shownIds404=new Set(shown.map(student=>String(student.id))),matches404=row=>(!row?.studentId||shownIds404.has(String(row.studentId)))&&(!row?.yearId||String(row.yearId)===yearId),calculationView404={...db,v12:{...db.v12}};

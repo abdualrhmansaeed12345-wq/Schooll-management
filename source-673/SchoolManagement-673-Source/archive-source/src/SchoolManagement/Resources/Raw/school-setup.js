@@ -169,9 +169,10 @@ async function performRegistration323(options={}){
     notice('جارٍ تجهيز نسخة المدرسة للإرسال…');
     // Reconciliation needs an immutable baseline. The upload only omits top-level
     // journals and device-only settings, so it can share the baseline's record arrays.
-    submitted526=copyTransaction725(data);
+    const registrationView={...data};
+    for(const key of ['_localSync302','_localSyncAck317','_localSyncV2','_localDeviceCommands326'])delete registrationView[key];
+    submitted526=copyTransaction725(registrationView);
     const snapshot={...submitted526,settings:{...submitted526.settings}};
-    for(const key of ['_localSync302','_localSyncAck317','_localSyncV2','_localDeviceCommands326'])delete snapshot[key];
     for(const key of ['localWorkspace435','hybridLink435','localSetupOwnerId','localSetupPending','localRestoreAwaitingSyncSetup','setupRegistration323','setupRegistrationReceipt'])delete snapshot.settings[key];
     notice('جارٍ إرسال نسخة المدرسة وانتظار إيصال الإنشاء من الخادم…');
     const created=await request({action:hostedIntent496?'hosted_register489':'register_school',...(hostedIntent496?{hostedEndpoint489:c.endpoint,registrationInvite489:hostedInvite496}:{}),schoolName:data.settings.schoolName,schoolId:c.schoolId,token:c.token,database:snapshot,username:actor.username,password,deviceId:registrationDevice,installationId:registrationDevice});
@@ -188,7 +189,13 @@ async function performRegistration323(options={}){
   if(preparedInstalled568&&!recovery&&!hostedIntent496&&w.__schoolNativeHost===true&&w.__schoolDesktopHost===true&&state.phase==='Verifying'&&matches(receipt)&&data.settings.localSetupPending===true&&String(data.settings.localSetupOwnerId)===String(actor.id)&&String(c.token||'').length>=10){
    setupOwnerProof568={data,actor,c,username:actorIdentity326.username,device:registrationDevice};
   }
-  try{verified=await w.SchoolServer.login(actor.username,password,c,registrationDevice);}finally{setupOwnerProof568=null;}
+  let lastPercent=-1;
+  const confirmationProgress=({completed,total})=>{
+   if(w.db!==data||w.currentUser!==actor||!Number.isSafeInteger(total)||total<=0||!Number.isSafeInteger(completed))return;
+   const percent=Math.min(99,Math.floor(100*completed/total));
+   if(percent!==lastPercent){lastPercent=percent;notice('تأكيد نسخة المدرسة من الخادم — '+percent+'٪');}
+  };
+  try{verified=await w.SchoolServer.login(actor.username,password,{...c,registrationConfirmation:true,confirmationProgress},registrationDevice);}finally{setupOwnerProof568=null;}
   guardActor326();
   if(registrationDeviceId326()!==registrationDevice)throw Object.assign(Error('تغير معرف الجهاز أثناء التأكيد؛ أعد الدخول لإكمال الربط بنفس مساحة المدرسة.'),{code:'DEVICE_ID_CHANGED'});
   if(!sameSchool323(verified.schoolId,c.schoolId))throw Object.assign(Error('الحساب عاد من مدرسة مختلفة؛ لم يعتمد الربط.'),{code:'SYNC_IDENTITY_CONFLICT'});

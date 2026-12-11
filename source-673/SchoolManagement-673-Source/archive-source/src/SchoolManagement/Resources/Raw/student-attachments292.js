@@ -352,7 +352,9 @@
         if(b.completed.has(item.index))continue;
         if(b.pauseRequested||b.stopped||bulk597!==b||!bulkLive597())break;
         try{
-          const fresh=A().bulkPlan597(drafts(D()).length?attachmentView(D()):D(),U(),[{name:item.name}],b.typeId)[0];if(fresh.error||String(fresh.studentId)!==String(item.studentId))throw Error(fresh.error||'تغيرت مطابقة الطالب.');
+          if(!A().can(D(),U(),'add',{studentId:item.studentId}))throw Error('تغيرت صلاحية الطالب.');
+          // bulkCreate597 repeats the identity and slot check inside the
+          // commit, after compression and while the current draft is owned.
           mark(item,'جارٍ التجهيز');const out=await bulkRead597(b,item);
           if(!bulkLive597()||bulk597!==b||b.stopped)break;if(out.error)throw Error(out.error);
           const cfg=A().settings(D()),photo=b.typeId==='studentPhoto',mime=String(out.mime||out.file?.type||'');

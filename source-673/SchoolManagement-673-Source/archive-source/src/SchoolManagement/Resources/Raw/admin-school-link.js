@@ -182,11 +182,14 @@ function finishPresentation731(success){const owner=active;if(!owner?.loading731
 async function loginPassword461(endpoint,body,send,config){
  const schoolId=String(config?.schoolId||body.schoolId||'').trim().toUpperCase();
  const candidate=reusableLocalSchool(schoolId,body.username);
- const local=candidate&&trustedHere424(candidate.user,{...config,endpoint,schoolId})?candidate:null;
+ // Registration reconciles against the verified server image at its own
+ // revision. A cached, authorization-only login is suitable for re-entry only.
+ const confirming=config?.registrationConfirmation===true;
+ const local=!confirming&&candidate&&trustedHere424(candidate.user,{...config,endpoint,schoolId})?candidate:null;
  // A first-use key, a previously approved device with no local snapshot, and
  // the original school owner can all receive a paged first download.
  const sendForEntry=request=>!active&&!w.currentUser&&w.SchoolLogin?.isBusy?.()===true&&request.authorizationOnly!==true?
-  deviceDownload731(body,send).run(request):send(request);
+  deviceDownload731(body,send).run(request):confirming?send(request,{confirmationProgress:config.confirmationProgress}):send(request);
  let result,creatorKey509='',creatorUser509='';
  try{result=await sendForEntry({...body,token:'',managerCredential375:local?w.db.settings.managerCredential375.credential:'',adminAccessVersion:2,...(local?{authorizationOnly:true}:{})});}
  catch(e){if(String(e?.code||e?.details?.code)==='PERSONAL_DEVICE_KEY_REQUIRED'){

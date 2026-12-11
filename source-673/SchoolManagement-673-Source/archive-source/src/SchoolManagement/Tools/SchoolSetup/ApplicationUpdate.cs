@@ -46,6 +46,23 @@ internal static partial class Package
     }
     private static bool Schema(string path) => path.EndsWith(".sql", StringComparison.OrdinalIgnoreCase);
     private static string Digest(string file) { using var stream = File.OpenRead(file); return Convert.ToHexString(SHA256.HashData(stream)).ToLowerInvariant(); }
+    private static string StageAndHash(Stream input, string path)
+    {
+        using var output = new FileStream(path, FileMode.CreateNew, FileAccess.Write, FileShare.None);
+        using var hash = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
+        var buffer = System.Buffers.ArrayPool<byte>.Shared.Rent(128 * 1024);
+        try
+        {
+            int count;
+            while ((count = input.Read(buffer, 0, buffer.Length)) != 0)
+            {
+                output.Write(buffer, 0, count);
+                hash.AppendData(buffer, 0, count);
+            }
+            return Convert.ToHexString(hash.GetHashAndReset());
+        }
+        finally { System.Buffers.ArrayPool<byte>.Shared.Return(buffer); }
+    }
     internal static SchoolRelease ReadRelease(Stream stream, bool allowLegacy = false)
     {
         var value = JsonSerializer.Deserialize<SchoolRelease>(stream) ?? throw new IOException("وصف الإصدار مفقود.");
@@ -129,7 +146,7 @@ internal static partial class Package
         var mergedBytes = JsonSerializer.SerializeToUtf8Bytes(new SchoolRelease(1, 1, merged) { Architecture = release.Architecture }, JsonOptions);
         var mergedHash = Convert.ToHexString(SHA256.HashData(mergedBytes)).ToLowerInvariant();
         if (!current.TryGetValue(ReleaseFile, out var existingHash) || !existingHash.Equals(mergedHash, StringComparison.OrdinalIgnoreCase)) { changes.Add(ReleaseFile); desired[ReleaseFile] = mergedHash; }
-        if (changes.Count == 0) { if (requireCompleteRuntime) VerifyCompletePackage(root); progress?.Invoke("المكونات المختارة محدثة بالفعل. لم تتغير أي ملفات."); return; }
+        if (changes.Count == 0) { if (requireCompleteRuntime) VerifyRuntimeFiles(root); progress?.Invoke("المكونات المختارة محدثة بالفعل. لم تتغير أي ملفات."); return; }
         var syncImpact = changes.Any(k => Component(k) == "Sync" || k == "SchoolSetup.exe");
         var lifecycle = testLifecycle ?? new WindowsUpdateLifecycle(root, syncImpact, progress);
         lifecycle.Check();
@@ -142,9 +159,9 @@ internal static partial class Package
         {
             if (!desired.ContainsKey(key)) continue;
             var file = SafePath(staged, key); Directory.CreateDirectory(Path.GetDirectoryName(file)!);
-            if (key == ReleaseFile) File.WriteAllBytes(file, mergedBytes);
-            else { using var stream = (zip.GetEntry(key) ?? throw new IOException("ملف مفقود: " + key)).Open(); using var output = new FileStream(file, FileMode.CreateNew); stream.CopyTo(output); }
-            if (!Digest(file).Equals(desired[key], StringComparison.OrdinalIgnoreCase)) throw new IOException("ملف تحديث تالف؛ لم يبدأ استبدال التثبيت: " + key);
+            using var input = key == ReleaseFile ? new MemoryStream(mergedBytes) :
+                (zip.GetEntry(key) ?? throw new IOException("ملف مفقود: " + key)).Open();
+            if (!StageAndHash(input, file).Equals(desired[key], StringComparison.OrdinalIgnoreCase)) throw new IOException("ملف تحديث تالف؛ لم يبدأ استبدال التثبيت: " + key);
         }
         var manifest = "payload-manifest.json"; changes.Add(manifest);
         File.WriteAllBytes(SafePath(staged, manifest), JsonSerializer.SerializeToUtf8Bytes(desired, JsonOptions));

@@ -47,7 +47,7 @@ test('an explicit authoritative restore bypasses delta reconstruction and preser
 test('adding the 5001st immutable audit row retains all prior records and produces only an append',()=>{
  const d=school();d.v6AuditLog=Array.from({length:5000},(_,i)=>({id:i+1,action:'Historical synthetic action',createdAt:'2026-11-01T00:00:00Z'}));const before=structuredClone(d);
  const html=fs.readFileSync(raw+'/index.html','utf8'),start=html.indexOf('function schoolV8Audit('),end=html.indexOf('\nfunction ',start+10);
- const c={db:d,currentUser:d.users[0],schoolV8NextId:rows=>Math.max(...rows.map(x=>Number(x.id)))+1,schoolV8Array:k=>(d[k]||=[]),schoolV8UserName:u=>u.name,schoolV8RoleLabel:s=>s,schoolV8Now:()=> '2026-11-18T05:00:00Z'};vm.runInNewContext(html.slice(start,end),c);c.schoolV8Audit('Synthetic526 append','');
+ const c={db:d,currentUser:d.users[0],schoolV8NextId:rows=>Math.max(...rows.map(x=>Number(x.id)))+1,schoolV8Array:k=>(d[k]||=[]),schoolV8UserName:u=>u.name,schoolV8RoleLabel:s=>s,schoolV8Now:()=> '2026-11-18T05:00:00Z'};c.window=c;vm.runInNewContext(html.slice(start,end),c);c.schoolV8Audit('Synthetic526 append','');
  assert.equal(d.v6AuditLog.length,5001);assert.deepEqual(d.v6AuditLog.slice(1),before.v6AuditLog);const changes=D.diff(before,d).filter(c=>c.path[0]==='v6AuditLog');assert.equal(changes.length,1);assert.equal(changes[0].beforeExists,false);assert.equal(changes[0].afterExists,true);
 });
 test('reopening copied-year definitions never changes a saved year identifier from string to number',()=>{

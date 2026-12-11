@@ -67,9 +67,16 @@ async function localWorkspace(){const data=w.db,actor=w.currentUser,plan=C.local
  // The existing-space button is a review, not another initialization. Keep
  // the paired endpoint and its health validation so registration can proceed.
  if(data.settings.localWorkspace435){report('المساحة المحلية محفوظة. '+(w.SchoolSyncProfileCore.config(data).endpoint?'اتصال المدرسة محفوظ؛ أكمل اختبار الاتصال ثم إنشاء المساحة من الأزرار أدناه.':'اعتمد اتصال الكمبيوتر من ملف الاتصال العام، ثم اختبر الاتصال وأنشئ المساحة من الأزرار أدناه.'));return true;}
+ const old=data.settings,tenant=data.v12?.tenant;
+ // Keep a previously paired school service when enabling local work. It stays
+ // disabled until the setup wizard confirms the school and its owner.
+ const connection=w.SchoolSyncProfileCore.config(data),paired=profile(plan.schoolId);
+ const endpoint=connection.schoolId===plan.schoolId?connection.endpoint:'';
+ if(endpoint&&paired&&![paired.localEndpoint,paired.privateEndpoint].includes(endpoint))
+   throw Error('الرابط المحفوظ يختلف عن عنوان شبكة المدرسة المقترنة. راجع الرابط قبل تهيئة المساحة المحلية.');
  w.SchoolAutoSync?.pause?.();
- const old=data.settings,tenant=data.v12?.tenant;data.settings={...old,localWorkspace435:plan,localSetupOwnerId:actor.id,localSetupPending:true,syncUrl:'',syncApiUrl:'',syncEnabled:false,autoSync:false,syncPolicyConfigured:true,syncV6:{...(old.syncV6||{}),endpoint:'',enabled:false,autoAfterSave:false,autoOnLogin:false}};
- data.v12={...data.v12,tenant:{...tenant,endpoint:''}};
+ data.settings={...old,localWorkspace435:plan,localSetupOwnerId:actor.id,localSetupPending:true,syncUrl:endpoint,syncApiUrl:endpoint,syncEnabled:false,autoSync:false,syncPolicyConfigured:true,syncV6:{...(old.syncV6||{}),endpoint,enabled:false,autoAfterSave:false,autoOnLogin:false}};
+ data.v12={...data.v12,tenant:{...tenant,endpoint}};
  let accepted=false;try{if(typeof w.saveDb!=='function'||w.saveDb('إنشاء مساحة المدرسة المحلية دون موقع')===false)throw Error('لم يبدأ الحفظ المحلي.');accepted=true;if(w.__schoolNativeHost)await w.SchoolOfflineData.committed();}
  catch(e){if(!accepted){data.settings=old;data.v12.tenant=tenant;}throw Error((accepted?'لم يتأكد الحفظ؛ احتفظنا بالمساحة للمراجعة دون إعلان النجاح. ':'')+e.message);}
  if(w.db!==data||w.currentUser!==actor)throw Error('حُفظت المساحة الأصلية؛ تغيرت الجلسة الحالية.');
