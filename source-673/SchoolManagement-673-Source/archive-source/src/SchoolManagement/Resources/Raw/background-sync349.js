@@ -72,7 +72,43 @@ function confirmLocal403(candidateId,receipt){
  if(!candidate||!receipt||!/^[a-f0-9]{64}$/.test(receipt.sha)||String(receipt.sequence||'')===''||receipt.schoolId!==candidate.schoolId||receipt.isDemo!==candidate.isDemo){localConfirmed403=null;return false;}
  localConfirmed403={manifest:candidate.manifest,receipt:{sha:receipt.sha,sequence:String(receipt.sequence),schoolId:receipt.schoolId,isDemo:receipt.isDemo}};return true;
 }
-async function prepare349(input,onHashedPages725){
+// Bound the additional UTF-8, gzip and binary-string buffers. Keep the native
+// packet identical, including UTF-16 pairs split at the input slice boundary.
+async function encodeSavePacket757(json, report) {
+ const encoder=new TextEncoder(), chunks=[];
+ let at=0,carry=new Uint8Array(0),reported=0;
+ function nextBytes(){
+  let end=Math.min(at+65536,json.length);
+  if(end<json.length&&json.charCodeAt(end-1)>=0xd800&&json.charCodeAt(end-1)<=0xdbff)end--;
+  const bytes=encoder.encode(json.slice(at,end));at=end;
+  if(at-reported>=4194304){reported=at;report?.(at);}
+  return bytes;
+ }
+ function append(bytes){
+  if(carry.length){
+   const joined=new Uint8Array(carry.length+bytes.length);
+   joined.set(carry);joined.set(bytes,carry.length);bytes=joined;
+  }
+  const whole=bytes.length-bytes.length%3;
+  for(let start=0;start<whole;start+=24576){
+   const part=bytes.subarray(start,Math.min(start+24576,whole));
+   chunks.push(root.btoa(String.fromCharCode.apply(null,part)));
+  }
+  carry=bytes.slice(whole);
+ }
+ const gzip=typeof root.CompressionStream==='function'&&typeof root.ReadableStream==='function';
+ if(gzip){
+  const input=new root.ReadableStream({pull(controller){
+   if(at<json.length)controller.enqueue(nextBytes());else controller.close();
+  }});
+  const reader=input.pipeThrough(new root.CompressionStream('gzip')).getReader();
+  try{for(;;){const {done,value}=await reader.read();if(done)break;append(value);}}
+  finally{reader.releaseLock();}
+ }else while(at<json.length)append(nextBytes());
+ if(carry.length)chunks.push(root.btoa(String.fromCharCode.apply(null,carry)));
+ return (gzip?'GZ335:':'')+chunks.join('');
+}
+async function prepare349(input,onHashedPages725,onEncodedChars){
  const started=Date.now(),D=root.SchoolDelta250;let json=input.json,value=input.database;
  if((typeof json!=='string'&&!value)||!D)throw Error('Local background save input is unavailable.');
  input={...input,known:knownBase431(input)};
@@ -102,15 +138,7 @@ async function prepare349(input,onHashedPages725){
   json=header.slice(0,-1)+',"database":'+json+'}';lazyFull723=true;
   localParts403.baseSha=receipt.sha;localParts403.lazyFull723=true;
  }
- const prepared=Date.now();let payload;
- if(typeof root.CompressionStream==='function'&&typeof root.Blob==='function'&&typeof root.Response==='function'){
-  const stream=new root.Blob([json]).stream().pipeThrough(new root.CompressionStream('gzip'));
-  const data=new Uint8Array(await new root.Response(stream).arrayBuffer());
-  let binary='';for(let at=0;at<data.length;at+=32768)binary+=String.fromCharCode.apply(null,data.subarray(at,at+32768));
-  payload='GZ335:'+root.btoa(binary);
- }else{
-  const data=new TextEncoder().encode(json);let binary='';for(let at=0;at<data.length;at+=32768)binary+=String.fromCharCode.apply(null,data.subarray(at,at+32768));payload=root.btoa(binary);
- }
+ const prepared=Date.now();let payload=await encodeSavePacket757(json,onEncodedChars);
  if(localParts403?.kind==='parts')payload='PARTS403:'+payload;
  else if(lazyFull723)payload='LAZY723:'+payload;
  return{payload,characters:json.length,prepareMs:prepared-started,compressionMs:Date.now()-prepared,...(input.known?.cacheId431?{knownCached431:input.known.cacheId431}:{}),...(proof?{proof}: {}),...(localParts403?{nativeBaseline725:root.SchoolLocalBaseline428?.nativeCandidate725(value)||null,localParts403:{candidateId:localParts403.candidateId,baseSha:localParts403.baseSha,kind:localParts403.kind,...(localParts403.lazyFull723?{lazyFull723:true}:{})}}:{})};
@@ -170,9 +198,9 @@ if(!root.document&&typeof root.postMessage==='function'){
  }
  root.onmessage=async event=>{if(root.SchoolLazyMedia723?.acceptHash(event.data))return;const id=event.data?.id;let releaseProgress726;try{let result,data=event.data.input,kind=event.data?.task;const input=data,task=kind;
   if(task==='return-credit400'){const resume=returnCredits400.get(id);returnCredits400.delete(id);resume?.();return;}
-  if(task==='stage-begin368'){if(event.data.lazy723)root.SchoolLazyMedia723.configure(event.data.lazy723);staged368.set(id,{value:null});return;}
+  if(task==='stage-begin368'){if(event.data.lazy723)root.SchoolLazyMedia723.configure(event.data.lazy723);staged368.set(id,{value:null});if(event.data.credits757===true)root.postMessage({id,stageReady757:true});return;}
   if(task==='stage-cancel368'){staged368.delete(id);return;}
-  if(task==='stage-parts368'){const stage=staged368.get(id);if(!stage)throw Error('Missing background input.');applyParts403(stage,'value',input,'Invalid background input path.');return;}
+  if(task==='stage-parts368'){const stage=staged368.get(id);if(!stage)throw Error('Missing background input.');applyParts403(stage,'value',input,'Invalid background input path.');if(event.data.credit757)root.postMessage({id,stageCredit757:event.data.credit757});return;}
   if(task==='stage-compute368'){const stage=staged368.get(id);if(!stage)throw Error('Missing background input.');staged368.delete(id);data=stage.value;kind=event.data.computeTask;if(root.SchoolLazyMedia723?.enabled())root.SchoolLazyMedia723.hydrate(data);}
   if(task==='stage-compute368'){
    releaseProgress726=root.SchoolLazyRecords725?.observeCanonicalReads726?.(p=>root.postMessage({id,canonicalProgress726:p}));
@@ -193,7 +221,7 @@ if(!root.document&&typeof root.postMessage==='function'){
      completedPages+=count;root.postMessage({id,localHashProgress725:{generation,completedPages}});
     };
    }
-   result=await prepare349(data,onHashedPages725);
+   result=await prepare349(data,onHashedPages725,task==='stage-compute368'?characters=>root.postMessage({id,encodedChars757:characters}):undefined);
   }
   else if(kind==='journal368')result=await root.SchoolSyncAck317.createJournal(data.endpoint,data.auth,data.known,data.target);
   else if(kind==='diff368')result=root.SchoolDelta250.diff(data.before,data.after);
@@ -245,7 +273,15 @@ const localTasks447=new Set(['prepare-save349','serialize368','seed-startup447',
 // Dirty pages have no reusable stored SHA until a new native seed proves it.
 let nativeBaselineOrigin725=null;const nativeBaselineCandidates725=new Map();
 function nativeBaseline725(){const receipt=root.__schoolLocalPartsReceipt403||root.__schoolNativeMediaReceipt723;return nativeBaselineOrigin725?.generation===root.__schoolUiGeneration313&&sameReceipt447(nativeBaselineOrigin725.receipt,receipt)?nativeBaselineOrigin725:null;}
-function stoppedPreparation447(){return Object.assign(Error('توقفت مهمة الحفظ الخلفية؛ أعد الحفظ قبل الإرسال.'),{code:preparationStop447});}
+function stoppedPreparation447(code=preparationStop447,task){
+ const reason={
+  SESSION_CHANGED:'تغيرت جلسة المدرسة أثناء تجهيز الحفظ.',
+  BACKGROUND_SAVE_TIMEOUT:'انتهت مهلة تجهيز الحفظ على الجهاز.',
+  BACKGROUND_SAVE_FAILED:'توقف عامل الحفظ على الجهاز قبل إكمال المهمة.',
+  BACKGROUND_RESULT_INVALID:'لم يكتمل التحقق من نتيجة عامل الحفظ على الجهاز.'
+ }[code]||'توقفت مهمة الحفظ الخلفية.';
+ return Object.assign(Error(reason+' ['+code+']'),{code,backgroundTask:task||'background'});
+}
 function dispatchPreparation447(){
  if(preparationBusy447)return;
  // A queued local save goes next, without interrupting an admitted computation
@@ -282,7 +318,7 @@ function stop(code='SESSION_CHANGED'){
  localBurst447=0;for(const item of localPreparations447.splice(0).concat(backgroundPreparations447.splice(0)))item.reject(stoppedPreparation447());
  root.SchoolLazyMedia723?.cancelNativeHashes730?.();
  baseReferences431=new WeakMap();
- worker?.terminate();worker=null;for(const item of pending.values()){clearTimeout(item.timer);item.reject(Object.assign(Error('توقفت مهمة الحفظ الخلفية؛ أعد الحفظ قبل الإرسال.'),{code,backgroundTask:item.task725||'background'}));}pending.clear();
+ worker?.terminate();worker=null;for(const item of pending.values()){clearTimeout(item.timer);item.releaseStage757?.();item.reject(stoppedPreparation447(code,item.task725));}pending.clear();
 }
 function start(){
  if(worker)return worker;if(!available())throw Error('Local worker is unavailable.');
@@ -298,6 +334,16 @@ function start(){
    item.verifiedPages725=p.completedPages;item.progress();return;
   }
   if(data?.lazyHash723){const current=worker;for(const active of pending.values())active.progress?.();Promise.resolve().then(()=>{if(data.generation!==root.SchoolLazyMedia723?.config().generation)throw Error('Stale media request.');return root.SchoolLazyMedia723.hashJson(data.json);}).then(sha=>{if(worker===current)current.postMessage({lazyHashReply723:data.lazyHash723,ok:true,sha});},()=>{if(worker===current)current.postMessage({lazyHashReply723:data.lazyHash723,ok:false});});return;}const item=pending.get(data?.id);if(!item)return;
+  if(data.stageReady757===true){item.stageFlow757=true;return;}
+  if(Object.hasOwn(data,'stageCredit757')){
+   if(!item.releaseStage757||data.stageCredit757!==item.stageWindow757){stop('BACKGROUND_RESULT_INVALID');return;}
+   const resume=item.releaseStage757;item.releaseStage757=null;item.progress();resume();return;
+  }
+  if(Object.hasOwn(data,'encodedChars757')){
+   const n=data.encodedChars757;
+   if(item.task725!=='prepare-save349'||typeof item.progress!=='function'||!Number.isSafeInteger(n)||n<4194304||n>0x7fffffff||n<=(item.encodedChars757||0)){stop('BACKGROUND_RESULT_INVALID');return;}
+   item.encodedChars757=n;item.progress();return;
+  }
   if(data.canonicalProgress726){
    const p=data.canonicalProgress726;
    if(!item.canonicalProgress726||p.generation!==root.SchoolLazyRecords725?.config()?.generation||
@@ -316,7 +362,7 @@ function start(){
    item.progress?.();
    if(data.credit400){const current=worker,resume=()=>{if(worker===current)current.postMessage({id:data.id,task:'return-credit400'});};if(typeof root.scheduler?.postTask==='function')root.scheduler.postTask(resume,{priority:item.local430?'user-visible':'background'});else setTimeout(resume,0);}return;
   }
-  if(data.ok!==true){pending.delete(data.id);clearTimeout(item.timer);item.reject(Object.assign(Error(data.message||'تعذر تجهيز الحفظ في الخلفية.'),{code:data.code||'BACKGROUND_SAVE_FAILED',backgroundTask:item.task725||'background'}));return;}
+  if(data.ok!==true){pending.delete(data.id);clearTimeout(item.timer);item.releaseStage757?.();item.reject(Object.assign(Error(data.message||'تعذر تجهيز الحفظ في الخلفية.'),{code:data.code||'BACKGROUND_SAVE_FAILED',backgroundTask:item.task725||'background'}));return;}
   const result=data.complete400?item.result400:data.result;
   const current=()=>worker===ownedWorker730&&pending.get(data.id)===item;
   const finish=(value,error)=>{if(!current())return;pending.delete(data.id);clearTimeout(item.timer);if(error)item.reject(error);else item.resolve(value);};
@@ -365,7 +411,7 @@ function computeStagedNow447(input,task,stillCurrent403){
   };
   item.progress=stagingProgress432;
   stagingProgress432();
-  (async()=>{const checkCurrent403=()=>{if(typeof stillCurrent403==='function'&&stillCurrent403()===false)throw Object.assign(Error('A newer local save replaced this input.'),{code:'LOCAL_SAVE_SUPERSEDED403'});};checkCurrent403();current.postMessage({id,task:'stage-begin368',...(root.SchoolLazyMedia723?.enabled()?{lazy723:root.SchoolLazyMedia723.config()}:{})});const stack=[{path:[],value:input}],active=new WeakSet();
+  (async()=>{const checkCurrent403=()=>{if(typeof stillCurrent403==='function'&&stillCurrent403()===false)throw Object.assign(Error('A newer local save replaced this input.'),{code:'LOCAL_SAVE_SUPERSEDED403'});};checkCurrent403();let batches757=0;current.postMessage({id,task:'stage-begin368',credits757:true,...(root.SchoolLazyMedia723?.enabled()?{lazy723:root.SchoolLazyMedia723.config()}:{})});const stack=[{path:[],value:input}],active=new WeakSet();
    while(stack.length){checkCurrent403();const started=Date.now(),parts=[];let bytes=0;
     while(stack.length&&parts.length<512&&bytes<131072&&Date.now()-started<4){const item=stack.pop();let value=item.value;if(!item.keys&&item.arrayLength===undefined&&item.offset==null&&item.stringOffset==null&&!item.exit&&root.SchoolLazyRecords725?.isArray(value))value=root.SchoolLazyMedia723.project(value);
      if(item.exit){active.delete(value);continue;}
@@ -388,7 +434,12 @@ function computeStagedNow447(input,task,stillCurrent403){
      }else if(typeof value==='string'&&value.length>32768){parts.push({path:item.path,kind:'value',value:''});stack.push({...item,stringOffset:0});}
      else{parts.push({path:item.path,kind:'value',value});if(typeof value==='string')bytes+=value.length*2;}
     }
-    if(parts.length){current.postMessage({id,task:'stage-parts368',input:parts});stagingProgress432();}
+    if(parts.length){
+     const wait=item.stageFlow757&&++batches757%8===0&&stack.length>0;
+     const credit=wait?new Promise(resolve=>{item.releaseStage757=resolve;item.stageWindow757=batches757;}):null;
+     current.postMessage({id,task:'stage-parts368',input:parts,...(wait?{credit757:batches757}:{})});stagingProgress432();
+     if(credit){await credit;if(pending.get(id)!==item)return;}
+    }
     if(stack.length){if(typeof root.scheduler?.postTask==='function')await root.scheduler.postTask(()=>{}, {priority:item.local430?'user-visible':'background'});else await new Promise(r=>setTimeout(r,0));if(current!==worker)throw Object.assign(Error('The local session changed.'),{code:'SESSION_CHANGED'});}
    }checkCurrent403();note601();clearTimeout(item.timer);item.timer=setTimeout(()=>stop('BACKGROUND_SAVE_TIMEOUT'),Math.max(0,Math.min(120000,stagingDeadline432-Date.now())));current.postMessage({id,task:'stage-compute368',computeTask:task});
   })().catch(error=>{clearTimeout(item.timer);pending.delete(id);if(current===worker)current.postMessage({id,task:'stage-cancel368'});reject(error);});
