@@ -80,7 +80,8 @@ test('the actual transport commit rolls back and accepts metadata changes withou
 test('production pupil-management and year-close checkpoints preserve lazy field identity',()=>{
  const h=host(),db=h.L.hydrate(h.database(600));db.students=[{id:'S1',name:'Pupil',photo:h.ref('data:image/png;base64,U3R1ZGVudA==')}];db.v12={operationLedger:[]};db._localSyncAck317={operations:[{operationId:'OP1',payloadJson:h.ref('{"record":"original"}')}],groups:[]};h.L.hydrate(db);h.root.db=db;h.root.w=h.root;h.root.D=()=>h.root.db;h.root.C={clone:value=>JSON.parse(JSON.stringify(value))};
  vm.runInContext(productionLine('student-management292.js','function snapshot(')+'\n'+productionLine('student-management292.js','function restore('),h.context);const pupil=h.root.snapshot();db.students[0].name='Changed';h.root.restore(pupil);assert.equal(db.students[0].name,'Pupil');assert(h.L.reference(db.students[0],'photo'));
- h.load('year-closing292-core.js');h.root.C=()=>h.root.SchoolYearClosing292Core;for(const name of ['copySnapshot723','snapshot','restore'])vm.runInContext(productionLine('year-closing292.js','function '+name+'('),h.context);
+ h.load('year-closing292-core.js');h.root.C=()=>h.root.SchoolYearClosing292Core;const yearSource=fs.readFileSync(path.join(raw,'year-closing292.js'),'utf8');
+ vm.runInContext(yearSource.slice(yearSource.indexOf('function copySnapshot723('),yearSource.indexOf('function captureYear528(')),h.context);
  const year=h.root.snapshot();db.settings.academicYearId='Wrong';db._localSyncAck317.operations=[];h.root.restore(year,db);assert.equal(db.settings.academicYearId,undefined);assert.equal(db._localSyncAck317.operations[0].operationId,'OP1');assert(h.L.reference(db._localSyncAck317.operations[0],'payloadJson'));assert.equal(h.counts.reads,0);
 });
 test('production save-wrapper refusal and persistence rollback recreate the school without expanding lazy bodies',()=>{
