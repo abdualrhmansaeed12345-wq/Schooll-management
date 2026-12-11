@@ -95,7 +95,8 @@ function summaryFromScope403(db,s){
 // Display-only summary: no grade index survives a yield and no business save
 // uses these partial results. The host/context guard cancels an obsolete view.
 async function summaryAsync403(db=D(),current=()=>D()===db){
- const results=new Map(),pending=[];studentScopeRead403(db,results,pending);
+ const results=new Map(),pending=[],initial=studentScopeRead403(db,results,pending);
+ if(!pending.length)return current()?summaryFromScope403(db,initial):null;
  for(let offset=0;offset<pending.length;offset+=24){await registrationYield401();if(!current())return null;const read=()=>{for(const enrollment of pending.slice(offset,offset+24)){try{results.set(String(enrollment.studentId),R().annualResult(db,enrollment)==='passed');}catch(error){results.set(String(enrollment.studentId),false);}}};if(w.SchoolGradePolicyCore?.withReadScope377)w.SchoolGradePolicyCore.withReadScope377(db,read);else read();}
  if(!current())return null;return summaryFromScope403(db,studentScopeRead403(db,results));
 }
@@ -240,7 +241,12 @@ function registrationReport458(message,running,total){
 let batchRegistrationBusy392=false;
 let bulkPreviewCache489=new WeakMap(),bulkPreviewEpoch489=0;
 function clearBulkPreview489(){bulkPreviewEpoch489++;bulkPreviewCache489=new WeakMap();}
-d.addEventListener('school-sync-applied',event=>{if(event.detail?.businessChanged!==false)clearBulkPreview489();});
+d.addEventListener('school-sync-applied',event=>{
+ if(event.detail?.businessChanged===false)return;
+ clearBulkPreview489();
+ if(d.getElementById('yrRegistrationLoading')){show();return;}
+ if(d.getElementById('yr292Body')&&canRegister())refreshListOnly();
+});
 d.addEventListener('school:session',clearBulkPreview489);
 async function bulkCandidates401(database,classId='',selected=null,current=()=>D()===database,index489=null){
  const view455=await registrationSnapshot455(database,current);if(!view455)throw Error('تغيرت بيانات التسجيل أثناء تجهيز القائمة؛ اختر الفصل مجددًا.');const snapshot=view455.database;
@@ -711,11 +717,18 @@ function intendedClassId(db,student,scope){
  const prior=firstEnrollment465(db,scope.prior,student.id)||lastEnrollment(db,student.id,currentYearId(db));
  try{const info=targetInfo(db,student);return info.target?.id||info.suggested?.id||prior?.classId||student.classId||'';}catch(_){return prior?.classId||student.classId||'';}
 }
-function searchItems(db,s,onlyIds401=null){
- const allIds=new Set([...s.scope.current.map(e=>String(e.studentId)),...s.scope.unregistered.map(x=>String(x.id)),...s.scope.transferOut.map(x=>String(x.id)),...s.scope.transferInIds]);
- const items=(onlyIds401||[...allIds]).map(id=>s.scope.studentMap.get(id)||rows(db,'students').find(x=>same(x.id,id))).filter(Boolean).map(student=>{
-  const current=firstEnrollment465(db,s.scope.current,student.id),classId=intendedClassId(db,student,s.scope);
-  const transferIn=s.scope.transferInIds.has(String(student.id)),transferOut=s.scope.transferOut.some(x=>same(x.id,student.id)),returning=s.scope.returningTransfer.some(x=>same(x.id,student.id));
+function registrationSearchScope(scope){
+ const current=new Map(),out=new Set(),returning=new Set();
+ for(const row of scope.current)if(row.studentId!=null&&!current.has(String(row.studentId)))current.set(String(row.studentId),row);
+ for(const row of scope.transferOut)out.add(String(row.id));
+ for(const row of scope.returningTransfer)returning.add(String(row.id));
+ return {current,out,returning};
+}
+function searchItems(db,s,onlyIds401=null,lookup=registrationSearchScope(s.scope)){
+ const ids=onlyIds401||new Set([...s.scope.current.map(e=>String(e.studentId)),...s.scope.unregistered.map(x=>String(x.id)),...s.scope.transferOut.map(x=>String(x.id)),...s.scope.transferInIds]);
+ const items=Array.from(ids).map(id=>s.scope.studentMap.get(id)||rows(db,'students').find(x=>same(x.id,id))).filter(Boolean).map(student=>{
+  const id=String(student.id),current=lookup.current.get(id),classId=current?current.classId:intendedClassId(db,student,s.scope);
+  const transferIn=s.scope.transferInIds.has(id),transferOut=lookup.out.has(id),returning=lookup.returning.has(id);
   const kind=current?(transferIn?'transferIn':'registered'):returning?'returning':transferOut?'transferOut':'unregistered';
   return {student,studentId:student.id,name:personName(student),studentNo:student.studentNo||'',code:student.code||'',phone:student.phone||student.guardianPhone||'',classId,className:className(db,classId),kind,label:kind==='registered'?'مسجل لهذا العام':kind==='returning'?'عائد بعد نقل':kind==='transferIn'?'منقول إلى المدرسة':kind==='transferOut'?'منقول خارج المدرسة':'غير مسجل'};
  });
@@ -732,11 +745,14 @@ async function buildScreenIndex401(db,s,body,actor){
  const generation=++listGeneration401,ids=[...new Set([...s.scope.current.map(e=>String(e.studentId)),...s.scope.unregistered.map(x=>String(x.id)),...s.scope.transferOut.map(x=>String(x.id)),...s.scope.transferInIds])],parts=[];
  if(body)body.dataset.loading401='1';lastSummary=s;searchIndex=combinedSearch401(parts);
  const current=()=>generation===listGeneration401&&!!body&&D()===db&&U()===actor&&same(currentYearId(db),s.yearId)&&d.getElementById('yr292Body')===body;
+ const lookup=registrationSearchScope(s.scope);let lastPaint=-Infinity;
  const chunkSize403=w.matchMedia?.('(max-width:700px)')?.matches?8:16;
  try{for(let offset=0;offset<ids.length;offset+=chunkSize403){
   await registrationYield401();if(!current())return;
-  const items=registrationRead401(()=>searchItems(db,s,ids.slice(offset,offset+chunkSize403)));parts.push(rebuildSearchIndex(db,s,items));
-  searchIndex=combinedSearch401(parts);if(selectedClassId||query||selectedStudentId){refreshSearchResults();renderSuggestions(query);}
+  const items=registrationRead401(()=>searchItems(db,s,ids.slice(offset,offset+chunkSize403),lookup));parts.push(rebuildSearchIndex(db,s,items));
+  searchIndex=combinedSearch401(parts);
+  const now=Date.now();if(now>=lastPaint&&now-lastPaint<200)continue;lastPaint=now;
+  if(selectedClassId||query||selectedStudentId){refreshSearchResults();renderSuggestions(query);}
   const status=d.getElementById('yr292SearchStatus');if(status)status.textContent='تجهيز قائمة الطلاب '+Math.min(offset+chunkSize403,ids.length)+' / '+ids.length;
  }
  if(!current())return;refreshSearchResults();renderSuggestions(query);
@@ -776,10 +792,24 @@ function showRegistrarQueue718(db,actor){
  };
  hero.insertAdjacentElement('afterend',panel);
 }
-function show(){return registrationRead401(show401);}
-function show401(){
+function show(){
+ const db=D(),actor=U(),year=currentYearId(db);
+ if(rows(db,'students').length<=80||!canRegister())return registrationRead401(show401);
+ w.closeDrawer?.();
+ w.setContent?.('تسجيل الطلاب لهذا العام','<section class="yr292-page" id="yrRegistrationLoading"><h2>تسجيل الطلاب لهذا العام</h2><p role="status">جارٍ تجهيز قائمة الطلاب…</p></section>');
+ const host=d.getElementById('yrRegistrationLoading');
+ const current=()=>!!host&&d.getElementById('yrRegistrationLoading')===host&&D()===db&&U()===actor&&same(currentYearId(db),year);
+ void (async()=>{
+  await registrationYield401();
+  if(!current())return;
+  const s=await summaryAsync403(db,current);
+  if(s&&current())registrationRead401(()=>show401(s));
+ })().catch(error=>{if(current())host.textContent=String(error.message||error);});
+ return true;
+}
+function show401(prepared=null){
  selectedClassId='';query='';selectedStudentId='';searchGeneration++;if(searchTimer)clearTimeout(searchTimer);if(!canRegister())return w.toast?.('هذه الشاشة تحتاج صلاحية تسجيل الطلاب.');
- const db=D(),s=summary(db),year=rows(db,'years').find(y=>same(y.id,s.yearId)),deferred401=s.scope.studentMap.size>80;searchIndex=null;lastSummary=s;
+ const db=D(),s=prepared||summary(db),year=rows(db,'years').find(y=>same(y.id,s.yearId)),deferred401=s.scope.studentMap.size>80;searchIndex=null;lastSummary=s;
  if(!deferred401)rebuildSearchIndex(db,s);w.closeDrawer?.();w.setContent?.('تسجيل الطلاب لهذا العام','<section class="yr292-page"><header class="yr292-hero"><div><small>السنة الدراسية الحالية</small><h2>تسجيل الطلاب لهذا العام</h2><p>'+esc(year?.name||s.yearName)+' · اختر صفًا أو ابحث مباشرة في جميع الطلاب.</p></div><div class="yr292-actions">'+(manager()?'<button type="button" data-yr392-all>تسجيل الكل لهذا العام</button><button type="button" data-yr489-open>معاينة الترفيع واستكمال التسجيل</button>':'')+'<button type="button" data-yr292-policy>سياسة الإقفال</button><button type="button" data-yr292-refresh>تحديث</button></div></header>'+
  '<p id="yr709CountScope" role="status">إحصاء جميع الصفوف ضمن السنة الحالية</p><div class="yr292-kpis"><article><small>المسجلون لهذا العام</small><strong id="yr292RegisteredCount">'+s.registered+'</strong></article><article><small>غير المسجلين</small><strong id="yr292UnregisteredCount">'+s.unregistered+'</strong></article><article><small>المنقولون</small><strong id="yr292TransferCount">'+s.transferred+'</strong><em id="yr292TransferDetail">إلى المدرسة '+s.transferredIn+' · خارجها '+s.transferredOut+'</em></article></div>'+
  '<div class="yr292-filter yr292-class-filter"><label>الصف<select id="yr292ClassFilter" class="select">'+classFilterOptions(db)+'</select></label><label class="yr292-search-wrap">بحث في جميع الطلاب<input id="yr292Search" role="combobox" aria-autocomplete="list" aria-controls="yr292Suggestions" autocomplete="off" placeholder="اكتب الاسم أو الرقم أو الهاتف" value="'+esc(query)+'"><small id="yr292SearchStatus" aria-live="polite"></small><div id="yr292Suggestions" class="yr292-suggestions" role="listbox" hidden></div></label></div><div id="yr292Body">'+(deferred401?'<p role="status">جارٍ تجهيز قائمة الطلاب…</p>':listFor(db,s))+'</div></section>');
@@ -839,7 +869,7 @@ function updateTotal(){
  const only=d.getElementById('yr292AcademicOnly674')?.checked===true,button=d.getElementById('yr292Submit');if(box)box.textContent=only?'لا توجد فاتورة':total.toLocaleString('en-US');if(button&&!button.disabled)button.textContent=only?'تسجيل أكاديمي فقط':'تسجيل وإنشاء الفاتورة';
 }
 function decorateStudents(){
- if(!canRegister())return;const roster=d.getElementById('swRoster');if(!roster||d.getElementById('yr292StudentsShortcut'))return;
+ const roster=d.getElementById('swRoster');if(!roster||d.getElementById('yr292StudentsShortcut')||!canRegister())return;
  const host=roster.closest('.sw-card')||roster.parentElement;if(!host)return;
  const bar=d.createElement('div');bar.id='yr292StudentsShortcut';bar.className='yr292-shortcut';bar.innerHTML='<div><b>التسجيل السنوي</b><small>متابعة المسجلين وغير المسجلين بعد فتح السنة الجديدة</small></div><button type="button" data-yr292-open>تسجيل لهذا العام</button>';
  host.insertAdjacentElement('beforebegin',bar);

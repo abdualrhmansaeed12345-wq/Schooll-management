@@ -234,3 +234,18 @@ for(const changed of ['database','actor','epoch','installation'])test('a delayed
  assert.equal(f.writes.length,0);assert.equal(f.db.settings.schoolName,'Original');
  assert.equal(f.L.stringify(f.db._localSyncAck317),f.originalJournal);
 });
+
+test('an acknowledged merge retains the live collection and open student record if every value is equal',async t=>{
+ const f=await school(t),{db,w,api}=f,students=db.students,openStudent=students[0];
+ const context={database:db,user:w.currentUser,schoolId:f.config.schoolId,endpoint:f.config.endpoint,
+  journal317:db._localSyncAck317,predicted:f.known.database};
+ const compact=await w.SchoolBackgroundSync349.merge368(f.known.database,db,f.remote,true);
+ assert(compact.retainedCollections.includes('students'));
+ assert.equal(Object.hasOwn(compact.merged.database,'students'),false);
+ assert.equal((await api.checkpoint316(f.remote,18,context)).journalCommitted317,true);
+ assert.equal(db.students,students);
+ assert.equal(db.students[0],openStudent);
+ openStudent.name='Edit from open screen';
+ assert.equal(db.students[0].name,'Edit from open screen');
+ assert.equal(api.baseline().database.students[0].name,'Original pupil');
+});

@@ -710,8 +710,17 @@ function keepLocalWorkspace514(state,database){
  for(const [key,value]of Object.entries(state.values))database.settings[key]=value;
  if(state.registered){database.v12=database.v12||{};database.v12.tenant=database.v12.tenant||{};database.v12.tenant.registered=true;}
 }
-function replaceDatabase(target,incoming,c,owned368){window.SchoolSyncProfileCore?.assertResponse({database:incoming},c);var localWorkspaceState514=localWorkspace514(target,c);var localCredential375=target.settings?.managerCredential375,localHosted489=target.settings?.hostedPrimary489;var fresh=owned368?.merged?.database===incoming?incoming:uploadSnapshot346(incoming),localBase=target._localSync302,localSync=target._localSyncV2,ackOutbox=target._localSyncAck317,deviceCommands=target._localDeviceCommands326,ownerState=target.v12?.onlineActivation299;var localPolicy=target.settings?.syncPolicyConfigured?{syncPolicyConfigured:true,autoSync:target.settings.autoSync,syncEnabled:target.settings.syncEnabled}:null;if(!fresh)throw Error('نسخة الخادم غير صالحة.');acceptedVisibleChanges349=acceptedVisibleChanges349||(owned368?.merged?.database===incoming?owned368.visibleChanged:!window.SchoolDelta250?.operationEqual?.(target,fresh));Object.keys(target).forEach(function(name){delete target[name];});Object.assign(target,fresh);if(target.settings){delete target.settings.hostedPrimary489;delete target.settings.hostedDraft489;}if(localHosted489?.version===1&&localHosted489.schoolId===c.schoolId&&localHosted489.endpoint===c.endpoint){target.settings=target.settings||{};target.settings.hostedPrimary489={version:1,schoolId:localHosted489.schoolId,endpoint:localHosted489.endpoint,mode:localHosted489.mode};}if(localCredential375?.schoolId===c.schoolId&&localCredential375?.endpoint===c.endpoint){target.settings=target.settings||{};target.settings.managerCredential375=localCredential375;}if(localBase)target._localSync302=localBase;if(localSync)target._localSyncV2=localSync;if(ackOutbox)target._localSyncAck317=ackOutbox;if(deviceCommands)target._localDeviceCommands326=deviceCommands;if(ownerState){target.v12=target.v12||{};target.v12.onlineActivation299=ownerState;}if(localPolicy){target.settings=Object.assign(target.settings||{},localPolicy);target.settings.syncV6={...(target.settings.syncV6||{}),enabled:localPolicy.autoSync!==false,autoAfterSave:localPolicy.autoSync!==false,autoOnLogin:localPolicy.autoSync!==false};}adoptConnection(target,c);keepLocalWorkspace514(localWorkspaceState514,target);window.SchoolOperationUsage413?.seed(target);void window.schoolV9RevalidateLicense?.();return target.v12.tenant;}
-function starterOnly(d){var tables=['students','staff','grades','attendance','invoices','bookPurchases','financialVouchers','payments','expenses','schoolBooks','bookDistributions'];return tables.every(function(table){return (Array.isArray(d[table])?d[table]:[]).every(function(row){return !row||row.demo===true||row.demoSource===true||row.sample===true||row.seed===true;});});}
+function replaceDatabase(target,incoming,c,owned368){
+ if(owned368?.merged?.database===incoming&&owned368.retainedCollections){
+  // The caller just matched the worker proof against this live database.
+  for(const key of owned368.retainedCollections){
+   if(typeof key!=='string'||key.startsWith('_')||Object.hasOwn(incoming,key)||!Object.hasOwn(target,key)||!Array.isArray(target[key]))
+    throw Object.assign(Error('تعذّر مطابقة مجموعة محلية عند تطبيق نتيجة المزامنة.'),{code:'BACKGROUND_RESULT_INVALID'});
+   Object.defineProperty(incoming,key,{value:target[key],enumerable:true,writable:true,configurable:true});
+  }
+ }
+ window.SchoolSyncProfileCore?.assertResponse({database:incoming},c);var localWorkspaceState514=localWorkspace514(target,c);var localCredential375=target.settings?.managerCredential375,localHosted489=target.settings?.hostedPrimary489;var fresh=owned368?.merged?.database===incoming?incoming:uploadSnapshot346(incoming),localBase=target._localSync302,localSync=target._localSyncV2,ackOutbox=target._localSyncAck317,deviceCommands=target._localDeviceCommands326,ownerState=target.v12?.onlineActivation299;var localPolicy=target.settings?.syncPolicyConfigured?{syncPolicyConfigured:true,autoSync:target.settings.autoSync,syncEnabled:target.settings.syncEnabled}:null;if(!fresh)throw Error('نسخة الخادم غير صالحة.');acceptedVisibleChanges349=acceptedVisibleChanges349||(owned368?.merged?.database===incoming?owned368.visibleChanged:!window.SchoolDelta250?.operationEqual?.(target,fresh));Object.keys(target).forEach(function(name){delete target[name];});Object.assign(target,fresh);if(target.settings){delete target.settings.hostedPrimary489;delete target.settings.hostedDraft489;}if(localHosted489?.version===1&&localHosted489.schoolId===c.schoolId&&localHosted489.endpoint===c.endpoint){target.settings=target.settings||{};target.settings.hostedPrimary489={version:1,schoolId:localHosted489.schoolId,endpoint:localHosted489.endpoint,mode:localHosted489.mode};}if(localCredential375?.schoolId===c.schoolId&&localCredential375?.endpoint===c.endpoint){target.settings=target.settings||{};target.settings.managerCredential375=localCredential375;}if(localBase)target._localSync302=localBase;if(localSync)target._localSyncV2=localSync;if(ackOutbox)target._localSyncAck317=ackOutbox;if(deviceCommands)target._localDeviceCommands326=deviceCommands;if(ownerState){target.v12=target.v12||{};target.v12.onlineActivation299=ownerState;}if(localPolicy){target.settings=Object.assign(target.settings||{},localPolicy);target.settings.syncV6={...(target.settings.syncV6||{}),enabled:localPolicy.autoSync!==false,autoAfterSave:localPolicy.autoSync!==false,autoOnLogin:localPolicy.autoSync!==false};}adoptConnection(target,c);keepLocalWorkspace514(localWorkspaceState514,target);window.SchoolOperationUsage413?.seed(target);void window.schoolV9RevalidateLicense?.();return target.v12.tenant;}
+
 function sessionPassword325(){return String(window.__v113SessionPassword||window.schoolV8SessionPassword||window.SchoolV12?.sessionPassword||'');}
 function ready(){if(window.db?._localSyncV2?.quarantineReviewOnly512===true)return false;if(window.__schoolNativeHost===true&&(window.__schoolNativeSavePending===true||window.__schoolNativeSaveFailed===true))return false;if(window.SchoolEntryIsolation?.demo||window.__workspaceDemo===true)return false;if(window.db?.settings?.localRestoreAwaitingSyncSetup)return false;if(window.db?.settings?.localSetupPending&&!window.db?.v12?.tenant?.registered)return false;var c=config();return admin()&&/^https:\/\//i.test(c.endpoint)&&(window.SchoolSyncProfileCore?window.SchoolSyncProfileCore.schoolValid(c.schoolId):/^SCH-[A-Z0-9-]{6,48}$/i.test(c.schoolId))&&(String(c.token||'').length>=10||!!sessionPassword325())&&!(window.db.v12||{}).scopedBootstrap;}
 function sameSession(u,db,k){const current=account(),same=current===u||!!(current&&u&&current.id!=null&&u.id!=null&&String(current.id)===String(u.id)&&String(current.username).toLowerCase()===String(u.username).toLowerCase()&&current.active!==false);return same&&window.db===db&&key()===k;}
@@ -989,7 +998,7 @@ async function checkpoint316(database,revision,context){
    await waitForLocalWrites430();current();
    if((window.SchoolInputActivity302?.typing?.()||window.SchoolInputActivity302?.busy?.())&&!(context.journal317===d._localSyncAck317&&inputWorkerReady445(context.journal317))){await new Promise(resolve=>setTimeout(resolve,100));continue;}
    const plan=context.prediction408;
-   prepared=plan?await window.SchoolBackgroundSync349.mergeAccepted408(plan.base,d,database,plan.groups,plan.revision):await window.SchoolBackgroundSync349.merge368(context.predicted,d,database);
+   prepared=plan?await window.SchoolBackgroundSync349.mergeAccepted408(plan.base,d,database,plan.groups,plan.revision,true):await window.SchoolBackgroundSync349.merge368(context.predicted,d,database,true);
    current();
    await waitForLocalWrites430();current();
    serverBaseline=await prepareServerBaseline730(database,prepared.baseline408||serverBaseline);current();
@@ -1067,13 +1076,16 @@ async function recoverConflict(d,t,auth){
  // Keep the last acknowledged snapshot before pull().  The transport records the
  // freshly downloaded snapshot as the new baseline, which would otherwise make a
  // three-way merge compare the server copy with itself and lose a disjoint server edit.
- var known=baseline();
- var out=await requestRemote430('pull',auth),remote=out&&out.database;if(!remote)return false;var c=config(),revision=Number(out.revision||t.revision||0);
+ const known=baseline(),actor=account(),sessionKey=key(),epoch=window.__workspaceEpoch;
+ const out=await requestRemote430('pull',auth),remote=out?.database;
+ await waitForLocalWrites430();
+ if(!remote||!sameSession(actor,d,sessionKey)||epoch!==window.__workspaceEpoch||ackPending317()||d.v12?.tenant!==t)return false;
+ const c=config(),revision=assertHead493(out,c);
+ if(revision<Number(known?.revision||t.revision||0))throw Object.assign(Error('نسخة الخادم أقدم من أساس الجهاز.'),{code:'SYNC_CURSOR_AHEAD'});
  if(signature(d)===signature(remote))return acceptRemote(d,remote,c,revision,'المزامنة التلقائية نشطة · تم تجاوز اختلاف بيانات الجهاز');
  // A three-way merge requires the exact last acknowledged school snapshot.
  // Without it, an empty base can misclassify older rows as new edits.
  if(!known?.database){
-  if(!t.registered&&starterOnly(d))return acceptRemote(d,remote,c,revision,'تم ربط هذا الجهاز بنسخة المدرسة على الخادم');
   t.conflictFields=['baseline'];t.requiresReview=true;
   return false;
  }
@@ -1087,9 +1099,7 @@ async function recoverConflict(d,t,auth){
   t.conflictFields=merged.conflicts;t.requiresReview=true;
   if(window.SchoolSyncConflict305)t.conflictRecords=window.SchoolSyncConflict305.review(known.database,d,remote).conflicts;
  }
- // A new/factory device has no school work of its own.  Prefer the central
- // school copy instead of keeping it permanently blocked by sample data.
- if(!t.registered&&starterOnly(d))return acceptRemote(d,remote,c,revision,'تم ربط هذا الجهاز بنسخة المدرسة على الخادم');
+ // An unresolved conflict must never silently adopt the server image.
  return false;
 }
 function interruptedTransport602(error){
@@ -1105,6 +1115,10 @@ function diagnosticFrom(error){
  if(error?.localSave327||/^LOCAL_SAVE_/.test(String(error?.code||'')))return{title:'لم يكتمل إقرار الحفظ على الجهاز',cause:message,solution:'العملية ومعرفاتها باقية على الجهاز. افتح مركز المزامنة وأعد محاولة الحفظ المحلي ثم المزامنة. لا تمسح بيانات التطبيق ولا تحذف العمليات لمعالجة فشل التخزين؛ استجابة الخادم وحدها لا تؤكد حفظ الجهاز.',route:'syncTenantV12',label:'فتح تشخيص الحفظ المحلي'};
  if(String(error?.code||error?.details?.code||'')==='SYNC_PENDING_RETRY')return{title:'عمليات محفوظة بانتظار استعادة الإقرار',cause:message,solution:'ستستأنف المزامنة بنفس المعرفات في الخلفية. اضغط التحقق من حالة المعلقات في مركز المزامنة؛ لا تنشئ السنة أو الصفوف مجددًا ولا تحذف Outbox. تنزيل نسخة ليس إقرارًا.',route:'syncTenantV12',label:'فتح سجل الإقرارات',pendingOnly:true};
  if(String(error?.code||error?.details?.code||'')==='SYNC_BASELINE_REQUIRED')return{title:'يلزم التحقق من أساس مزامنة هذا الجهاز',cause:message,solution:'إذا ظهر الخطأ عند أول دخول، فتأكد من رمز المدرسة والرابط والحساب المعتمد. احتفظ ببيانات الجهاز كما هي؛ لا تعِد إنشاء المدرسة ولا تستخدم استعادة الخادم قبل معاينة نسخة الرجوع والتأكد من عدم وجود تعديلات محلية غير معتمدة.',route:'syncTenantV12',label:'مراجعة أساس المزامنة'};
+ if(error?.backgroundTask||/^BACKGROUND_|^LOCAL_(MEDIA|RECORD|TEXT)_/.test(String(error?.code||''))){
+  const stage=error.backgroundTask||'background',code=/^[A-Z][A-Z0-9_]{1,79}$/.test(error.code||'')?error.code:'BACKGROUND_SAVE_FAILED';
+  return {title:'تعذّر تجهيز المزامنة على الجهاز',cause:message+' ('+stage+' / '+code+')',solution:'أعد المحاولة من مركز المزامنة. إذا تكرر الخطأ، أرسل رمز المرحلة الظاهر هنا مع إصدار التطبيق.',route:'syncTenantV12',label:'فتح مركز المزامنة'};
+ }
  if(/DNS|اتصال TCP/.test(message))return{title:/نجح حل اسم DNS/.test(message)?'تعذر اتصال الشبكة قبل إرسال العملية':'تعذر الوصول إلى عنوان خدمة المدرسة',cause:message,solution:'افتح فحص المزامنة واختبر الاتصال بنفس الرابط. جرّب شبكة أخرى، وتحقق من DNS الخاص وVPN أو الوكيل في الجهاز، ومن سجلات DNS لدى الاستضافة. لا تحذف البيانات ولا تعطل شهادة HTTPS؛ أعد المحاولة بنفس العمليات المحفوظة عند عودة الاتصال.',route:'syncTenantV12',label:'فتح فحص الاتصال والحل',pendingOnly:true,records:error?.details?.records||[]};
  if(/الإقفال|إقفال السنة|تفعيل السنة الجديدة/.test(message))return{title:'مراجعة بيانات الإقفال المحلي',cause:message,solution:'الإقفال محفوظ على الجهاز. افتح السنوات،وأعد فتح السنة محليًا بسبب موثق عند الحاجة،وصحح البيانات ثم أعد الفحص والإقفال. ستُرسل البيانات بالترتيب عند الاتصال؛لا تحذف فواتير أو أرصدة لحل رسالة المزامنة.',route:'yearsArchiveV1393R',label:'فتح السنوات والتصحيح'};
  if(/^(SYNC_ACK_TIMEOUT|NETWORK_TIMEOUT|HEALTH_TIMEOUT)$/.test(String(error?.code||error?.details?.code||'')))return{title:'لم يصل إقرار المزامنة من الخادم',cause:message,solution:(error?.details?.serverUpdateHint?error.details.serverUpdateHint+' ':'')+'السبب الدقيق داخل الخادم غير مؤكد دون ردّه أو سجل الاستضافة. العمليات ما زالت معلقة؛ اختبر الاتصال ثم أعد المحاولة بنفس العمليات. تنزيل النسخة لا يعني اعتماد التعديلات المحلية.',route:'syncTenantV12',label:'فحص المزامنة',action:error?.details?.action||'',step:error?.details?.step||'',timeoutMs:error?.details?.timeoutMs||0,pendingOnly:true,records:error?.details?.records||[],serverBuild:error?.details?.serverBuild||0,serverVersion:error?.details?.serverVersion||''};
@@ -1257,7 +1271,7 @@ function status(text,error,diagnostic,verified493=false,progress674=false,owner7
   const owner=owner730||progressOwner730();if(!owner)return;
   // Ordinary progress cannot hide a retained failure behind a busy sentence.
   const prior=d.v12?.tenant?.lastDiagnostic;
-  if(lastError||prior||window.__schoolNativeSaveFailed===true){diagnostic=prior||diagnosticFrom(lastError||'لم يتأكد الحفظ على الجهاز.');paintStatus674(d,diagnostic.message||lastError||'لم يتأكد الحفظ على الجهاز؛ راجع خطأ الحفظ قبل المزامنة.',true,diagnostic);return;}
+  if(lastError||prior||window.__schoolNativeSaveFailed===true){diagnostic=prior||diagnosticFrom(lastError||'لم يتأكد الحفظ على الجهاز.');queueProgressPaint674(d,diagnostic.message||lastError||'لم يتأكد الحفظ على الجهاز؛ راجع خطأ الحفظ قبل المزامنة.',true,diagnostic);return;}
   transientStatus730={context:syncPresentationContext730(),owner,text};
   queueProgressPaint674(d,text,false,undefined);return;
  }
@@ -1548,7 +1562,7 @@ async function runCore(pollOnly326=false,userRequested354=false){
    let received,owned400;var incomingBaseline730=null;
    if(window.SchoolBackgroundSync349?.planningAvailable368?.()&&typeof window.SchoolBackgroundSync349.receive400==='function'){
     for(;;){
-     const prepared=await window.SchoolBackgroundSync349.receive400(receiveBase,db,incoming);
+     const prepared=await window.SchoolBackgroundSync349.receive400(receiveBase,db,incoming,true);
      if(!currentRun730())return false;
      await waitForLocalWrites430();if(!currentRun730())return false;
      incomingBaseline730=await prepareServerBaseline730(incoming,incomingBaseline730);if(!currentRun730())return false;

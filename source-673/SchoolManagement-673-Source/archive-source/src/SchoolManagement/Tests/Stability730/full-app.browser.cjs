@@ -257,6 +257,13 @@ async function run(width){
   assert(report.requests.some(x=>x.holding),'Real sync never reached HTTP boundary; inspect guards/fixture rather than bypassing them');
   assert.equal(await page.evaluate(()=>SchoolAutoSync.state().running&&!__qa730.sync.settled),true,'Sync did not remain pending');
   await drawerRoute(page,report,S.sections[1],'while-sync-pending');
+  await action(page,report,'registration:pending',()=>page.evaluate(()=>window.go('yearRegistration292')),
+   ()=>page.locator('#yr292Search').waitFor({state:'visible'}));
+  await action(page,report,'registration:search-pending',()=>page.locator('#yr292Search').fill('0006'),
+   ()=>page.waitForFunction(()=>document.querySelector('.yr292-row')||document.querySelector('[data-yr292-suggest]')));
+  await drawerRoute(page,report,S.sections.find(x=>x.route==='academicHub293'),'academic-while-sync-pending');
+  await action(page,report,'academic:overview-pending',()=>page.locator('[data-ah-tab="overview"]').click(),
+   ()=>page.locator('.ah-metrics').waitFor({state:'visible'}));
   await drawerRoute(page,report,S.sections.find(x=>x.route==='reportsV1393R'),'while-sync-pending');
   assert.equal(await page.evaluate(()=>SchoolAutoSync.state().running&&!__qa730.sync.settled),true);
   networkReleased=true;releaseNetwork();

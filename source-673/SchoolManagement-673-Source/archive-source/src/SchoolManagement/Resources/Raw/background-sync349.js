@@ -131,6 +131,19 @@ function applyParts403(holder,rootKey,parts,message){
 }
 if(!root.document&&typeof root.postMessage==='function'){
  const staged368=new Map(),returnCredits400=new Map();
+ // The guarded apply path can retain exactly equal live collections. Detached
+ // callers (including correction previews) continue to receive full snapshots.
+ function compactMergeResult(data,result){
+  if(data.retainCollections!==true||!result.merged?.ok)return;
+  const retained=[];
+  for(const key of Object.keys(result.merged.database)){
+   if(key.startsWith('_')||!Array.isArray(data.local[key])||!Array.isArray(result.merged.database[key]))continue;
+   if(root.SchoolDelta250.equal(data.local[key],result.merged.database[key])){
+    retained.push(key);delete result.merged.database[key];
+   }
+  }
+  result.retainedCollections=retained;
+ }
  async function returnStaged400(id,result){
   // Worker results can be larger than their input (merged DB plus proof).
   // Bound structured-clone work in BOTH directions, including large strings.
@@ -199,8 +212,13 @@ if(!root.document&&typeof root.postMessage==='function'){
   else if(kind==='snapshot368')result={database:data.database,proof:root.SchoolSignatureWorker367(data.database)};
   else if(kind==='serialize368')result={json:JSON.stringify(data.database),proof:root.SchoolSignatureWorker367(data.database)};
   else if(kind==='response434')result=root.SchoolSyncEndpoint.decodeResponse434(data);
-  else throw Error('Unsupported local computation.');if(task==='stage-compute368')await returnStaged400(id,result);else root.postMessage({id,ok:true,result});
- }catch(error){staged368.delete(id);root.postMessage({id,ok:false,code:error.code||'BACKGROUND_SAVE_FAILED',message:event.data?.computeTask==='response434'?error.message:({
+  else throw Error('Unsupported local computation.');
+  if(kind==='merge368'||kind==='mergeAccepted408'||kind==='receive400')compactMergeResult(data,result);
+  if(task==='stage-compute368')await returnStaged400(id,result);else root.postMessage({id,ok:true,result});
+ }catch(error){staged368.delete(id);root.postMessage({id,ok:false,code:typeof error?.code==='string'?error.code:({DataCloneError:'BACKGROUND_CLONE_FAILED',RangeError:'BACKGROUND_RANGE_FAILED',QuotaExceededError:'BACKGROUND_QUOTA_EXCEEDED'}[error?.name]||'BACKGROUND_SAVE_FAILED'),message:event.data?.computeTask==='response434'?error.message:({
+     LOCAL_RECORD_PAGE_UNAVAILABLE725:'تعذّرت قراءة صفحة من سجلات المدرسة المحفوظة على الجهاز.',
+     LOCAL_MEDIA_UNAVAILABLE723:'تعذّرت قراءة مرفق محفوظ على الجهاز.',
+     BACKGROUND_RESULT_INVALID:'لم يكتمل نقل نتيجة المعالجة إلى التطبيق.',
      AUDIT_ACTOR_MISMATCH:'توجد تعديلات محلية تخص منفذًا آخر. افتح حسابه لمزامنة عملياته الأصلية.',
      AUDIT_RECORD_INVALID:'تحتاج بنية سجل التدقيق المحلي إلى مراجعة. افتح تفاصيل العملية في مركز المزامنة.',
      OPERATION_TOO_LARGE:'يتجاوز جزء من العملية حجم النقل المسموح. راجع مرفقات العملية قبل إعادة المحاولة.',
@@ -264,7 +282,7 @@ function stop(code='SESSION_CHANGED'){
  localBurst447=0;for(const item of localPreparations447.splice(0).concat(backgroundPreparations447.splice(0)))item.reject(stoppedPreparation447());
  root.SchoolLazyMedia723?.cancelNativeHashes730?.();
  baseReferences431=new WeakMap();
- worker?.terminate();worker=null;for(const item of pending.values()){clearTimeout(item.timer);item.reject(Object.assign(Error('توقفت مهمة الحفظ الخلفية؛ أعد الحفظ قبل الإرسال.'),{code}));}pending.clear();
+ worker?.terminate();worker=null;for(const item of pending.values()){clearTimeout(item.timer);item.reject(Object.assign(Error('توقفت مهمة الحفظ الخلفية؛ أعد الحفظ قبل الإرسال.'),{code,backgroundTask:item.task725||'background'}));}pending.clear();
 }
 function start(){
  if(worker)return worker;if(!available())throw Error('Local worker is unavailable.');
@@ -298,7 +316,7 @@ function start(){
    item.progress?.();
    if(data.credit400){const current=worker,resume=()=>{if(worker===current)current.postMessage({id:data.id,task:'return-credit400'});};if(typeof root.scheduler?.postTask==='function')root.scheduler.postTask(resume,{priority:item.local430?'user-visible':'background'});else setTimeout(resume,0);}return;
   }
-  if(data.ok!==true){pending.delete(data.id);clearTimeout(item.timer);item.reject(Object.assign(Error(data.message||'تعذر تجهيز الحفظ في الخلفية.'),{code:data.code||'BACKGROUND_SAVE_FAILED'}));return;}
+  if(data.ok!==true){pending.delete(data.id);clearTimeout(item.timer);item.reject(Object.assign(Error(data.message||'تعذر تجهيز الحفظ في الخلفية.'),{code:data.code||'BACKGROUND_SAVE_FAILED',backgroundTask:item.task725||'background'}));return;}
   const result=data.complete400?item.result400:data.result;
   const current=()=>worker===ownedWorker730&&pending.get(data.id)===item;
   const finish=(value,error)=>{if(!current())return;pending.delete(data.id);clearTimeout(item.timer);if(error)item.reject(error);else item.resolve(value);};
@@ -311,7 +329,7 @@ function start(){
 }
 function compute(input,task,stillCurrent403,localSave403=false){const run=()=>admitPreparation447(()=>computeNow447(input,task),stillCurrent403,task,localSave403);return task==='prepare-save349'&&startupSeed447?startupSeed447.then(run):run();}
 function computeNow447(input,task){
- const current=start(),id=++serial;return new Promise((resolve,reject)=>{const timer=setTimeout(()=>stop('BACKGROUND_SAVE_TIMEOUT'),120000);pending.set(id,{resolve,reject,timer});try{current.postMessage({id,task,input});}catch(error){clearTimeout(timer);pending.delete(id);reject(error);}});
+ const current=start(),id=++serial;return new Promise((resolve,reject)=>{const timer=setTimeout(()=>stop('BACKGROUND_SAVE_TIMEOUT'),120000);pending.set(id,{resolve,reject,timer,task725:task});try{current.postMessage({id,task,input});}catch(error){clearTimeout(timer);pending.delete(id);reject(error);}});
 }
 // Feed large inputs in bounded slices. A single postMessage(structuredClone of
 // the entire queue) also blocks WebView, even when computation is in a Worker.
@@ -414,9 +432,9 @@ root.SchoolBackgroundSync349={available,prepare,nativeBaseline725,saveProgress60
  apply368:(base,changes)=>computeStaged368({base:business368(base),changes},'apply368'),
  predict368:(base,groups,revision)=>computeStaged368({base:business368(base),groups,revision},'predict368'),
  windows368:journal=>computeStaged368({journal},'windows368'),
- merge368:(base,local,remote)=>computeStaged368({base:business368(base),local:business368(local),remote:business368(remote)},'merge368'),
- mergeAccepted408:(base,local,remote,groups,revision)=>computeStaged368({base:business368(base),local:business368(local),remote:business368(remote),groups,revision},'mergeAccepted408'),
- receive400:(base,local,remote)=>computeStaged368({base:business368(base),local:business368(local),remote:business368(remote)},'receive400'),
+ merge368:(base,local,remote,retainCollections=false)=>computeStaged368({retainCollections,base:business368(base),local:business368(local),remote:business368(remote)},'merge368'),
+ mergeAccepted408:(base,local,remote,groups,revision,retainCollections=false)=>computeStaged368({retainCollections,base:business368(base),local:business368(local),remote:business368(remote),groups,revision},'mergeAccepted408'),
+ receive400:(base,local,remote,retainCollections=false)=>computeStaged368({retainCollections,base:business368(base),local:business368(local),remote:business368(remote)},'receive400'),
  snapshot368:database=>computeStaged368({database:business368(database)},'snapshot368'),
  serialize368:database=>computeStaged368({database},'serialize368')};
 root.SchoolBackgroundSync349.response434=(input,stillCurrent)=>computeStaged368(input,'response434',stillCurrent);

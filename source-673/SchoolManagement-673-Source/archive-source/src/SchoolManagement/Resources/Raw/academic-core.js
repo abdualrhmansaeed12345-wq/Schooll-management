@@ -58,22 +58,22 @@ function stage(c){const raw=String(c?.stage||c?.stageName||c?.level||''),order=N
 // A saved curriculum (including an empty one) supersedes legacy assignments.
 const liveAcademic404=r=>!!r&&r.active!==false&&r.deleted!==true&&!r.deletedAt&&!r.archived&&!r.cancelledAt&&!['archived','deleted','cancelled','stopped','مؤرشف','محذوف','موقوف'].includes(String(r.status||'').toLowerCase());
 const scopeYear404=(r,y)=>[r.yearId,r.academicYearId].filter(v=>v!=null&&v!=='').every(v=>same(v,y));
-function subjectScope404(d,cid,y=year(d).id){
- const clazz=classes(d,y).find(c=>same(c.id,cid)&&liveAcademic404(c)&&scopeYear404(c,y));
+function subjectScope404(d,cid,y=year(d).id,index=null){
+ const clazz=index?index.classes.get(String(cid)):classes(d,y).find(c=>same(c.id,cid)&&liveAcademic404(c)&&scopeYear404(c,y));
  if(!clazz)return {classroom:null,entries:[],assignments:[]};
- const inScope=r=>r&&same(r.classId,cid)&&scopeYear404(r,y),all=rows(d,'classCurricula').filter(inScope),tagged=all.filter(r=>r.yearId!=null&&r.yearId!==''||r.academicYearId!=null&&r.academicYearId!==''),explicit=(d.settings?.curriculumConfiguredScopes||[]).includes(String(y)+'|'+String(cid));
+ const inScope=r=>r&&same(r.classId,cid)&&scopeYear404(r,y),all=index?(index.curricula.get(String(cid))||[]):rows(d,'classCurricula').filter(inScope),tagged=all.filter(r=>r.yearId!=null&&r.yearId!==''||r.academicYearId!=null&&r.academicYearId!==''),explicit=index?index.configured.has(String(y)+'|'+String(cid)):(d.settings?.curriculumConfiguredScopes||[]).includes(String(y)+'|'+String(cid));
  const curricula=tagged.length||explicit?tagged:all;
- const assignments=['classSubjects','teacherClassAssignments','teacherAssignments'].flatMap(key=>rows(d,key).filter(r=>inScope(r)&&liveAcademic404(r)));
- const source=explicit||tagged.length||curricula.length?curricula.filter(liveAcademic404):assignments,subjects=new Map(rows(d,'subjects').filter(liveAcademic404).map(s=>[String(s.id),s])),seen=new Set(),entries=[];
+ const assignments=index?(index.assignments.get(String(cid))||[]):['classSubjects','teacherClassAssignments','teacherAssignments'].flatMap(key=>rows(d,key).filter(r=>inScope(r)&&liveAcademic404(r)));
+ const source=explicit||tagged.length||curricula.length?curricula.filter(liveAcademic404):assignments,subjects=index?.subjects||new Map(rows(d,'subjects').filter(liveAcademic404).map(s=>[String(s.id),s])),seen=new Set(),entries=[];
  for(const item of source){const key=String(item.subjectId);if(!subjects.has(key)||seen.has(key))continue;seen.add(key);entries.push({classId:clazz.id,subjectId:subjects.get(key).id,subject:subjects.get(key),entry:item});}
  return {classroom:clazz,entries,assignments};
 }
 function subjectsForClass(d,cid,y=year(d).id){return subjectScope404(d,cid,y).entries.map(x=>x.subject);}
-function assignmentTeacher404(d,row){
+function assignmentTeacher404(d,row,index=null){
  const id=row.staffId||row.teacherId||row.employeeId;if(id==null||id==='')return null;
- const staffRow=rows(d,'staff').find(s=>same(s.id,id));if(staffRow)return liveAcademic404(staffRow)?staffRow:null;
- const legacy=rows(d,'teachers').concat(rows(d,'employees')).find(s=>same(s.id,id));if(!liveAcademic404(legacy))return null;
- const linked=legacy.staffId&&rows(d,'staff').find(s=>same(s.id,legacy.staffId));return linked?(liveAcademic404(linked)?linked:null):legacy;
+ const staffRow=index?index.staff.get(String(id)):rows(d,'staff').find(s=>same(s.id,id));if(staffRow)return liveAcademic404(staffRow)?staffRow:null;
+ const legacy=index?index.legacy.get(String(id)):rows(d,'teachers').concat(rows(d,'employees')).find(s=>same(s.id,id));if(!liveAcademic404(legacy))return null;
+ const linked=legacy.staffId&&(index?index.staff.get(String(legacy.staffId)):rows(d,'staff').find(s=>same(s.id,legacy.staffId)));return linked?(liveAcademic404(linked)?linked:null):legacy;
 }
 function assignmentsForClass(d,cid,y=year(d).id){
  const scope=subjectScope404(d,cid,y),ids=new Set(scope.entries.map(x=>String(x.subjectId))),seen=new Set(),out=[];
@@ -83,8 +83,20 @@ function assignmentsForClass(d,cid,y=year(d).id){
  return out;
 }
 function missingAssignments(d,classIds,y=year(d).id){
- const out=[],wanted=new Set((classIds||classes(d,y).map(c=>c.id)).map(String));
- for(const clazz of classes(d,y)){if(!wanted.has(String(clazz.id)))continue;const scope=subjectScope404(d,clazz.id,y),assigned=new Set(scope.assignments.filter(a=>assignmentTeacher404(d,a)).map(a=>String(a.subjectId)));
+ const selected=classes(d,y),wanted=new Set((classIds||selected.map(c=>c.id)).map(String)),out=[];
+ const firstById=list=>{const byId=new Map();for(const row of list){if(row?.id==null)continue;const id=String(row.id);if(!byId.has(id))byId.set(id,row);}return byId;};
+ const groupByClass=(keys,activeOnly)=>{
+  const groups=new Map();
+  for(const key of keys)for(const row of rows(d,key)){
+   if(row?.classId==null||!wanted.has(String(row.classId))||!scopeYear404(row,y)||(activeOnly&&!liveAcademic404(row)))continue;
+   const id=String(row.classId);if(!groups.has(id))groups.set(id,[]);groups.get(id).push(row);
+  }
+  return groups;
+ };
+ const index={classes:firstById(selected.filter(c=>liveAcademic404(c)&&scopeYear404(c,y))),configured:new Set(d.settings?.curriculumConfiguredScopes||[]),
+  curricula:groupByClass(['classCurricula'],false),assignments:groupByClass(['classSubjects','teacherClassAssignments','teacherAssignments'],true),
+  subjects:new Map(rows(d,'subjects').filter(liveAcademic404).map(s=>[String(s.id),s])),staff:firstById(rows(d,'staff')),legacy:firstById([...rows(d,'teachers'),...rows(d,'employees')])};
+ for(const clazz of selected){if(clazz.id==null||!wanted.has(String(clazz.id)))continue;const scope=subjectScope404(d,clazz.id,y,index),assigned=new Set(scope.assignments.filter(a=>assignmentTeacher404(d,a,index)).map(a=>String(a.subjectId)));
   for(const entry of scope.entries)if(!assigned.has(String(entry.subjectId)))out.push({classId:clazz.id,subjectId:entry.subjectId});
  }
  return out;
