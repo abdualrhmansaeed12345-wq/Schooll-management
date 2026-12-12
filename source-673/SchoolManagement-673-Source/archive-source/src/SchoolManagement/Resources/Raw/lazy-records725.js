@@ -1,11 +1,11 @@
 /* Verified native record pages. This runtime is opt-in; markers never become wire operations. */
 (function(root,factory){const api=factory(root);if(typeof module==='object'&&module.exports)module.exports=api;else root.SchoolLazyRecords725=api;})(typeof window==='undefined'?globalThis:window,function(root){
 'use strict';
-const arrays=new WeakMap(),objects=new WeakMap(),targets=new WeakMap(),hole=Symbol('deleted record slot'),pageSize=128,own=(value,key)=>Object.prototype.hasOwnProperty.call(value,key);
+const arrays=new WeakMap(),objects=new WeakMap(),proxyState725=Symbol('lazy record state'),hole=Symbol('deleted record slot'),pageSize=128,own=(value,key)=>Object.prototype.hasOwnProperty.call(value,key);
 const sha=value=>typeof value==='string'&&/^[a-f0-9]{64}$/.test(value);
 const index=key=>typeof key==='string'&&/^(0|[1-9][0-9]*)$/.test(key)&&Number(key)<4294967295?Number(key):null;
 const failure=message=>Object.assign(Error(message||'تعذرت قراءة سجلات المدرسة المحفوظة؛ بقيت النسخة الأصلية محفوظة.'),{code:'LOCAL_RECORD_PAGE_UNAVAILABLE725'});
-let configured=null,cacheGeneration='',cacheBytes=0;
+let configured=null,cacheGeneration='',cacheBytes=0,latestPageKey725='';
 // Keep the existing strict byte ceiling; four tiny pages caused repeated
 // synchronous native SQLite reads across independent validation rules.
 // Allow a useful window of small pages, never increase the 8 MiB data budget.
@@ -65,8 +65,9 @@ function observeCanonicalReads726(notify){
  return ()=>{if(canonicalObserver726===listener)canonicalObserver726=null;};
 }
 function config(){return configured||{enabled:root.__schoolLazyRecords725===true,generation:String(root.__schoolUiGeneration313||''),pageUrl:String(root.__schoolLazyPageUrl725||''),canonical:root.__schoolLazyCanonical725===true};}
-function enabled(){const value=config();return value.enabled===true&&typeof value.generation==='string'&&value.generation.length>0;}
-function assertCurrent(generation){const value=config();if(!enabled()||value.generation!==generation)throw failure('تغيرت مساحة المدرسة أثناء قراءة السجلات. أعد فتح المدرسة المطلوبة.');return value;}
+function active725(value){return value.enabled===true&&typeof value.generation==='string'&&value.generation.length>0;}
+function enabled(){return active725(config());}
+function assertCurrent(generation){const value=config();if(!active725(value)||value.generation!==generation)throw failure('تغيرت مساحة المدرسة أثناء قراءة السجلات. أعد فتح المدرسة المطلوبة.');return value;}
 function configure(value){if(root.document)throw failure('لا يمكن تغيير مساحة السجلات من الواجهة.');if(!value||value.enabled!==true||typeof value.generation!=='string'||!value.generation||typeof value.pageUrl!=='string')throw failure();configured=Object.freeze({...value});}
 function isMarker(value){
  if(!value||typeof value!=='object'||Array.isArray(value)||value.$schoolLazyArray725!==1)return false;
@@ -80,10 +81,12 @@ function isMarker(value){
 function utf8Length(value){return new TextEncoder().encode(value).length;}
 function readPageRow(generation,hash,expected,offset){
  const settings=assertCurrent(generation);if(!sha(hash)||!Number.isInteger(expected)||expected<1||expected>pageSize)throw failure();
- if(cacheGeneration!==generation){cache.clear();cacheBytes=0;cacheGeneration=generation;}
+ if(cacheGeneration!==generation){cache.clear();cacheBytes=0;latestPageKey725='';cacheGeneration=generation;}
  const key=hash+':'+expected,prior=cache.get(key);
  if(prior && offset>=prior.start && offset<prior.start+prior.rows.length){
-  cache.delete(key);cache.set(key,prior);return prior.rows[offset-prior.start];
+  // Sequential scans touch the same page for every field. Its LRU position is already correct.
+  if(latestPageKey725!==key){cache.delete(key);cache.set(key,prior);latestPageKey725=key;}
+  return prior.rows[offset-prior.start];
  }
  let text;
  if(typeof settings.readPage==='function')text=settings.readPage(generation,hash);
@@ -122,7 +125,7 @@ function readPageRow(generation,hash,expected,offset){
  while(cache.size>=maxCachePages||cacheBytes+bytes>maxCacheBytes){
   const first=cache.keys().next().value;cacheBytes-=cache.get(first).bytes;cache.delete(first);
  }
- cache.set(key,{rows,start,bytes});cacheBytes+=bytes;
+ cache.set(key,{rows,start,bytes});latestPageKey725=key;cacheBytes+=bytes;
  return rows[offset-start];
 }
 function jsonCopy(value){if(value===undefined)return undefined;return root.SchoolLazyMedia723?.enabled?.()?root.SchoolLazyMedia723.cloneJson(value):JSON.parse(JSON.stringify(value));}
@@ -145,29 +148,33 @@ function detachChildren(state,path){
  for(const [key,reference,metadata] of retained){state.proxies.delete(key);metadata.state=detached;metadata.path=metadata.path.slice(path.length);detached.proxies.set(JSON.stringify(metadata.path),reference);}
 }
 const objectHandlers={
- get(target,key,receiver){const {state,path}=targets.get(target);assertCurrent(state.generation);const value=objectValue(state,path);if(key===Symbol.toStringTag||key==='toJSON')return undefined;const next=Reflect.get(value,key,receiver);return next&&typeof next==='object'&&!objects.has(next)&&!arrays.has(next)?objectProxy(state,path.concat(String(key))):next;},
- set(target,key,value){const {state,path}=targets.get(target),next=objects.get(value),here=path.concat(String(key));if(next?.state===state&&next.path.length===here.length&&here.every((key,i)=>next.path[i]===key))return true;const parent=mutableParent(state,path);detachChildren(state,here);return Reflect.set(parent,key,value);},
- deleteProperty(target,key){const {state,path}=targets.get(target),parent=mutableParent(state,path);detachChildren(state,path.concat(String(key)));return Reflect.deleteProperty(parent,key);},
- has(target,key){const {state,path}=targets.get(target);assertCurrent(state.generation);return key in objectValue(state,path);},
- ownKeys(target){const {state,path}=targets.get(target);assertCurrent(state.generation);return Reflect.ownKeys(objectValue(state,path));},
- getOwnPropertyDescriptor(target,key){const {state,path,proxy}=targets.get(target);assertCurrent(state.generation);const value=objectValue(state,path),descriptor=Object.getOwnPropertyDescriptor(value,key);if(!descriptor)return undefined;if(Array.isArray(target)&&key==='length'){target.length=value.length;return Object.getOwnPropertyDescriptor(target,'length');}return {configurable:true,enumerable:descriptor.enumerable,writable:!state.sealed,value:proxy[key]};},
- defineProperty(target,key,descriptor){if(!own(descriptor,'value')||descriptor.get||descriptor.set||descriptor.configurable===false)throw failure('تعريف حقل السجل غير متوافق.');const {state,path}=targets.get(target),parent=mutableParent(state,path);detachChildren(state,path.concat(String(key)));return Reflect.defineProperty(parent,key,{...descriptor,configurable:true});},
+ get(target,key,receiver){const {state,path}=target[proxyState725];assertCurrent(state.generation);const value=objectValue(state,path);if(key===Symbol.toStringTag||key==='toJSON')return undefined;const next=Reflect.get(value,key,receiver);return next&&typeof next==='object'&&!objects.has(next)&&!arrays.has(next)?objectProxy(state,path.concat(String(key)),next):next;},
+ set(target,key,value){const {state,path}=target[proxyState725],next=objects.get(value),here=path.concat(String(key));if(next?.state===state&&next.path.length===here.length&&here.every((key,i)=>next.path[i]===key))return true;const parent=mutableParent(state,path);detachChildren(state,here);return Reflect.set(parent,key,value);},
+ deleteProperty(target,key){const {state,path}=target[proxyState725],parent=mutableParent(state,path);detachChildren(state,path.concat(String(key)));return Reflect.deleteProperty(parent,key);},
+ has(target,key){const {state,path}=target[proxyState725];assertCurrent(state.generation);return key in objectValue(state,path);},
+ ownKeys(target){const {state,path}=target[proxyState725];assertCurrent(state.generation);return Reflect.ownKeys(objectValue(state,path));},
+ getOwnPropertyDescriptor(target,key){const {state,path,proxy}=target[proxyState725];assertCurrent(state.generation);const value=objectValue(state,path),descriptor=Object.getOwnPropertyDescriptor(value,key);if(!descriptor)return undefined;if(Array.isArray(target)&&key==='length'){target.length=value.length;return Object.getOwnPropertyDescriptor(target,'length');}return {configurable:true,enumerable:descriptor.enumerable,writable:!state.sealed,value:proxy[key]};},
+ defineProperty(target,key,descriptor){if(!own(descriptor,'value')||descriptor.get||descriptor.set||descriptor.configurable===false)throw failure('تعريف حقل السجل غير متوافق.');const {state,path}=target[proxyState725],parent=mutableParent(state,path);detachChildren(state,path.concat(String(key)));return Reflect.defineProperty(parent,key,{...descriptor,configurable:true});},
  preventExtensions(){throw failure('يجب إغلاق صورة السجلات عبر قارئ السجلات.');},
  setPrototypeOf(){throw failure('لا يمكن تغيير بنية سجل المدرسة.');}
 };
 const emptyPath=Object.freeze([]);
-function objectProxy(state,path=emptyPath){
- const key=JSON.stringify(path),prior=state.proxies?.get(key)?.deref();if(prior)return prior;
- const initial=objectValue(state,path);if(!initial||typeof initial!=='object')return initial;
+function objectProxy(state,path=emptyPath,initial=objectValue(state,path)){
+ const key=path.length?JSON.stringify(path):null,prior=state.proxies?.get(key)?.deref();if(prior)return prior;
+ if(!initial||typeof initial!=='object')return initial;
  const target=Array.isArray(initial)?new Array(initial.length):{},result=new Proxy(target,objectHandlers),metadata={state,path,proxy:result};
- objects.set(result,metadata);targets.set(target,metadata);if(path.length){state.proxies??=new Map();state.proxies.set(key,new WeakRef(result));}return result;
+ // Only a proxy's private, extensible target holds this slot. All visible
+ // keys/descriptors are supplied by the record, including on nested arrays.
+ // Avoid a second 1-entry-per-row WeakMap for large historical scans.
+ Object.defineProperty(target,proxyState725,{value:metadata,configurable:true});
+ objects.set(result,metadata);if(path.length){state.proxies??=new Map();state.proxies.set(key,new WeakRef(result));}return result;
 }
 function lazyRow(array,at){
  assertCurrent(array.generation);if(array.values.has(at))return array.values.get(at);
  const existing=array.rows.get(at)?.deref();if(existing)return existing;
  const value=sourceAt(array,at);if(value===null||typeof value!=='object')return value;
  const state={generation:array.generation,current:null,originArray:array,originIndex:at,originPath:emptyPath,proxies:null,sealed:array.sealed,ownerArray:array,ownerIndex:at,ownerProxy:null};
- const proxy=objectProxy(state);state.ownerProxy=proxy;array.rows.set(at,new WeakRef(proxy));return proxy;
+ const proxy=objectProxy(state,emptyPath,value);state.ownerProxy=proxy;array.rows.set(at,new WeakRef(proxy));return proxy;
 }
 function arrayValue(state,at){if(state.values.has(at))return state.values.get(at)===hole?undefined:state.values.get(at);return at<state.count&&at<state.liveCount?lazyRow(state,at):undefined;}
 function mutableArray(state){assertCurrent(state.generation);if(state.sealed)throw TypeError('Cannot modify a sealed record snapshot.');}

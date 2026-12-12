@@ -224,6 +224,7 @@ if(!root.document&&typeof root.postMessage==='function'){
    result=await prepare349(data,onHashedPages725,task==='stage-compute368'?characters=>root.postMessage({id,encodedChars757:characters}):undefined);
   }
   else if(kind==='journal368')result=await root.SchoolSyncAck317.createJournal(data.endpoint,data.auth,data.known,data.target);
+  else if(kind==='independent768')result=await root.SchoolSyncAck317.planIndependent768(data);
   else if(kind==='diff368')result=root.SchoolDelta250.diff(data.before,data.after);
   else if(kind==='apply368')result=root.SchoolDelta250.apply(data.base,data.changes);
   else if(kind==='predict368')result=root.SchoolSyncAck317.predictBackground368(data.base,data.groups,data.revision);
@@ -553,6 +554,7 @@ root.SchoolBackgroundSync349={available,prepare,nativeBaseline725,saveProgress60
  planningAvailable368:()=>available()&&root.__schoolBackgroundProtocol368===1,
  verifyBaseline730:(input,stillCurrent)=>computeStaged368(input,'verify-baseline730',stillCurrent),
  journal368:input=>computeStaged368({...input,known:{...input.known,database:business368(input.known.database)},target:business368(input.target)},'journal368'),
+ independent768:input=>computeStaged368({...input,known:{...input.known,database:business368(input.known.database)},target:business368(input.target)},'independent768'),
  diff368:(before,after)=>computeStaged368({before:business368(before),after:business368(after)},'diff368'),
  apply368:(base,changes)=>computeStaged368({base:business368(base),changes},'apply368'),
  predict368:(base,groups,revision)=>computeStaged368({base:business368(base),groups,revision},'predict368'),
