@@ -16017,7 +16017,7 @@ root.SchoolNativeAttachments454={validate,actionForRow454};
 })(globalThis);
 
 }).call(realm,realm,realm,realm,undefined,undefined,undefined,undefined);
-// SOURCE: ServerV2/SchoolManagement.SyncApi/BusinessRules/native-api337-rules.js SHA256: c24aefd6b52deb96f94e4c0e1f42d5e57fd224a96d71963ff3c1089833a04aa8
+// SOURCE: ServerV2/SchoolManagement.SyncApi/BusinessRules/native-api337-rules.js SHA256: 76239d45fa937967f8ea68a6feff6f6fe7d6a2f7ce654319774335a5d7053d1e
 (function(window,globalThis,self,module,exports,require,document){
 (function (root) {
 'use strict';
@@ -16152,7 +16152,9 @@ function projectScoped355(x){
  if(role==='teacher'){
   const T=root.SchoolTransportManagement292Core,staff=T.staffIdentity509(d,u),own=r=>r.passengerKind==='staff'&&staff&&same(r.staffId,staff.id)&&C.inYear(d,r),pick=(row,keys)=>Object.fromEntries(keys.filter(k=>Object.hasOwn(row,k)).map(k=>[k,copy(row[k])]));
   out.transportRequests292.push(...rows(d,'transportRequests292').filter(own).map(copy));out.transportAssignments.push(...rows(d,'transportAssignments').filter(own).map(copy));
-  out.staffYears=rows(d,'staffYears').filter(r=>staff&&same(r.staffId||r.teacherId,staff.id)&&C.inYear(d,r)).map(copy);
+  // Missing legacy roster and an explicitly empty annual selection have distinct
+  // payroll semantics. Never manufacture an empty roster while projecting a teacher.
+  if(Object.hasOwn(d,'staffYears'))out.staffYears=rows(d,'staffYears').filter(r=>staff&&same(r.staffId||r.teacherId,staff.id)&&C.inYear(d,r)).map(copy);
   out.routes=rows(d,'routes').filter(r=>T.active(r)&&C.inYear(d,r)&&(!staff?.branchId||!r.branchId||same(r.branchId,staff.branchId))).map(r=>pick(r,['id','name','title','code','yearId','busId','vehicleId','branchId','fee','monthlyFee','currency','active','status']));
   const routeIds=new Set(out.routes.map(r=>String(r.id))),busIds=new Set(out.routes.map(r=>String(r.busId||r.vehicleId)));
   out.buses=rows(d,'buses').filter(b=>busIds.has(String(b.id))&&T.active(b)).map(b=>pick(b,['id','name','plate','number','branchId','active','status']));out.routeStops292=rows(d,'routeStops292').filter(r=>routeIds.has(String(r.routeId))&&T.active(r)).map(r=>pick(r,['id','name','routeId','direction','order','scheduledTime','active']));
@@ -17355,6 +17357,6 @@ function copyJson639(value, media723) {
 const copy=value=>copyJson639(value,host.SchoolLazyMedia723);
 return function check(input){const detached=copy(input),started=host.Date.now(),iterator=realm.SchoolNativeApi337.validateSteps484(detached);let step;do{step=iterator.next();if(host.Date.now()-started>12000)throw Object.assign(Error('استغرق التحقق من العملية وقتًا طويلًا؛ لم تُحفظ. راجع حجم الدفعة وأعد المحاولة.'),{code:'LOCAL_VALIDATION_TIMEOUT'});}while(!step.done);return {ok:true,canonicalChanges:copy(step.value?.canonicalChanges350||[])};};
 }
-const api=Object.freeze({version:512,sourceDigest:"3a7d39d382da7abbabe9ea08b5e74babcaf11db883805188b6872fdf7a92f56c",check(input){implementation??=loadRules();return implementation(input);}});
+const api=Object.freeze({version:512,sourceDigest:"0423d5d8cf54e91bba5f73b3d73fb5a7e955636c9a83483799dcef0c9fe0ba3a",check(input){implementation??=loadRules();return implementation(input);}});
 if(typeof module==='object'&&module.exports)module.exports=api;else host.SchoolLocalBusinessRules512=api;
 })(typeof window!=='undefined'?window:globalThis);

@@ -288,13 +288,13 @@
     },
     {
       "path": "ServerV2/SchoolManagement.SyncApi/BusinessRules/native-api337-rules.js",
-      "sha256": "c24aefd6b52deb96f94e4c0e1f42d5e57fd224a96d71963ff3c1089833a04aa8"
+      "sha256": "76239d45fa937967f8ea68a6feff6f6fe7d6a2f7ce654319774335a5d7053d1e"
     },
     {
       "path": "ServerV2/SchoolManagement.SyncApi/BusinessRules/native-api337-office.js",
       "sha256": "da6f77d6a2d614e6b047852d6a11c5767789e7c7df22290105a39c030f5ea339"
     }
   ],
-  "sourceDigest": "3a7d39d382da7abbabe9ea08b5e74babcaf11db883805188b6872fdf7a92f56c",
-  "bundleSha256": "22b5d7c15627dc97b42888339de503495d0309e8306d3a94902f6c969c63e7f0"
+  "sourceDigest": "0423d5d8cf54e91bba5f73b3d73fb5a7e955636c9a83483799dcef0c9fe0ba3a",
+  "bundleSha256": "be2a41d25fef44a717aaaa7fa4d46c5f959205cc435eaa47a3380c1e3358661d"
 }
