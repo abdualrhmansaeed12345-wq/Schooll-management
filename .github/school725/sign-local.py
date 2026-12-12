@@ -63,6 +63,7 @@ def main() -> None:
         and report["buildRun"] > 0
         and (
             report["buildRef"] == "refs/heads/feature/726-fees-grades-large-workspace" if code == 726
+            else report["buildRef"] == "refs/heads/fix/767-portable-recovery" if code == 767
             else report["buildRef"] == "refs/heads/fix/766-setup-login" if code == 766
             else report["buildRef"] == "refs/heads/fix/765-local-confirmation" if code == 765
             else report["buildRef"] == "refs/heads/fix/764-regression-review" if code == 764

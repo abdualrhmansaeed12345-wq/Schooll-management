@@ -103,7 +103,12 @@ public sealed partial class MainPage
             if (!management)
             {
                 var destination = await LocalizedActions742("أين تريد استعادة المدرسة؟", "إلغاء", null,
-                    "على هذا الجهاز", "على استضافتي عبر الإنترنت");
+                    "على هذا الجهاز", "على استضافتي عبر الإنترنت", "على خادم الكمبيوتر عبر LAN أو VPN");
+                if (destination == "على خادم الكمبيوتر عبر LAN أو VPN")
+                {
+                    await LocalizedAlert742("استعادة على خادم المدرسة","انقل ملف .smedb إلى كمبيوتر الخادم. افتح SchoolSetup واختر خادم المدرسة ومدرسة قائمة برمزها الحالي. بعد اعتماد الجهاز اختر ربط المستخدمين ثم استعادة نسخة على خادم الكمبيوتر قبل إنشاء مساحة. بعد نجاح النقل استخدم بطاقة الربط الجديدة للدخول.","إغلاق");
+                    return;
+                }
                 if (destination == "على استضافتي عبر الإنترنت")
                 {
                     var credentials = await AskRecoveryCredentials576Async();

@@ -47,7 +47,7 @@ public sealed partial class MainPage
             Title="استعادة مدرسة على استضافة جديدة";FlowDirection=FlowDirection.RightToLeft;
             endpoint.Text=url;username.Text=name;
             if(verified!=null){username.Text=verified.Username;password.Text=verified.Password;oldToken.Text=verified.SecurityCode;}
-            var message=new Label{Text="حدد النسخة الأصلية أولاً. الاستضافة يجب أن تكون خاصة وفارغة. سيُعرض جرد النسخة قبل رفعها كمدرسة قائمة."};
+            var message=new Label{Text="اختر نسخة إدارة كاملة من الجهاز أو خادم المدرسة أو استضافة سابقة. يلزم خادم خاص فارغ ودعوة منه. نرفع الملف للتحقق قبل معاينة الأعداد والموافقة."};
             var submit=new Microsoft.Maui.Controls.Button{Text="فحص النسخة والاستضافة"};var cancel=new Microsoft.Maui.Controls.Button{Text="إلغاء"};
             submit.Clicked+=(_,_)=>{
                 var token=newToken.Text??"";
@@ -390,7 +390,7 @@ public sealed partial class MainPage
             if(Field577(preview,"roundtripVerified")!="true")
             {
                 if(Field577(preview,"previewOnly")!="true"||!Regex.IsMatch(Field577(preview,"previewDigest577"),@"\A[a-f0-9]{64}\z"))throw new InvalidDataException("لم يصل تأكيد المعاينة.");
-                var summary="المدرسة: "+Field577(preview,"schoolName")+"\nالطلاب: "+Field577(preview,"students")+"\nالموظفون: "+Field577(preview,"staff")+"\nالفواتير: "+Field577(preview,"invoices")+"\nالمدفوعات: "+Field577(preview,"payments")+"\nالعمليات المحلية غير المحسومة: "+Field577(preview,"pendingLocalOperations")+"\n\nستستعاد صورة هذه النسخة فقط. التعديلات الأحدث منها وإقرارات الخادم المفقود ليست ضمن الاستعادة. لن تعاد العمليات تلقائياً. أكد أن الخادم القديم مفقود نهائياً.";
+                var summary="المدرسة: "+Field577(preview,"schoolName")+"\nالطلاب: "+Field577(preview,"students")+"\nالموظفون: "+Field577(preview,"staff")+"\nالفواتير: "+Field577(preview,"invoices")+"\nالمدفوعات: "+Field577(preview,"payments")+"\nالعمليات المحلية غير المحسومة: "+Field577(preview,"pendingLocalOperations")+"\n\nستستعاد صورة هذه النسخة فقط. لن تُنقل التعديلات الأحدث أو إقرارات الخادم السابق. راجع المعلّق وأوقف العمل على المصدر قبل تأكيد النقل. لن تعاد العمليات تلقائياً.";
                 if(!await LocalizedAlert742("مراجعة الاستعادة",summary,"استعادة المدرسة","إلغاء"))return;
                 await Guard();
                 request["apply577"]=true;request["acceptLostHistory577"]=true;request["previewDigest577"]=Field577(preview,"previewDigest577");
@@ -401,7 +401,7 @@ public sealed partial class MainPage
             if(Field577(receipt,"roundtripVerified")!="true")throw new InvalidDataException("لم يثبت اعتماد الاستعادة؛ لا تعِد إنشاء المساحة.");
             try{SecureStorage.Default.Remove(jobKey);}catch(Exception ex){System.Diagnostics.Debug.WriteLine("Restore checkpoint cleanup: "+ex.GetType().Name);}
             Progress("تم اعتماد النسخة على الخادم؛ يلزم تسجيل الدخول لتأكيد الربط");await PublishProgress();
-            if(!await LocalizedAlert742("تم استرداد المدرسة على الخادم","تم التحقق من حفظ بيانات النسخة. افتح مساحة جديدة للتنزيل برمز المدرسة نفسه وبيانات المدير ورمز الأمان الجديد. لن تُحذف المساحة الحالية أو النسخة الأصلية. لا تعِد إرسال عمليات الخادم المفقود.","فتح شاشة الدخول","البقاء في النسخة الحالية"))return;
+            if(!await LocalizedAlert742("تم استرداد المدرسة على الخادم","تم التحقق من حفظ بيانات النسخة. افتح مساحة جديدة للتنزيل برمز المدرسة نفسه وبيانات المدير ورمز الأمان الجديد. لن تُحذف المساحة الحالية أو النسخة الأصلية. لا تعِد إرسال عمليات الخادم السابق.","فتح شاشة الدخول","البقاء في النسخة الحالية"))return;
             await Guard();
             if(identity is not null){await LocalizedAlert742("الدخول إلى المدرسة المستعادة","رابط الاستضافة: "+endpoint.AbsoluteUri+"\nرمز المدرسة: "+school+"\nأدخل حساب المدير ورمز الأمان الجديد في شاشة الدخول.","إغلاق");return;}
             await view.EvaluateJavaScriptAsync("window.SchoolAutoSync?.pause();document.activeElement?.blur();");

@@ -3,7 +3,7 @@ using System.Text.Json;
 
 namespace SchoolSetup;
 
-internal sealed class Wizard : Form
+internal sealed partial class Wizard : Form
 {
     private sealed record NetworkChoice(string Address, string Adapter) { public override string ToString() => Address + " — " + Adapter; }
     private readonly TextBox school = new() { Width = 285, RightToLeft = RightToLeft.No, Name = "schoolCode" };
@@ -96,10 +96,11 @@ internal sealed class Wizard : Form
         Add(schoolActions, "فحص المتطلبات", CheckSetupRequirements);
         var prepareAction = Add(schoolActions, "تهيئة المدرسة / متابعة الإعداد", PrepareSchool);
         schoolPage.Controls.Add(Note("تصريح الإدارة يُطلب من داخل برنامج المدرسة فقط. تجهز هذه الخطوة ملفات الخدمة وتحافظ على رمز المدرسة، ثم تبدأ الخدمة بعد اعتماد الجهاز داخل البرنامج."));
-        schoolPage.Controls.Add(Note("بعد التهيئة افتح برنامج المدرسة وأكمل حساب المدير، ثم سجّل مساحة المدرسة محليًا وزامن المستخدمين. احتفظ بنسخة احتياطية وبهوية المدرسة. الاستعادة تستخدم رمزها الأصلي."));
+        schoolPage.Controls.Add(Note("لنقل نسخة سابقة اختر مدرسة قائمة برمزها الحالي. بعد اعتماد الجهاز افتح «ربط المستخدمين» ثم «استعادة نسخة على خادم الكمبيوتر» قبل إنشاء أي مساحة. للمدرسة الجديدة أكمل إعداد المدير وسجّل المساحة من البرنامج."));
 
         var accounts = Page("٣. ربط المستخدمين", "بعد التسجيل ومزامنة الحسابات، انسخ بطاقة الاتصال الكاملة للمستخدمين. يربط المستخدم جهازه بها مرة واحدة، ثم يدخل بحسابه ورمز المدرسة المحفوظ. لا يلزم دليل مدارس مركزي.");
         var accountActions = Row(); accounts.Controls.Add(accountActions);
+        Add(accountActions, "استعادة نسخة على خادم الكمبيوتر", RestoreComputer767, codeRequired: true);
         Add(accountActions, "نسخ ملف الربط", CopyProfile, admin: false, codeRequired: true);
         Add(accountActions, "نسخ رمز دخول المستخدمين", CopyLoginCode, admin: false, codeRequired: true);
         Add(accountActions, "فحص جاهزية اتصال المدرسة", CheckPublication, codeRequired: true);

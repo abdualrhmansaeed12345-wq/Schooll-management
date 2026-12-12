@@ -29,7 +29,16 @@ internal sealed partial class NativeSyncService
         if(!HostedSchoolInvitations489.ValidInvitation(invite))
             throw new ApiProblemException(403,"HOSTED_INVITATION_INVALID","دعوة الاستضافة غير صالحة.");
         var hosted=new HostedRegistration489(Hashing.Sha256Hex(invite),endpoint);
-        var scope689=Hashing.Sha256Hex(CanonicalJson(new JsonArray(hosted.InvitationHash,Text(request,"schoolId"),Text(request,"deviceId"),Text(request,"hash676"),Number(request,"size676"))));
+        return await RestorePortable767Async(request,ct,endpoint,hosted,null);
+    }
+
+    // A local file handle is supplied only by the operator process. No HTTP
+    // field, forwarded address or archive property can select this mode.
+    private async Task<object> RestorePortable767Async(JsonObject request,CancellationToken ct,string endpoint,HostedRegistration489? hosted,FileStream? localFile)
+    {
+        if((hosted is null)==(localFile is null) || (localFile!=null && request.ContainsKey("transfer676")))
+            throw new InvalidOperationException("Invalid recovery transport");
+        var scope689=Hashing.Sha256Hex(CanonicalJson(new JsonArray(hosted?.InvitationHash,Text(request,"schoolId"),Text(request,"deviceId"),Text(request,"hash676"),Number(request,"size676"))));
         if(!await HostedRecovery577Gate.WaitAsync(0,ct))
         {
             var active=_activeRestore689;
@@ -37,7 +46,7 @@ internal sealed partial class NativeSyncService
                 return new {ok=true,schoolId=Text(request,"schoolId"),backupSha256=Text(request,"hash676"),received676=active.Bytes,processing689=true,stage689=active.Stage};
             throw new ApiProblemException(429,"RECOVERY_BUSY","توجد عملية استعادة قيد التحقق. أعد المحاولة لاحقاً.");
         }
-        var trace=Hashing.Sha256Hex(endpoint+"|"+Text(request,"schoolId")+"|"+invite+"|"+Text(request,"hash676")).ToUpperInvariant()[..20];
+        var trace=Hashing.Sha256Hex(endpoint+"|"+Text(request,"schoolId")+"|"+hosted?.InvitationHash+"|"+Text(request,"hash676")).ToUpperInvariant()[..20];
         using var applyDeadline=new CancellationTokenSource(TimeSpan.FromMinutes(45));
         byte[]? encoded=null,plain=null;
         RecoveryRows726? spooled=null;
@@ -48,6 +57,7 @@ internal sealed partial class NativeSyncService
         {
             // Check the operator's invitation before any expensive decoding.
             await database.VerifySchemaAsync(ct);
+            if(hosted!=null)
             await using(var pre=await database.OpenAsync(ct))
             await using(var cmd=pre.CreateCommand())
             {
@@ -58,17 +68,8 @@ internal sealed partial class NativeSyncService
             stage578="backup-decode";
             const int maximum=24*1024*1024;
             var backupHash=Text(request,"hash676");
-            if(request.ContainsKey("transfer676"))
+            void ReadArchive(Stream archive)
             {
-                var completed=await CompletedRecovery676Async(request,hosted.InvitationHash,ct);
-                if(completed!=null)return completed;
-                if(Text(request,"transfer676")!="finish")
-                    return await TransferRecovery676Async(request,hosted.InvitationHash,backupHash,null,ct);
-                stage578="backup-assembly";
-                var options=new FileStreamOptions { Mode=FileMode.CreateNew,Access=FileAccess.ReadWrite,Share=FileShare.None,BufferSize=128*1024,Options=FileOptions.DeleteOnClose|FileOptions.SequentialScan };
-                if(!OperatingSystem.IsWindows())options.UnixCreateMode=UnixFileMode.UserRead|UnixFileMode.UserWrite;
-                using var archive=new FileStream(Path.Combine(Path.GetTempPath(),Path.GetRandomFileName()),options);
-                await TransferRecovery676Async(request,hosted.InvitationHash,backupHash,archive,ct);
                 _activeRestore689=new(scope689,"verify",archive.Length);
                 archiveBytes=archive.Length;
                 stage578="backup-decode";
@@ -93,6 +94,25 @@ internal sealed partial class NativeSyncService
                 }
                 else plain=BackupCodec.DecodeStream411(archive,600L*1024*1024);
             }
+            if(localFile!=null)
+            {
+                backupHash=Convert.ToHexString(await SHA256.HashDataAsync(localFile,ct)).ToLowerInvariant();
+                localFile.Position=0;
+                ReadArchive(localFile);
+            }
+            else if(request.ContainsKey("transfer676") && hosted!=null)
+            {
+                var completed=await CompletedRecovery676Async(request,hosted.InvitationHash,ct);
+                if(completed!=null)return completed;
+                if(Text(request,"transfer676")!="finish")
+                    return await TransferRecovery676Async(request,hosted.InvitationHash,backupHash,null,ct);
+                stage578="backup-assembly";
+                var options=new FileStreamOptions { Mode=FileMode.CreateNew,Access=FileAccess.ReadWrite,Share=FileShare.None,BufferSize=128*1024,Options=FileOptions.DeleteOnClose|FileOptions.SequentialScan };
+                if(!OperatingSystem.IsWindows())options.UnixCreateMode=UnixFileMode.UserRead|UnixFileMode.UserWrite;
+                using var archive=new FileStream(Path.Combine(Path.GetTempPath(),Path.GetRandomFileName()),options);
+                await TransferRecovery676Async(request,hosted.InvitationHash,backupHash,archive,ct);
+                ReadArchive(archive);
+            }
             else
             {
                 var payload=Text(request,"backup577");
@@ -115,9 +135,7 @@ internal sealed partial class NativeSyncService
             catch(InvalidDataException){throw new ApiProblemException(409,"RECOVERY_BASELINE_INVALID","تعذر التحقق من أساس المزامنة المحفوظ؛ لم تُعتمد الاستعادة.");}
             var source=JsonObject.Create(parsed.RootElement)??throw new InvalidDataException("النسخة لا تحتوي قاعدة كاملة.");
             var school=proof.SchoolId;
-            var prior=source["v12"]?["tenant"];
-            var oldRevision=Math.Max(Number(prior,"revision"),Number(source["_sync"],"revision"));
-            if(!Yes(prior,"registered")&&oldRevision<=0)throw new InvalidDataException("هذه ليست نسخة مدرسة مرتبطة سابقاً.");
+            var oldRevision=PortableSourceRevision767(source,school);
             stage578="journal";
             var journal=source["_localSyncAck317"];
             var operations=journal?["operations"] as JsonArray??new JsonArray();
@@ -141,14 +159,14 @@ internal sealed partial class NativeSyncService
             var requestDigest=Hashing.Sha256Hex(CanonicalJson(new JsonObject{["format"]="disaster577",["schoolId"]=school,["backupSha256"]=backupHash,["username"]=username.Trim().ToLowerInvariant(),["owner"]=proof.UserId,["device"]=device,["endpoint"]=endpoint,["tokenHash"]=Hashing.Sha256Hex(token)}));
             bool apply=Yes(request,"apply577");
             if(apply&&(!Yes(request,"acceptLostHistory577")||!Hashing.FixedEqualsHex(requestDigest,Text(request,"previewDigest577"))))
-                throw new ApiProblemException(409,"RECOVERY_PREVIEW_REQUIRED","راجع معاينة النسخة نفسها وأكد فقد الخادم القديم نهائياً.");
+                throw new ApiProblemException(409,"RECOVERY_PREVIEW_REQUIRED","راجع معاينة النسخة نفسها وأكد إيقاف الكتابة على المصدر قبل النقل.");
             stage578="target-and-invitation";
             await using var target=await database.OpenAsync(ct);
             await using var tx=await target.BeginTransactionAsync(ct);
             await using(var gate=Command(target,tx,"SELECT pg_advisory_xact_lock(338001)"))await gate.ExecuteNonQueryAsync(ct);
             await using(var gate=Command(target,tx,"SELECT pg_advisory_xact_lock(hashtextextended(@school,337))",("school",school)))await gate.ExecuteNonQueryAsync(ct);
-            var invitation=await LockHostedInvitation489Async(target,tx,hosted,school,device,requestDigest,ct);
-            if(invitation.Consumed)
+            var invitation=hosted is null ? null : await LockHostedInvitation489Async(target,tx,hosted,school,device,requestDigest,ct);
+            if(invitation?.Consumed==true || (localFile!=null && await LocalReceiptMatches767Async(target,tx,school,device,requestDigest,ct)))
             {
                 // Lost response: verify exact receipt AND the current credentials.
                 var current=await AuthenticateAsync(target,tx,new JsonObject{["schoolId"]=school,["username"]=username,["password"]=password,["token"]=token},false,ct);
@@ -183,8 +201,8 @@ internal sealed partial class NativeSyncService
                 ["archivedLocalOperations"]=operations.Count,["pendingLocalOperations"]=pending,
                 ["yearResetRevision"]=revision,["yearResetAt"]=restoredAt};
 
-            metadata["hostedRecovery577"]=true;
-            if(request.ContainsKey("transfer676"))
+            metadata[hosted is null ? "computerRecovery767" : "hostedRecovery577"]=true;
+            if(hosted!=null && request.ContainsKey("transfer676"))
             {
                 metadata["receiptProof676"]=ReceiptProof676(request);
                 metadata["backupBytes676"]=Number(request,"size676");
@@ -193,7 +211,7 @@ internal sealed partial class NativeSyncService
                 await ClearVerifiedUpload726Async(target,tx,stageKey,archiveBytes,ct);
             }
             stage578="create-restored-school";
-            await using(var insert=Command(target,tx,"INSERT INTO schools(id,name,token_hash,current_revision,snapshot) VALUES(@school,@name,@token,@revision,@snapshot::jsonb)",("school",school),("name",name),("token",Hashing.Sha256Hex(token)),("revision",revision),("snapshot",request.ContainsKey("transfer676") ? "{}" : snapshot.ToJsonString())))await insert.ExecuteNonQueryAsync(ct);
+            await using(var insert=Command(target,tx,"INSERT INTO schools(id,name,token_hash,current_revision,snapshot) VALUES(@school,@name,@token,@revision,@snapshot::jsonb)",("school",school),("name",name),("token",Hashing.Sha256Hex(token)),("revision",revision),("snapshot",localFile!=null || request.ContainsKey("transfer676") ? "{}" : snapshot.ToJsonString())))await insert.ExecuteNonQueryAsync(ct);
             stage578="write-school-records";
             var store=await SchoolDocumentStore.InitializeAsync(target,tx,school,snapshot,revision,ct,spooled);
             stage578="write-school-accounts";
@@ -204,7 +222,8 @@ internal sealed partial class NativeSyncService
             await using(var row=Command(target,tx,"INSERT INTO native_registrations(school_id,owner_id,device_id,initial_digest) VALUES(@school,@owner,@device,@digest)",("school",school),("owner",proof.UserId),("device",device),("digest",requestDigest)))await row.ExecuteNonQueryAsync(ct);
 
             stage578="commit-invitation";
-            await ConsumeHostedInvitation489Async(target,tx,hosted,school,device,invitation,ct);
+            if(hosted!=null)
+                await ConsumeHostedInvitation489Async(target,tx,hosted,school,device,invitation!,ct);
             stage578="commit-transaction";
             await tx.CommitAsync(ct);
             return new{ok=true,schoolId=school,revision,backupSha256=backupHash,previewDigest577=requestDigest,roundtripVerified=true,oldAcknowledgementsImported=false,requiresFreshDeviceLogin=true};

@@ -34,9 +34,7 @@ internal sealed partial class NativeSyncService
             var proof=RecoveryCredentials576.Assert(parsed.RootElement,new(username,password,oldToken));
             var source=JsonNode.Parse(plain) as JsonObject??throw new InvalidDataException("النسخة لا تحتوي قاعدة كاملة.");
             var school=proof.SchoolId;
-            var prior=source["v12"]?["tenant"];
-            var oldRevision=Math.Max(Number(prior,"revision"),Number(source["_sync"],"revision"));
-            if(!Yes(prior,"registered")&&oldRevision<=0)throw new InvalidDataException("هذه ليست نسخة مدرسة مرتبطة سابقاً.");
+            var oldRevision=PortableSourceRevision767(source,school);
             // Packed journal must match the exact source BEFORE changing any
             // connection setting. Bound verification separately from import.
             if(source["_localSync302"]?["basePatch428"] is not null || source["settings"]?["officeBaselinePatch447"] is not null)
@@ -74,7 +72,7 @@ internal sealed partial class NativeSyncService
             Console.WriteLine(JsonSerializer.Serialize(new{schoolId=school,schoolName=name,backupSha256=backupHash,priorRevision=oldRevision,recoveryRevision=revision,students=Rows(snapshot,"students").Count(),staff=Rows(snapshot,"staff").Count(),invoices=Rows(snapshot,"invoices").Count(),payments=Rows(snapshot,"payments").Count(),pendingLocalOperations=pending,archivedLocalOperations=operations.Count,serverAcknowledgementsReconstructed=0,previewOnly=!apply}));
             Console.WriteLine("تنبيه: الاستعادة تعتمد صورة البيانات المحلية فقط. لا تثبت تنفيذ أي عملية على الخادم المفقود. تبقى كل العمليات في ملف النسخة الأصلي، ولا يعاد إرسالها أو اعتمادها تلقائياً.");
             if(!apply)return;
-            Console.Write("للتأكيد أن الخادم القديم مفقود نهائياً وأنك راجعت محتوى النسخة، اكتب رمز المدرسة: ");
+            Console.Write("للتأكيد أن الكتابة على المصدر متوقفة وأنك راجعت محتوى النسخة، اكتب رمز المدرسة: ");
             if(!string.Equals(Console.ReadLine()?.Trim(),school,StringComparison.Ordinal))throw new OperationCanceledException("لم يؤكد المشغّل الاستعادة.");
             var token=ReadRecoverySecret576("رمز أمان جديد عشوائي (10 خانات فأكثر): ");
             var again=ReadRecoverySecret576("أعد إدخال رمز الأمان الجديد: ");
