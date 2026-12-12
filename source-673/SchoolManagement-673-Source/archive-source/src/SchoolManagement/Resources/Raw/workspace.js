@@ -119,7 +119,117 @@ async function saveTailor584(supplierId){
 }
 function setPasswordDialog(id){requireRight('users','edit');const u=rows('users').find(x=>C.same(x.id,id));if(!u||C.admin(u))throw Error('الحساب غير متاح هنا.');dialog('تعيين كلمة مرور — '+(u.name||u.username),formField('swCustomPassword','كلمة المرور الجديدة','','password')+formField('swCustomConfirm','تأكيد كلمة المرور','','password')+'<p class="sw-muted">7 خانات على الأقل، حروف وأرقام. لا يشترط حرف كبير أو رمز.</p>'+button('save-password','حفظ كلمة المرور','sw-primary',id));}
 async function savePassword(id){const value=$('swCustomPassword').value;if(value!==$('swCustomConfirm').value)throw Error('كلمتا المرور غير متطابقتين.');C.validatePassword(value);await reset(id,value);}
-async function reset(id,custom){install();requireRight('users','edit');const originalDb=D(),originalUser=U(),u=rows('users').find(x=>C.same(x.id,id));if(!u||C.admin(u))throw Error('الحساب غير متاح لإعادة التعيين هنا.');const before=JSON.stringify(u),updated=JSON.parse(before),value=custom===undefined?C.password(D().settings.accountPasswordPrefix||'AaBb',w.crypto):C.validatePassword(custom);await C.securePassword(updated,value,w.crypto);requireRight('users','edit');if(D()!==originalDb||U()!==originalUser||rows('users').find(x=>C.same(x.id,id))!==u||JSON.stringify(u)!==before)throw Error('تغيّر الحساب أثناء العملية. افتح الحساب وأعد المحاولة.');Object.keys(u).forEach(k=>delete u[k]);Object.assign(u,updated);rememberCredential(u,value);save('إعادة تعيين كلمة المرور لـ '+u.username);showCredential(u);}
+// Do not publish or cache a generated password until this device has confirmed
+// the write. A lost confirmation is different from a rejected enqueue.
+const passwordJobs765=new WeakSet();
+// A lookup is valid for one synchronous pass only. Never retain directory
+// records across a yield, a sync merge or a switch to another school.
+function ownerLookup765(db){
+ const tables=new Map();
+ function one(table,id){
+  if(id==null)return [];
+  if(!tables.has(table)){
+   const byId=new Map();
+   for(const row of C.rows(db,table))if(row?.id!=null&&!byId.has(String(row.id)))byId.set(String(row.id),row);
+   tables.set(table,byId);
+  }
+  const row=tables.get(table).get(String(id));
+  return row?[row]:[];
+ }
+ return u=>C.ownerPhone({
+  get guardians(){return one('guardians',u.guardianId);},
+  get students(){return one('students',u.studentId);},
+  get staff(){return one('staff',u.staffId||u.teacherId);}
+ },u);
+}
+function actorState765(u){return JSON.stringify([recipient764(u),u.active,u.deletedAt,u.accountStatus,u.isFullAdmin]);}
+function passwordTarget765(u){
+ return u&&u.id!=null&&!C.admin(u)&&u.active!==false&&!u.deletedAt&&
+  !['disabled','deleted','blocked'].includes(String(u.accountStatus||'').trim().toLowerCase());
+}
+async function changePasswords765(users,custom,batch){
+ requireRight('users','edit');
+ const db=D(),actor=U(),scope=credentialScope528(),epoch=w.__workspaceEpoch,form=$('swDialog'),
+  origin=route,nativeHost=!!w.__schoolNativeHost,selection=shareBatch;
+ if(passwordJobs765.has(db))throw Error('تغيير كلمات المرور قيد الحفظ. انتظر تأكيد الجهاز.');
+ if(!users.length)return;
+ if(nativeHost&&typeof w.SchoolOfflineData?.committed!=='function')throw Error('تأكيد الحفظ المحلي غير متاح. أعد فتح الحسابات.');
+ const actorState=actorState765(actor);
+ const drafts=users.map(u=>({u,before:JSON.stringify(u)}));
+ if(new Set(users.map(u=>String(u.id))).size!==users.length)throw Error('تكرر حساب في قائمة المشاركة. أعد فتح القائمة.');
+ function check(applied,first=false){
+  requireRight('users','edit');
+  const fail=()=>{throw Error('تغيّرت الجلسة أو الحسابات. افتح القائمة مجددًا قبل متابعة العملية.');};
+  if(D()!==db||actor!==U()||epoch!==w.__workspaceEpoch||scope!==credentialScope528()||!!w.__schoolNativeHost!==nativeHost)fail();
+  if(!applied&&($('swDialog')!==form||route!==origin||batch&&shareBatch!==selection))fail();
+  const lookup=batch?ownerLookup765(db):u=>C.ownerPhone(db,u);
+  const byId=new Map();
+  for(const u of rows('users')){const id=String(u.id);byId.set(id,byId.has(id)?null:u);}
+  const stored=byId.get(String(actor.id));
+  if(!stored||actorState765(actor)!==actorState||
+     ['disabled','deleted','blocked'].includes(String(stored.accountStatus||'').trim().toLowerCase())||
+     stored.role!==actor.role||String(stored.branchId||'')!==String(actor.branchId||'')||
+     stored.active===false||stored.deletedAt||!C.admin(stored)||stored.username!==actor.username||
+     String(stored.sessionVersion||0)!==String(actor.sessionVersion||0))fail();
+  for(const item of drafts){
+   const u=item.u,phone=lookup(u);
+   if(first)item.phone=phone;
+   if(!passwordTarget765(u)||byId.get(String(u.id))!==u||
+      (u.schoolId&&String(u.schoolId)!==String(db.settings?.schoolCode||db.v12?.tenant?.schoolId||''))||
+      phone!==item.phone||JSON.stringify(u)!==(applied?item.after:item.before))fail();
+   if(w.SchoolAccountManagement292?.canManage&&(!w.SchoolAccountManagement292.canManage(db,actor,u)||
+      !w.SchoolAccountManagement292.canManage(db,stored,u)))fail();
+  }
+ }
+ passwordJobs765.add(db);
+ try{
+  check(false,true);
+  for(const [i,item] of drafts.entries()){
+   const copy=JSON.parse(item.before);
+   item.value=custom===undefined?C.password(db.settings.accountPasswordPrefix||'AaBb',w.crypto):C.validatePassword(custom);
+   await C.securePassword(copy,item.value,w.crypto);
+   item.copy=copy;
+   if(batch&&(i+1)%20===0)await new Promise(resolve=>setTimeout(resolve,0));
+  }
+  check(false);
+  try{
+   for(const item of drafts){
+    const edits=item.edits=[];
+    const {u,copy}=item;
+    for(const key of new Set([...Object.keys(u),...Object.keys(copy)])){
+     if(Object.hasOwn(u,key)===Object.hasOwn(copy,key)&&JSON.stringify(u[key])===JSON.stringify(copy[key]))continue;
+     const present=Object.hasOwn(copy,key),next=copy[key];
+     edits.push({u,key,present,next,had:Object.hasOwn(u,key),previous:u[key]});
+     if(present)u[key]=next;else delete u[key];
+    }
+    item.applied=passwordVersion(u);
+    item.after=JSON.stringify(u);
+   }
+   const accepted=await save(batch?'توليد كلمات مرور جديدة لـ '+users.length+' حساب للمشاركة':'إعادة تعيين كلمة المرور لـ '+users[0].username);
+   if(accepted===false)throw Error('لم يقبل الجهاز حفظ التعديل. أعد المحاولة.');
+  }catch(error){
+   // Restore only this attempted credential edit, never another actor's changes.
+   for(const item of drafts){
+    if(!item.edits||item.applied&&passwordVersion(item.u)!==item.applied)continue;
+    if(item.edits.some(e=>Object.hasOwn(e.u,e.key)!==e.present||e.u[e.key]!==e.next))continue;
+    for(const e of item.edits){if(e.had)e.u[e.key]=e.previous;else delete e.u[e.key];}
+   }
+   throw error;
+  }
+  if(nativeHost&&await w.SchoolOfflineData.committed()===false)throw Error('لم يتأكد حفظ الحسابات. راجع حالة الحفظ المحلي قبل المتابعة.');
+  check(true);
+  for(const item of drafts)rememberCredential(item.u,item.value);
+  if($('swDialog')===form&&route===origin&&(!batch||shareBatch===selection)){
+   if(batch)renderShareBatch();else showCredential(users[0]);
+  }
+ }finally{passwordJobs765.delete(db);}
+}
+async function reset(id,custom){
+ install();requireRight('users','edit');
+ const u=rows('users').find(x=>C.same(x.id,id));
+ if(!passwordTarget765(u))throw Error('الحساب غير متاح لإعادة التعيين هنا.');
+ return changePasswords765([u],custom,false);
+}
 function showCredential(u){const value=credential(u);let connectionCode='';try{connectionCode=w.SchoolConnection.forAccount(u);}catch(_){}dialog('بيانات الدخول الجديدة',`<p>${esc(u.name)}</p><div class="sw-card"><label>رمز اتصال المدرسة الكامل (SCH1)</label>${connectionCode?`<textarea readonly dir="ltr" rows="5" style="width:100%;overflow-wrap:anywhere">${esc(connectionCode)}</textarea>`:'<p class="sw-muted">يلزم حفظ اتصال المدرسة الموثق لإظهار رمز SCH1. لا يوجد رمز بديل.</p>'}<label>اسم المستخدم</label><b class="sw-ltr">${esc(u.username)}</b><label>كلمة المرور المؤقتة</label><b class="sw-ltr">${esc(value||'')}</b></div><p class="sw-muted">يلزم تغيير الكلمة عند أول دخول. احتفظ بها أو شاركها الآن؛ لا تُحفظ كلمة المرور الجديدة كنص في قاعدة البيانات.</p>${button('share','مراجعة رسالة واتساب','sw-primary',u.id)}${button('print-credentials','طباعة بيانات الدخول','',u.id)}`);}
 async function credentialQr(){if(typeof w.qrcode==='function')return w.qrcode;await new Promise((resolve,reject)=>{const script=d.createElement('script');script.src='certificates/qrcode.js';script.onload=resolve;script.onerror=()=>reject(Error('تعذر تحميل رمز تنزيل التطبيق. افتح الشاشة مجدداً.'));d.head.appendChild(script);});if(typeof w.qrcode!=='function')throw Error('تعذر تجهيز رمز تنزيل التطبيق.');return w.qrcode;}
 let credentialRenderer465;
@@ -217,7 +327,18 @@ function message680(u,pw,issued){
  const text=w.SchoolConnection.message(u,pw);
  return text+(key?'\nرمز اعتماد أول جهاز: '+key:'');
 }
-async function sendWhatsApp(id){requireRight('users','share');const u=await localCredentialAccount250(rows('users').find(x=>C.same(x.id,id))),pw=credential(u),key=await readIssuedCode687(u);if(!pw&&!key)throw Error('أعد توليد كلمة المرور.');const number=C.phone($('swRecipient').value,$('swDial').value.trim());const text=message680(u,pw,key);const a=d.createElement('a');a.href='https://wa.me/'+number+'?text='+encodeURIComponent(text);a.rel='noopener';d.body.appendChild(a);a.click();a.remove();}
+async function sendWhatsApp(id){
+ requireRight('users','share');
+ const recipient=$('swRecipient'),dial=$('swDial'),form=$('swDialog');
+ if(!recipient||!dial)throw Error('أعد فتح مراجعة الرسالة.');
+ const number=C.phone(recipient.value,dial.value.trim()),target=rows('users').find(x=>C.same(x.id,id));
+ const phone=target&&C.ownerPhone(D(),target);
+ const u=await localCredentialAccount250(target),pw=credential(u),key=await readIssuedCode687(u);
+ if(!pw&&!key)throw Error('أعد توليد كلمة المرور.');
+ if(form!==$('swDialog')||recipient!==$('swRecipient')||dial!==$('swDial')||
+    C.phone(recipient.value,dial.value.trim())!==number||C.ownerPhone(D(),u)!==phone)
+  throw Error('تغيّر رقم المستلم أو نموذج الرسالة. راجع الرقم مجددًا قبل الإرسال.');
+ const text=message680(u,pw,key);const a=d.createElement('a');a.href='https://wa.me/'+number+'?text='+encodeURIComponent(text);a.rel='noopener';d.body.appendChild(a);a.click();a.remove();}
 
 function clearCredentials(){deviceKeys680.clear();passwords.clear();passwordVersions.clear();credentialScopes528.clear();accountSelected.clear();shareBatch=[];shareOpened.clear();session='';close();}
 function passwordVersion(u){return recipient764(u)+'|'+String(u.passwordHash||u.hash||u.password||u.temporaryPassword||'')+'|'+String(u.passwordSalt||u.salt||'')+'|'+String(u.passwordVersion||0);}
@@ -227,11 +348,20 @@ function credential(u){if(!u)return '';const id=String(u.id);if(passwordVersions
 function updateAccountSelection(){if($('swAccountSelection'))$('swAccountSelection').textContent=accountSelected.size+' حساب محدد';if($('swSelectAccounts'))$('swSelectAccounts').checked=directoryRows.length>0&&directoryRows.every(u=>accountSelected.has(String(u.id)));}
 function bulkShare(){requireRight('users','share');dialog('إرسال حسابات المدرسة عبر واتساب','<label>المستلمون<select id="swShareGroup"><option value="selected">الحسابات المحددة ('+accountSelected.size+')</option><option value="parent">أولياء الأمور</option><option value="student">الطلاب</option><option value="teacher">المعلمون</option><option value="classHead">رؤساء الفصول</option></select></label>'+formField('swBatchDial','مفتاح الدولة',D().settings.whatsappDialCode||D().settings.countryDialCode||'967')+'<p>تُجهّز رسالة مستقلة لكل حساب على رقمه المسجل؛ اضغط إرسال من داخل واتساب.</p>'+button('prepare-share','عرض قائمة الإرسال','sw-primary'));}
 function rememberCreatedCredential528(u,password,context){if(!allowed('users','share')||D()!==context?.database||U()!==context?.actor||rows('users').find(x=>C.same(x.id,u?.id))!==u||u.passwordHash!==context?.hash528||String(u.passwordVersion||0)!==String(context?.version528||0)||typeof password!=='string'||!password||password.length>128)return false;rememberCredential(u,password,context.deviceKey680);return true;}
-function batchAccounts(){return shareBatch.map(id=>rows('users').find(u=>C.same(u.id,id))).filter(u=>u&&u.active!==false&&!C.admin(u));}
-function batchPhone(u){try{return C.phone(C.ownerPhone(D(),u),D().settings.whatsappDialCode||D().settings.countryDialCode||'967');}catch(_){return '';}}
+function batchAccounts(){
+ const byId=new Map();
+ for(const u of rows('users'))if(u?.id!=null&&!byId.has(String(u.id)))byId.set(String(u.id),u);
+ return shareBatch.map(id=>byId.get(String(id))).filter(passwordTarget765);
+}
+function batchPhone(u,lookup){try{return C.phone(lookup?lookup(u):C.ownerPhone(D(),u),D().settings.whatsappDialCode||D().settings.countryDialCode||'967');}catch(_){return '';}}
 function prepareShare(){requireRight('users','share');const group=$('swShareGroup').value,dial=$('swBatchDial').value.trim().replace(/^\+/, '');if(!/^\d{1,4}$/.test(dial))throw Error('مفتاح الدولة غير صالح.');shareBatch=rows('users').filter(u=>u.active!==false&&!C.admin(u)&&(group==='selected'?accountSelected.has(String(u.id)):C.role(u)===group)).map(u=>String(u.id));if(!shareBatch.length)throw Error('لا توجد حسابات فعالة ضمن الاختيار.');D().settings.whatsappDialCode=dial;save('حفظ مفتاح الدولة لرسائل الحسابات');sharePage=0;shareOpened.clear();renderShareBatch();}
-function renderShareBatch(){requireRight('users','share');const us=batchAccounts(),missing=us.filter(u=>!credential(u)&&batchPhone(u));sharePage=Math.max(0,Math.min(sharePage,Math.ceil(us.length/20)-1));dialog('رسائل حسابات المدرسة','<p>'+us.length+' حساب · '+missing.length+' تحتاج كلمة مرور جديدة · '+us.filter(u=>!batchPhone(u)).length+' بدون رقم صالح</p><p class="sw-muted">كل زر يفتح بيانات صاحبه وحده. «فُتحت الرسالة» لا تعني أنها أُرسلت.</p>'+(missing.length?button('batch-generate','توليد كلمات جديدة للحسابات التي تحتاجها ('+missing.length+')','sw-primary'):'')+'<div class="sw-batch-list">'+us.slice(sharePage*20,sharePage*20+20).map(u=>'<article class="sw-card"><h3>'+esc(u.name||u.username)+'</h3><p dir="ltr">'+esc(u.username)+' · '+esc(C.ownerPhone(D(),u)||'لا يوجد رقم')+'</p><small>'+(!batchPhone(u)?'أضف رقماً صالحاً في سجل صاحب الحساب':!credential(u)&&u.deviceKeyHash680?'إرسال رمز الاعتماد إن كان محفوظاً على هذا الجهاز':!credential(u)?'يلزم توليد كلمة جديدة':shareOpened.has(String(u.id))?'فُتحت الرسالة':'جاهز للمشاركة')+'</small>'+((credential(u)||u.deviceKeyHash680)&&batchPhone(u)?button('batch-open','فتح واتساب','sw-primary',u.id):'')+'</article>').join('')+'</div><div class="sw-toolbar">'+(sharePage?button('batch-prev','السابق'):'')+'<span>صفحة '+(sharePage+1)+' من '+Math.max(1,Math.ceil(us.length/20))+'</span>'+((sharePage+1)*20<us.length?button('batch-next','التالي'):'')+'</div>');}
-async function generateBatchPasswords(){requireRight('users','edit');const base=D(),actor=U(),us=batchAccounts().filter(u=>!credential(u)&&batchPhone(u)),drafts=[];for(let i=0;i<us.length;i++){const u=us[i],before=JSON.stringify(u),copy=JSON.parse(before),pw=C.password(base.settings.accountPasswordPrefix||'AaBb',w.crypto);await C.securePassword(copy,pw,w.crypto);drafts.push({u,before,copy,pw});if(i%20===0)await new Promise(r=>setTimeout(r,0));}requireRight('users','edit');if(D()!==base||U()!==actor||drafts.some(x=>rows('users').find(u=>C.same(u.id,x.u.id))!==x.u||JSON.stringify(x.u)!==x.before))throw Error('تغيرت الحسابات؛ أعد فتح قائمة الإرسال.');for(const x of drafts){Object.keys(x.u).forEach(k=>delete x.u[k]);Object.assign(x.u,x.copy);rememberCredential(x.u,x.pw);}save('توليد كلمات مرور جديدة لـ '+drafts.length+' حساب للمشاركة');renderShareBatch();}
+function renderShareBatch(){requireRight('users','share');const us=batchAccounts(),lookup=ownerLookup765(D()),missing=us.filter(u=>!credential(u)&&batchPhone(u,lookup));sharePage=Math.max(0,Math.min(sharePage,Math.ceil(us.length/20)-1));dialog('رسائل حسابات المدرسة','<p>'+us.length+' حساب · '+missing.length+' تحتاج كلمة مرور جديدة · '+us.filter(u=>!batchPhone(u)).length+' بدون رقم صالح</p><p class="sw-muted">كل زر يفتح بيانات صاحبه وحده. «فُتحت الرسالة» لا تعني أنها أُرسلت.</p>'+(missing.length?button('batch-generate','توليد كلمات جديدة للحسابات التي تحتاجها ('+missing.length+')','sw-primary'):'')+'<div class="sw-batch-list">'+us.slice(sharePage*20,sharePage*20+20).map(u=>'<article class="sw-card"><h3>'+esc(u.name||u.username)+'</h3><p dir="ltr">'+esc(u.username)+' · '+esc(C.ownerPhone(D(),u)||'لا يوجد رقم')+'</p><small>'+(!batchPhone(u)?'أضف رقماً صالحاً في سجل صاحب الحساب':!credential(u)&&u.deviceKeyHash680?'إرسال رمز الاعتماد إن كان محفوظاً على هذا الجهاز':!credential(u)?'يلزم توليد كلمة جديدة':shareOpened.has(String(u.id))?'فُتحت الرسالة':'جاهز للمشاركة')+'</small>'+((credential(u)||u.deviceKeyHash680)&&batchPhone(u)?button('batch-open','فتح واتساب','sw-primary',u.id):'')+'</article>').join('')+'</div><div class="sw-toolbar">'+(sharePage?button('batch-prev','السابق'):'')+'<span>صفحة '+(sharePage+1)+' من '+Math.max(1,Math.ceil(us.length/20))+'</span>'+((sharePage+1)*20<us.length?button('batch-next','التالي'):'')+'</div>');}
+async function generateBatchPasswords(){
+ requireRight('users','edit');
+ const lookup=ownerLookup765(D());
+ const users=batchAccounts().filter(u=>!credential(u)&&batchPhone(u,lookup));
+ return changePasswords765(users,undefined,true);
+}
 async function openBatchRecipient(id){requireRight('users','share');const u=await localCredentialAccount250(batchAccounts().find(u=>C.same(u.id,id))),pw=credential(u),number=batchPhone(u),key=await readIssuedCode687(u);if(!u||(!pw&&!key)||!number||number!==batchPhone(u))throw Error('تغيرت بيانات الحساب؛ راجع قائمة الإرسال.');const text=message680(u,pw,key);const a=d.createElement('a');a.href='https://wa.me/'+number+'?text='+encodeURIComponent(text);a.rel='noopener';d.body.appendChild(a);a.click();a.remove();shareOpened.add(String(id));renderShareBatch();}
 
 function roster(kind){nativeDirectory326=null;directoryRequest326++;requireRight(kind);rosterKind=kind;directoryPage=0;directoryFocus='';selected.clear();const paged=w.SchoolQuery326?.available?.()===true,list=paged?[]:rows(kind),student=kind==='students',title=student?'الطلاب':'المعلمون والموظفون';page('إدارة '+title,student?'رحلة كل طالب تبدأ بملف منظم، ومتابعة سهلة.':'فريق المدرسة وتكليفاته في مساحة واحدة.',

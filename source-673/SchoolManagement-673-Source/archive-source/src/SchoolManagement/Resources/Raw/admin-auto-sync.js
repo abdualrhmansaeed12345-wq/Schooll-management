@@ -14,13 +14,19 @@ var authenticationPaused493=false,pauseOwner495=null;
 const localWriteHolds402=new Set();
 const localTasks430=new Set(),localWaiters430=new Set(),acknowledgedBases431=new WeakSet();
 const localWritesWaiting402=()=>localWriteHolds402.size>0;
+async function confirmedLocal765(){
+ // Legacy successful bridges resolve without a value. A negative response
+ // must never advance the write barrier or mark a repair as saved.
+ if(typeof window.SchoolOfflineData?.committed!=='function'||await window.SchoolOfflineData.committed()===false)
+  throw Object.assign(Error('لم يتأكد الحفظ على الجهاز. أعد الحفظ محليًا قبل متابعة المزامنة.'),{code:'LOCAL_SAVE_FAILED',localSave327:true});
+}
 async function waitForLocalWrites430(){
  for(;;){
   if(localWriteHolds402.size){await new Promise(resolve=>localWaiters430.add(resolve));continue;}
   if(window.__schoolNativeHost===true&&window.__schoolNativeSaveFailed===true)throw Object.assign(Error(window.__schoolNativeSaveAck?.message||'لم يتأكد الحفظ المحلي؛ أعد حفظ التعديل قبل تطبيق تغييرات الخادم.'),{code:'LOCAL_SAVE_FAILED',localSave327:true});
   if(window.__schoolNativeHost===true&&window.__schoolNativeSavePending===true){
    if(typeof window.SchoolOfflineData?.committed!=='function')throw Object.assign(Error('خدمة تأكيد الحفظ المحلي غير متاحة.'),{code:'LOCAL_SAVE_FAILED',localSave327:true});
-   await window.SchoolOfflineData.committed();continue;
+   await confirmedLocal765();continue;
   }
   return;
  }
@@ -763,7 +769,7 @@ async function commitLocalCore430(save,preparedSnapshot400=false){
    // when dispatch finishes. Capture the same expected sequence as the waiter.
    context.sequence=stored400?.localSnapshot400===true?stored400.sequence:Number(window.__schoolNativeSaveSeq||0)+(window.__schoolNativeSaveDispatchedGeneration===context.generation?0:1);
    notice=setTimeout(()=>localProgress327(context,window.__schoolNativeSaveProgress),30000);
-   await window.SchoolOfflineData.committed();
+   await confirmedLocal765();
   }
   if(!sameSession(context.user,context.database,context.key))throw Object.assign(Error('تغيرت الجلسة قبل اعتماد الحفظ المحلي.'),{code:'SESSION_CHANGED'});
   const confirmed602=validCommit327(context);
@@ -910,7 +916,7 @@ async function commitRepair461(context){
   release=await holdLocalWrites402();
   if(window.__schoolNativeHost===true&&window.__schoolNativeSavePending===true){
    if(typeof window.SchoolOfflineData?.committed!=='function')throw Object.assign(Error('خدمة تأكيد الحفظ المحلي غير متاحة.'),{code:'LOCAL_SAVE_FAILED',localSave327:true});
-   await window.SchoolOfflineData.committed();
+   await confirmedLocal765();
   }
   valid('before');priorBase=baseline();
   const reviewed513=window.SchoolSyncAck317?.ownsRepairCommit513?.(context,'before')===true;
@@ -1524,7 +1530,7 @@ async function runCore(pollOnly326=false,userRequested354=false){
    if(stored?.database&&stored.signature===signature(stored.database)){remember(stored.database,stored.revision);acknowledge(stored.signature);}delete db.settings.syncRoutePending;await persist();}
   if(!baseline())await recoverMissingBaseline494({username:u.username,password,adminUsername:u.username,adminPassword:password});if(!sameSession(u,db,k))return false;
   const repairedYearLinks=repairYearLinks(db),repairedGuardianLinks=repairGuardianLinks(db,u),repairedInvoiceTransport=window.SchoolInvoiceSyncRepair303?.repair(db,u,baseline()?.database)||0;
-  if(repairedYearLinks||repairedGuardianLinks||repairedInvoiceTransport){await persist();if(!currentRun730())return false;if(window.__schoolNativeHost){await window.SchoolOfflineData.committed();if(!currentRun730())return false;}}
+  if(repairedYearLinks||repairedGuardianLinks||repairedInvoiceTransport){await persist();if(!currentRun730())return false;if(window.__schoolNativeHost){await confirmedLocal765();if(!currentRun730())return false;}}
   db.v12=db.v12||{};const acceptedBase=baseline();const meta=db.v12.tenant=db.v12.tenant||{};const serverMarker=db._sync;if(serverMarker&&serverMarker.schoolId===config().schoolId&&Number.isSafeInteger(serverMarker.revision)&&serverMarker.revision>Number(meta.revision||0))meta.revision=serverMarker.revision;if(acceptedBase&&Number.isSafeInteger(acceptedBase.revision)&&acceptedBase.revision>Number(meta.revision||0))meta.revision=acceptedBase.revision;
   if(!currentRun730())return false;
   var t=meta,before;
@@ -1557,7 +1563,7 @@ async function runCore(pollOnly326=false,userRequested354=false){
    out=await uploadOrRegister(snapshot,t,auth);
    await waitForLocalWrites430();if(!sameSession(u,db,k))return false;finishApply430=localApply730();
    if(out.partial===true){failures=0;nextAttempt=0;const message='اكتمل تنزيل التغييرات وحفظ المستقلة؛ بقيت '+out.pendingCount+' عملية للمراجعة أو الإرسال'+(out.skippedCount?'، و'+out.skippedCount+' مستثناة محلياً':'')+'. لا تعتبر بيانات الجهازين متطابقة حتى معالجة هذه البنود.',diagnostic={title:'مزامنة جزئية محفوظة',cause:message,solution:'افتح سجل الإقرارات لمراجعة المرفوض والمتعارض وتبعياته؛ العمليات السليمة تستمر تلقائياً.',route:'syncTenantV12',label:'فتح سجل العمليات',pendingOnly:true};if(saveGeneration326===startedGeneration326&&signature(db)===signature(snapshot)&&onlyReviewPending326())idleCheckpoint326={database:db,key:k,generation:saveGeneration326,revision:Number(out.revision),checkedAt:Date.now(),reviewOnly326:true,message,diagnostic};status(message,true,diagnostic);notifyAccepted();return false;}
-   if(out.conflict){t.conflict=true;t.conflictRevision=Number(out.revision||0);status('وصل تنبيه بتغييرات أحدث؛ ستُراجع في المحاولة التالية.');await persist();await window.SchoolOfflineData?.committed?.();schedule(120);return false;}
+   if(out.conflict){t.conflict=true;t.conflictRevision=Number(out.revision||0);status('وصل تنبيه بتغييرات أحدث؛ ستُراجع في المحاولة التالية.');await persist();if(window.__schoolNativeHost)await confirmedLocal765();schedule(120);return false;}
   }else{
    // The acknowledged base is already an owned immutable snapshot. Freeze a
    // missing base before the request so a later local edit cannot be lost.
@@ -1898,7 +1904,7 @@ async function resolveFields(choices,fingerprint){
  const d=window.db,c=config(),resolved=window.SchoolSyncConflict305.resolve(plan.base,d,plan.remote,choices);
  d._localSyncV2=d._localSyncV2||{};delete d._localSyncV2.conflictBase326;delete d._localSyncV2.conflictPaths326;const archive=d._localSyncV2.conflictArchive=d._localSyncV2.conflictArchive||[];archive.push({at:new Date().toISOString(),actorId:account().id,revision:plan.revision,fields:resolved.archive});
  const t=replaceDatabase(d,resolved.database,c);Object.assign(t,{revision:plan.revision,registered:true,conflict:false,requiresReview:false,conflictFields:[],conflictRecords:[]});remember(plan.remote,plan.revision);acknowledge(signature(plan.remote));await persist();
- if(window.__schoolNativeHost)await window.SchoolOfflineData.committed();status('حُفظ حل التعارض محليًا مع سجل القيم السابقة؛ تُفحص المزامنة التالية تلقائيًا.');schedule(100);return true;
+ if(window.__schoolNativeHost)await confirmedLocal765();status('حُفظ حل التعارض محليًا مع سجل القيم السابقة؛ تُفحص المزامنة التالية تلقائيًا.');schedule(100);return true;
 }
 // A safety gate can conservatively require sync when no exact cached view
 // matches. Hashing/sorting the whole changed school here blocks navigation;

@@ -51,15 +51,22 @@ test('a pre-existing legacy setup panel is removed without losing the selected s
  assert.equal(h.nodes.has('schoolFirstLink440'),false);assert.equal(h.nodes.has('schoolHostedEndpoint490'),false);assert.equal(h.nodes.has('schoolFirstCard440'),false);
  assert.deepEqual(h.loginFields(),['spLoginPassword','spLoginSchoolCode','spLoginUsername']);assert.equal(h.nodes.get('spLoginSchoolCode').value,school);assert.equal(JSON.stringify(h.source),before);
 });
-test('ordinary account message contains the three login values without a long setup card or removed-tab directions',()=>{
+function checkCode492(text){
+ const codes=text.match(/SCH1\.[A-Za-z0-9_-]+/g)||[];assert.equal(codes.length,1);
+ const info=C.parse(codes[0]);assert.equal(info.u,'person');assert.equal(info.s,school);assert.equal(info.e,endpoint);
+ assert(!JSON.stringify(info).includes('TEMPORARY492'));
+}
+test('published account message has one SCH1 and keeps the login details separate',()=>{
  const h=fixture(),text=h.w.SchoolConnection.message({username:'person',name:'Synthetic learner492'},'TEMPORARY492');
- assert(text.includes('اسم المستخدم: person'));assert(text.includes('رمز المدرسة المختصر: '+school));assert(text.includes('كلمة المرور المؤقتة: TEMPORARY492'));
- assert(!text.includes('SCH1.'));assert(!text.includes('إعداد اتصال المدرسة لأول مرة'));assert(h.calls.published>=1);assert.equal(h.calls.native,0);
+ assert(text.includes('اسم المستخدم: person'));assert(text.includes('معرّف المدرسة: '+school));assert(text.includes('كلمة المرور المؤقتة: TEMPORARY492'));
+ checkCode492(text);assert(!text.includes('إعداد اتصال المدرسة لأول مرة'));assert(h.calls.published>=1);assert.equal(h.calls.native,0);
 });
-test('ordinary account card leads with short school code and contains no connection input',()=>{
+test('published account card has a readable school ID and one read-only SCH1',()=>{
  const h=fixture();h.w.SchoolConnection.card({username:'person'});
- const card=h.nodes.get('schoolConnectionCard');assert(card);assert.equal(h.nodes.get('scSchool490').value,school);assert.equal(h.nodes.has('scCode'),false);
- assert(!card.innerHTML.includes('إعداد اتصال المدرسة'));assert(!card.innerHTML.includes('SCH1.'));assert(h.calls.published>=1);
+ const card=h.nodes.get('schoolConnectionCard');assert(card);assert(card.innerHTML.includes(school));
+ const field=card.innerHTML.match(/<textarea id="scSchool490"[^>]*readonly[^>]*>(SCH1\.[A-Za-z0-9_-]+)<\/textarea>/);
+ assert(field);checkCode492(card.innerHTML);assert.equal(h.nodes.has('scCode'),false);
+ assert(!card.innerHTML.includes('إعداد اتصال المدرسة'));assert.equal(h.calls.native,0);assert(h.calls.published>=1);
 });
 test('unpublished account protection is retained for both credential message and card',()=>{
  const h=fixture({unpublished:true});assert.throws(()=>h.w.SchoolConnection.message({username:'person'},'TEMP492'),/UNPUBLISHED492/);
