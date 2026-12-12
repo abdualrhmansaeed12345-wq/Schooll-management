@@ -3,7 +3,7 @@
 // runner data, never a school snapshot or a replacement business-rule engine.
 const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');
 const root=path.resolve(__dirname,'../..'),config=JSON.parse(fs.readFileSync(path.join(root,'.github/school725/inputs.json'),'utf8'));
-const releases=new Map([[737,'13.10.545'],[739,'13.10.547'],[740,'13.10.548'],[741,'13.10.549'],[748,'13.10.556'],[754,'13.10.562'],[755,'13.10.563'],[756,'13.10.564'],[757,'13.10.565'],[758,'13.10.566'],[759,'13.10.567'],[760,'13.10.568'],[761,'13.10.569'],[762,'13.10.570']]);
+const releases=new Map([[737,'13.10.545'],[739,'13.10.547'],[740,'13.10.548'],[741,'13.10.549'],[748,'13.10.556'],[754,'13.10.562'],[755,'13.10.563'],[756,'13.10.564'],[757,'13.10.565'],[758,'13.10.566'],[759,'13.10.567'],[760,'13.10.568'],[761,'13.10.569'],[762,'13.10.570'],[763,'13.10.571']]);
 assert(releases.has(config.versionCode));assert.equal(config.versionName,releases.get(config.versionCode));
 const app=path.join(root,config.applicationPath),load=relative=>require(path.join(app,relative));
 const {books737,copy}=load('Tests/Accounting737/activity-fixtures.cjs');

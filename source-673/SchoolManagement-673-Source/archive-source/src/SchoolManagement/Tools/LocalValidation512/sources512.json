@@ -20,7 +20,7 @@
     },
     {
       "path": "Resources/Raw/academic-structure292-core.js",
-      "sha256": "ab439622b7f461dafcac71f4658e52f54d2bdb15e48fe61ff68f75a9f8f76fed"
+      "sha256": "0f3e16aa6c98039f58d2f9a0db2222b552aed6d0eb6a58bf64aa9d47f08bfa94"
     },
     {
       "path": "Resources/Raw/attendance-core.js",
@@ -295,6 +295,6 @@
       "sha256": "da6f77d6a2d614e6b047852d6a11c5767789e7c7df22290105a39c030f5ea339"
     }
   ],
-  "sourceDigest": "275d630d132e0149e76d4f97e43548f03799ce63ebe678a0783cb786ebeaf42d",
-  "bundleSha256": "6ac4fb1dd1cdb2b5cac74c9b1dfa2171af8cb9a51d03649d264fcac6aac5aa90"
+  "sourceDigest": "eb9dc4acaf17f0264db63aae589db00292ab5b4ffc5480678f0b57e9e4f4c342",
+  "bundleSha256": "8e59f197da9557c68e82afd30c59c03a44e2aed8566da2572cd5806b43401073"
 }
