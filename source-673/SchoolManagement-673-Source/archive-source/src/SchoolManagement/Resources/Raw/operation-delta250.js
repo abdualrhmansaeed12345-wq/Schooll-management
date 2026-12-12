@@ -81,7 +81,20 @@ function apply(base,changes){return applyCore(base,changes,false);}
 // changed collection subtree; a pupil's nested subject list cannot change the
 // row-position index of thousands of unrelated grades or academic histories.
 function applyReplay566(base,changes){return applyCore(base,changes,true);}
-function applyCore(base,changes,scoped){const result=copy(base),maps=new Map();
+function applyCore(base,changes,scoped){return applyDetached759(copy(base),changes,scoped);}
+// A prediction applies ordered groups to a single private working copy. No caller
+// can supply a live destination. Discard the entire copy on a failed change.
+function beginPrediction759(base){
+ const value=copy(base);let failed=false;
+ return {value,apply(changes){
+  if(failed)throw Error('تعذّر استكمال معاينة المزامنة بعد تعارض سابق.');
+  failed=true;
+  applyDetached759(value,changes,false);
+  failed=false;
+  return value;
+ }};
+}
+function applyDetached759(result,changes,scoped){const maps=new Map();
  function invalidate(path){if(!scoped){maps.clear();return;}const key=JSON.stringify(path),prefix=key.slice(0,-1)+',';for(const candidate of maps.keys())if(candidate===key||candidate.startsWith(prefix))maps.delete(candidate);}
  for(const c of changes){if(!Array.isArray(c.path)||!c.path.length||c.path.length>20)throw Error('مسار عملية غير صالح.');if(c.path[0]==='v12'&&c.path[1]==='onlineActivation299')continue;const {parent,last}=locate(result,c.path,maps),scope=JSON.stringify(c.path.slice(0,-1));let exists,value,index=-1;
  if(typeof last==='string'){if(['__proto__','prototype','constructor'].includes(last))throw Error('مسار غير مسموح');exists=Object.hasOwn(parent,last);value=parent[last];}else{index=rowIndex(parent,last,scope,maps);exists=index>=0;value=parent[index];}
@@ -121,4 +134,4 @@ function* applySteps635(base,changes){const scoped=true,result=copy(base),maps=n
  if(typeof last==='string'&&last==='id'&&typeof c.path.at(-2)==='object'&&c.afterExists&&String(c.after)!==String(c.path.at(-2).id))throw Error('لا يمكن تغيير معرف سجل موجود.');
  if(typeof last==='string'){if(c.afterExists)parent[last]=copy(c.after);else delete parent[last];if(value&&typeof value==='object'||c.after&&typeof c.after==='object')invalidate(c.path);}else if(c.afterExists){if(index<0){parent.push(copy(c.after));maps.get(scope).set(String(last.id),parent.length-1);}else{parent[index]=copy(c.after);invalidate(c.path.slice(0,-1));}}else if(index>=0){parent.splice(index,1);invalidate(c.path.slice(0,-1));}
  }return result;}
-return{diff,diffView566,diffSteps635,apply,applyReplay566,applySteps635,equal,operationEqual,ignore,copy,uploadSnapshot346,uploadView719};});
+return{diff,diffView566,diffSteps635,beginPrediction759,apply,applyReplay566,applySteps635,equal,operationEqual,ignore,copy,uploadSnapshot346,uploadView719};});

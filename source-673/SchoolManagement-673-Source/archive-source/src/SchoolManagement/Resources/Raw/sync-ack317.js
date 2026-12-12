@@ -29,8 +29,8 @@ function accountingSavedBase327(j,group){
  const hashes=group.operationIds.map(id=>j.operations.find(op=>op.operationId===id)?.payloadHash),entry=saved.entries?.find(row=>D().equal(row.operationIds,group.operationIds)&&D().equal(row.payloadHashes,hashes));return entry?.base||null;
 }
 function rememberAccountingBase327(base){
- const j=w.db?._localSyncAck317;if(!j||String(w.currentUser?.id||'')!==j.userId||accountingSchool327(base)!==String(j.schoolId).toUpperCase()||typeof w.SchoolSyncMerge?.equivalentAccountingRepair327!=='function'||!w.SchoolSyncMerge.equivalentAccountingRepair327(base,w.db,w.db))return false;
- const groups=j.groups.filter(g=>!g.completed&&g.changes?.some(c=>accountingPath327(c.path)));if(!groups.length||groups.length>16)return false;
+ const j=w.db?._localSyncAck317;if(!j||String(w.currentUser?.id||'')!==j.userId||accountingSchool327(base)!==String(j.schoolId).toUpperCase()||typeof w.SchoolSyncMerge?.equivalentAccountingRepair327!=='function')return false;
+ const groups=j.groups.filter(g=>!g.completed&&g.changes?.some(c=>accountingPath327(c.path)));if(!groups.length||groups.length>16||!w.SchoolSyncMerge.equivalentAccountingRepair327(base,w.db,w.db))return false;
  const prior=w.db._localSyncV2?.coaProof327,scoped=prior?.endpoint===j.endpoint&&prior.schoolId===j.schoolId&&prior.userId===j.userId,entries=[];let changed=!scoped;
  for(const group of groups){const ops=group.operationIds.map(id=>j.operations.find(op=>op.operationId===id));if(!ops.length||ops.length>16||ops.some(op=>!op||typeof op.payloadHash!=='string'))return false;
   const existing=scoped&&prior.entries?.find(row=>D().equal(row.operationIds,group.operationIds)&&D().equal(row.payloadHashes,ops.map(op=>op.payloadHash)));entries.push(existing||{operationIds:group.operationIds.slice(),payloadHashes:ops.map(op=>op.payloadHash),base:accountingBase327(base)});if(!existing)changed=true;
@@ -71,7 +71,8 @@ function accountingCheckpoint327(local,remote,context){
  return {database,unresolvedPaths327};
 }
 function predictAccepted327(base,groups,baselineRevision,accountingContext){
- let result=clone(base);
+ const draft=D().beginPrediction759?.(base);
+ let result=draft?draft.value:clone(base);
  for(const group of groups){
   const changes=Array.isArray(group)?group:group.changes;
   const epochChange=changes.some(c=>c.path[0]==='v12'&&(c.path.length===1||c.path[1]==='schoolLicense'&&(c.path.length===2||['code','licenseId','schoolId','payload'].includes(c.path[2]))||c.path[1]==='schoolLicenseUsage'&&(c.path.length===2||['schoolId','licenseId'].includes(c.path[2]))));
@@ -88,7 +89,8 @@ function predictAccepted327(base,groups,baselineRevision,accountingContext){
    if(!Number.isSafeInteger(current)||current<0||wrongEpoch||legacy&&!appliedAfterBase||!appliedAfterBase&&new Set(added.map(row=>String(row.id))).size!==delta)throw Object.assign(Error('لا يكفي سجل الاستهلاك لإثبات الزيادة المقبولة في فترة الترخيص نفسها؛ بقيت العملية محفوظة للمراجعة.'),{code:'OPERATION_CONFLICT',path:c.path});
    const value=current+delta-(appliedAfterBase?0:seen);if(!Number.isSafeInteger(value))throw Error('عداد العمليات يتجاوز الحد الآمن.');return {legacy,field:c.path[2],value};});
   const accounting=accountingContext&&accountingContexts327.has(accountingContext)&&accountingContext.entries.find(entry=>D().equal(entry.operationIds,group.operationIds)&&D().equal(entry.changes,changes)&&entry.revision===group.acceptedRevision327);
-  result=D().apply(result,changes.filter(c=>!positive.includes(c)&&!(mirror&&c.path.length===2&&c.path[0]==='v12'&&c.path[1]==='operationCount')&&!(accounting&&accountingPath327(c.path))));
+  const delta759=changes.filter(c=>!positive.includes(c)&&!(mirror&&c.path.length===2&&c.path[0]==='v12'&&c.path[1]==='operationCount')&&!(accounting&&accountingPath327(c.path)));
+  result=draft?draft.apply(delta759):D().apply(result,delta759);
   if(accounting){const desired=clone(result);for(const c of changes.filter(c=>accountingPath327(c.path)))accountingSet327(desired,c.path,{exists:c.afterExists,value:c.after});
    if(!w.SchoolSyncMerge.equivalentAccountingRepair327(accounting.base,desired,accountingContext.remote))throw accountingConflict327(accounting.paths);
    for(const path of accounting.paths)accountingSet327(result,path,accountingValue327(accountingContext.remote,path));
@@ -1806,7 +1808,7 @@ async function request(endpoint,body,known,raw,options={}){
   for(const group of accepted)group.completed=true;for(const {op} of priorPhases){if(op.serverPhase==='Prepared')op.serverPhase='Applied';}
   try{
    const checkpointContext515={database:liveDb,user:liveUser,schoolId:body.schoolId,endpoint,predicted,...(fused408?{prediction408:{base:current.database,groups:acceptedGroups,revision:current.revision}}:{}),accounting327:accounting,allowPartial326:true,serverRevision:out.serverRevision??out.revision,journal317:j,final317:j.groups.every(g=>g.completed)};
-   checkpointProofs515.set(checkpointContext515,{database:liveDb,user:liveUser,epoch:w.__workspaceEpoch,schoolId:body.schoolId,endpoint,journal:j,remote:out.database,revision:out.revision,before:clone(current.database),priorRevision:current.revision,predicted:predicted?clone(predicted):null,plan:fused408?{groups:clone(acceptedGroups),revision:current.revision}:null});
+   checkpointProofs515.set(checkpointContext515,{database:liveDb,user:liveUser,epoch:w.__workspaceEpoch,schoolId:body.schoolId,endpoint,journal:j,remote:out.database,revision:out.revision,before:w.SchoolLocalBaseline428?.isSealedBase431?.(current.database)===true&&Object.isFrozen(current.database)?current.database:clone(current.database),priorRevision:current.revision,predicted:predicted?clone(predicted):null,plan:fused408?{groups:clone(acceptedGroups),revision:current.revision}:null});
    let committed;
    try{committed=await w.SchoolAutoSync?.checkpoint316?.(out.database,out.revision,checkpointContext515);}
    finally{checkpointProofs515.delete(checkpointContext515);}

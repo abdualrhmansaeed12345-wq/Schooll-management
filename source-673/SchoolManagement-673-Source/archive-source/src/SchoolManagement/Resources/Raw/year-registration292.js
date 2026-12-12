@@ -33,14 +33,29 @@ const withdrawn=s=>/منسحب|withdrawn|متوقف|stopped|historical|تاري�
 // Importing historic grades does not reopen the archived year or convert it
 // into an active school year. Only the next year's NORMAL registration/promotion
 // may read its completed, verified previous-year enrollment as a source.
-function historicalEnrolled561(db,student,previousId){
- if(!student||student.active===false||!student.historicalOnly||
-    !/^(historical|تاريخي)$/i.test(statusText(student)))return false;
- const year=rows(db,'years').find(y=>same(y.id,previousId));
- if(!year||year.historical!==true||year.archived!==true)return false;
- const enrollment=rows(db,'enrollments').find(e=>activeEnrollment(e)&&e.historical===true&&same(e.studentId,student.id)&&same(e.yearId,previousId));
- return !!enrollment&&rows(db,'academicHistory').some(h=>h.historicalImport452===1&&h.imported===true&&
-    same(h.studentId,student.id)&&same(h.yearId,previousId)&&same(h.classId,enrollment.classId));
+// Preserve the first active historical enrollment, including its class. The
+// reader belongs to this scope or the detached preview, never the next session.
+function historicalReader759(db,previousId){
+ let verified=null;
+ function build(){
+  const result=new Set(),year=rows(db,'years').find(y=>same(y.id,previousId));
+  if(year?.historical!==true||year.archived!==true)return result;
+  const first=new Map();
+  for(const e of rows(db,'enrollments')){
+   if(!activeEnrollment(e)||e.historical!==true||e.studentId==null||!same(e.yearId,previousId))continue;
+   const key=String(e.studentId);if(!first.has(key))first.set(key,e.classId);
+  }
+  for(const h of rows(db,'academicHistory')){
+   if(h?.historicalImport452!==1||h.imported!==true||h.studentId==null||!same(h.yearId,previousId))continue;
+   const key=String(h.studentId);if(same(h.classId,first.get(key)))result.add(key);
+  }
+  return result;
+ }
+ return student=>{
+  if(!student||student.id==null||student.active===false||!student.historicalOnly||
+     !/^(historical|تاريخي)$/i.test(statusText(student)))return false;
+  return (verified??=build()).has(String(student.id));
+ };
 }
 function previousYearId(db,yearId=currentYearId(db)){
  if(structureRead401?.db!==db)return previousYearRead465(db,yearId);
@@ -76,10 +91,11 @@ function studentScopeRead403(db,terminalResults=null,terminalPending=null){
  const allowed=row=>!scope||scope({...row,yearId},{module:'students'});
  const current=rows(db,'enrollments').filter(e=>activeEnrollment(e)&&same(e.yearId,yearId)&&allowed(e));
  const currentIds=new Set(current.map(e=>String(e.studentId))),prior=rows(db,'enrollments').filter(e=>activeEnrollment(e)&&same(e.yearId,previousId));
+ const verifiedHistory759=historicalReader759(db,previousId);
  const priorIds=new Set(prior.map(e=>String(e.studentId))),historicalIds=new Set(rows(db,'enrollments').filter(e=>activeEnrollment(e)&&!same(e.yearId,yearId)).map(e=>String(e.studentId))),eligibleStudents=rows(db,'students').filter(s=>allowed(s)&&!s.deletedAt&&(s.active!==false||transferOut(s)||/transfer|منقول/.test(String(s.registrationType||'').toLowerCase()))),studentMap=new Map(eligibleStudents.map(s=>[String(s.id),s]));
  const extra=rows(db,'students').filter(s=>!currentIds.has(String(s.id))&&(same(s.targetYearId,yearId)||same(s.registrationYearId,yearId)||/مستجد|new|transfer/.test(String(s.registrationType||s.status||'').toLowerCase())));
  const candidates=[...new Set([...priorIds,...historicalIds,...extra.map(s=>String(s.id))])].map(id=>studentMap.get(id)).filter(Boolean);
- const classes=rows(db,'classes').filter(c=>c.active!==false&&!c.deletedAt),period=R()?.period?.(db,yearId),promotion=period?.promotionClassMap||db.settings?.promotionClassMap||{};const priorFirst457=new Map(),classFirst457=new Map(); for(const e of prior)if(e?.studentId!=null&&!priorFirst457.has(String(e.studentId)))priorFirst457.set(String(e.studentId),e); for(const c of classes)if(c?.id!=null&&!classFirst457.has(String(c.id)))classFirst457.set(String(c.id),c); const terminalPassed=db.settings?.usagePolicy617==='financial-administrative'?administrativeGraduates647(db,prior,yearId):new Set(candidates.filter(st=>{const pe=st.id!=null?priorFirst457.get(String(st.id)):null;if(!pe)return false;const pc=pe.classId!=null?classFirst457.get(String(pe.classId)):null;if(!pc)return false;if(promotion[String(pc.id)]||pc.nextClassId)return false;const order=gradeOrder(pc);if(order==null||classes.some(c=>gradeOrder(c)===order+1&&(!pc.branchId||same(c.branchId,pc.branchId))))return false;if(terminalResults){if(terminalPending)terminalPending.push(pe);return terminalResults.get(String(st.id))===true;}try{return R()?.annualResult?.(db,pe)==='passed';}catch(_){return false;}}).map(st=>String(st.id)));const out=candidates.filter(s=>transferOut(s)),grad=candidates.filter(s=>graduated(s)||terminalPassed.has(String(s.id))),withdraw=candidates.filter(s=>withdrawn(s)&&!historicalEnrolled561(db,s,previousId));
+ const classes=rows(db,'classes').filter(c=>c.active!==false&&!c.deletedAt),period=R()?.period?.(db,yearId),promotion=period?.promotionClassMap||db.settings?.promotionClassMap||{};const priorFirst457=new Map(),classFirst457=new Map(); for(const e of prior)if(e?.studentId!=null&&!priorFirst457.has(String(e.studentId)))priorFirst457.set(String(e.studentId),e); for(const c of classes)if(c?.id!=null&&!classFirst457.has(String(c.id)))classFirst457.set(String(c.id),c); const terminalPassed=db.settings?.usagePolicy617==='financial-administrative'?administrativeGraduates647(db,prior,yearId):new Set(candidates.filter(st=>{const pe=st.id!=null?priorFirst457.get(String(st.id)):null;if(!pe)return false;const pc=pe.classId!=null?classFirst457.get(String(pe.classId)):null;if(!pc)return false;if(promotion[String(pc.id)]||pc.nextClassId)return false;const order=gradeOrder(pc);if(order==null||classes.some(c=>gradeOrder(c)===order+1&&(!pc.branchId||same(c.branchId,pc.branchId))))return false;if(terminalResults){if(terminalPending)terminalPending.push(pe);return terminalResults.get(String(st.id))===true;}try{return R()?.annualResult?.(db,pe)==='passed';}catch(_){return false;}}).map(st=>String(st.id)));const out=candidates.filter(s=>transferOut(s)),grad=candidates.filter(s=>graduated(s)||terminalPassed.has(String(s.id))),withdraw=candidates.filter(s=>withdrawn(s)&&!verifiedHistory759(s));
  const excluded=new Set([...grad,...withdraw].map(s=>String(s.id)));
  const unregistered=candidates.filter(s=>!currentIds.has(String(s.id))&&!excluded.has(String(s.id)));
  const returningTransfer=out.filter(s=>!currentIds.has(String(s.id))&&historicalIds.has(String(s.id)));
@@ -350,6 +366,7 @@ async function previewPromotion489(yearId=currentYearId(D()),current=()=>true){
   const sourceYearId=previousYearId(snapshot,yearId),students=new Map(rows(snapshot,'students').map(s=>[String(s.id),s])),existing=new Map(rows(snapshot,'enrollments').filter(e=>activeEnrollment(e)&&same(e.yearId,yearId)).map(e=>[String(e.studentId),e])),prior=new Map();
   for(const e of rows(snapshot,'enrollments'))if(activeEnrollment(e)&&same(e.yearId,sourceYearId)&&!prior.has(String(e.studentId)))prior.set(String(e.studentId),e);
   const graduation647=snapshot.settings?.usagePolicy617==='financial-administrative'?administrativeGraduates647(snapshot,[...prior.values()],yearId):new Set();
+  const verifiedHistory759=historicalReader759(snapshot,sourceYearId);
   const decisionSections=new Map(),seatAvailability=new Map(),decisionIndex=R().decisionIndex718(snapshot,yearId);
   const requested=new Set(rows(snapshot.v12,'registrationRequests').filter(r=>same(r.yearId,yearId)&&!['rejected','cancelled','canceled','مرفوض'].includes(r.status)).map(r=>String(r.studentId)));
   const values=[...prior.values()],items=[],counts={passed:0,failed:0,ready:0,missingClass:0,chooseClass:0,missingResult:0,graduated:0,registered:0,excluded:0};
@@ -367,7 +384,7 @@ async function previewPromotion489(yearId=currentYearId(D()),current=()=>true){
      const decision=review.decision;
      row.approvedAction=labels688[decision?.action]?decision.action:'';
      row.baseDecision=decision&&(same(decision.id,R().decisionId688(yearId,student.id))||decision.revision718>0)?decision.id:'';
-     const openDecision=!requested.has(String(student.id))&&!existing.has(String(student.id))&&student.active!==false&&(!withdrawn(student)||historicalEnrolled561(snapshot,student,sourceYearId))&&!transferOut(student)&&!graduated(student);
+     const openDecision=!requested.has(String(student.id))&&!existing.has(String(student.id))&&student.active!==false&&(!withdrawn(student)||verifiedHistory759(student))&&!transferOut(student)&&!graduated(student);
      row.canCorrect=!!row.baseDecision&&openDecision;
      row.editable=openDecision&&!row.baseDecision&&(!decision||['pending688','stay','promote617'].includes(decision.action));
      row.options={};if(row.editable||row.canCorrect)for(const action of ['stay','promote617']){
@@ -382,7 +399,7 @@ async function previewPromotion489(yearId=currentYearId(D()),current=()=>true){
      }
     }
     if(existing.has(String(student.id))){row.status='registered';row.targetId=existing.get(String(student.id)).classId;row.message='مسجل في السنة المستهدفة';counts.registered++;items.push(row);continue;}
-    if(student.active===false||(withdrawn(student)&&!historicalEnrolled561(snapshot,student,sourceYearId))||transferOut(student)||graduated(student)){row.status='excluded';row.message='ملف غير مرشح للترحيل التلقائي';counts.excluded++;items.push(row);continue;}
+    if(student.active===false||(withdrawn(student)&&!verifiedHistory759(student))||transferOut(student)||graduated(student)){row.status='excluded';row.message='ملف غير مرشح للترحيل التلقائي';counts.excluded++;items.push(row);continue;}
     if(graduation647.has(String(student.id))){row.status='graduated';row.result='administrative-graduate';row.message='تخرج حسب قرار الإدارة المعتمد دون درجات';counts.graduated++;items.push(row);continue;}
     try{
      row.result=R().registrationResult617(snapshot,enrollment,yearId,{management:true,decisionIndex});if(!['passed','failed','administrative-promote','administrative-stay'].includes(row.result))throw Error('النتيجة السنوية غير مكتملة أو غير معتمدة.');if(row.result==='passed'||row.result==='failed')counts[row.result]++;

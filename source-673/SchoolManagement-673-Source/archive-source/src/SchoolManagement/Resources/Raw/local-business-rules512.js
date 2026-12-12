@@ -4640,7 +4640,7 @@ return {reopenRestricted503,assertRequestReopen503,prepareSubmit404,prepareBatch
 });
 
 }).call(realm,realm,realm,realm,undefined,undefined,undefined,undefined);
-// SOURCE: Resources/Raw/operation-delta250.js SHA256: 2a6c8dcaf38cc21896b40b096fad19177e39907fec97f7816e6750bdc0ea76ab
+// SOURCE: Resources/Raw/operation-delta250.js SHA256: 7711ff76af70152428a2ab114624064af33efe1e840e6d7ec6af937d710126f8
 (function(window,globalThis,self,module,exports,require,document){
 (function(r,f){const api=f();if(typeof module==='object'&&module.exports)module.exports=api;else r.SchoolDelta250=api;})(typeof window==='undefined'?globalThis:window,function(){'use strict';
 const copy=v=>{if(v===undefined)return undefined;if(globalThis.SchoolLazyMedia723?.enabled())return globalThis.SchoolLazyMedia723.clone(v);try{if(typeof structuredClone==='function')return structuredClone(v);}catch(_){}return JSON.parse(JSON.stringify(v));};
@@ -4725,7 +4725,20 @@ function apply(base,changes){return applyCore(base,changes,false);}
 // changed collection subtree; a pupil's nested subject list cannot change the
 // row-position index of thousands of unrelated grades or academic histories.
 function applyReplay566(base,changes){return applyCore(base,changes,true);}
-function applyCore(base,changes,scoped){const result=copy(base),maps=new Map();
+function applyCore(base,changes,scoped){return applyDetached759(copy(base),changes,scoped);}
+// A prediction applies ordered groups to a single private working copy. No caller
+// can supply a live destination. Discard the entire copy on a failed change.
+function beginPrediction759(base){
+ const value=copy(base);let failed=false;
+ return {value,apply(changes){
+  if(failed)throw Error('تعذّر استكمال معاينة المزامنة بعد تعارض سابق.');
+  failed=true;
+  applyDetached759(value,changes,false);
+  failed=false;
+  return value;
+ }};
+}
+function applyDetached759(result,changes,scoped){const maps=new Map();
  function invalidate(path){if(!scoped){maps.clear();return;}const key=JSON.stringify(path),prefix=key.slice(0,-1)+',';for(const candidate of maps.keys())if(candidate===key||candidate.startsWith(prefix))maps.delete(candidate);}
  for(const c of changes){if(!Array.isArray(c.path)||!c.path.length||c.path.length>20)throw Error('مسار عملية غير صالح.');if(c.path[0]==='v12'&&c.path[1]==='onlineActivation299')continue;const {parent,last}=locate(result,c.path,maps),scope=JSON.stringify(c.path.slice(0,-1));let exists,value,index=-1;
  if(typeof last==='string'){if(['__proto__','prototype','constructor'].includes(last))throw Error('مسار غير مسموح');exists=Object.hasOwn(parent,last);value=parent[last];}else{index=rowIndex(parent,last,scope,maps);exists=index>=0;value=parent[index];}
@@ -4765,7 +4778,7 @@ function* applySteps635(base,changes){const scoped=true,result=copy(base),maps=n
  if(typeof last==='string'&&last==='id'&&typeof c.path.at(-2)==='object'&&c.afterExists&&String(c.after)!==String(c.path.at(-2).id))throw Error('لا يمكن تغيير معرف سجل موجود.');
  if(typeof last==='string'){if(c.afterExists)parent[last]=copy(c.after);else delete parent[last];if(value&&typeof value==='object'||c.after&&typeof c.after==='object')invalidate(c.path);}else if(c.afterExists){if(index<0){parent.push(copy(c.after));maps.get(scope).set(String(last.id),parent.length-1);}else{parent[index]=copy(c.after);invalidate(c.path.slice(0,-1));}}else if(index>=0){parent.splice(index,1);invalidate(c.path.slice(0,-1));}
  }return result;}
-return{diff,diffView566,diffSteps635,apply,applyReplay566,applySteps635,equal,operationEqual,ignore,copy,uploadSnapshot346,uploadView719};});
+return{diff,diffView566,diffSteps635,beginPrediction759,apply,applyReplay566,applySteps635,equal,operationEqual,ignore,copy,uploadSnapshot346,uploadView719};});
 
 }).call(realm,realm,realm,realm,undefined,undefined,undefined,undefined);
 // SOURCE: Resources/Raw/student-attachments292-core.js SHA256: df2ac32f13f9db0deb689215c73f50af4815047a33e819c83e0a9be0696784a3
@@ -9253,7 +9266,7 @@ return {cancellation718,decisionIndex718,canRegisterManagement718,decisionId688,
 });
 
 }).call(realm,realm,realm,realm,undefined,undefined,undefined,undefined);
-// SOURCE: Resources/Raw/year-registration292.js SHA256: 3849f32bf9bcfb3688430ca1f62493efb7323fbf931a4dcc4d8763270f99c933
+// SOURCE: Resources/Raw/year-registration292.js SHA256: 4515fda94ae6fb14f6cfed5a75021443cc3776fe88f9002ef402a033605d10d9
 (function(window,globalThis,self,module,exports,require,document){
 (function(w,d){
 'use strict';
@@ -9290,14 +9303,29 @@ const withdrawn=s=>/منسحب|withdrawn|متوقف|stopped|historical|تاري�
 // Importing historic grades does not reopen the archived year or convert it
 // into an active school year. Only the next year's NORMAL registration/promotion
 // may read its completed, verified previous-year enrollment as a source.
-function historicalEnrolled561(db,student,previousId){
- if(!student||student.active===false||!student.historicalOnly||
-    !/^(historical|تاريخي)$/i.test(statusText(student)))return false;
- const year=rows(db,'years').find(y=>same(y.id,previousId));
- if(!year||year.historical!==true||year.archived!==true)return false;
- const enrollment=rows(db,'enrollments').find(e=>activeEnrollment(e)&&e.historical===true&&same(e.studentId,student.id)&&same(e.yearId,previousId));
- return !!enrollment&&rows(db,'academicHistory').some(h=>h.historicalImport452===1&&h.imported===true&&
-    same(h.studentId,student.id)&&same(h.yearId,previousId)&&same(h.classId,enrollment.classId));
+// Preserve the first active historical enrollment, including its class. The
+// reader belongs to this scope or the detached preview, never the next session.
+function historicalReader759(db,previousId){
+ let verified=null;
+ function build(){
+  const result=new Set(),year=rows(db,'years').find(y=>same(y.id,previousId));
+  if(year?.historical!==true||year.archived!==true)return result;
+  const first=new Map();
+  for(const e of rows(db,'enrollments')){
+   if(!activeEnrollment(e)||e.historical!==true||e.studentId==null||!same(e.yearId,previousId))continue;
+   const key=String(e.studentId);if(!first.has(key))first.set(key,e.classId);
+  }
+  for(const h of rows(db,'academicHistory')){
+   if(h?.historicalImport452!==1||h.imported!==true||h.studentId==null||!same(h.yearId,previousId))continue;
+   const key=String(h.studentId);if(same(h.classId,first.get(key)))result.add(key);
+  }
+  return result;
+ }
+ return student=>{
+  if(!student||student.id==null||student.active===false||!student.historicalOnly||
+     !/^(historical|تاريخي)$/i.test(statusText(student)))return false;
+  return (verified??=build()).has(String(student.id));
+ };
 }
 function previousYearId(db,yearId=currentYearId(db)){
  if(structureRead401?.db!==db)return previousYearRead465(db,yearId);
@@ -9333,10 +9361,11 @@ function studentScopeRead403(db,terminalResults=null,terminalPending=null){
  const allowed=row=>!scope||scope({...row,yearId},{module:'students'});
  const current=rows(db,'enrollments').filter(e=>activeEnrollment(e)&&same(e.yearId,yearId)&&allowed(e));
  const currentIds=new Set(current.map(e=>String(e.studentId))),prior=rows(db,'enrollments').filter(e=>activeEnrollment(e)&&same(e.yearId,previousId));
+ const verifiedHistory759=historicalReader759(db,previousId);
  const priorIds=new Set(prior.map(e=>String(e.studentId))),historicalIds=new Set(rows(db,'enrollments').filter(e=>activeEnrollment(e)&&!same(e.yearId,yearId)).map(e=>String(e.studentId))),eligibleStudents=rows(db,'students').filter(s=>allowed(s)&&!s.deletedAt&&(s.active!==false||transferOut(s)||/transfer|منقول/.test(String(s.registrationType||'').toLowerCase()))),studentMap=new Map(eligibleStudents.map(s=>[String(s.id),s]));
  const extra=rows(db,'students').filter(s=>!currentIds.has(String(s.id))&&(same(s.targetYearId,yearId)||same(s.registrationYearId,yearId)||/مستجد|new|transfer/.test(String(s.registrationType||s.status||'').toLowerCase())));
  const candidates=[...new Set([...priorIds,...historicalIds,...extra.map(s=>String(s.id))])].map(id=>studentMap.get(id)).filter(Boolean);
- const classes=rows(db,'classes').filter(c=>c.active!==false&&!c.deletedAt),period=R()?.period?.(db,yearId),promotion=period?.promotionClassMap||db.settings?.promotionClassMap||{};const priorFirst457=new Map(),classFirst457=new Map(); for(const e of prior)if(e?.studentId!=null&&!priorFirst457.has(String(e.studentId)))priorFirst457.set(String(e.studentId),e); for(const c of classes)if(c?.id!=null&&!classFirst457.has(String(c.id)))classFirst457.set(String(c.id),c); const terminalPassed=db.settings?.usagePolicy617==='financial-administrative'?administrativeGraduates647(db,prior,yearId):new Set(candidates.filter(st=>{const pe=st.id!=null?priorFirst457.get(String(st.id)):null;if(!pe)return false;const pc=pe.classId!=null?classFirst457.get(String(pe.classId)):null;if(!pc)return false;if(promotion[String(pc.id)]||pc.nextClassId)return false;const order=gradeOrder(pc);if(order==null||classes.some(c=>gradeOrder(c)===order+1&&(!pc.branchId||same(c.branchId,pc.branchId))))return false;if(terminalResults){if(terminalPending)terminalPending.push(pe);return terminalResults.get(String(st.id))===true;}try{return R()?.annualResult?.(db,pe)==='passed';}catch(_){return false;}}).map(st=>String(st.id)));const out=candidates.filter(s=>transferOut(s)),grad=candidates.filter(s=>graduated(s)||terminalPassed.has(String(s.id))),withdraw=candidates.filter(s=>withdrawn(s)&&!historicalEnrolled561(db,s,previousId));
+ const classes=rows(db,'classes').filter(c=>c.active!==false&&!c.deletedAt),period=R()?.period?.(db,yearId),promotion=period?.promotionClassMap||db.settings?.promotionClassMap||{};const priorFirst457=new Map(),classFirst457=new Map(); for(const e of prior)if(e?.studentId!=null&&!priorFirst457.has(String(e.studentId)))priorFirst457.set(String(e.studentId),e); for(const c of classes)if(c?.id!=null&&!classFirst457.has(String(c.id)))classFirst457.set(String(c.id),c); const terminalPassed=db.settings?.usagePolicy617==='financial-administrative'?administrativeGraduates647(db,prior,yearId):new Set(candidates.filter(st=>{const pe=st.id!=null?priorFirst457.get(String(st.id)):null;if(!pe)return false;const pc=pe.classId!=null?classFirst457.get(String(pe.classId)):null;if(!pc)return false;if(promotion[String(pc.id)]||pc.nextClassId)return false;const order=gradeOrder(pc);if(order==null||classes.some(c=>gradeOrder(c)===order+1&&(!pc.branchId||same(c.branchId,pc.branchId))))return false;if(terminalResults){if(terminalPending)terminalPending.push(pe);return terminalResults.get(String(st.id))===true;}try{return R()?.annualResult?.(db,pe)==='passed';}catch(_){return false;}}).map(st=>String(st.id)));const out=candidates.filter(s=>transferOut(s)),grad=candidates.filter(s=>graduated(s)||terminalPassed.has(String(s.id))),withdraw=candidates.filter(s=>withdrawn(s)&&!verifiedHistory759(s));
  const excluded=new Set([...grad,...withdraw].map(s=>String(s.id)));
  const unregistered=candidates.filter(s=>!currentIds.has(String(s.id))&&!excluded.has(String(s.id)));
  const returningTransfer=out.filter(s=>!currentIds.has(String(s.id))&&historicalIds.has(String(s.id)));
@@ -9607,6 +9636,7 @@ async function previewPromotion489(yearId=currentYearId(D()),current=()=>true){
   const sourceYearId=previousYearId(snapshot,yearId),students=new Map(rows(snapshot,'students').map(s=>[String(s.id),s])),existing=new Map(rows(snapshot,'enrollments').filter(e=>activeEnrollment(e)&&same(e.yearId,yearId)).map(e=>[String(e.studentId),e])),prior=new Map();
   for(const e of rows(snapshot,'enrollments'))if(activeEnrollment(e)&&same(e.yearId,sourceYearId)&&!prior.has(String(e.studentId)))prior.set(String(e.studentId),e);
   const graduation647=snapshot.settings?.usagePolicy617==='financial-administrative'?administrativeGraduates647(snapshot,[...prior.values()],yearId):new Set();
+  const verifiedHistory759=historicalReader759(snapshot,sourceYearId);
   const decisionSections=new Map(),seatAvailability=new Map(),decisionIndex=R().decisionIndex718(snapshot,yearId);
   const requested=new Set(rows(snapshot.v12,'registrationRequests').filter(r=>same(r.yearId,yearId)&&!['rejected','cancelled','canceled','مرفوض'].includes(r.status)).map(r=>String(r.studentId)));
   const values=[...prior.values()],items=[],counts={passed:0,failed:0,ready:0,missingClass:0,chooseClass:0,missingResult:0,graduated:0,registered:0,excluded:0};
@@ -9624,7 +9654,7 @@ async function previewPromotion489(yearId=currentYearId(D()),current=()=>true){
      const decision=review.decision;
      row.approvedAction=labels688[decision?.action]?decision.action:'';
      row.baseDecision=decision&&(same(decision.id,R().decisionId688(yearId,student.id))||decision.revision718>0)?decision.id:'';
-     const openDecision=!requested.has(String(student.id))&&!existing.has(String(student.id))&&student.active!==false&&(!withdrawn(student)||historicalEnrolled561(snapshot,student,sourceYearId))&&!transferOut(student)&&!graduated(student);
+     const openDecision=!requested.has(String(student.id))&&!existing.has(String(student.id))&&student.active!==false&&(!withdrawn(student)||verifiedHistory759(student))&&!transferOut(student)&&!graduated(student);
      row.canCorrect=!!row.baseDecision&&openDecision;
      row.editable=openDecision&&!row.baseDecision&&(!decision||['pending688','stay','promote617'].includes(decision.action));
      row.options={};if(row.editable||row.canCorrect)for(const action of ['stay','promote617']){
@@ -9639,7 +9669,7 @@ async function previewPromotion489(yearId=currentYearId(D()),current=()=>true){
      }
     }
     if(existing.has(String(student.id))){row.status='registered';row.targetId=existing.get(String(student.id)).classId;row.message='مسجل في السنة المستهدفة';counts.registered++;items.push(row);continue;}
-    if(student.active===false||(withdrawn(student)&&!historicalEnrolled561(snapshot,student,sourceYearId))||transferOut(student)||graduated(student)){row.status='excluded';row.message='ملف غير مرشح للترحيل التلقائي';counts.excluded++;items.push(row);continue;}
+    if(student.active===false||(withdrawn(student)&&!verifiedHistory759(student))||transferOut(student)||graduated(student)){row.status='excluded';row.message='ملف غير مرشح للترحيل التلقائي';counts.excluded++;items.push(row);continue;}
     if(graduation647.has(String(student.id))){row.status='graduated';row.result='administrative-graduate';row.message='تخرج حسب قرار الإدارة المعتمد دون درجات';counts.graduated++;items.push(row);continue;}
     try{
      row.result=R().registrationResult617(snapshot,enrollment,yearId,{management:true,decisionIndex});if(!['passed','failed','administrative-promote','administrative-stay'].includes(row.result))throw Error('النتيجة السنوية غير مكتملة أو غير معتمدة.');if(row.result==='passed'||row.result==='failed')counts[row.result]++;
@@ -17357,6 +17387,6 @@ function copyJson639(value, media723) {
 const copy=value=>copyJson639(value,host.SchoolLazyMedia723);
 return function check(input){const detached=copy(input),started=host.Date.now(),iterator=realm.SchoolNativeApi337.validateSteps484(detached);let step;do{step=iterator.next();if(host.Date.now()-started>12000)throw Object.assign(Error('استغرق التحقق من العملية وقتًا طويلًا؛ لم تُحفظ. راجع حجم الدفعة وأعد المحاولة.'),{code:'LOCAL_VALIDATION_TIMEOUT'});}while(!step.done);return {ok:true,canonicalChanges:copy(step.value?.canonicalChanges350||[])};};
 }
-const api=Object.freeze({version:512,sourceDigest:"0423d5d8cf54e91bba5f73b3d73fb5a7e955636c9a83483799dcef0c9fe0ba3a",check(input){implementation??=loadRules();return implementation(input);}});
+const api=Object.freeze({version:512,sourceDigest:"275d630d132e0149e76d4f97e43548f03799ce63ebe678a0783cb786ebeaf42d",check(input){implementation??=loadRules();return implementation(input);}});
 if(typeof module==='object'&&module.exports)module.exports=api;else host.SchoolLocalBusinessRules512=api;
 })(typeof window!=='undefined'?window:globalThis);

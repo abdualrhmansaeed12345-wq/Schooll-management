@@ -360,7 +360,20 @@ function start(){
    try{applyParts403(item,'result400',data.parts400,'Invalid background result path.');}
    catch(error){stop('BACKGROUND_RESULT_INVALID');return;}
    item.progress?.();
-   if(data.credit400){const current=worker,resume=()=>{if(worker===current)current.postMessage({id:data.id,task:'return-credit400'});};if(typeof root.scheduler?.postTask==='function')root.scheduler.postTask(resume,{priority:item.local430?'user-visible':'background'});else setTimeout(resume,0);}return;
+   if(data.credit400){
+    // A stale callback must never send flow-control messages to a replacement worker.
+    let sent=false;
+    const resume=()=>{
+     if(sent||worker!==ownedWorker730||pending.get(data.id)!==item)return;
+     sent=true;
+     try{ownedWorker730.postMessage({id:data.id,task:'return-credit400'});}
+     catch(_){stop('BACKGROUND_SAVE_FAILED');}
+    };
+    if(typeof root.scheduler?.postTask==='function'){
+     try{Promise.resolve(root.scheduler.postTask(resume,{priority:item.local430?'user-visible':'background'})).catch(()=>setTimeout(resume,0));}
+     catch(_){setTimeout(resume,0);}
+    }else setTimeout(resume,0);
+   }return;
   }
   if(data.ok!==true){pending.delete(data.id);clearTimeout(item.timer);item.releaseStage757?.();item.reject(Object.assign(Error(data.message||'تعذر تجهيز الحفظ في الخلفية.'),{code:data.code||'BACKGROUND_SAVE_FAILED',backgroundTask:item.task725||'background'}));return;}
   const result=data.complete400?item.result400:data.result;
@@ -371,6 +384,7 @@ function start(){
   // A session stop rejects it and no partly hydrated result reaches the caller.
   const yieldResult=()=>typeof root.scheduler?.postTask==='function'?root.scheduler.postTask(()=>{},{priority:item.local430?'user-visible':'background'}):new Promise(resolve=>setTimeout(resolve,0));
   root.SchoolLazyMedia723.hydrateAsync(result,yieldResult,current).then(value=>finish(value),error=>finish(null,error));};
+ worker.onmessageerror=()=>{if(worker===ownedWorker730)stop('BACKGROUND_RESULT_INVALID');};
  worker.onerror=()=>{if(worker===ownedWorker730)stop('BACKGROUND_SAVE_FAILED');};return worker;
 }
 function compute(input,task,stillCurrent403,localSave403=false){const run=()=>admitPreparation447(()=>computeNow447(input,task),stillCurrent403,task,localSave403);return task==='prepare-save349'&&startupSeed447?startupSeed447.then(run):run();}
@@ -462,7 +476,13 @@ function computeStagedNow447(input,task,stillCurrent403){
     }
     if(stack.length){await yieldSlice758(item.local430);if(current!==worker)throw Object.assign(Error('The local session changed.'),{code:'SESSION_CHANGED'});}
    }checkCurrent403();note601();clearTimeout(item.timer);item.timer=setTimeout(()=>stop('BACKGROUND_SAVE_TIMEOUT'),Math.max(0,Math.min(120000,stagingDeadline432-Date.now())));current.postMessage({id,task:'stage-compute368',computeTask:task});
-  })().catch(error=>{clearTimeout(item.timer);pending.delete(id);if(current===worker)current.postMessage({id,task:'stage-cancel368'});reject(error);});
+  })().catch(error=>{
+   if(pending.get(id)!==item)return;
+   clearTimeout(item.timer);pending.delete(id);
+   try{if(current===worker)current.postMessage({id,task:'stage-cancel368'});}
+   catch(_){if(current===worker)stop('BACKGROUND_SAVE_FAILED');}
+   finally{reject(error);}
+  });
  });
 }
 function nativeSaveControl752(){

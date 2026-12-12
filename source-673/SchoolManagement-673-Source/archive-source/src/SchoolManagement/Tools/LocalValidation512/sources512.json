@@ -68,7 +68,7 @@
     },
     {
       "path": "Resources/Raw/operation-delta250.js",
-      "sha256": "2a6c8dcaf38cc21896b40b096fad19177e39907fec97f7816e6750bdc0ea76ab"
+      "sha256": "7711ff76af70152428a2ab114624064af33efe1e840e6d7ec6af937d710126f8"
     },
     {
       "path": "Resources/Raw/student-attachments292-core.js",
@@ -160,7 +160,7 @@
     },
     {
       "path": "Resources/Raw/year-registration292.js",
-      "sha256": "3849f32bf9bcfb3688430ca1f62493efb7323fbf931a4dcc4d8763270f99c933"
+      "sha256": "4515fda94ae6fb14f6cfed5a75021443cc3776fe88f9002ef402a033605d10d9"
     },
     {
       "path": "ServerV2/SchoolManagement.SyncApi/BusinessRules/native-api337-registration.js",
@@ -295,6 +295,6 @@
       "sha256": "da6f77d6a2d614e6b047852d6a11c5767789e7c7df22290105a39c030f5ea339"
     }
   ],
-  "sourceDigest": "0423d5d8cf54e91bba5f73b3d73fb5a7e955636c9a83483799dcef0c9fe0ba3a",
-  "bundleSha256": "be2a41d25fef44a717aaaa7fa4d46c5f959205cc435eaa47a3380c1e3358661d"
+  "sourceDigest": "275d630d132e0149e76d4f97e43548f03799ce63ebe678a0783cb786ebeaf42d",
+  "bundleSha256": "6ac4fb1dd1cdb2b5cac74c9b1dfa2171af8cb9a51d03649d264fcac6aac5aa90"
 }
