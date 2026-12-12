@@ -114,13 +114,7 @@
     const classId=$('att748Class')?.value, output=$('att748Result');
     if(!mayManage() || !classId)throw Error('حدد الفصل أو جميع الفصول بحساب مدير المدرسة.');
     if(releasing===expected.db || activePending())throw Error('أكمل تأكيد حفظ المرفقات أولاً.');
-    const db=expected.db, pupils=new Map();
-    for(const p of db.students||[])if(!pupils.has(String(p.id)))pupils.set(String(p.id),p);
-    // The index is only for selection. Recheck scope and permission against
-    // live data inside releaseFile after every yield.
-    const items=drafts(db).filter(item=>matchesScope(db,item,classId,pupils));
-    pupils.clear();
-    if(!items.length){output.textContent='لا توجد مرفقات محلية لهذا الاختيار.';return;}
+    const db=expected.db,items=[];
     let completed=0, failed=0, problem='';
     const prepare=async batch=>{
       await new Promise(resolve=>setTimeout(resolve,0));
@@ -148,6 +142,24 @@
     };
     releasing=db;
     try {
+      // Selection only. releaseFile checks current school, class, permission,
+      // draft membership and year again before each synchronous mutation.
+      const pupils=new Map(),students=db.students||[],local=drafts(db);
+      if(!local.length){output.textContent='لا توجد مرفقات محلية لهذا الاختيار.';return;}
+      const turn=async()=>{
+        await new Promise(resolve=>setTimeout(resolve,0));requireCurrent(expected);
+        if(!mayManage()||students!==db.students||local!==drafts(db))throw Error('تغيرت بيانات المرفقات. راجع الاختيار ثم أعد المحاولة.');
+      };
+      for(let i=0;i<students.length;i++){
+        if(i&&i%256===0)await turn();
+        const p=students[i];if(!pupils.has(String(p.id)))pupils.set(String(p.id),p);
+      }
+      for(let i=0;i<local.length;i++){
+        if(i&&i%256===0)await turn();
+        if(matchesScope(db,local[i],classId,pupils))items.push(local[i]);
+      }
+      pupils.clear();
+      if(!items.length){output.textContent='لا توجد مرفقات محلية لهذا الاختيار.';return;}
       for(let i=0;i<items.length;){
         const batch=[items[i++]];
         let size=Number(batch[0].row.size);
@@ -161,7 +173,18 @@
       requireCurrent(expected);
       output.textContent='دخل طابور المزامنة: '+completed+'، وبقي على الجهاز: '+drafts(db).length+(failed?'، تعذر إكمال الإرسال: '+problem:'');
     } finally { if(releasing===db)releasing=null; }
-    if(completed && !activePending() && typeof w.SchoolAutoSync?.run==='function')await w.SchoolAutoSync.run(true);
+    if(!completed||activePending()||typeof w.SchoolAutoSync?.run!=='function')return;
+    // The form owns local confirmation only. The sync coordinator keeps its
+    // journal, server receipt checks, retry policy and error indicator.
+    const cfg=w.SchoolSyncProfileCore?.config?.(db);
+    if((cfg&&!cfg.endpoint)||db.settings?.localRestoreAwaitingSyncSetup)return;
+    void Promise.resolve().then(()=>{
+      if(!current(expected)||!mayManage()||activePending())return;
+      return w.SchoolAutoSync.run(true);
+    }).catch(()=>{
+      if(current(expected)&&output===$('att748Result'))
+        output.textContent+=' تعذر بدء المزامنة. المرفقات محفوظة محليًا، راجع مركز المزامنة.';
+    });
   }
 
   function snapshotMutation(db = D()) {
@@ -306,9 +329,41 @@
     if(!bulkLive597()||bulk597.id!==id)return;
     const b=bulk597;if(error){bulkStatus597(error);return;}
     if(!Array.isArray(files)||files.length>1000){bulkStatus597('اختر 1000 ملف أو أقل.');return;}
-    b.files=files;b.items=A().bulkPlan597(drafts(D()).length?attachmentView(D()):D(),U(),files,b.typeId);b.completed=new Set();b.totals={saved:0,failed:0,original:0,stored:0};
+    if(b.running||b.previewing||b.completed)return;
+    if(A().bulkPreviewSteps768&&(files.length>=32||(D().students?.length||0)+(D().studentAttachments292?.length||0)>=512)){
+      b.previewing=true;
+      $('att597Run').disabled=true;
+      bulkStatus597('جارٍ مطابقة الملفات مع الطلاب…');
+      previewSlices768(b,files).catch(error=>{
+        if(bulkLive597()&&bulk597===b)bulkStatus597(error.message||'تعذر تجهيز المعاينة. أعد اختيار الملفات.');
+      }).finally(()=>{b.previewing=false;});
+      return;
+    }
+    showPlan768(b,files,A().bulkPlan597(drafts(D()).length?attachmentView(D()):D(),U(),files,b.typeId));
+  }
+  async function previewSlices768(b,files){
+    const db=D(),students=db.students,attachments=db.studentAttachments292,local=db._localSyncV2?.attachmentDrafts748;
+    const stamp=db.settings?.lastLocalChangeAt,year=db.settings?.academicYearId;
+    let steps,turns=0;
+    for(;;){
+      if(turns++%4&&w.scheduler?.yield)await w.scheduler.yield();else await new Promise(resolve=>setTimeout(resolve,0));
+      if(!bulkLive597()||bulk597!==b||b.stopped)return;
+      if(students!==db.students||attachments!==db.studentAttachments292||local!==db._localSyncV2?.attachmentDrafts748||
+        stamp!==db.settings?.lastLocalChangeAt||year!==db.settings?.academicYearId)throw Error('تغيرت بيانات المدرسة أثناء المطابقة. أعد اختيار الملفات.');
+      steps ||= A().bulkPreviewSteps768(drafts(db).length?attachmentView(db):db,U(),files,b.typeId);
+      const start=Date.now();
+      for(let n=0;n<8;n++){
+        const step=steps.next();
+        if(step.done){showPlan768(b,files,step.value);return;}
+        if(Date.now()-start>=5)break;
+      }
+    }
+  }
+  function showPlan768(b,files,items){
+    b.files=files;b.items=items;b.completed=new Set();b.totals={saved:0,failed:0,original:0,stored:0};
+    b.validCount=items.reduce((count,item)=>count+(!item.error?1:0),0);
     $('att597Rows').innerHTML=b.items.map(i=>'<tr><td>'+esc(i.name)+'</td><td>'+esc(i.studentName||i.number)+'</td><td id="att597Row'+i.index+'">'+esc(i.error||'جاهز للمراجعة')+'</td></tr>').join('');
-    $('att597Run').disabled=!b.items.some(i=>!i.error);bulkStatus597('مطابق: '+b.items.filter(i=>!i.error).length+' / '+files.length+' — راجع الأسماء قبل الاعتماد.');
+    $('att597Run').disabled=!b.validCount;bulkStatus597('مطابق: '+b.validCount+' / '+files.length+' — راجع الأسماء قبل الاعتماد.');
   }
   function bulkBegin597(){
     if(activePending()||request||bulk597?.running)throw Error('أكمل حفظ المرفق السابق أولاً.');
@@ -344,7 +399,7 @@
   }
   function bulkProgress657(b){
     if(!bulkLive597()||bulk597!==b)return;
-    const total=b.items.filter(i=>!i.error).length,done=b.completed.size,remaining=total-done,pct=total?Math.floor(done*100/total):0;
+    const total=b.validCount,done=b.completed.size,remaining=total-done,pct=total?Math.floor(done*100/total):0;
     const {saved,failed,stored}=b.totals;
     bulkStatus597('تم '+pct+'% — محفوظ '+saved+'، تعذر '+failed+'، متبقٍ '+remaining+'، بعد الضغط '+Math.ceil(stored/1024)+' ك.ب');
     if(b.running)return;
@@ -357,7 +412,7 @@
     else if(b.pauseRequested)bulkStatus597('توقف مؤقتًا بعد تأكيد الحفظ المحلي؛ محفوظ '+saved+'، متبقٍ '+remaining+' — اضغط استكمال.');
   }
   async function bulkRun597(){
-    if(!bulkLive597()||bulk597.running||activePending())throw Error('أكمل الحفظ السابق أو أعد اختيار الملفات.');
+    if(!bulkLive597()||bulk597.previewing||!bulk597.completed||bulk597.running||activePending())throw Error('أكمل الحفظ السابق أو أعد اختيار الملفات.');
     const b=bulk597;if(b.administrationOnly700===undefined)b.administrationOnly700=$('att700Private')?.value!=='family';if($('att700Private'))$('att700Private').disabled=true;b.running=true;b.pauseRequested=false;b.controller=new AbortController();$('att597Run').disabled=true;$('att597Type').disabled=true;
     let group=[],groupChars=0;
     const eligible=b.items.filter(i=>!i.error);

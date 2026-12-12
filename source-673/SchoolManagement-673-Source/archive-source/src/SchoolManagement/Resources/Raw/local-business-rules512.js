@@ -4818,7 +4818,7 @@ function* applySteps635(base,changes){const scoped=true,result=copy(base),maps=n
 return{diff,diffView566,diffSteps635,beginPrediction759,apply,applyReplay566,applySteps635,equal,operationEqual,ignore,copy,uploadSnapshot346,uploadView719};});
 
 }).call(realm,realm,realm,realm,undefined,undefined,undefined,undefined);
-// SOURCE: Resources/Raw/student-attachments292-core.js SHA256: 478b36c0b679431b9ce421e12116a94cb7cbc76fd28e39886cfd5a0ce4090323
+// SOURCE: Resources/Raw/student-attachments292-core.js SHA256: adc6e33b06a5b5d4e006b70013e352b8779d20daba81539ea89baf74721011bd
 (function(window,globalThis,self,module,exports,require,document){
 (function (root, factory) {
   'use strict';
@@ -5351,12 +5351,18 @@ return{diff,diffView566,diffSteps635,beginPrediction759,apply,applyReplay566,app
   // Exact student-number matching, never a name guess. The selected type is
   // explicit; an optional __suffix distinguishes files of multiple types.
   function bulkPlan597(db,actor,files,typeId) {
+    // Actual writes always repeat the complete check synchronously.
+    return bulkPreviewSteps768(db,actor,files,typeId,false).next().value;
+  }
+  function* bulkPreviewSteps768(db,actor,files,typeId,sliced=true) {
     const type=typeOf(db,typeId), index=new Map();
+    let scanned=0;
     const numberOf=file=>text(file.name).replace(/\.[^.]+$/,'').split('__')[0].trim();
     const pupils=rows(db,'students');
     if(files.length===1){
       const code=numberOf(files[0]), matches=[];
       if(code)for(const pupil of pupils){
+        if(sliced&&++scanned%64===0)yield;
         if(text(pupil.studentNo)===code||text(pupil.code)===code||text(pupil.academicRecordNo)===code||text(pupil.academicRecordNumber)===code){
           matches.push(pupil);
           if(matches.length===2)break; // A second pupil makes this name ambiguous.
@@ -5365,17 +5371,21 @@ return{diff,diffView566,diffSteps635,beginPrediction759,apply,applyReplay566,app
       index.set(code,matches);
     }else{
       const wanted=new Set(files.map(numberOf).filter(Boolean));
-      for(const pupil of pupils)for(const code of new Set([pupil.studentNo,pupil.code,pupil.academicRecordNo,pupil.academicRecordNumber].map(text).filter(Boolean))){
+      for(const pupil of pupils){
+       if(sliced&&++scanned%64===0)yield;
+       for(const code of new Set([pupil.studentNo,pupil.code,pupil.academicRecordNo,pupil.academicRecordNumber].map(text).filter(Boolean))){
         if(!wanted.has(code))continue;
         const matches=index.get(code)||[];matches.push(pupil);index.set(code,matches);
+       }
       }
     }
     const used=new Set(), currentSlots=files.length>1?new Set():null;
     if(currentSlots)for(const row of rows(db,'studentAttachments292')){
+      if(sliced&&++scanned%64===0)yield;
       if(row.typeId===type.id&&row.current!==false&&!row.deletedAt)
         currentSlots.add(JSON.stringify([String(row.studentId),type.id,type.multiple?row.originalName:'single']));
     }
-    return files.map((file,i)=>{
+    const matchFile=(file,i)=>{
       const name=text(file.name),number=name.replace(/\.[^.]+$/,'').split('__')[0].trim(),matches=index.get(number)||[];
       const fail=error=>({index:i,name,number,error});
       if(!number||matches.length!==1)return fail(matches.length?'رقم الطالب مكرر؛ راجع السجل.':'رقم الطالب غير مطابق.');
@@ -5387,7 +5397,13 @@ return{diff,diffView566,diffSteps635,beginPrediction759,apply,applyReplay566,app
       const existing=currentSlots?currentSlots.has(key):rows(db,'studentAttachments292').some(r=>same(r.studentId,studentId)&&r.typeId===type.id&&r.current!==false&&!r.deletedAt&&(!type.multiple||r.originalName===name));
       if(existing)return fail('يوجد مرفق حالي؛ استخدم الاستبدال الفردي عند الحاجة.');
       return {index:i,name,number,studentId,studentName:text(p.fullName||p.name),typeId:type.id,slot};
-    });
+    };
+    const result=new Array(files.length);
+    for(let i=0;i<files.length;i++){
+      if(i in files)result[i]=matchFile(files[i],i);
+      if(sliced&&(i&7)===7)yield;
+    }
+    return result;
   }
   function bulkCreate597(db,actor,item,file,administrationOnly700=null){
     const p=student(db,item.studentId);
@@ -5398,7 +5414,7 @@ return{diff,diffView566,diffSteps635,beginPrediction759,apply,applyReplay566,app
     return create(db,actor,{studentId:p.id,typeId:item.typeId,slot:item.slot,administrationOnly700},file);
   }
 
-  return { canManageTransfer748: isAdmin, profilePhotoState599, displayPhoto599, photoIndex599, bulkPlan597, bulkCreate597, MIME_EXTENSIONS, STATUS_LABELS, DEFAULT_TYPES, DEFAULT_SETTINGS, settings, saveSettings, typeOf, init, migrate, replayLegacyMigration, can, createReadPermissionChecker495, owns, validateFile, totalBytes, create, replace, review, reviewLookup645, reviewMany645, remove, find, visible, effectiveStatus, approvalExpired, missingRequired, completeness, stateRecords, metadata };
+  return { canManageTransfer748: isAdmin, profilePhotoState599, displayPhoto599, photoIndex599, bulkPlan597, bulkPreviewSteps768, bulkCreate597, MIME_EXTENSIONS, STATUS_LABELS, DEFAULT_TYPES, DEFAULT_SETTINGS, settings, saveSettings, typeOf, init, migrate, replayLegacyMigration, can, createReadPermissionChecker495, owns, validateFile, totalBytes, create, replace, review, reviewLookup645, reviewMany645, remove, find, visible, effectiveStatus, approvalExpired, missingRequired, completeness, stateRecords, metadata };
 });
 
 }).call(realm,realm,realm,realm,undefined,undefined,undefined,undefined);
@@ -17444,6 +17460,6 @@ function copyJson639(value, media723) {
 const copy=value=>copyJson639(value,host.SchoolLazyMedia723);
 return function check(input){const detached=copy(input),started=host.Date.now(),iterator=realm.SchoolNativeApi337.validateSteps484(detached);let step;do{step=iterator.next();if(host.Date.now()-started>12000)throw Object.assign(Error('استغرق التحقق من العملية وقتًا طويلًا؛ لم تُحفظ. راجع حجم الدفعة وأعد المحاولة.'),{code:'LOCAL_VALIDATION_TIMEOUT'});}while(!step.done);return {ok:true,canonicalChanges:copy(step.value?.canonicalChanges350||[])};};
 }
-const api=Object.freeze({version:512,sourceDigest:"41a3c14c8ae580215ea84c42b7dd7cb199098e10dee9577ff41a58811019b95b",check(input){implementation??=loadRules();return implementation(input);}});
+const api=Object.freeze({version:512,sourceDigest:"2a82e521c5101dd900725320eeb7488eea8d3c2e3703e7009e37cd67d05dfa7a",check(input){implementation??=loadRules();return implementation(input);}});
 if(typeof module==='object'&&module.exports)module.exports=api;else host.SchoolLocalBusinessRules512=api;
 })(typeof window!=='undefined'?window:globalThis);

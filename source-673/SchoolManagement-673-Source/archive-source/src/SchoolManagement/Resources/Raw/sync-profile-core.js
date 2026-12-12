@@ -49,6 +49,15 @@ function setupOrigin746(db,next,marker,epoch){
  if(config(db).endpoint&&canonical(config(db).endpoint)===canonical(next.endpoint)&&(journal?.operations?.some(o=>!['Acknowledged','Skipped'].includes(o.status))||journal?.groups?.some(g=>!g.completed)))return next.endpoint;
  return profile.localEndpoint;
 }
+// Saved journals remain bound to one destination. Do not map a different
+// path, school, proxy alias, port or hosted service to the current school.
+function sameDestination768(left,right){
+ if(left===right)return true;
+ try{
+  const a=new URL(left),b=new URL(right);
+  return a.protocol==='https:'&&!a.username&&!a.password&&!a.hash&&a.href===b.href&&canonical(left)===canonical(right);
+ }catch{return false;}
+}
 function equivalent(a,b){return canonical(a.endpoint)===canonical(b.endpoint)&&str(a.schoolId).toUpperCase()===str(b.schoolId).toUpperCase()&&str(a.token)===str(b.token);}
 function assertUpdate(db,next){const old=config(db),origin=pendingOrigin613(db);
  if(pendingBinding613(db)){
@@ -65,4 +74,4 @@ function apply(db,next,auto){const previous=config(db),s=db.settings||(db.settin
 function assertResponse(out,expected){const data=out?.serverDatabase||out?.database||out?.data;if(!data&&!out?.schoolId)return true;const ids=[out?.schoolId,data?.settings?.schoolCode,data?.settings?.syncV6?.schoolId,data?.v12?.tenant?.schoolId].filter(Boolean).map(str);if(expected?.schoolId&&ids.some(x=>x!==str(expected.schoolId))){const e=Error('استجابة المزامنة تخص مدرسة مختلفة. لم تُستبدل بيانات المدرسة أو رموزها.');e.code='SCHOOL_ID_MISMATCH';throw e;}return true;}
 function ready(db){const p=config(db);return registered(db)&&/^https:\/\//i.test(p.endpoint)&&schoolValid(p.schoolId);}
 function loginToken(result,previous){const verified=result?.verifiedSchoolKey425;if(verified&&result?.adminKeyVerified===true&&result?.syncAuthorized===true&&verified.schoolId===result.schoolId&&verified.endpoint===result.endpoint&&tokenValid(verified.token))return str(verified.token);if(result?.managerConnection375){const g=result.managerConnection375;return result.adminKeyVerified===true&&result.syncAuthorized===true&&g.schoolId===result.schoolId&&g.endpoint===result.endpoint&&previous?.schoolId===g.schoolId&&previous?.endpoint===g.endpoint&&tokenValid(previous.token)?str(previous.token):'';}const data=result?.database||result?.data||{},set=data.settings||{},sid=str(result?.schoolId||set.schoolCode||data.v12?.tenant?.schoolId);return str(result?.token||result?.securityToken||set.syncToken||set.syncV6?.token||data.v12?.tenant?.token||(sid&&sid===str(previous?.schoolId)?previous?.token:''));}
-return{schoolCode,setupOrigin746,pendingBinding613,pendingOrigin613,generatedSchoolCode488,connectionType352,connectionLabel412,connectionDraft352,connectionEndpoint352,localProfile387,loginToken,config,validate,registered,linked,equivalent,assertUpdate,apply,assertResponse,ready,schoolValid,tokenValid};});
+return{schoolCode,setupOrigin746,pendingBinding613,pendingOrigin613,generatedSchoolCode488,connectionType352,connectionLabel412,connectionDraft352,connectionEndpoint352,localProfile387,loginToken,config,validate,registered,linked,equivalent,sameDestination768,assertUpdate,apply,assertResponse,ready,schoolValid,tokenValid};});

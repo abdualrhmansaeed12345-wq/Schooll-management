@@ -141,14 +141,14 @@
       await new Promise(resolve => { if (w.requestAnimationFrame) w.requestAnimationFrame(() => setTimeout(resolve,0)); else setTimeout(resolve,0); });
       if (!current()) return;
     }
-    const preview = !cached ? w.SchoolQuery326.preview336?.(request) : null;
+    const preview = !cached ? w.SchoolQuery326.preview336?.(request,true) : null;
     if (cached || preview) renderTable(cached || preview);
     if (cached || preview && w.SchoolQuery326.view349) { nativeTableView326 = { scope }; host.removeAttribute('aria-busy'); return; }
     nativeTableView326 = { scope };
     if (!cached) { host.setAttribute('aria-busy','true'); if (!host.querySelector('table')) tableReadStatus326(host); }
       for (let attempt = 0; attempt < 2; attempt++) {
         let result;
-        try { result = await (w.SchoolQuery326.view349||w.SchoolQuery326.page)(request); }
+        try { result = await (w.SchoolQuery326.view349||w.SchoolQuery326.page)(request,current); }
         catch (error) { if (attempt === 0 && error.code === 'QUERY_SNAPSHOT_CHANGED' && current()) continue; throw error; }
         if (!current()) return;
         renderTable(result);

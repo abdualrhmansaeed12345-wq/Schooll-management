@@ -79,7 +79,7 @@ function render326(result,loading=false,error=''){
 }
 function show(){try{allowed();w.SchoolDesign?.noteRoute?.('notificationsV12');w.closeDrawer?.();const token=++queryToken326;
  if(!queryAvailable326()){const all=sorted(),pages=Math.max(1,Math.ceil(all.length/40));page=Math.max(0,Math.min(page,pages-1));render326({rows:all.slice(page*40,(page+1)*40),total:all.length,scheduledTotal:all.filter(x=>x.scheduledAt&&new Date(x.scheduledAt).getTime()>Date.now()).length,activeTotal:all.filter(x=>x.active!==false).length,offset:page*40});return true;}
- const database=w.db,account=w.currentUser,context=context326(),request=request326(),cached=w.SchoolQuery326.peek?.(request),preview=cached?null:w.SchoolQuery326.preview336?.(request);render326(cached||preview,!cached&&!preview);const host=$('notificationAdmin255');
+ const database=w.db,account=w.currentUser,context=context326(),request=request326(),cached=w.SchoolQuery326.peek?.(request),preview=cached?null:w.SchoolQuery326.preview336?.(request,true);render326(cached||preview,!cached&&!preview);const host=$('notificationAdmin255');
  const current=()=>token===queryToken326&&w.db===database&&w.currentUser===account&&context326()===context&&queryAvailable326()&&$('notificationAdmin255')===host;
  (async()=>{for(let attempt=0;attempt<2;attempt++){let result;try{result=await (w.SchoolQuery326.view349||w.SchoolQuery326.page)(request);}catch(error){if(attempt===0&&error.code==='QUERY_SNAPSHOT_CHANGED'&&current())continue;throw error;}if(!current())return;render326(result);break;}})().catch(error=>{if(current())render326(null,false,error.message||'تعذر قراءة الإشعارات المحلية.');});return true;
  }catch(error){w.toast?.(error.message);return false;}}

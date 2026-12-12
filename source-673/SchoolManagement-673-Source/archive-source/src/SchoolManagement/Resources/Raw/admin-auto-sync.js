@@ -177,8 +177,11 @@ function signatureCore(db,compactBinary,ignoreMigration=true,ignoreDelta=true,ac
  const compatible367=!!cached367&&cached367.ignore===window.SchoolDelta250?.ignore;
  const binaryCache=compatible367?cached367.binary:new Map(),ignoredPaths365=new Map();
  const media723=window.SchoolLazyMedia723,records725=window.SchoolLazyRecords725;
- const paged725=records725?.enabled()&&records725.contains(db);
+ if(candidateOnly367&&!compatible367)return null;
  const rawView725=value=>window.SchoolDelta250?.uploadView719?window.SchoolDelta250.uploadView719(value):value;
+ // Worker proofs only cover business data. Pages in the historic journal
+ // must not select a different comparison mode or force an outbox scan.
+ const paged725=records725?.enabled()&&records725.contains(ignoreDelta&&db?rawView725(db):db);
  function lazyBinary723(object,key,binary){return binary?lazyBinarySignature723(media723,object,key,binaryCache):null;}
  // Derive policy from the current code, never a Worker's candidate path flags.
  // Array rows share paths; decide once per signature without caching values.
@@ -409,7 +412,7 @@ function verifyBaselineWorker730(input){
  if(!database||typeof database!=='object'||typeof expected!=='string'||!expected)throw bad();
  delete database._localSync302;
  const proof=globalThis.SchoolSignatureWorker367(database),modes=[['current',()=>proof.hash],['352',()=>signatureCore(database,true,true,true,false,true,false)],['pre327',()=>signatureCore(database,true)],['delta318',()=>signatureCore(database,true,true,true,true)]];
- if(input.sourceKind!=='exact')modes.push(['v302',()=>signatureCore(database,true,true,false)]);
+ modes.push(['v302',()=>signatureCore(database,true,true,false)]);
  if(input.sourceKind==='storage')modes.push(['v3',()=>signatureCore(database,true,false,false)],['v2',()=>signatureCore(database,false)],['legacy',()=>legacySignature(database)],['v249',()=>signatureV249(database)]);
  let signatureKind=null;for(const [name,calculate] of modes)if(calculate()===expected){signatureKind=name;break;}
  // Exact verification already has an isolated before-image on the caller.
@@ -437,9 +440,12 @@ function preparedSignature730(database){
  if(!entry||signatureCore(database,true,true,true,false,true,false,true,true)!==entry.hash)return null;
  return{hash:entry.hash,view:entry.view,raw725:entry.raw725===true,binary:[...entry.binary],paths:[...entry.paths]};
 }
+function sameJournalRoute730(j,c){
+ return j?.schoolId===c.schoolId&&(j.endpoint===c.endpoint||window.SchoolSyncProfileCore?.sameDestination768?.(j.endpoint,c.endpoint)===true);
+}
 function baselineSource730(){
  const journal=window.db?._localSync302;
- return{epoch:window.__workspaceEpoch,document:window.__schoolUiGeneration313,nativeGeneration:window.SchoolLazyMedia723?.config?.().generation,journal,base:journal?.baseDatabase,revision:journal?.revision,signature:journal?.signature};
+ return{epoch:window.__workspaceEpoch,document:window.__schoolUiGeneration313,nativeGeneration:window.SchoolLazyMedia723?.config?.().generation,journal,journalEndpoint:journal?.endpoint,journalSchool:journal?.schoolId,base:journal?.baseDatabase,revision:journal?.revision,signature:journal?.signature};
 }
 function cachedBaseline730(){
  const cached=baselineCache.get(baselineKey());if(!cached||baselineOwners532.get(cached)!==window.db)return null;
@@ -450,7 +456,7 @@ function cachedBaseline730(){
    // A native save may replace the journal and its detached copy. Reuse the
    // accepted image only when the current values still match its full proof;
    // revision/signature/reference identity alone never proves that equality.
-   if(source.epoch!==now.epoch||source.document!==now.document||source.nativeGeneration!==now.nativeGeneration||now.revision!==cached.revision||!now.base||now.signature!==cached.signature&&now.signature!==source.signature)return null;
+   if(source.journalEndpoint!==now.journalEndpoint||source.journalSchool!==now.journalSchool||source.epoch!==now.epoch||source.document!==now.document||source.nativeGeneration!==now.nativeGeneration||now.revision!==cached.revision||!now.base||now.signature!==cached.signature&&now.signature!==source.signature)return null;
    const proof=preparedSignature730(cached.database);
    if(!proof||proof.hash!==cached.signature||!adoptSignatureCandidate368(now.base,proof))return null;
    baselineSources730.set(cached,now);
@@ -461,7 +467,7 @@ function cachedBaseline730(){
 function nativeLazyBaseline730(){return window.__schoolNativeHost===true&&window.SchoolLazyMedia723?.enabled?.()===true;}
 function baselineContext730(){
  const database=window.db,journal=database?._localSync302,c=config();
- return{database,user:account(),epoch:window.__workspaceEpoch,document:window.__schoolUiGeneration313,nativeGeneration:window.SchoolLazyMedia723?.config?.().generation,key:baselineKey(),endpoint:c.endpoint,schoolId:c.schoolId,journal,base:journal?.baseDatabase,revision:journal?.revision,signature:journal?.signature,changes:journal?.changes};
+ return{database,user:account(),epoch:window.__workspaceEpoch,document:window.__schoolUiGeneration313,nativeGeneration:window.SchoolLazyMedia723?.config?.().generation,key:baselineKey(),endpoint:c.endpoint,schoolId:c.schoolId,journal,journalEndpoint:journal?.endpoint,journalSchool:journal?.schoolId,base:journal?.baseDatabase,revision:journal?.revision,signature:journal?.signature,changes:journal?.changes};
 }
 function sameBaselineContext730(context){
  const now=baselineContext730();return Object.keys(context).every(name=>context[name]===now[name]);
@@ -506,13 +512,13 @@ async function prepareBaseline730(){
   const worker=window.SchoolBackgroundSync349,journal=context.journal,c=config(),D=window.SchoolDelta250;
   let raw;
   const readStorage=()=>{if(raw===undefined)try{raw=window.localStorage.getItem(context.key)||'';}catch(error){throw Object.assign(Error('تعذر قراءة أساس المدرسة المحفوظ؛ لم يُعامل كنسخة مفقودة.'),{code:'SYNC_BASELINE_INVALID730',cause:error});}return raw;};
-  const ownedJournal=journal&&D&&journal.endpoint===c.endpoint&&journal.schoolId===c.schoolId&&Number.isSafeInteger(journal.revision)&&journal.revision>=0;
+  const ownedJournal=journal&&D&&sameJournalRoute730(journal,c)&&Number.isSafeInteger(journal.revision)&&journal.revision>=0;
   // Absence is distinct from failed/pending verification. It is the only native
   // path that may return null without a verified cached baseline.
   if(!journal&&!readStorage()){check();state.status='missing';return null;}
   const verify=input=>{if(!worker?.planningAvailable368?.()||typeof worker.verifyBaseline730!=='function')throw Object.assign(Error('تعذر تشغيل فحص أساس المدرسة في الخلفية.'),{code:'BACKGROUND_SAVE_FAILED'});return worker.verifyBaseline730(input,()=>sameBaselineContext730(context));};
   const verifiedResult=(result,expected,sourceKind)=>{
-   const modes=sourceKind==='exact'?['current','352','pre327','delta318']:sourceKind==='inverse'?['current','352','pre327','delta318','v302']:['current','352','pre327','delta318','v302','v3','v2','legacy','v249'];
+   const modes=sourceKind!=='storage'?['current','352','pre327','delta318','v302']:['current','352','pre327','delta318','v302','v3','v2','legacy','v249'];
    if(!result||result.matchedSignature!==expected||!modes.includes(result.signatureKind)||!result.proof||!result.database||result.signatureKind==='current'&&result.proof.hash!==expected)throw invalid();
   };
   const adopt=(result,original,revision,sourceKind)=>{
@@ -531,15 +537,33 @@ async function prepareBaseline730(){
     if(result?.matchedSignature===context.signature)return adopt({...result,database:exact},journal.baseDatabase,journal.revision,'exact');
    }
    if(Array.isArray(journal.changes)){
-    const source=copy(context.database),changes=copy(journal.changes);if(!source||!changes)throw invalid();
-    const result=await verify({sourceKind:'inverse',database:source,changes,signature:context.signature});check();
+    // Reconstruct from the live business view only. Copying the complete
+    // journal here duplicates every pending attachment and its historic base.
+    const source=copy(D.uploadView719?D.uploadView719(context.database):context.database),changes=copy(journal.changes);if(!source||!changes)throw invalid();
+    let result;
+    try{result=await verify({sourceKind:'inverse',database:source,changes,signature:context.signature});}
+    catch(error){
+     // A later edit can make the inverse obsolete. Never replay it against
+     // live data. Only the separately verified same-revision copy below
+     // can recover this case. Other worker or integrity errors still stop.
+     check();
+     if(error?.code!=='OPERATION_CONFLICT')throw error;
+     if(!readStorage())throw invalid();
+    }
+    check();
     if(result?.matchedSignature===context.signature){if(!D.equal(journal.changes,changes))throw Object.assign(Error('تغير طابور أساس المدرسة أثناء التحقق.'),{code:'SESSION_CHANGED'});return adopt(result,context.database,journal.revision,'inverse');}
    }
+  }
+  if(journal&&!ownedJournal){
+   const reason=journal.schoolId!==c.schoolId?'رمز المدرسة مختلف':!sameJournalRoute730(journal,c)?'عنوان الخادم مختلف':'رقم المراجعة غير صالح';
+   throw Object.assign(Error('تعذر توثيق أساس المزامنة. '+reason+'. راجع ربط المدرسة الأصلي. بقيت البيانات والطابور دون استبدال.'),{code:'SYNC_BASELINE_INVALID730'});
   }
   if(readStorage()){
    const result=await verify({sourceKind:'storage',json:raw});check();
    let now;try{now=window.localStorage.getItem(context.key)||'';}catch(_){throw invalid();}if(now!==raw)throw Object.assign(Error('تغير ملف أساس المدرسة أثناء التحقق.'),{code:'SESSION_CHANGED'});
    if(result?.matchedSignature){verifiedResult(result,result.matchedSignature,'storage');if(!Number.isSafeInteger(result.revision)||result.revision<0)throw invalid();
+    // A valid but older browser copy is not the parent of this outbox.
+    if(journal&&(result.revision!==context.revision||result.matchedSignature!==context.signature&&result.proof.hash!==context.signature))throw invalid();
     if(!adoptSignatureCandidate368(result.database,result.proof))throw invalid();window.SchoolSyncProfileCore?.assertResponse({database:result.database},c);check();
     const restored={database:result.database,revision:result.revision,signature:result.proof.hash,signatureVersion:4};cacheBaseline431(context.key,restored);state.status='ready';return restored;}
   }
@@ -550,11 +574,11 @@ async function prepareBaseline730(){
 function baselineSynchronous730(){
  var cached=baselineCache.get(baselineKey());if(cached&&baselineOwners532.get(cached)===window.db)return cached;
  const journal=window.db?._localSync302,D=window.SchoolDelta250,c=config();
- if(journal&&D&&journal.endpoint===c.endpoint&&journal.schoolId===c.schoolId&&Number.isSafeInteger(journal.revision)){
+ if(journal&&D&&sameJournalRoute730(journal,c)&&Number.isSafeInteger(journal.revision)&&journal.revision>=0){
   try{
    // Keep an exact acknowledged base: native migrations may normalize pending rows
    // after saving, making inverse-only journals impossible to reconstruct.
-   if(journal.baseDatabase){const exact=copy(journal.baseDatabase);delete exact._localSync302;const current=signature(exact);if(current===journal.signature||signature352(exact)===journal.signature||signaturePre327(exact)===journal.signature||signatureDelta318(exact)===journal.signature){window.SchoolSyncProfileCore?.assertResponse({database:exact},c);const restored={database:exact,revision:journal.revision,signature:current};cacheBaseline431(baselineKey(),restored);return restored;}}
+   if(journal.baseDatabase){const exact=copy(journal.baseDatabase);delete exact._localSync302;const current=signature(exact);if(current===journal.signature||signature352(exact)===journal.signature||signaturePre327(exact)===journal.signature||signatureDelta318(exact)===journal.signature||signatureV302(exact)===journal.signature){window.SchoolSyncProfileCore?.assertResponse({database:exact},c);const restored={database:exact,revision:journal.revision,signature:current};cacheBaseline431(baselineKey(),restored);return restored;}}
 
    const seed=copy(window.db);const inverse=journal.changes.slice().reverse().map(x=>{
     const change={...x,beforeExists:x.afterExists,before:x.after,afterExists:x.beforeExists,after:x.before};
@@ -1407,7 +1431,12 @@ function schedule(delay){
 // Native Windows and Android can continue while their process/WebView is scheduled; browsers retain visibility limits.
 // Manual, authentication and review pauses are independent of visibility and network wake.
 function visibilityBlocked465(){return document.hidden===true&&window.__schoolNativeHost!==true;}
-function connectionAvailable465(){if(paused||visibilityBlocked465()||!admin())return;nextAttempt=0;schedule(150);}
+function automaticLink768(){
+ const settings=window.db?.settings;
+ return !!settings&&!settings.localRestoreAwaitingSyncSetup&&settings.syncEnabled!==false&&
+  !(settings.syncPolicyConfigured&&settings.autoSync===false)&&!!config().endpoint;
+}
+function connectionAvailable465(){if(paused||visibilityBlocked465()||!admin()||!automaticLink768())return;nextAttempt=0;schedule(150);}
 async function waitForIdle465(timeoutMs=95000){
  const end=Date.now()+Math.max(1,Math.min(120000,Number(timeoutMs)||95000));
  while(activeRun||running){
@@ -1416,7 +1445,7 @@ async function waitForIdle465(timeoutMs=95000){
  }
  return true;
 }
-function saved(commitGeneration326){if(commitGeneration326!==undefined&&commitGeneration326===window.__schoolSyncInternalSaveGeneration326)return;if(!suppress){saveGeneration326++;idleCheckpoint326=null;if(admin())schedule();renderSyncIndicator328();}}
+function saved(commitGeneration326){if(commitGeneration326!==undefined&&commitGeneration326===window.__schoolSyncInternalSaveGeneration326)return;if(!suppress){saveGeneration326++;idleCheckpoint326=null;if(admin()&&automaticLink768())schedule();renderSyncIndicator328();}}
 function transport(action,payload,send){
  if(!admin()||['sync','push','admin_sync','register_school','setup','initialize','pull','download'].indexOf(action)<0)return send();
  var u=account(),db=window.db,k=key(),epoch730=window.__workspaceEpoch,installation730=window.__schoolNativeInstallationId;
@@ -1960,7 +1989,7 @@ document.addEventListener('visibilitychange',function(){if(visibilityBlocked465(
 // periodic timer when an authenticated checkpoint for this exact generation exists.
 function periodicPoll642(){
  if(paused||activeRun||running||visibilityBlocked465()||!account())return;
- if(window.db?.settings?.syncEnabled===false||window.db?.settings?.syncPolicyConfigured&&window.db.settings.autoSync===false)return;
+ if(!automaticLink768())return;
  const idle=idleCheckpoint326,d=window.db,now=Date.now();
  if(idle&&!idle.reviewOnly326&&idle.database===d&&idle.key===key()&&idle.generation===saveGeneration326&&!lastError&&!d.v12?.tenant?.lastDiagnostic&&!ackPending317()&&!d._localSyncV2?.excludedChanges326?.length&&!d._localSyncV2?.conflictPaths326?.length&&!window.SchoolDeviceRevocations326?.pending?.()){
   const since=now-(idle.lastPollAt642??idle.checkedAt);
@@ -1971,11 +2000,22 @@ function periodicPoll642(){
 function init(){
  renderSyncIndicator328();var top=document.querySelector?.('#shellView .topbar');if(top&&window.MutationObserver)new MutationObserver(function(records){if(records.some(r=>Array.from(r.addedNodes||[]).some(n=>n.id==='srTopQuickAdd')))renderSyncIndicator328();}).observe(top,{childList:true});
  var shell=document.getElementById('shellView');
- if(shell&&window.MutationObserver)new MutationObserver(function(){var badge=document.getElementById('schoolAutoSyncStatus');if(badge&&!admin())badge.hidden=true;connectionAvailable465();}).observe(shell,{attributes:true,attributeFilter:['class']});
+ // Layout and drawer changes must not reset retry backoff or start a
+ // network cycle. Authentication, resume and committed writes still wake it.
+ if(shell&&window.MutationObserver){
+  const actor=()=>{const u=account();return JSON.stringify([u?.id,u?.username,u?.role,!!admin(),window.__workspaceEpoch]);};
+  const visible=()=>!shell.hidden&&!shell.classList?.contains('hidden');
+  let lastActor=actor(),wasVisible=visible();
+  new MutationObserver(function(){
+   const badge=document.getElementById('schoolAutoSyncStatus');if(badge&&!admin())badge.hidden=true;
+   const next=actor(),shown=visible(),wake=shown&&(!wasVisible||next!==lastActor);
+   lastActor=next;wasVisible=shown;if(wake)connectionAvailable465();
+  }).observe(shell,{attributes:true,attributeFilter:['class']});
+ }
  setInterval(periodicPoll642,2000);
  // A signed-out document has no sync work. The existing shell observer,
  // resume and save hooks wake the same serialized queue on authentication.
- if(account())schedule(1000);
+ if(account()&&automaticLink768())schedule(1000);
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
 })(window,document);

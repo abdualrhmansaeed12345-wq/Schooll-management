@@ -529,12 +529,18 @@
   // Exact student-number matching, never a name guess. The selected type is
   // explicit; an optional __suffix distinguishes files of multiple types.
   function bulkPlan597(db,actor,files,typeId) {
+    // Actual writes always repeat the complete check synchronously.
+    return bulkPreviewSteps768(db,actor,files,typeId,false).next().value;
+  }
+  function* bulkPreviewSteps768(db,actor,files,typeId,sliced=true) {
     const type=typeOf(db,typeId), index=new Map();
+    let scanned=0;
     const numberOf=file=>text(file.name).replace(/\.[^.]+$/,'').split('__')[0].trim();
     const pupils=rows(db,'students');
     if(files.length===1){
       const code=numberOf(files[0]), matches=[];
       if(code)for(const pupil of pupils){
+        if(sliced&&++scanned%64===0)yield;
         if(text(pupil.studentNo)===code||text(pupil.code)===code||text(pupil.academicRecordNo)===code||text(pupil.academicRecordNumber)===code){
           matches.push(pupil);
           if(matches.length===2)break; // A second pupil makes this name ambiguous.
@@ -543,17 +549,21 @@
       index.set(code,matches);
     }else{
       const wanted=new Set(files.map(numberOf).filter(Boolean));
-      for(const pupil of pupils)for(const code of new Set([pupil.studentNo,pupil.code,pupil.academicRecordNo,pupil.academicRecordNumber].map(text).filter(Boolean))){
+      for(const pupil of pupils){
+       if(sliced&&++scanned%64===0)yield;
+       for(const code of new Set([pupil.studentNo,pupil.code,pupil.academicRecordNo,pupil.academicRecordNumber].map(text).filter(Boolean))){
         if(!wanted.has(code))continue;
         const matches=index.get(code)||[];matches.push(pupil);index.set(code,matches);
+       }
       }
     }
     const used=new Set(), currentSlots=files.length>1?new Set():null;
     if(currentSlots)for(const row of rows(db,'studentAttachments292')){
+      if(sliced&&++scanned%64===0)yield;
       if(row.typeId===type.id&&row.current!==false&&!row.deletedAt)
         currentSlots.add(JSON.stringify([String(row.studentId),type.id,type.multiple?row.originalName:'single']));
     }
-    return files.map((file,i)=>{
+    const matchFile=(file,i)=>{
       const name=text(file.name),number=name.replace(/\.[^.]+$/,'').split('__')[0].trim(),matches=index.get(number)||[];
       const fail=error=>({index:i,name,number,error});
       if(!number||matches.length!==1)return fail(matches.length?'رقم الطالب مكرر؛ راجع السجل.':'رقم الطالب غير مطابق.');
@@ -565,7 +575,13 @@
       const existing=currentSlots?currentSlots.has(key):rows(db,'studentAttachments292').some(r=>same(r.studentId,studentId)&&r.typeId===type.id&&r.current!==false&&!r.deletedAt&&(!type.multiple||r.originalName===name));
       if(existing)return fail('يوجد مرفق حالي؛ استخدم الاستبدال الفردي عند الحاجة.');
       return {index:i,name,number,studentId,studentName:text(p.fullName||p.name),typeId:type.id,slot};
-    });
+    };
+    const result=new Array(files.length);
+    for(let i=0;i<files.length;i++){
+      if(i in files)result[i]=matchFile(files[i],i);
+      if(sliced&&(i&7)===7)yield;
+    }
+    return result;
   }
   function bulkCreate597(db,actor,item,file,administrationOnly700=null){
     const p=student(db,item.studentId);
@@ -576,5 +592,5 @@
     return create(db,actor,{studentId:p.id,typeId:item.typeId,slot:item.slot,administrationOnly700},file);
   }
 
-  return { canManageTransfer748: isAdmin, profilePhotoState599, displayPhoto599, photoIndex599, bulkPlan597, bulkCreate597, MIME_EXTENSIONS, STATUS_LABELS, DEFAULT_TYPES, DEFAULT_SETTINGS, settings, saveSettings, typeOf, init, migrate, replayLegacyMigration, can, createReadPermissionChecker495, owns, validateFile, totalBytes, create, replace, review, reviewLookup645, reviewMany645, remove, find, visible, effectiveStatus, approvalExpired, missingRequired, completeness, stateRecords, metadata };
+  return { canManageTransfer748: isAdmin, profilePhotoState599, displayPhoto599, photoIndex599, bulkPlan597, bulkPreviewSteps768, bulkCreate597, MIME_EXTENSIONS, STATUS_LABELS, DEFAULT_TYPES, DEFAULT_SETTINGS, settings, saveSettings, typeOf, init, migrate, replayLegacyMigration, can, createReadPermissionChecker495, owns, validateFile, totalBytes, create, replace, review, reviewLookup645, reviewMany645, remove, find, visible, effectiveStatus, approvalExpired, missingRequired, completeness, stateRecords, metadata };
 });
