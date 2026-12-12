@@ -61,6 +61,27 @@ test('teacher, demo and stale installation epoch cannot request setup transport 
 test('manager, epoch or marker changed during setup proof prevents local metadata write',async()=>{
  for(const mode of ['actor','epoch','marker']){const gate=defer(),h=harness({manager:true,marker:true,answer:()=>gate.promise});const run=h.w.SchoolHybrid435.prepareSetup449(profile.schoolId);if(mode==='actor')h.w.currentUser={id:'other',role:'admin'};if(mode==='epoch')h.w.__workspaceEpoch='new';if(mode==='marker')h.w.__schoolPreparedSetup449={...h.w.__schoolPreparedSetup449};gate.resolve({ok:true,schoolId:profile.schoolId,profile});await assert.rejects(()=>run);assert.equal(h.memory.size,0);}
 });
-test('setup rejects pin failure, foreign school and accidental VPN-as-logical-endpoint without registration writes',async()=>{
- for(const mode of ['pin','school','endpoint']){const h=harness({manager:true,marker:true,answer:()=>mode==='pin'?({ok:false,message:'synthetic wrong pin',code:'PIN_REJECTED'}):({ok:true,schoolId:mode==='school'?'SCH-OTHERAAA':profile.schoolId,profile})});await assert.rejects(()=>h.w.SchoolHybrid435.prepareSetup449(profile.schoolId,mode==='endpoint'?profile.privateEndpoint:profile.localEndpoint));assert.equal(h.memory.size,0);assert.equal(h.http.length,0);}
-});
+for(const mode of ['pin','school','different VPN peer','different port']){
+ test('setup refuses '+mode+' without remembering a route or registering',async()=>{
+  const h=harness({manager:true,marker:true,answer:()=>mode==='pin'
+   ?{ok:false,message:'synthetic wrong pin',code:'PIN_REJECTED'}
+   :{ok:true,schoolId:mode==='school'?'SCH-OTHERAAA':profile.schoolId,profile}});
+  const endpoint=mode==='different VPN peer'?profile.privateEndpoint.replace('14.2:','14.3:'):
+   mode==='different port'?profile.privateEndpoint.replace(':7443/',':7444/'):profile.localEndpoint;
+  const before=JSON.stringify(h.db);
+  await assert.rejects(()=>h.w.SchoolHybrid435.prepareSetup449(profile.schoolId,endpoint));
+  assert.equal(h.memory.size,0);assert.equal(h.http.length,0);
+  assert.equal(JSON.stringify(h.db),before);
+ });
+}
+for(const endpoint of [profile.privateEndpoint,profile.localEndpoint]){
+ test('a paired and verified installation route is accepted without rewriting the pending queue: '+endpoint,async()=>{
+  const h=harness({manager:true,marker:true}),before=JSON.stringify(h.db);
+  const out=await h.w.SchoolHybrid435.prepareSetup449(profile.schoolId,endpoint);
+  assert.equal(out.endpoint,endpoint);assert.equal(out.schoolId,profile.schoolId);
+  assert.equal(h.native.length,1);assert.equal(h.native[0].action,'setup-profile449');
+  assert.equal(h.http.length,0);assert.equal(JSON.stringify(h.db),before);
+  const remembered=JSON.parse(h.memory.get('school.hybrid435.'+profile.schoolId));
+  for(const k of ['schoolId','certificateSha256','privateEndpoint','localEndpoint'])assert.equal(remembered[k],profile[k]);
+ });
+}
