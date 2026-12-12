@@ -1,5 +1,5 @@
 [CmdletBinding(SupportsShouldProcess=$true)]
-param([switch]$Elevated,[string]$SchoolId='',[switch]$FollowLocalSubnets,[switch]$IncludeVpn,[switch]$CheckOnly)
+param([switch]$Elevated,[string]$SchoolId='',[switch]$FollowLocalSubnets,[switch]$IncludeVpn,[switch]$CheckOnly,[switch]$RepairMovedBridge766)
 $ErrorActionPreference='Stop'
 if($IncludeVpn -and !$FollowLocalSubnets){throw 'IncludeVpn requires FollowLocalSubnets; existing firewall rules were not changed.'}
 $root=[IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..\..'))
@@ -38,25 +38,58 @@ if($FollowLocalSubnets){
   [pscustomobject]@{name=('SchoolBootstrap459-VPN-'+$p.schoolId);protocol='UDP';port=47459;program=$discoveryProgram;remote='100.64.0.0/10';exists=$false},
   [pscustomobject]@{name=('SchoolHybrid459-VPN-'+$p.schoolId+'-TCP-'+$uri.Port);protocol='TCP';port=$uri.Port;program=$bridge;remote='100.64.0.0/10';exists=$false}
  )}
+ function Get-FirewallPath766([string]$value){
+  if($value -match '^"([^"]+)"$'){$value=$Matches[1]}
+  if($value -match '^%(SystemRoot|windir|SystemDrive|ProgramFiles)%\\'){
+   $value=[Environment]::ExpandEnvironmentVariables($value)
+  }
+  if($value -notmatch '^[a-z]:\\' -or $value -match '[*?"%]|(^|\\)\.\.?(\\|$)'){return ''}
+  return [IO.Path]::GetFullPath($value)
+ }
  function Test-FollowRule442($requirement){
   $rules=@(Get-NetFirewallRule -Name $requirement.name -ErrorAction SilentlyContinue)
   if(!$rules.Count){return $false}
   if($rules.Count -ne 1){throw 'Ambiguous school firewall rules were not changed.'}
   $rule=$rules[0];$ports=@($rule|Get-NetFirewallPortFilter);$scope=@($rule|Get-NetFirewallAddressFilter);$app=@($rule|Get-NetFirewallApplicationFilter)
   $protocols=if($requirement.protocol -eq 'TCP'){@('TCP','6')}else{@('UDP','17')}
-  $sameRemote=if($requirement.remote -eq 'LocalSubnet'){@($scope[0].RemoteAddress).Count -eq 1 -and [string]$scope[0].RemoteAddress -eq 'LocalSubnet'}else{@($scope[0].RemoteAddress).Count -eq 1 -and [string]$scope[0].RemoteAddress -in @('100.64.0.0/10','100.64.0.0/255.192.0.0')}
-  if($ports.Count -ne 1 -or $scope.Count -ne 1 -or $app.Count -ne 1 -or
-   [string]$rule.Enabled -ne 'True' -or [string]$rule.Direction -ne 'Inbound' -or [string]$rule.Action -ne 'Allow' -or [string]$rule.Profile -ne 'Any' -or
-   [string]$ports[0].Protocol -notin $protocols -or [string]$ports[0].LocalPort -ne [string]$requirement.port -or [string]$ports[0].RemotePort -ne 'Any' -or
-   @($scope[0].LocalAddress).Count -ne 1 -or [string]$scope[0].LocalAddress -ne 'Any' -or
-   !$sameRemote -or [string]$app[0].Program -ne $requirement.program){
-   throw ('An existing firewall rule has different restrictions: '+$requirement.name+'. No existing rule was changed or widened.')
+  $difference=if($ports.Count -ne 1 -or $scope.Count -ne 1 -or $app.Count -ne 1){'filters'}
+   elseif([string]$rule.Enabled -ne 'True' -or [string]$rule.Direction -ne 'Inbound' -or [string]$rule.Action -ne 'Allow'){'state'}
+   elseif([string]$rule.Profile -ne 'Any' -and ((@(([string]$rule.Profile) -split ',\s*') | Sort-Object) -join ',') -ne 'Domain,Private,Public'){'profile'}
+   elseif([string]$ports[0].Protocol -notin $protocols -or @($ports[0].LocalPort).Count -ne 1 -or [string]$ports[0].LocalPort -ne [string]$requirement.port -or @($ports[0].RemotePort).Count -ne 1 -or [string]$ports[0].RemotePort -ne 'Any'){'ports'}
+   elseif(@($scope[0].LocalAddress).Count -ne 1 -or [string]$scope[0].LocalAddress -ne 'Any' -or @($scope[0].RemoteAddress).Count -ne 1){'addresses'}
+   elseif($requirement.remote -eq 'LocalSubnet' -and [string]$scope[0].RemoteAddress -ne 'LocalSubnet'){'scope'}
+   elseif($requirement.remote -ne 'LocalSubnet' -and [string]$scope[0].RemoteAddress -notin @('100.64.0.0/10','100.64.0.0/255.192.0.0')){'scope'}
+  if($difference){throw ('Firewall conflict ['+$difference+'] '+$requirement.name+'. No existing rule was changed or widened.')}
+  $old766=Get-FirewallPath766 $app[0].Program
+  $new766=Get-FirewallPath766 $requirement.program
+  if(!$old766 -or !$new766 -or $old766 -ne $new766){
+   # Only a confirmed drive move, same packaged executable and suffix.
+   # Never replace a live application, a missing volume or a policy rule.
+   if($old766 -and $new766 -and $old766.Substring(2) -eq $new766.Substring(2) -and
+      $new766 -match '\\DistributionTools\\school-bridge-windows-(x64|x86|amd64|386)\.exe$' -and
+      $rule.PolicyStoreSourceType -eq 'Local' -and
+      (Test-Path -LiteralPath $old766.Substring(0,3) -PathType Container) -and
+      !(Test-Path -LiteralPath $old766) -and (Test-Path -LiteralPath $new766 -PathType Leaf)){
+    if(!$RepairMovedBridge766 -or $CheckOnly){throw ('MOVED_BRIDGE_766 '+$requirement.name)}
+    $requirement | Add-Member -NotePropertyName movedFrom766 -NotePropertyValue $old766 -Force
+   }else{throw ('Firewall conflict [program] '+$requirement.name+'. No existing rule was changed or widened.')}
   }
   return $true
  }
  # Validate every existing rule before requesting elevation or creating any rule.
  foreach($item in $requirements){$item.exists=Test-FollowRule442 $item}
  if($CheckOnly){[pscustomobject]@{schoolId=$p.schoolId;mode='FollowLocalSubnets';program=$bridge;localAddress='Any';remoteAddress='LocalSubnet';profile='Any';ready=(@($requirements|Where-Object {!$_.exists}).Count -eq 0);rules=$requirements}|ConvertTo-Json -Depth 4;return}
+ foreach($item in $requirements){
+  if(!$item.PSObject.Properties['movedFrom766']){continue}
+  if($PSCmdlet.ShouldProcess($item.name,'Repair verified missing gateway on former drive')){
+   $live766=@(Get-NetFirewallRule -Name $item.name -ErrorAction Stop | Get-NetFirewallApplicationFilter)
+   if($live766.Count -ne 1 -or (Get-FirewallPath766 $live766[0].Program) -ne $item.movedFrom766 -or
+      (Test-Path -LiteralPath $item.movedFrom766)){throw 'Firewall rule changed. Repeat checks.'}
+   $live766[0] | Set-NetFirewallApplicationFilter -Program $item.program -ErrorAction Stop | Out-Null
+   $item.PSObject.Properties.Remove('movedFrom766')
+   if(!(Test-FollowRule442 $item) -or $item.PSObject.Properties['movedFrom766']){throw 'Gateway path repair did not verify.'}
+  }
+ }
  $missing=@($requirements|Where-Object {!$_.exists})
  if(!$missing.Count){Write-Host 'The exact school HTTPS and LAN discovery rules already follow local subnets.';return}
  if($WhatIfPreference){foreach($item in $missing){$null=$PSCmdlet.ShouldProcess(($bridge+' | '+$item.port+'/'+$item.protocol+' | clients LocalSubnet'),'Allow school bridge on directly connected subnets')};return}

@@ -346,7 +346,15 @@ internal sealed class Wizard : Form
             }
             busy = true; tabs.Enabled = false; UpdateNavigation(); UpdateLocationEditing();
             try { await action(); }
-            catch (Exception e) { Append("لم تكتمل الخطوة: " + e.Message); MessageBox.Show("لم تكتمل الخطوة. راجع التفاصيل في سجل المعالج؛ لا تعِد إنشاء المدرسة أو تحذف بياناتها.", Text, MessageBoxButtons.OK, MessageBoxIcon.Warning); }
+            catch (Exception e)
+            {
+                var detail = e.Message.Split(new[] { '\r', '\n' }, StringSplitOptions.RemoveEmptyEntries).FirstOrDefault() ?? "";
+                if (e is UnauthorizedAccessException) detail = "لا توجد صلاحية لقراءة ملفات التثبيت. افتح المعالج بصلاحيات المسؤول وتحقق من المسار.";
+                if (detail.Length > 320 || detail.Contains("SCH1.") || detail.Contains("SAPP481.") || detail.Contains('{'))
+                    detail = "راجع هوية المدرسة وملفات التهيئة في المسار المحدد.";
+                Append("لم تكتمل الخطوة — " + detail);
+                MessageBox.Show(detail + "\r\nراجع سجل المعالج. لا تعِد إنشاء المدرسة أو تحذف بياناتها.", text, MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            }
             finally { busy = false; tabs.Enabled = true; UpdateNavigation(); UpdateLocationEditing(); UpdateIdentityEditing(); if (closeAfterRemoval) BeginInvoke(() => Close()); }
         };
         group.Controls.Add(button); return button;
@@ -389,7 +397,7 @@ internal sealed class Wizard : Form
         UpdateInstallationActions();
         await Runtime("InstallFiles");
     }
-    private async Task Runtime(string action)
+    private async Task Runtime(string action, bool repairMove766 = false)
     {
         if (!Installed) throw new InvalidOperationException("ثبّت ملفات البرنامج أولًا.");
         ClientLauncher.Check(installedRoot);
@@ -397,7 +405,23 @@ internal sealed class Wizard : Form
         if (action != "InstallFiles") { args.AddRange(["-SchoolId",school.Text.Trim().ToUpperInvariant()]); if (action is "Preflight" or "Prepare" or "PreparePending481") args.AddRange(["-LanIPv4",SetupNetwork722.ValidateAddress(NetworkAddress, SetupConnectionMode722.Lan)]); }
         var isPhone = action is "PhoneTest" or "PhoneTestVpn";
         if (isPhone) phoneLink.Clear();
-        try { await Program.Run(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.System),"WindowsPowerShell","v1.0","powershell.exe"), args, installedRoot, Append); }
+        if (repairMove766) args.Add("-RepairMovedBridge766");
+        string? failure766 = null;
+        void Report766(string line)
+        {
+            if (line.StartsWith("MOVED_BRIDGE_766 ", StringComparison.Ordinal) ||
+                line.StartsWith("تختلف قاعدة جدار الحماية", StringComparison.Ordinal)) failure766 = line;
+            Append(line);
+        }
+        try { await Program.Run(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.System),"WindowsPowerShell","v1.0","powershell.exe"), args, installedRoot, Report766); }
+        catch (InvalidOperationException) when (failure766 != null)
+        {
+            if (!failure766.StartsWith("MOVED_BRIDGE_766 ", StringComparison.Ordinal)) throw new IOException(failure766);
+            if (repairMove766 || action is not ("Prepare" or "PreparePending481") ||
+                MessageBox.Show("مسار بوابة المدرسة القديمة غير موجود بعد تغيير القرص. هل تريد توجيه قواعد المدرسة المطابقة إلى البرنامج المثبت هنا مع إبقاء المنافذ ونطاق الشبكة كما هي؟", "تصحيح مسار بوابة المدرسة", MessageBoxButtons.YesNo, MessageBoxIcon.Question, MessageBoxDefaultButton.Button2) != DialogResult.Yes)
+                throw new IOException("راجع مسار التثبيت وقاعدة بوابة المدرسة في جدار الحماية ثم تابع التهيئة برمزها الحالي.");
+            await Runtime(action, true);
+        }
         finally { if (isPhone) await ShowReports(); }
     }
     private async Task ConfigureVpn()
@@ -550,13 +574,37 @@ internal sealed class Wizard : Form
         Append(NewSchool ? "في البرنامج: أكمل تصريح الجهاز عند طلبه، ثم بيانات المدرسة وحساب المدير، وأنشئ مساحة المدرسة وزامن المستخدمين. يُستخدم الرمز المحلي نفسه وتبدأ الخدمة بعد الاعتماد. انسخ بطاقة اتصال المستخدمين؛ إضافة VPN أو HTTPS لاحقًا لا تغير هوية المدرسة." : "في البرنامج: أكمل تصريح الجهاز عند طلبه، واستخدم حساب المدير ورمز المدرسة القائم، ثم اختبر الخدمة وسجّل المساحة وزامن المستخدمين. احتفظ بنفس الهوية عند الاستعادة أو التحديث.");
         return Task.CompletedTask;
     }
-    private Task CopyProfile()
+    private Task CopyProfile() => CopyConnection766(false);
+    private async Task CopyConnection766(bool loginCode)
     {
-        var path=Path.Combine(installedRoot,"Public","school-connection.public.json");
-        var text=File.ReadAllText(path);using var doc=JsonDocument.Parse(text);
-        if(doc.RootElement.GetProperty("schoolId").GetString()!=school.Text.Trim().ToUpperInvariant()) throw new IOException("ملف الربط لا يطابق الرمز المدخل.");
-        Clipboard.SetText(text);Append("نُسخ ملف الربط العام. الصقه في لوحة الشبكة المحلية داخل برنامج المدير ثم اعتمد الشهادة، واختبر الخدمة وسجّل المدرسة.\r\nالملف الذي يمكن نقله: "+path);
-        return Task.CompletedTask;
+        ClientLauncher.Check(installedRoot);
+        var selected = school.Text;
+        var root = installedRoot;
+        var profile = await Task.Run(() => Provisioning449.ExportProfile766(root, selected));
+        var code = SchoolLoginCode462.Create(profile, selected);
+        var value = loginCode ? code : profile;
+        for (int attempt = 0; attempt < 4; attempt++)
+        {
+            if (selected != school.Text || root != installedRoot) throw new IOException("تغيّرت المدرسة المختارة. أعد النسخ.");
+            try
+            {
+                Clipboard.SetDataObject(value, true, 0, 0);
+                Append(loginCode
+                    ? "نُسخ رمز دخول المستخدمين SCH1. لا يتضمن كلمة مرور. اختبر اتصال جهاز آخر بعد تشغيل الخدمة ومزامنة الحسابات."
+                    : "نُسخ ملف الربط العام. الصقه داخل لوحة الشبكة المحلية ثم تحقّق من الشهادة واختبر الخدمة. النسخ وحده لا يؤكد الاتصال.");
+                return;
+            }
+            catch (System.Runtime.InteropServices.ExternalException)
+            {
+                if (attempt < 3) await Task.Delay(120 * (attempt + 1));
+            }
+        }
+        using var dialog = new Form { Text = "الحافظة مشغولة. اضغط Ctrl+C لنسخ بيانات الربط المحددة", Width = 610, Height = 300, StartPosition = FormStartPosition.CenterParent };
+        using var field = new TextBox { Multiline = true, ReadOnly = true, Dock = DockStyle.Fill, ScrollBars = ScrollBars.Vertical, RightToLeft = RightToLeft.No, Text = value };
+        dialog.Controls.Add(field);
+        dialog.Shown += (_, _) => { field.Focus(); field.SelectAll(); };
+        dialog.ShowDialog(this);
+        Append("تعذّر النسخ التلقائي. عُرضت بيانات الاتصال العامة للنسخ اليدوي.");
     }
     private Task CopyLoginCode() => CopyLegacyLoginCode();
     private async Task CheckPublication()
@@ -573,14 +621,7 @@ internal sealed class Wizard : Form
         if (File.Exists(path)) Append(File.ReadAllText(path));
         else Append("لا يوجد نشر مملوك لهذا التثبيت. المدرسة القائمة محفوظة؛ تصدير رمز اتصالها الكامل متاح.");
     }
-    private Task CopyLegacyLoginCode()
-    {
-        var path = Path.Combine(installedRoot, "Public", "school-connection.public.json");
-        var code = SchoolLoginCode462.Create(File.ReadAllText(path), school.Text);
-        Clipboard.SetText(code);
-        Append("نُسخ رمز دخول المدرسة العام. للتهيئة الأولى: الصقه في حقل ملف الاتصال داخل لوحة الشبكة المحلية للمدير، ثم اختبر الخدمة وأنشئ مساحة المدرسة وزامن المستخدمين. بعد التسجيل أرسله للمستخدمين ليضعوه في حقل رمز المدرسة أول مرة مع حسابهم. بعد حفظ الاتصال يكفي رمز المدرسة نفسه. لا يتضمن الرمز كلمة مرور أو مفتاحًا خاصًا. أعد تصديره بعد إضافة أو تغيير VPN أو HTTPS ليشمل المسار البعيد.");
-        return Task.CompletedTask;
-    }
+    private Task CopyLegacyLoginCode() => CopyConnection766(true);
 
     private Task ShowReports()
     {

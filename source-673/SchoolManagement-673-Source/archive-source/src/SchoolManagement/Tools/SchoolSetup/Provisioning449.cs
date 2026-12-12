@@ -439,10 +439,39 @@ internal static class Provisioning449
     private static string ReadProfile(string root, string school)
     {
         var path = Path.Combine(root, "artifacts", "LocalHost435", school, "bridge", "school-connection.public.json");
-        var value = SchoolRouteAttestation449.CanonicalProfileJson(Utf8.GetString(Read(path)));
+        var value = SchoolRouteAttestation449.CanonicalProfileJson(Utf8.GetString(Read(path)).TrimStart('\uFEFF'));
         if (Text(Parse(Utf8.GetBytes(value)), "schoolId") != school) throw new IOException("ملف الاتصال لا يطابق المدرسة المحددة.");
         return value;
     }
+    internal static string ExportProfile766(string root, string school)
+    {
+        school = SetupInput.Normalize(school);
+        if (!SetupInput.ValidSchool(school)) throw new IOException("أدخل رمز المدرسة الحالية قبل نسخ الربط.");
+        var path = Public(root, "school-connection.public.json");
+        var bridge = Path.Combine(root, "artifacts", "LocalHost435", school, "bridge", "school-connection.public.json");
+        RejectLink(path);
+        RejectLink(bridge);
+        // A stopped setup can have the school's paired public profile but
+        // no published copy. Never fall back from an invalid public file.
+        // Existing public copies are available during pending approval as
+        // before. A non-published fallback requires the approved host.
+        if (!File.Exists(path) && File.Exists(bridge))
+        {
+            try { SchoolInstallationProof476.AssertRuntimeSchool(root, school); }
+            catch (Exception ex) when (ex is IOException or InvalidDataException or SchoolHostOwnershipException476)
+            { throw new IOException("لم يُنشر ملف الربط بعد. أكمل اعتماد الجهاز وتهيئة المدرسة برمزها الحالي ثم أعد النسخ.", ex); }
+            return ReadProfile(root, school);
+        }
+        var paired = File.Exists(bridge) ? ReadProfile(root, school) : null;
+        var profile = File.Exists(path)
+            ? SchoolRouteAttestation449.CanonicalProfileJson(Utf8.GetString(Read(path)).TrimStart('\uFEFF'))
+            : throw new IOException("لا يوجد ملف ربط شبكي. في وضع التشغيل المحلي فقط لا تتوفر خدمة أجهزة أخرى. لربطها اختر شبكة المدرسة وتابع التهيئة برمز المدرسة الحالي.");
+        if (paired != null && !string.Equals(profile, paired, StringComparison.Ordinal))
+            throw new IOException("ملف الربط المنشور يختلف عن ملف الخدمة. تابع تهيئة المدرسة الحالية ثم افحص الاتصال قبل النسخ.");
+        if (Text(Parse(Utf8.GetBytes(profile)), "schoolId") != school) throw new IOException("ملف الاتصال لا يطابق المدرسة المحددة.");
+        return profile;
+    }
+
     internal static Task<LocalReadiness> CheckLocalReady488(string root, string school, CancellationToken cancellation)
     {
         AssertRuntimeOwnership(root, school);

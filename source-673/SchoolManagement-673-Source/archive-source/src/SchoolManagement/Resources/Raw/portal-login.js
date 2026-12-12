@@ -304,10 +304,30 @@ function init() {
     window.SchoolAutoSync.prepareBaseline730().catch(error=>window.console?.debug?.('Local baseline preparation',error?.code));
   }
   if (window.__schoolNativeHost) {
-    if(window.requestIdleCallback)window.requestIdleCallback(prepareMountedSchool,{timeout:1500});
-    else window.setTimeout(prepareMountedSchool,300);
+    // Preparing the worker also takes a synchronous snapshot. Yield to typing.
+    // The submit path still awaits the actual mounted-school verifier.
+    let pending766, generation766=0;
+    function cancelWarmup766(){
+      ++generation766;
+      window.clearTimeout(pending766);
+    }
+    function scheduleWarmup766(){
+      cancelWarmup766();
+      const id=generation766, school=window.db;
+      function idle(){
+        if(id!==generation766||school!==window.db||!form.isConnected||window.currentUser||
+           school?.settings?.localRestoreAwaitingSyncSetup)return;
+        prepareMountedSchool();
+      }
+      pending766=window.setTimeout(()=>{
+        if(window.requestIdleCallback)window.requestIdleCallback(idle,{timeout:1500});
+        else idle();
+      },900);
+    }
+    for(const type of ['focusin','keydown','input'])form.addEventListener(type,scheduleWarmup766);
+    form.addEventListener('submit',cancelWarmup766);
+    scheduleWarmup766();
   }
-  form.addEventListener('focusin',prepareMountedSchool);
   restoreRememberedUsername();
   if (byId('spRememberUsername')) byId('spRememberUsername').onchange = function () {
     if (!this.checked) { rememberReads406++;byId('spLoginPassword').value='';try { window.localStorage.removeItem(rememberKey); } catch (_) {} persistRemembered406(byId('spLoginUsername').value,''); }

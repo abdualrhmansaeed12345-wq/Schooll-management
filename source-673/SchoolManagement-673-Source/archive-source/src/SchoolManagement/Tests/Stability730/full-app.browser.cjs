@@ -151,6 +151,33 @@ async function run(width){
   assert.equal(report.startup.students,S.STUDENTS,'Scoped fixture was not loaded');assert.equal(report.startup.syntheticHistory,S.HISTORY);
   assert.equal(report.startup.school,fixture.credentials.schoolId);assert.equal(report.startup.installation,fixture.installationId);
   assert.equal(report.startup.demo,false);assert.equal(report.startup.locked,true);assert.equal(report.startup.hasLogin,true);
+  // Exercise the delayed accounting installer while typing. Restore the exact
+  // fixture before establishing its authenticated baseline and performing edits.
+  await page.evaluate(()=>{
+    const original=db.invoices, settings=db.settings, flag='localRestoreAwaitingSyncSetup';
+    const previous=Object.getOwnPropertyDescriptor(settings,flag);
+    const rows=Array.from({length:12000},(_,i)=>({id:'LOGIN-QA-'+i}));
+    let reads=0;
+    settings[flag]=true;
+    db.invoices=new Proxy(rows,{get(t,k,r){
+      if(typeof k==='string'&&/^\d+$/.test(k))reads++;
+      return Reflect.get(t,k,r);
+    }});
+    window.finishTyping766=()=>{
+      db.invoices=original;
+      if(previous)Object.defineProperty(settings,flag,previous);else delete settings[flag];
+      return reads;
+    };
+  });
+  for(const name of ['spLoginUsername','spLoginPassword']){
+    const input=page.locator('#'+name);
+    await input.fill('');await input.pressSequentially('Synthetic766',{delay:30});
+    assert.equal(await input.inputValue(),'Synthetic766');
+  }
+  report.lockedInvoiceReads=await page.evaluate(()=>{const reads=finishTyping766();delete window.finishTyping766;return reads});
+  assert.equal(report.lockedInvoiceReads,0,'The locked sign-in form scanned the ledger');
+  await page.locator('#spLoginUsername').fill('');
+  await page.locator('#spLoginPassword').fill('');
   report.baselineSetup=await page.evaluate(S.establishApprovedBaseline);
   // Actual login form and password verifier; never assign currentUser.
   await page.locator('#spLoginUsername').fill(fixture.credentials.username);
