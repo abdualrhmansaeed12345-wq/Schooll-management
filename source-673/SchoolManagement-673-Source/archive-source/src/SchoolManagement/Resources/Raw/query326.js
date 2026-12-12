@@ -32,9 +32,54 @@ function invoiceState326(row,today){
 }
 function countGender487(result,row){const value=norm(row?.gender||row?.sex);result.total++;if(/female|girl|انث|بنت|بنات|^f$/.test(value))result.girls++;else if(/male|boy|ذكر|ولد|بنين|بنون|^m$/.test(value))result.boys++;else result.unknown++;}
 function studentGenderCounts487(list){const result={boys:0,girls:0,unknown:0,total:0};for(const row of list||[])countGender487(result,row);return result;}
-function fallback(options,complete=false){
- const database=w.db||{},list=rows(database,options.collection),master=['students','guardians','staff','users','suppliers','accounts','financialAccounts','books','inventoryItems','classes','branches','years','cashBoxes','banks'].includes(options.collection),student=options.collection==='students',invoice=options.collection==='invoices',journal=options.collection==='v12.journalEntries',q=norm(options.query),enrollments=student||invoice?rows(database,'enrollments'):[],inYear=new Map(),guardians=new Map(student?rows(database,'guardians').filter(r=>!r.deletedAt&&!r.deleted).map(x=>[text(x.id),x]):[]),classes=new Map(student||invoice?rows(database,'classes').filter(r=>!r.deletedAt&&!r.deleted).map(x=>[text(x.id),x]):[]);
- if(student)for(const e of enrollments){if(!same(e.yearId||e.academicYearId,options.yearId)||!active(e)||options.term&&e.term&&e.term!==options.term)continue;const prior=inYear.get(text(e.studentId));if(!prior||!options.term||prior.term!==options.term||e.term===options.term)inYear.set(text(e.studentId),e);}
+// Keep the synchronous export/preview contract. Interactive large lists
+// share exactly the same filters, counters and ordering, in short slices.
+function fallback(options,complete=false){return listSteps(options,complete,false).next().value;}
+function shouldSlice(request){
+ if(request.purpose||!localLists349.has(request.collection)||!available())return false;
+ const d=w.db;
+ return rows(d,request.collection).length>=256||request.collection==='students'&&
+  (rows(d,'guardians').length+rows(d,'classes').length+rows(d,'enrollments').length>=256);
+}
+function studentCopy(row){
+ const media=w.SchoolLazyMedia723;
+ if(!media?.copyField)return {...row};
+ const result={};
+ for(const k of Object.keys(row))if(!media.copyField(result,row,k))
+  Object.defineProperty(result,k,{enumerable:true,configurable:true,writable:true,value:row[k]});
+ return result;
+}
+// Sort bounded runs and merge stably. No media or lazy row proxies enter
+// comparisons, and incoming UI tasks get turns during a long merge.
+function* orderRows(items,compare){
+ const n=items.length,block=512;
+ if(n<=block)return items.sort(compare);
+ let source=[],target=new Array(n);
+ for(let at=0;at<n;at+=block){source.push(...items.slice(at,at+block).sort(compare));yield;}
+ for(let width=block;width<n;width*=2){
+  for(let at=0;at<n;at+=2*width){
+   const end=Math.min(at+2*width,n),mid=Math.min(at+width,n);
+   let a=at,b=mid;
+   for(let i=at;i<end;i++){
+    target[i]=a<mid&&(b>=end||compare(source[a],source[b])<=0)?source[a++]:source[b++];
+    if((i&511)===511)yield;
+   }
+  }
+  [source,target]=[target,source];
+ }
+ return source;
+}
+function* listSteps(options,complete,sliced){
+ const database=w.db||{},list=rows(database,options.collection),master=['students','guardians','staff','users','suppliers','accounts','financialAccounts','books','inventoryItems','classes','branches','years','cashBoxes','banks'].includes(options.collection),student=options.collection==='students',invoice=options.collection==='invoices',journal=options.collection==='v12.journalEntries',q=norm(options.query),enrollments=student||invoice?rows(database,'enrollments'):[],inYear=new Map(),guardians=new Map(),classes=new Map();
+ let scanned=0;
+ for(const [name,index] of [['guardians',guardians],['classes',classes]]){
+  if(!student&&!(invoice&&name==='classes'))continue;
+  for(const row of rows(database,name)){
+   if(!row.deletedAt&&!row.deleted)index.set(text(row.id),row);
+   if(sliced&&++scanned%64===0)yield;
+  }
+ }
+ if(student)for(const e of enrollments){if(sliced&&++scanned%64===0)yield;if(!same(e.yearId||e.academicYearId,options.yearId)||!active(e)||options.term&&e.term&&e.term!==options.term)continue;const prior=inYear.get(text(e.studentId));if(!prior||!options.term||prior.term!==options.term||e.term===options.term)inYear.set(text(e.studentId),e);}
  const financial=['invoices','financialVouchers','payments','expenses','salaryTransactions','bookPurchases','openingBalances','v12.journalEntries'].includes(options.collection);
  const studentMap=new Map(invoice?rows(database,'students').map(row=>[text(row.id),row]):[]);
  const invoiceEnrollment=row=>enrollments.filter(e=>same(e.studentId,row.studentId)&&same(e.yearId||e.academicYearId,financialYear326(database,row)||options.yearId)&&active(e)).at(-1);
@@ -71,24 +116,34 @@ function fallback(options,complete=false){
  const compareKey=new Intl.Collator('ar',{numeric:true,sensitivity:'base'}).compare,compareId=new Intl.Collator('en',{numeric:true}).compare;
  // Sort scalar keys, then read the visible rows. Comparing evictable native
  // row proxies inside sort causes repeated SQLite page reads on large schools.
- if(student){
-  const records=w.SchoolLazyRecords725,indices=[],genderCounts={boys:0,girls:0,unknown:0,total:0},classIds=new Set();
-  let activeTotal=0,teacherTotal=0;
+ if(student||sliced){
+  const records=w.SchoolLazyRecords725,genderCounts={boys:0,girls:0,unknown:0,total:0},classIds=new Set();
+  let indices=[],activeTotal=0,teacherTotal=0;
   const visit=(row,at)=>{
    if(!matches(row))return;
    indices.push({at,key:text(key(row)),id:text(row.id)});
-   countGender487(genderCounts,row);
+   if(student)countGender487(genderCounts,row);
    const classId=context(row).classId;if(classId)classIds.add(classId);
    if(active(row))activeTotal++;if(row.type==='معلم')teacherTotal++;
   };
-  if(records?.isArray(list))records.scan(list,visit);else list.forEach(visit);
-  indices.sort((a,b)=>(descending?-1:1)*compareKey(a.key,b.key)||compareId(a.id,b.id));
+  if(sliced){
+   const paged=records?.isArray(list)&&typeof records.rawAt==='function';
+   for(let at=0;at<list.length;at++){
+    if(paged||at in list)visit(paged?records.rawAt(list,at):list[at],at);
+    if((at&63)===63)yield;
+   }
+  }else if(records?.isArray(list))records.scan(list,visit);else list.forEach(visit);
+  const compare=(a,b)=>(descending?-1:1)*compareKey(a.key,b.key)||compareId(a.id,b.id);
+  if(sliced)indices=yield* orderRows(indices,compare);else indices.sort(compare);
   const {limit,offset}=windowForRows(indices.length);
   const selected=indices.slice(offset,offset+limit).map(({at})=>{
+   if(!student)return list[at];
    const row=list[at],c=context(row),guardian=guardians.get(text(row.guardianId));
-   return {...row,_query326:{classId:c.classId||'',className:c.klass?.fullName||c.klass?.name||'',guardianName:guardian?.fullName||guardian?.name||'',inYear:!!c.entry||options.yearId==='*',branchId:c.branch}};
+   const selected=studentCopy(row);
+   selected._query326={classId:c.classId||'',className:c.klass?.fullName||c.klass?.name||'',guardianName:guardian?.fullName||guardian?.name||'',inYear:!!c.entry||options.yearId==='*',branchId:c.branch};
+   return selected;
   });
-  return {ok:true,rows:selected,total:indices.length,genderCounts,activeTotal,classTotal:classIds.size,teacherTotal,offset,limit,schoolId:options.schoolId,yearId:options.yearId,source:'browser-memory',moneyGroups:null,sequence:text(w.__schoolNativeSaveSeq||0)};
+  return {ok:true,rows:selected,total:indices.length,genderCounts:student?genderCounts:null,activeTotal,classTotal:classIds.size,teacherTotal,offset,limit,schoolId:options.schoolId,yearId:options.yearId,source:'browser-memory',moneyGroups:null,sequence:text(w.__schoolNativeSaveSeq||0)};
  }
  const filtered=list.filter(matches);
  filtered.sort((a,b)=>(descending?-1:1)*compareKey(text(key(a)),text(key(b)))||compareId(text(a.id),text(b.id)));
@@ -114,7 +169,8 @@ const current=s=>authorized()&&s.identity===identity()&&s.database===w.db&&s.sav
 const copy=value=>JSON.parse(JSON.stringify(value));
 const pageKey=request=>JSON.stringify(request);
 function cached(request){const key=pageKey(request),item=pages.get(key);if(!item)return null;if(!nativeAvailable()||!current(item.context)){pages.delete(key);return null;}pages.delete(key);pages.set(key,item);return copy(item.result);}
-function preview336(options){
+function preview336(options,deferLarge=false){
+ if(deferLarge&&shouldSlice(options))return null;
  if(!available())return null;const request=defaults(options||{});validate(request);
  const durable=w.__schoolNativeSaveAck?.ok===true&&w.__schoolNativeSaveAck?.current===true&&current(snapshot());
  // School lists can display the current local view while an Outbox checkpoint
@@ -138,11 +194,33 @@ function catalogLocal349(request){
  const total=prepared.length,limit=Math.max(1,Math.min(200,Math.trunc(Number(request.limit))||40));let offset=Math.max(0,Math.trunc(Number(request.offset))||0);if(offset>=total&&total)offset=Math.floor((total-1)/limit)*limit;
  return{ok:true,rows:prepared.slice(offset,offset+limit),total,offset,limit,physicalTotal:E.round(physicalTotal),availableTotal:E.round(availableTotal),warehouseTotal:warehouses.length,lowStockCount,lowStockThreshold:threshold,schoolId:request.schoolId,yearId:request.yearId};
 }
-async function view349(options){
+let appliedView=0;
+w.document?.addEventListener?.('school-sync-applied',()=>{appliedView++;});
+async function readLocalSlices(request,stillVisible){
+ const session=identity(),account=w.currentUser,d=w.db,epoch=w.__workspaceEpoch,applied=appliedView,stamp=d.settings?.lastLocalChangeAt;
+ const names=request.collection==='students'?['students','classes','enrollments','guardians']:[request.collection];
+ const sources=names.map(name=>{const ref=name.split('.').reduce((v,k)=>v?.[k],d);return {name,ref,count:ref?.length};});
+ const valid=()=>d===w.db&&account===w.currentUser&&epoch===w.__workspaceEpoch&&applied===appliedView&&stamp===d.settings?.lastLocalChangeAt&&session===identity()&&available()&&
+  sources.every(({name,ref,count})=>name.split('.').reduce((v,k)=>v?.[k],d)===ref&&count===ref?.length)&&(!stillVisible||stillVisible());
+ const iter=listSteps(request,false,true),clock=()=>globalThis.performance?.now?.()??Date.now();
+ // Boosted scheduler.yield continuations can starve ordinary WebView
+ // tasks. Allow a regular turn before starting and between bursts.
+ let turns=0;
+ for(;;){
+  if(turns++%4&&w.scheduler?.yield)await w.scheduler.yield();else await new Promise(resolve=>setTimeout(resolve,0));
+  if(!valid())throw Object.assign(Error('تغيّرت بيانات القائمة أثناء القراءة.'),{code:'QUERY_SNAPSHOT_CHANGED'});
+  const start=clock();
+  for(let chunk=0;chunk<12;chunk++){
+   const step=iter.next();if(step.done)return step.value;
+   if(clock()-start>=5)break;
+  }
+ }
+}
+async function view349(options,stillVisible){
  const request=defaults(options||{});validate(request);
  const catalog=['bookCatalog326','inventoryCatalog326'].includes(request.purpose)?catalogLocal349(request):null;
  if(!catalog&&(!localLists349.has(request.collection)||request.purpose))return page(options);
- const result=catalog||fallback(request);return{...result,source:'local-live-view',durable:w.__schoolNativeSaveAck?.ok===true&&w.__schoolNativeSaveAck?.current===true&&current(snapshot())};
+ const result=catalog||(shouldSlice(request)?await readLocalSlices(request,stillVisible):fallback(request));return{...result,source:'local-live-view',durable:w.__schoolNativeSaveAck?.ok===true&&w.__schoolNativeSaveAck?.current===true&&current(snapshot())};
 }
 async function page(options){
  const request=defaults(options||{});validate(request);if(!nativeAvailable())return fallback(request);

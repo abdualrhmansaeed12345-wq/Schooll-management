@@ -72,7 +72,7 @@
     },
     {
       "path": "Resources/Raw/student-attachments292-core.js",
-      "sha256": "478b36c0b679431b9ce421e12116a94cb7cbc76fd28e39886cfd5a0ce4090323"
+      "sha256": "adc6e33b06a5b5d4e006b70013e352b8779d20daba81539ea89baf74721011bd"
     },
     {
       "path": "Resources/Raw/accounting-v56-core.js",
@@ -295,6 +295,6 @@
       "sha256": "da6f77d6a2d614e6b047852d6a11c5767789e7c7df22290105a39c030f5ea339"
     }
   ],
-  "sourceDigest": "41a3c14c8ae580215ea84c42b7dd7cb199098e10dee9577ff41a58811019b95b",
-  "bundleSha256": "b1664a2959f078c76bbed2cbfabd10574f94613aec842c950769ed2b073d46ed"
+  "sourceDigest": "2a82e521c5101dd900725320eeb7488eea8d3c2e3703e7009e37cd67d05dfa7a",
+  "bundleSha256": "9f0244b71f6c9599cfcc2f6eac4b8f0115a0f9c9ac593e79d0e604853d8e919c"
 }

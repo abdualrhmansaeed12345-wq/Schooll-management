@@ -158,7 +158,7 @@ const durableOriginals374=new WeakMap();
 function rememberDurableOriginals374(j,saved){if(w.__schoolNativeHost===true&&j)durableOriginals374.set(j,saved);}
 // Input scheduling may use an existing durable journal as evidence only. The
 // exact per-packet wire proof and session/local-write guards still own sending.
-function hasDurableOriginals445(j){const c=w.SchoolSyncProfileCore?.config?.(w.db);return w.__schoolNativeHost===true&&j===w.db?._localSyncAck317&&j.userId===String(w.currentUser?.id||'')&&!!c&&j.schoolId===String(c.schoolId)&&j.endpoint===c.endpoint&&(durableOriginals374.get(j)?.size||0)>0;}
+function hasDurableOriginals445(j){const c=w.SchoolSyncProfileCore?.config?.(w.db);return w.__schoolNativeHost===true&&j===w.db?._localSyncAck317&&j.userId===String(w.currentUser?.id||'')&&!!c&&j.schoolId===String(c.schoolId)&&journalDestination768(j,c.endpoint)&&(durableOriginals374.get(j)?.size||0)>0;}
 function inputIndependentPacket446(j,ops){const saved=durableOriginals374.get(j);return background368()&&hasDurableOriginals445(j)&&ops.length>0&&ops.every(op=>sameWire(saved,op));}
 // A native commit already owns these exact immutable document originals.
 // Avoid rewriting the whole school only for transient Sending metadata;
@@ -972,7 +972,10 @@ async function rebuildRejected326(operationIds,reason,send){
  // normal delta creates fresh IDs from corrected local data and the ACK base.
  return skip326(operationIds,reason,send,{rebuild:true});
 }
-function scope(j,endpoint,auth){return j&&j.endpoint===endpoint&&j.schoolId===String(auth.schoolId)&&j.userId===String(w.currentUser?.id||auth.userId||auth.username);}
+function journalDestination768(j,endpoint){
+ return j.endpoint===endpoint||w.SchoolSyncProfileCore?.sameDestination768?.(j.endpoint,endpoint)===true;
+}
+function scope(j,endpoint,auth){return j&&journalDestination768(j,endpoint)&&j.schoolId===String(auth.schoolId)&&j.userId===String(w.currentUser?.id||auth.userId||auth.username);}
 async function revalidate(operationIds,reason,conflictReview=false){
  const j=w.db?._localSyncAck317;assertJournal(j);
  const cfg=w.SchoolSyncProfileCore?.config(w.db);
@@ -1823,6 +1826,19 @@ async function pull(auth,known,send){let database=background368()?known.database
  // Avoid copying the entire school through the worker for a page with no data.
  if(out.changes.length)database=background368()?await w.SchoolBackgroundSync349.apply368(database,out.changes):D().apply(database,out.changes);revision=out.revision;if(!out.hasMore)return {...out,database,data:database,revision};if(!out.changes?.length&&out.revision===out.deltaFrom)throw Error('لم تتقدم مراجعة الفروق.');
  }throw Error('سجل الفروق طويل؛ محفوظ ويمكن استئنافه.');}
+// Only window scheduling uses this projection. A transaction always forms
+// its own window. It cannot be packed or inspected for dependencies here.
+// Keep ordinary operation bodies intact for exact byte and overlap checks.
+function windowPlan768(j){
+ if(!j.groups.some(g=>g.transactionId||g.completed))return j;
+ const ordinary=new Set();
+ const groups=j.groups.map(g=>{
+  if(!g.completed&&!g.transactionId){for(const id of g.operationIds)ordinary.add(id);return g;}
+  return {operationIds:g.operationIds,completed:g.completed,transactionId:g.transactionId,kind:g.kind};
+ });
+ const operations=j.operations.map(op=>ordinary.has(op.operationId)?op:{operationId:op.operationId});
+ return {groups,operations};
+}
 function deliveryWindows(j){
  // Keep persisted IDs, payloads and business-group boundaries immutable. Only
  // coalesce transport/checkpoint work for independent data groups. Financial,
@@ -2079,7 +2095,7 @@ async function request(endpoint,body,known,raw,options={}){
   catch(error){if(error.localSave327||!ops.some(permanent326))throw error;announce('بقيت مجموعات التدقيق المرفوضة للمراجعة؛ يجري استكمال المجموعات المستقلة.');continue;}
   await checkpoint(groups,atSend);
  }
- const windowIds368=background368()?await w.SchoolBackgroundSync349.windows368(j):null;assertSession();assertJournal(j);
+ const windowIds368=background368()?await w.SchoolBackgroundSync349.windows368(windowPlan768(j)):null;assertSession();assertJournal(j);
  const byFirst368=windowIds368&&new Map(j.groups.map(group=>[group.operationIds[0],group]));
  const windows368=windowIds368?windowIds368.map(ids=>ids.map(id=>{const group=byFirst368.get(id);if(!group)throw sessionError();return group;})):deliveryWindows(j);
  let checkpoints368=[],checkpointFields368;
@@ -2101,6 +2117,11 @@ async function request(endpoint,body,known,raw,options={}){
   if(rememberAccountingBase327(w.db?._localSyncV2?.conflictBase326||known.database))await persist(j);
   const atSend=accountingPaths327.map(path=>({path,field:accountingValue327(w.db,path)})),ops=windowOperations760(j,groups),uncertain=ops.filter(o=>['Sending','RetryWaiting','AppliedButAckLost'].includes(o.status));
   for(let at=0;at<uncertain.length;at+=50){announce('جارٍ التحقق من إقرارات العمليات المحفوظة.');try{await statusCheck(j,uncertain.slice(at,at+50),send);}catch(error){if(error.localSave327||!retryable(error))throw error;}}
+  // Let the first navigation event run before measuring large JSON bodies.
+  // No durable original, local-write barrier or acknowledgement is skipped.
+  if(ops.some(op=>op.payload?.fragment)&&typeof setTimeout==='function'){
+   await new Promise(resolve=>setTimeout(resolve,0));assertSession();assertJournal(j);
+  }
   for(const packet of packetStream(ops)){await yieldToInput365(j,packet);const blocked=heldGroups326(j),eligible=new Set(groups.filter(g=>!blocked.has(g)).flatMap(g=>g.operationIds)),pending=packet.filter(o=>eligible.has(o.operationId));if(!pending.length)continue;
     try{await deliver(j,pending,send,{...options,streamGradeOriginals374:gradeStream374(groups)&&!pending.some(o=>o.payload?.fragment),streamOrdinaryOriginals404:batchCheckpoint368&&typeof w.SchoolAutoSync?.commitLocal327==='function'&&typeof w.SchoolAutoSync?.checkpoint316==='function',streamYearOriginals448:yearStream448(groups),streamDocumentOriginals460:groups.every(g=>g.kind==='data'),deferPending360:true,deferAckCommit317:!!w.SchoolAutoSync?.commitLocal327});}catch(error){if(error.localSave327||!pending.some(permanent326))throw error;announce('بقيت العملية المرفوضة للمراجعة؛ يجري استكمال المجموعات المستقلة.');}
   }
