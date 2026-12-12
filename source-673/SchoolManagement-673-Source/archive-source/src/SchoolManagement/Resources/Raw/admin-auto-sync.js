@@ -1950,7 +1950,7 @@ document.addEventListener('visibilitychange',function(){if(visibilityBlocked465(
 // Keep the fast local-save and explicit reconnect schedules. Throttle only the
 // periodic timer when an authenticated checkpoint for this exact generation exists.
 function periodicPoll642(){
- if(paused||activeRun||running||visibilityBlocked465())return;
+ if(paused||activeRun||running||visibilityBlocked465()||!account())return;
  if(window.db?.settings?.syncEnabled===false||window.db?.settings?.syncPolicyConfigured&&window.db.settings.autoSync===false)return;
  const idle=idleCheckpoint326,d=window.db,now=Date.now();
  if(idle&&!idle.reviewOnly326&&idle.database===d&&idle.key===key()&&idle.generation===saveGeneration326&&!lastError&&!d.v12?.tenant?.lastDiagnostic&&!ackPending317()&&!d._localSyncV2?.excludedChanges326?.length&&!d._localSyncV2?.conflictPaths326?.length&&!window.SchoolDeviceRevocations326?.pending?.()){
@@ -1963,7 +1963,10 @@ function init(){
  renderSyncIndicator328();var top=document.querySelector?.('#shellView .topbar');if(top&&window.MutationObserver)new MutationObserver(function(records){if(records.some(r=>Array.from(r.addedNodes||[]).some(n=>n.id==='srTopQuickAdd')))renderSyncIndicator328();}).observe(top,{childList:true});
  var shell=document.getElementById('shellView');
  if(shell&&window.MutationObserver)new MutationObserver(function(){var badge=document.getElementById('schoolAutoSyncStatus');if(badge&&!admin())badge.hidden=true;connectionAvailable465();}).observe(shell,{attributes:true,attributeFilter:['class']});
- setInterval(periodicPoll642,2000);schedule(1000);
+ setInterval(periodicPoll642,2000);
+ // A signed-out document has no sync work. The existing shell observer,
+ // resume and save hooks wake the same serialized queue on authentication.
+ if(account())schedule(1000);
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
 })(window,document);

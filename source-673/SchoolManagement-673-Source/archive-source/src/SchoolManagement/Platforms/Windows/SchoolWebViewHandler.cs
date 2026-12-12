@@ -97,10 +97,16 @@ public sealed class SchoolWebViewHandler : WebViewHandler
             var folder = Path.Combine(SchoolStorage.AppDataDirectory, "ui");
             Directory.CreateDirectory(folder);
             var assets = new[] { "certificate-assets.js", "certificate-templates.js", "certificates/qrcode.js", "certificates/jspdf.umd.min.js", "layouts/card-navy.js", "layouts/card-blue.js", "layouts/card-teal.js", "layouts/timetable.js", "layouts/primary.js", "layouts/exams.js", "layouts/attendance.js" };
-            var newDocument447 = new NativeDocumentResource447(html);
+            var newDocument447 = await Task.Run(() => new NativeDocumentResource447(html));
+            if (!ReferenceEquals(core, _failureSource407) || !ReferenceEquals((VirtualView as Microsoft.Maui.Controls.WebView)?.Source, source)) return;
             foreach (var asset in assets)
             {
-                _webResources[asset] = await EmbeddedUiAssets.ReadBytesAsync(asset);
+                if (!_webResources.ContainsKey(asset))
+                {
+                    var bytes = await EmbeddedUiAssets.ReadBytesAsync(asset);
+                    if (!ReferenceEquals(core, _failureSource407)) return;
+                    _webResources[asset] = bytes;
+                }
                 var oldFile = Path.GetFullPath(Path.Combine(folder, asset));
                 if (oldFile.StartsWith(Path.GetFullPath(folder) + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase) && File.Exists(oldFile)) File.Delete(oldFile);
             }

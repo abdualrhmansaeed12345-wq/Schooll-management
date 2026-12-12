@@ -2,10 +2,10 @@
   "format": 1,
   "repository": "abdualrhmansaeed12345-wq/Schooll-management",
   "applicationPath": "source-673/SchoolManagement-673-Source/archive-source/src/SchoolManagement",
-  "applicationTree": "a650f513f869d0a48307fa8d3eb4184d055ed764",
+  "applicationTree": "60cfca04878b528dd1f4f4105d6eb6af7dbdb1d2",
   "applicationId": "com.alhumairi.schoolmanagement",
-  "versionCode": 767,
-  "versionName": "13.10.575",
+  "versionCode": 768,
+  "versionName": "13.10.576",
   "ownerCertificateSha256": "99e0116fbd587dff38008c65fa9a52c388319980169e3e107fecb2b8f47264dc",
-  "status": "767-portable-recovery"
+  "status": "768-local-startup"
 }

@@ -87,7 +87,7 @@ internal sealed partial class Wizard : Form
         AddField(schoolPage, "طريقة الاتصال", connectionMode);
         AddField(schoolPage, "نوع التهيئة", setupMode); AddField(schoolPage, "رمز المدرسة", school); AddField(schoolPage, "عنوان الكمبيوتر", network);
         schoolPage.Controls.Add(networkHelp);
-        school.PlaceholderText = "يُنشأ محليًا تلقائيًا للمدرسة الجديدة";
+        school.PlaceholderText = "SCH-ABC234 أو اتركه للتوليد التلقائي";
         var schoolActions = Row(); schoolPage.Controls.Add(schoolActions);
         Add(schoolActions, "تحديث عناوين الشبكة", () => Networks(false), admin: false, locationRequired: false).Name = "refreshNetworkAddresses";
         Add(schoolActions, "اكتشاف IP بطريقة بديلة", () => Networks(true), admin: false, locationRequired: false).Name = "alternateNetworkDiscovery";
@@ -195,7 +195,13 @@ internal sealed partial class Wizard : Form
         pagePosition.Text = $"الخطوة {tabs.SelectedIndex + 1} من {tabs.TabCount}";
         results.SetBusy(busy);
     }
-    private void UpdateIdentityEditing() => school.ReadOnly = NewSchool || installedRoot.Length > 0 && File.Exists(Path.Combine(installedRoot,"artifacts","LocalHost435","selected-school.json"));
+    private void UpdateIdentityEditing()
+    {
+        school.ReadOnly = installedRoot.Length > 0 &&
+            (File.Exists(Path.Combine(installedRoot,"artifacts","LocalHost435","selected-school.json")) ||
+             NewSchool && (Provisioning449.HasState(installedRoot) ||
+                           Directory.Exists(Path.Combine(installedRoot, "HostAuthorization476"))));
+    }
     private void UpdateLocationEditing()
     {
         installLocation.ReadOnly = !embedded || locationLocked;
@@ -548,7 +554,8 @@ internal sealed partial class Wizard : Form
         await VerifyNetworkAddress();
         if (NewSchool) {
             Append("جارٍ إنشاء هوية المدرسة محليًا أو استكمال هويتها المحفوظة…");
-            var reservation = await Task.Run(() => Provisioning449.ReserveAsync(installedRoot));
+            var requested = SetupInput.Normalize(school.Text);
+            var reservation = await Task.Run(() => Provisioning449.EnsureLocalIdentity488(installedRoot, requested));
             school.Text = reservation.SchoolId;
             Append("رمز المدرسة المحفوظ محليًا: " + reservation.SchoolId + ". سيُحتفظ به عند إعادة المحاولة.");
         } else if (SetupInput.Validate(school.Text, true) is { } error) throw new IOException(error);

@@ -257,7 +257,7 @@ public sealed partial class MainPage : ContentPage
         };
         // Set the cover before attaching either native child. The blank WebView
         // must not be exposed while device binding or document preparation runs.
-        ShowLoading641("جارٍ فتح مساحة المدرسة المحلية…");
+        ShowLoading641("نظام إدارة المدارس المتكامل");
         _root.Children.Add(_loading);
         _root.Children.Add(_webView);
     }
@@ -331,7 +331,7 @@ public sealed partial class MainPage : ContentPage
         ClearStartupRecovery250();
         _webView.Opacity = 1;
         _webView.InputTransparent = true;
-        ShowLoading641("جارٍ فتح مساحة المدرسة المحلية والتحقق من الواجهة…");
+        ShowLoading641("نظام إدارة المدارس المتكامل");
         try
         {
             // Watch asset/SQLite preparation too, not only the eventual navigation.
@@ -600,10 +600,10 @@ public sealed partial class MainPage : ContentPage
             }) + ";</script>";
             if (startupSeed447 is not null)
             {
-                var startupSeedJson724 = JsonSerializer.Serialize(new {
+                var startupSeedJson724 = await Task.Run(() => JsonSerializer.Serialize(new {
                     version = 1, documentGeneration447 = documentGeneration313,
                     receipt = startupSeed447.receipt, manifest = startupSeed447.manifest
-                });
+                }));
 #if ANDROID
                 // The manifest grows with the school. Keep it out of the HTML
                 // string that Android expands into a bounded Base64 data URL.
@@ -669,7 +669,7 @@ public sealed partial class MainPage : ContentPage
 #if DESKTOP_QA && WINDOWS
             File.WriteAllText(Path.Combine(SchoolStorage.AppDataDirectory, "webview-error253.txt"), "prepare: " + ex.ToString());
 #endif
-            ShowNativeRecovery387("تعذر تجهيز النظام المحلي. نوع الخطأ: " + ex.GetType().Name + ". تستطيع إنقاذ الملفات أو إعادة المحاولة دون حذف قاعدة البيانات.", documentGeneration313);
+            OfferStartupOptions768("تعذر تجهيز النظام المحلي. نوع الخطأ: " + ex.GetType().Name + ". تستطيع إنقاذ الملفات أو إعادة المحاولة دون حذف قاعدة البيانات.", documentGeneration313);
         }
         finally { RecordStartupPhase327("prepare-end"); _loadLock.Release(); }
     }
@@ -679,7 +679,7 @@ public sealed partial class MainPage : ContentPage
 
     private Task MarkLocalDocumentLoadedAsync()
     {
-        if (_pageReady) return Task.CompletedTask;
+        if (_pageReady || _nativeRecovery387 != null) return Task.CompletedTask;
         var generation = _documentReadiness313.Generation;
         if (_readinessGeneration719 == generation && _readinessProbe719 is { IsCompleted: false })
             return _readinessProbe719;
@@ -702,7 +702,7 @@ public sealed partial class MainPage : ContentPage
 #if ANDROID
             transfersComplete724 = view.StartupTransfersComplete724(generation);
 #endif
-            if (view != _webView || _startupFailedGeneration723 == generation || !transfersComplete724 || !_documentReadiness313.Accept(generation, result)) {
+            if (view != _webView || _nativeRecovery387 != null || _startupFailedGeneration723 == generation || !transfersComplete724 || !_documentReadiness313.Accept(generation, result)) {
                 RecordStartupPhase327(view != _webView ? "readiness-stale" : "readiness-not-ready", generation: generation);
 #if DESKTOP_QA && WINDOWS
                 File.WriteAllText(Path.Combine(SchoolStorage.AppDataDirectory, "webview-error253.txt"), "navigation completed but SchoolLogin was not ready");
@@ -717,7 +717,7 @@ public sealed partial class MainPage : ContentPage
             _webView.InputTransparent = false;
             await OpenPendingNativeNotification250Async();
         }
-        catch (Exception ex) { RecordStartupPhase327("readiness-failed", error: ex, generation: generation); if (view == _webView && _documentReadiness313.IsCurrent(generation) && !_pageReady) _loading.Text = "جارٍ تجهيز شاشة النظام. يرجى الانتظار…"; }
+        catch (Exception ex) { RecordStartupPhase327("readiness-failed", error: ex, generation: generation); }
     }
 
     private async void OnNavigated(object? sender, WebNavigatedEventArgs e)
@@ -804,6 +804,13 @@ public sealed partial class MainPage : ContentPage
             return;
         }
 #endif
+        if (url.StartsWith("schoolapp://entry-ready768?", StringComparison.OrdinalIgnoreCase))
+        {
+            // A wake-up only. Readiness still requires the live WebView's own probe.
+            if (_documentReadiness313.IsCurrent(GetQueryValue(url, "generation")) && _nativeRecovery387 == null)
+                await MarkLocalDocumentLoadedAsync();
+            return;
+        }
         if (url.StartsWith("schoolapp://startup-failed723?", StringComparison.OrdinalIgnoreCase))
         {
             HandleStartupFailure723(GetQueryValue(url, "generation"), GetQueryValue(url, "code"));
@@ -1857,7 +1864,7 @@ public sealed partial class MainPage : ContentPage
         _pageReady = false;
         if (automatic && !_recoveryPolicy387.TryAutomatic(DateTimeOffset.UtcNow))
         {
-            ShowNativeRecovery387("تكرّر توقف عارض الواجهة؛ أوقفت إعادة تشغيله التلقائية. صدّر نسخة إنقاذ أو أعد المحاولة يدويًا.");
+            OfferStartupOptions768("تكرّر توقف عارض الواجهة؛ أوقفت إعادة تشغيله التلقائية. صدّر نسخة إنقاذ أو أعد المحاولة يدويًا.");
             return;
         }
         _rendererRecoveryBusy = true;
@@ -1890,7 +1897,7 @@ public sealed partial class MainPage : ContentPage
             CreateWebView();
             await LoadApplicationHtmlAsync();
         }
-        catch (Exception ex) { RecordStartupPhase327("recovery-failed", error: ex); ShowNativeRecovery387("تعذرت إعادة إنشاء عارض الواجهة. نوع الخطأ: " + ex.GetType().Name + ". صدّر نسخة إنقاذ أو أعد المحاولة."); }
+        catch (Exception ex) { RecordStartupPhase327("recovery-failed", error: ex); OfferStartupOptions768("تعذرت إعادة إنشاء عارض الواجهة. نوع الخطأ: " + ex.GetType().Name + ". صدّر نسخة إنقاذ أو أعد المحاولة."); }
         finally { RecordStartupPhase327("recovery-end"); _rendererRecoveryBusy = false; }
     }
 
