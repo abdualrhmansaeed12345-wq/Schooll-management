@@ -104,7 +104,14 @@
   function pageData326(students) {
     const source = D(), ids = new Set(students.map(s => String(s.id))), data = { ...source, students, v12: { ...(source.v12 || {}) } };
     const selected = row => ids.has(String(row?.studentId || row?.targetId || (row?.partyType === 'student' ? row?.partyId : '') || ''));
-    for (const key of ['enrollments','studentGuardians292']) data[key] = rows(key).filter(selected);
+    const subset=(list,match)=>{
+      const records=w.SchoolLazyRecords725;
+      if(!records?.isArray?.(list))return list.filter(match);
+      const result=[];
+      records.scan(list,(row,at)=>{if(row&&match(row))result.push(list[at]);});
+      return result;
+    };
+    for (const key of ['enrollments','studentGuardians292']) data[key] = subset(rows(key),selected);
     const showFiles = columns().includes('file');
     const attachments = rows('studentAttachments292'), records = w.SchoolLazyRecords725, media = w.SchoolLazyMedia723;
     if (records?.isArray(attachments) && media?.enabled()) {
@@ -117,11 +124,11 @@
     // Only displayed, authorized balance cells require financial history.
     // Browsing a name/contact directory must not build every ledger projection.
     if (columns().includes('balance') && students.some(student => can('finance', student))) {
-      const invoiceRows = rows('invoices').filter(selected), invoiceIds = new Set(invoiceRows.map(row => String(row.id)));
-      for (const key of ['payments','financialVouchers','openingBalances']) data[key] = rows(key).filter(row => selected(row) || (row?.invoiceId && invoiceIds.has(String(row.invoiceId))));
+      const invoiceRows = subset(rows('invoices'),selected), invoiceIds = new Set(invoiceRows.map(row => String(row.id)));
+      for (const key of ['payments','financialVouchers','openingBalances']) data[key] = subset(rows(key),row => selected(row) || (row?.invoiceId && invoiceIds.has(String(row.invoiceId))));
       data.invoices = invoiceRows;
       for (const key of ['partyOpeningBalances','studentCreditApplications326','openingBalances']) {
-        if (Array.isArray(source.v12?.[key])) data.v12[key] = source.v12[key].filter(row => selected(row) || (row?.invoiceId && invoiceIds.has(String(row.invoiceId))));
+        if (Array.isArray(source.v12?.[key])) data.v12[key] = subset(source.v12[key],row => selected(row) || (row?.invoiceId && invoiceIds.has(String(row.invoiceId))));
       }
       // Validate manual journals against all parties once, then project only
       // this page. This view never becomes a saved database or a financial ACK.
@@ -168,7 +175,89 @@
     if(!counts||counts.total!==Number(total)||!['boys','girls','unknown'].every(k=>Number.isSafeInteger(counts[k])&&counts[k]>=0)||counts.boys+counts.girls+counts.unknown!==counts.total)return '';
     return '<span class="sm292-gender-summary" aria-live="polite">بنين: '+counts.boys+' · بنات: '+counts.girls+(counts.unknown?' · غير محدد: '+counts.unknown:'')+'</span>';
   }
-  function renderTable(page326) { if (!page326 && canQueryTable326()) return queryTable326(); if (!page326) nativeTableGeneration326++; let data326 = page326 ? pageData326(page326.rows) : D(); const docs = page326 ? C.displayDocuments730(data326, page326.rows, yearId()) : filtered(), total326 = page326 ? page326.total : docs.length, pageSize = pageSize403(), pages = Math.max(1, Math.ceil(total326 / pageSize)); state.page = page326 ? Math.floor(page326.offset / pageSize) : Math.min(Math.max(0, state.page), pages - 1); const visible = page326 ? docs : docs.slice(state.page * pageSize, (state.page + 1) * pageSize), cols = columns(), root = $('sm292Results'); if (!root) return;
+  function largeDirectory768() {
+    return rows('students').length>200||rows('studentAttachments292').length>512||
+      w.SchoolLazyRecords725?.isArray?.(rows('students'))===true;
+  }
+  // Resolve the legacy picture at most once per rendered student. This view is
+  // discarded immediately and never replaces a student or changes its media.
+  function portraitView768(student) {
+    let read=false,value;
+    return new Proxy(student,{get(target,key){
+      if(key!=='photo')return Reflect.get(target,key);
+      if(!read){value=target.photo;read=true;}
+      return value;
+    }});
+  }
+  function avatar768(student,photos) {
+    const value=w.SchoolStudentAttachments292?.displayPhoto599(D(),student,U(),photos?.get(String(student.id))||[])??C.studentPhoto(student);
+    return /^data:image\/(png|jpeg|webp);base64,/i.test(String(value))?'<img loading="lazy" decoding="async" src="'+esc(value)+'" alt="">':esc(C.studentName(student).slice(0,1));
+  }
+  let stopMedia768=null;
+  function visibleMedia768(root,visible,data,photos,files) {
+    const account=U(),db=D(),scope=tableScope326(),generation=w.__schoolUiGeneration313,token=nativeTableGeneration326;
+    const table=root.querySelector('table'),waiting=new Set();
+    let closed=false,scheduled=false,observer,watch;
+    const current=()=>!closed&&table.isConnected&&$('sm292Results')===root&&db===D()&&account===U()&&
+      generation===w.__schoolUiGeneration313&&token===nativeTableGeneration326&&scope===tableScope326()&&can('view');
+    const stop=()=>{
+      closed=true;waiting.clear();observer?.disconnect();watch?.disconnect();
+      if(stopMedia768===stop)stopMedia768=null;
+    };
+    const run=()=>{
+      scheduled=false;
+      if(!current())return stop();
+      const start=performance.now();
+      for(const row of waiting){
+        waiting.delete(row);observer?.unobserve(row);
+        const slot=row.querySelector('[data-sm-portrait768]');
+        if(!slot)continue;
+        const doc=visible[Number(slot.dataset.smPortrait768)];
+        if(!doc||!slot.isConnected||!can('view',doc.student))continue;
+        const file=row.querySelector('[data-sm-file768]');
+        try{
+          const student=portraitView768(doc.student);
+          slot.innerHTML=avatar768(student,photos);
+          if(file)file.innerHTML=cell({...doc,student},'file',data,files);
+        }catch(error){
+          slot.title=error.message||'تعذرت قراءة الصورة';
+          if(file){file.textContent='تعذرت القراءة';file.title=slot.title;}
+        }
+        if(performance.now()-start>=5)break;
+      }
+      if(waiting.size)schedule();
+    };
+    const schedule=()=>{if(!scheduled&&!closed){scheduled=true;setTimeout(run,0);}};
+    stopMedia768=stop;
+    if(w.MutationObserver){
+      watch=new w.MutationObserver(()=>{if(!table.isConnected)stop();});
+      watch.observe($('content')||root,{childList:true,subtree:true});
+    }
+    if(w.IntersectionObserver)observer=new w.IntersectionObserver(entries=>{
+      for(const entry of entries)if(entry.isIntersecting)waiting.add(entry.target);else waiting.delete(entry.target);
+      if(waiting.size)schedule();
+    },{rootMargin:'100px 0px'});
+    for(const slot of table.querySelectorAll('[data-sm-portrait768]')){
+      // A horizontally scrolled table may show the file status but hide the avatar.
+      const row=slot.closest('tr');if(observer)observer.observe(row);else waiting.add(row);
+    }
+    if(!observer)schedule();
+  }
+  // An unfiltered local directory has the same order as visibleStudents.
+  // Build admission, seat and full-text indexes only when a filter needs them.
+  function directoryPage768() {
+    if(!largeDirectory768()||state.archive524||state.query.trim()||state.branchId||state.stageId||
+       state.gradeId||state.classId||state.status||state.gender||state.enrollment||state.result||state.guardian||state.file)return null;
+    const db=D(),students=C.visibleStudents(db,U()),limit=pageSize403();
+    const offset=Math.max(0,Math.min(state.page,Math.ceil(students.length/limit)-1))*limit;
+    const counted=students===db.students?w.SchoolLazyRecords725?.displayTables768?.(db,['students'])?.students||students:students;
+    return {offset,rows:students.slice(offset,offset+limit),total:students.length,
+      genderCounts:w.SchoolQuery326?.studentGenderCounts487?.(counted)};
+  }
+  function renderTable(page326) {
+    if (!page326 && canQueryTable326()) return queryTable326();
+    if (!page326){nativeTableGeneration326++;page326=directoryPage768();}
+    let data326 = page326 ? pageData326(page326.rows) : D(); const docs = page326 ? C.displayDocuments730(data326, page326.rows, yearId()) : filtered(), total326 = page326 ? page326.total : docs.length, pageSize = pageSize403(), pages = Math.max(1, Math.ceil(total326 / pageSize)); state.page = page326 ? Math.floor(page326.offset / pageSize) : Math.min(Math.max(0, state.page), pages - 1); const visible = page326 ? docs : docs.slice(state.page * pageSize, (state.page + 1) * pageSize), cols = columns(), root = $('sm292Results'); if (!root) return;
     if (!page326) data326 = pageData326(visible.map(doc => doc.student));
     const filesByStudent = new Map();
     if (cols.includes('file')) {
@@ -178,7 +267,9 @@
         filesByStudent.get(id).push(row);
       }
     }
-    const photoIndex599=w.SchoolStudentAttachments292?.photoIndex599(data326); root.innerHTML = '<div class="sm292-result-head"><b>' + total326 + ' ملفًا مطابقًا</b>'+studentGenderSummary487(page326,docs,total326)+'<span>صفحة ' + (state.page + 1) + ' من ' + pages + '</span></div><div class="sm292-table-wrap"><table><thead><tr><th>الصورة</th>' + cols.map(key => '<th>' + esc(columnLabels[key]) + '</th>').join('') + '<th class="sm292-action-cell">الإجراءات</th></tr></thead><tbody>' + (visible.map(doc => { const student = doc.student, portrait599=w.SchoolStudentAttachments292?.displayPhoto599(D(),student,U(),photoIndex599?.get(String(student.id))||[])??C.studentPhoto(student), photo = /^data:image\/(png|jpeg|webp);base64,/i.test(String(portrait599)) ? '<img loading="lazy" decoding="async" src="' + esc(portrait599) + '" alt="">' : esc(C.studentName(student).slice(0, 1)); return '<tr><td><span class="sm292-avatar">' + photo + '</span></td>' + cols.map(key => '<td>' + cell(doc, key, data326, filesByStudent) + '</td>').join('') + '<td class="sm292-action-cell"><div class="sm292-row-actions"><button type="button" data-sm292="profile" data-id="' + esc(student.id) + '">فتح الملف</button>' + (can('edit', student) ? '<button type="button" data-sm292="edit" data-id="' + esc(student.id) + '">تعديل</button>' : '') + '</div></td></tr>'; }).join('') || '<tr><td colspan="' + (cols.length + 2) + '"><div class="sm292-empty">لا توجد نتائج مطابقة.</div></td></tr>') + '</tbody></table></div><div class="sm292-pager"><button type="button" data-sm292="prev" ' + (state.page === 0 ? 'disabled' : '') + '>السابق</button><button type="button" data-sm292="next" ' + (state.page >= pages - 1 ? 'disabled' : '') + '>التالي</button></div>'; renderKpis(visible, data326, total326); }
+    stopMedia768?.();
+    const defer=visible.length>0&&largeDirectory768()&&typeof root.querySelectorAll==='function';
+    const photoIndex599=w.SchoolStudentAttachments292?.photoIndex599(data326); root.innerHTML = '<div class="sm292-result-head"><b>' + total326 + ' ملفًا مطابقًا</b>'+studentGenderSummary487(page326,docs,total326)+'<span>صفحة ' + (state.page + 1) + ' من ' + pages + '</span></div><div class="sm292-table-wrap"><table><thead><tr><th>الصورة</th>' + cols.map(key => '<th>' + esc(columnLabels[key]) + '</th>').join('') + '<th class="sm292-action-cell">الإجراءات</th></tr></thead><tbody>' + (visible.map((doc,at) => { const student=doc.student,photo=defer?esc(C.studentName(student).slice(0,1)):avatar768(student,photoIndex599); return '<tr><td><span class="sm292-avatar"'+(defer?' data-sm-portrait768="'+at+'"':'')+'>' + photo + '</span></td>' + cols.map(key => defer&&key==='file'?'<td data-sm-file768>…</td>':'<td>' + cell(doc, key, data326, filesByStudent) + '</td>').join('') + '<td class="sm292-action-cell"><div class="sm292-row-actions"><button type="button" data-sm292="profile" data-id="' + esc(student.id) + '">فتح الملف</button>' + (can('edit', student) ? '<button type="button" data-sm292="edit" data-id="' + esc(student.id) + '">تعديل</button>' : '') + '</div></td></tr>'; }).join('') || '<tr><td colspan="' + (cols.length + 2) + '"><div class="sm292-empty">لا توجد نتائج مطابقة.</div></td></tr>') + '</tbody></table></div><div class="sm292-pager"><button type="button" data-sm292="prev" ' + (state.page === 0 ? 'disabled' : '') + '>السابق</button><button type="button" data-sm292="next" ' + (state.page >= pages - 1 ? 'disabled' : '') + '>التالي</button></div>'; if(defer)visibleMedia768(root,visible,data326,photoIndex599,filesByStudent); renderKpis(visible, data326, total326); }
   function filterClassChoices709() {
     const docs=(state.archive524||state.gender?searchIndex().docs:[]).filter(doc=>!state.archive524||['withdrawn','graduated','archived','transferred_out','deceased'].includes(C.statusCode(doc.student.status)));
     const permitted=new Set(docs.filter(doc=>(!state.branchId||same(doc.branch?.id,state.branchId))&&(!state.stageId||same(doc.stage?.id,state.stageId))&&(!state.gradeId||same(doc.grade?.id,state.gradeId))&&(!state.gender||String(doc.student.gender||doc.student.sex||'')===state.gender)).map(doc=>String(doc.klass?.id||'')));
@@ -192,7 +283,7 @@
     index=null;return show();
   }
   function filtersHtml() { const branches = [...rows('branches'), ...vrows('branches250')].filter(active), stages = rows('academicStages292').filter(active), grades = yearGrades(), classes = filterClassChoices709(); return branchTabs685()+'<div class="sm292-search-row"><label class="sm292-search"><span>⌕</span><input id="sm292Search" type="search" autocomplete="off" placeholder="الاسم الكامل أو أحد أجزائه، الرقم، الهوية، الهاتف، ولي الأمر، الصف، الطلب أو رقم الجلوس" value="' + esc(state.query) + '"></label><select data-sm292-field="yearId" aria-label="السنة">' + option(rows('years'), yearId()) + '</select><select data-sm292-field="classId" aria-label="الفصل">' + option(classes, state.classId, 'كل الفصول') + '</select><select data-sm292-field="status" aria-label="الحالة"><option value="">كل الحالات</option>' + statusOptions(state.status, true) + '</select><button type="button" data-sm292="advanced">' + (state.showAdvanced ? 'إخفاء الفلاتر' : 'بحث متقدم') + '</button><button type="button" data-sm292="archive-records524">' + (state.archive524?'العودة إلى إدارة الطلاب':'سجلات الخريجين والمنسحبين') + '</button></div><div class="sm292-advanced" ' + (state.showAdvanced ? '' : 'hidden') + '><label>الفرع<select data-sm292-field="branchId">' + option(branches, state.branchId, 'كل الفروع') + '</select></label><label>المرحلة<select data-sm292-field="stageId">' + option(stages, state.stageId, 'كل المراحل') + '</select></label><label>الصف<select data-sm292-field="gradeId">' + option(grades, state.gradeId, 'كل الصفوف') + '</select></label><label>الجنس<select data-sm292-field="gender"><option value="">الكل</option><option ' + (state.gender === 'ذكر' ? 'selected' : '') + '>ذكر</option><option ' + (state.gender === 'أنثى' ? 'selected' : '') + '>أنثى</option></select></label><label>القيد<select data-sm292-field="enrollment"><option value="">الكل</option><option value="enrolled" ' + (state.enrollment === 'enrolled' ? 'selected' : '') + '>مسجل</option><option value="not_enrolled" ' + (state.enrollment === 'not_enrolled' ? 'selected' : '') + '>غير مسجل</option><option value="archived" ' + (state.enrollment === 'archived' ? 'selected' : '') + '>الأرشيف</option></select></label><label>ولي الأمر<select data-sm292-field="guardian"><option value="">الكل</option><option value="missing" ' + (state.guardian === 'missing' ? 'selected' : '') + '>بدون ولي أمر</option></select></label><label>الملف<select data-sm292-field="file"><option value="">الكل</option><option value="complete" ' + (state.file === 'complete' ? 'selected' : '') + '>مكتمل</option><option value="missing" ' + (state.file === 'missing' ? 'selected' : '') + '>ناقص</option><option value="review" ' + (state.file === 'review' ? 'selected' : '') + '>يحتاج مراجعة</option><option value="empty" ' + (state.file === 'empty' ? 'selected' : '') + '>بلا مرفقات</option></select></label><button type="button" data-sm292="clear-filters">مسح الفلاتر</button></div>'; }
-  function show() { try { if (!can('view')) throw Error('ليست لديك صلاحية عرض إدارة الطلاب.'); w.closeDrawer?.(); followActiveYear(); setContent(state.archive524?'سجلات الخريجين والمنسحبين':'إدارة الطلاب', '<section class="sm292-page"><header class="sm292-hero"><div><small>السجل الطلابي الموحد</small><h1>'+(state.archive524?'سجلات الخريجين والمنسحبين':'إدارة الطلاب والبحث')+'</h1><p>ملف دائم لكل طالب، وتسجيل مستقل لكل سنة، وبحث عربي سريع دون تغيير البيانات الأصلية.</p></div><div class="sm292-actions">' + (can('add') ? '<button type="button" class="primary" data-sm292="add">＋ تسجيل طالب</button><button type="button" data-sm292="route" data-route="studentImportV6">استيراد Excel/CSV</button>' : '') + (can('edit') ? '<button type="button" data-sm292="route" data-route="yearRegistration292">تسجيل السنة</button><button type="button" data-sm292="route" data-route="promotionV12">الترفيع الجماعي</button>' : '') + (can('export') ? '<button type="button" data-sm292="export" title="جميع فصول السنة المختارة في مصنف واحد، كل فصل في ورقة مستقلة">تصدير Excel لكل الفصول</button><button type="button" data-sm292="print-results">تصدير PDF</button>' : '') + (can('edit') ? '<button type="button" data-sm292="columns">الأعمدة</button><button type="button" data-sm292="initialize-legacy730" title="تهيئة اختيارية للسجلات القديمة عند الحاجة، دون حفظ تلقائي أثناء التصفح">تهيئة السجلات القديمة</button>' : '') + (manager() ? '<button type="button" data-sm292="statuses">حالات الطلاب</button><button type="button" data-sm292="route" data-route="studentAccountsV12">الحسابات</button>' : '') + '</div></header><p id="sm292ExportStatus" class="sm292-help" role="status" aria-live="polite" hidden></p><details class="sm292-summary" '+(w.matchMedia?.('(min-width:761px) and (pointer:fine)').matches?'open':'')+'><summary>ملخص الطلاب والمؤشرات</summary><div id="sm292Kpis" class="sm292-kpis"></div></details><section class="sm292-card sm292-filters">' + filtersHtml() + '</section><section id="sm292Results"></section></section>'); renderTable(); renderExportStatus(); w.SchoolAppearance?.apply?.(); } catch (error) { toast(error.message); } }
+  function show() { try { if (!can('view')) throw Error('ليست لديك صلاحية عرض إدارة الطلاب.'); w.closeDrawer?.(); followActiveYear(); setContent(state.archive524?'سجلات الخريجين والمنسحبين':'إدارة الطلاب', '<section class="sm292-page"><header class="sm292-hero"><div><small>السجل الطلابي الموحد</small><h1>'+(state.archive524?'سجلات الخريجين والمنسحبين':'إدارة الطلاب والبحث')+'</h1><p>ملف دائم لكل طالب، وتسجيل مستقل لكل سنة، وبحث عربي سريع دون تغيير البيانات الأصلية.</p></div><div class="sm292-actions">' + (can('add') ? '<button type="button" class="primary" data-sm292="add">＋ تسجيل طالب</button><button type="button" data-sm292="route" data-route="studentImportV6">استيراد Excel/CSV</button>' : '') + (can('edit') ? '<button type="button" data-sm292="route" data-route="yearRegistration292">تسجيل السنة</button><button type="button" data-sm292="route" data-route="promotionV12">الترفيع الجماعي</button>' : '') + (can('export') ? '<button type="button" data-sm292="export" title="جميع فصول السنة المختارة في مصنف واحد، كل فصل في ورقة مستقلة">تصدير Excel لكل الفصول</button><button type="button" data-sm292="print-results">تصدير PDF</button>' : '') + (can('edit') ? '<button type="button" data-sm292="columns">الأعمدة</button><button type="button" data-sm292="initialize-legacy730" title="تهيئة اختيارية للسجلات القديمة عند الحاجة، دون حفظ تلقائي أثناء التصفح">تهيئة السجلات القديمة</button>' : '') + (manager() ? '<button type="button" data-sm292="statuses">حالات الطلاب</button><button type="button" data-sm292="route" data-route="studentAccountsV12">الحسابات</button>' : '') + '</div></header><p id="sm292ExportStatus" class="sm292-help" role="status" aria-live="polite" hidden></p><details class="sm292-summary" '+(!largeDirectory768()&&w.matchMedia?.('(min-width:761px) and (pointer:fine)').matches?'open':'')+'><summary>ملخص الطلاب والمؤشرات</summary><div id="sm292Kpis" class="sm292-kpis"></div></details><section class="sm292-card sm292-filters">' + filtersHtml() + '</section><section id="sm292Results"></section></section>'); renderTable(); renderExportStatus(); w.SchoolAppearance?.apply?.(); } catch (error) { toast(error.message); } }
 
   function applyKpiFilter(value) { Object.assign(state, { status: '', result: '', enrollment: '', guardian: '', file: '' }); if (value !== 'all') { const parts = value.split(':'); if (parts[0] === 'status') state.status = parts[1]; if (parts[0] === 'result') state.result = parts[1]; if (parts[0] === 'enrollment') state.enrollment = parts[1]; if (parts[0] === 'guardian') state.guardian = parts[1]; if (parts[0] === 'file') state.file = parts[1]; } state.page = 0; show(); }
   function columnDialog() { const selected = new Set(columns()); dialog('تخصيص أعمدة سجل الطلاب', '<p>يُحفظ الاختيار لهذه المدرسة. الأعمدة الحساسة تبقى محمية بالصلاحيات.</p><div class="sm292-check-grid">' + Object.entries(columnLabels).map(([key, label]) => '<label><input type="checkbox" data-sm292-column="' + esc(key) + '" ' + (selected.has(key) ? 'checked' : '') + '> ' + esc(label) + '</label>').join('') + '</div><footer><button type="button" class="primary" data-sm292="save-columns">حفظ الأعمدة</button><button type="button" data-sm292="close-dialog">إلغاء</button></footer>'); }

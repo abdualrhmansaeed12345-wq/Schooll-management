@@ -5,7 +5,7 @@ const arrays=new WeakMap(),objects=new WeakMap(),proxyState725=Symbol('lazy reco
 const sha=value=>typeof value==='string'&&/^[a-f0-9]{64}$/.test(value);
 const index=key=>typeof key==='string'&&/^(0|[1-9][0-9]*)$/.test(key)&&Number(key)<4294967295?Number(key):null;
 const failure=message=>Object.assign(Error(message||'تعذرت قراءة سجلات المدرسة المحفوظة؛ بقيت النسخة الأصلية محفوظة.'),{code:'LOCAL_RECORD_PAGE_UNAVAILABLE725'});
-let configured=null,cacheGeneration='',cacheBytes=0,latestPageKey725='';
+let configured=null,cacheGeneration='',cacheBytes=0,latestPage768=null;
 // Keep the existing strict byte ceiling; four tiny pages caused repeated
 // synchronous native SQLite reads across independent validation rules.
 // Allow a useful window of small pages, never increase the 8 MiB data budget.
@@ -80,12 +80,17 @@ function isMarker(value){
 }
 function utf8Length(value){return new TextEncoder().encode(value).length;}
 function readPageRow(generation,hash,expected,offset){
- const settings=assertCurrent(generation);if(!sha(hash)||!Number.isInteger(expected)||expected<1||expected>pageSize)throw failure();
- if(cacheGeneration!==generation){cache.clear();cacheBytes=0;latestPageKey725='';cacheGeneration=generation;}
+ const settings=assertCurrent(generation);
+ // The latest verified window is already at the front of the LRU. Repeated
+ // field reads need neither a new hash key nor another validation of that key.
+ if(cacheGeneration===generation&&latestPage768&&latestPage768.hash===hash&&latestPage768.expected===expected&&offset>=latestPage768.start&&offset<latestPage768.start+latestPage768.rows.length)
+  return latestPage768.rows[offset-latestPage768.start];
+ if(!sha(hash)||!Number.isInteger(expected)||expected<1||expected>pageSize)throw failure();
+ if(cacheGeneration!==generation){cache.clear();cacheBytes=0;latestPage768=null;cacheGeneration=generation;}
  const key=hash+':'+expected,prior=cache.get(key);
  if(prior && offset>=prior.start && offset<prior.start+prior.rows.length){
   // Sequential scans touch the same page for every field. Its LRU position is already correct.
-  if(latestPageKey725!==key){cache.delete(key);cache.set(key,prior);latestPageKey725=key;}
+  cache.delete(key);cache.set(key,prior);latestPage768=prior;
   return prior.rows[offset-prior.start];
  }
  let text;
@@ -125,7 +130,7 @@ function readPageRow(generation,hash,expected,offset){
  while(cache.size>=maxCachePages||cacheBytes+bytes>maxCacheBytes){
   const first=cache.keys().next().value;cacheBytes-=cache.get(first).bytes;cache.delete(first);
  }
- cache.set(key,{rows,start,bytes});latestPageKey725=key;cacheBytes+=bytes;
+ latestPage768={rows,start,bytes,hash,expected};cache.set(key,latestPage768);cacheBytes+=bytes;
  return rows[offset-start];
 }
 function jsonCopy(value){if(value===undefined)return undefined;return root.SchoolLazyMedia723?.enabled?.()?root.SchoolLazyMedia723.cloneJson(value):JSON.parse(JSON.stringify(value));}
@@ -153,7 +158,13 @@ const objectHandlers={
  deleteProperty(target,key){const {state,path}=target[proxyState725],parent=mutableParent(state,path);detachChildren(state,path.concat(String(key)));return Reflect.deleteProperty(parent,key);},
  has(target,key){const {state,path}=target[proxyState725];assertCurrent(state.generation);return key in objectValue(state,path);},
  ownKeys(target){const {state,path}=target[proxyState725];assertCurrent(state.generation);return Reflect.ownKeys(objectValue(state,path));},
- getOwnPropertyDescriptor(target,key){const {state,path,proxy}=target[proxyState725];assertCurrent(state.generation);const value=objectValue(state,path),descriptor=Object.getOwnPropertyDescriptor(value,key);if(!descriptor)return undefined;if(Array.isArray(target)&&key==='length'){target.length=value.length;return Object.getOwnPropertyDescriptor(target,'length');}return {configurable:true,enumerable:descriptor.enumerable,writable:!state.sealed,value:proxy[key]};},
+ getOwnPropertyDescriptor(target,key){const {state,path,proxy}=target[proxyState725];assertCurrent(state.generation);const value=objectValue(state,path),descriptor=Object.getOwnPropertyDescriptor(value,key);if(!descriptor)return undefined;if(Array.isArray(target)&&key==='length'){target.length=value.length;return Object.getOwnPropertyDescriptor(target,'length');}
+  // Object.keys and hasOwnProperty inspect the descriptor. Keep a native
+  // media accessor lazy until its value is actually requested. Route explicit
+  // access through the proxy to retain generation and copy-on-write checks.
+  if(descriptor.get)return {configurable:true,enumerable:descriptor.enumerable,get:()=>proxy[key],set:state.sealed?undefined:next=>{proxy[key]=next;}};
+  return {configurable:true,enumerable:descriptor.enumerable,writable:!state.sealed,value:proxy[key]};
+ },
  defineProperty(target,key,descriptor){if(!own(descriptor,'value')||descriptor.get||descriptor.set||descriptor.configurable===false)throw failure('تعريف حقل السجل غير متوافق.');const {state,path}=target[proxyState725],parent=mutableParent(state,path);detachChildren(state,path.concat(String(key)));return Reflect.defineProperty(parent,key,{...descriptor,configurable:true});},
  preventExtensions(){throw failure('يجب إغلاق صورة السجلات عبر قارئ السجلات.');},
  setPrototypeOf(){throw failure('لا يمكن تغيير بنية سجل المدرسة.');}
@@ -327,9 +338,26 @@ function canonicalOpen725(generation,descriptor){
   const result=canonicalCall725(generation,{action:'finish',upload});upload=null;return result;
  }catch(error){if(upload)try{canonicalCall725(generation,{action:'cancel',upload});}catch{}throw error;}
 }
-function mappedArrayView725(value,row){
+// Temporary, display-only views. Never retain raw rows in a UI cache or
+// pass this projection to writes. rawAt includes unsaved copy-on-write edits.
+// Only wrap named, paged tables. All other tables keep their ordinary identity.
+function displayTables768(source,keys,nested=[]){
+ let result=source;
+ for(const key of keys){
+  const value=source?.[key];
+  if(!arrays.has(value))continue;
+  if(result===source)result={...source};
+  result[key]=mappedArrayView725(value,at=>rawAt(value,at),true);
+ }
+ if(nested.length&&source?.v12){
+  const inner=displayTables768(source.v12,nested);
+  if(inner!==source.v12){if(result===source)result={...source};result.v12=inner;}
+ }
+ return result;
+}
+function mappedArrayView725(value,row,preserveHoles=false){
  const target=new Array(value.length);
- return new Proxy(target,{get(target,key,receiver){const at=index(key);return at===null?Reflect.get(target,key,receiver):at<value.length?row(at):undefined;},has(target,key){const at=index(key);return at===null?Reflect.has(target,key):at<value.length;},ownKeys(){return Array.from({length:value.length},(_,i)=>String(i)).concat('length');},getOwnPropertyDescriptor(target,key){const at=index(key);if(at===null)return Reflect.getOwnPropertyDescriptor(target,key);if(at>=value.length)return undefined;return {enumerable:true,configurable:true,writable:false,value:row(at)};},set(){throw failure('لا يمكن تعديل صورة التحقق.');},defineProperty(){throw failure('لا يمكن تعديل صورة التحقق.');},deleteProperty(){throw failure('لا يمكن تعديل صورة التحقق.');}});
+ return new Proxy(target,{get(target,key,receiver){const at=index(key);return at===null?Reflect.get(target,key,receiver):at<value.length?row(at):undefined;},has(target,key){const at=index(key);return at===null?Reflect.has(target,key):at<value.length&&(!preserveHoles||at in value);},ownKeys(){return preserveHoles?Reflect.ownKeys(value):Array.from({length:value.length},(_,i)=>String(i)).concat('length');},getOwnPropertyDescriptor(target,key){const at=index(key);if(at===null)return Reflect.getOwnPropertyDescriptor(target,key);if(at>=value.length||preserveHoles&&!(at in value))return undefined;return {enumerable:true,configurable:true,writable:false,value:row(at)};},set(){throw failure('لا يمكن تعديل صورة التحقق.');},defineProperty(){throw failure('لا يمكن تعديل صورة التحقق.');},deleteProperty(){throw failure('لا يمكن تعديل صورة التحقق.');}});
 }
 function canonicalDirtySupported725(state){
  // Unsaved custom values must keep the old conversion order. JSON transport
@@ -468,5 +496,5 @@ function seal(value){const array=arrays.get(value);if(array){assertCurrent(array
 function sealValue(value,seen=new WeakSet()){if(!value||typeof value!=='object'||seen.has(value))return;seen.add(value);if(seal(value))return;for(const key of Object.keys(value)){if(root.SchoolLazyMedia723?.reference?.(value,key))continue;sealValue(value[key],seen);}Object.freeze(value);}
 function state(value){const array=arrays.get(value);if(!array)return null;assertCurrent(array.generation);return {generation:array.generation,beforeCount:array.beforeCount,count:array.count,parts:array.parts.slice(),dirtyPages:[...array.dirty].filter(at=>at<Math.ceil(array.count/pageSize))};}
 function metrics(){return {cachedPages:cache.size,cachedBytes:cacheBytes,maxCachePages,maxCacheBytes,canonical:{...canonicalMetrics,maxBytes:maxCanonicalBytes,maxRows:maxCanonicalRows}};}
-return {enabled,config,configure,appendAudit,recentAudit,contains,same,mapView,scan,scanStudentPhotos,rawAt,readSlice,changedIndices,equal,uniqueKeys,hasId,findRow,sameKeyedRows,isMarker,fromMarker,isArray,isObject,projectArray,clone,mediaReference,seal,state,metrics,observeCanonicalReads726,observeReadSite730};
+return {enabled,config,configure,displayTables768,appendAudit,recentAudit,contains,same,mapView,scan,scanStudentPhotos,rawAt,readSlice,changedIndices,equal,uniqueKeys,hasId,findRow,sameKeyedRows,isMarker,fromMarker,isArray,isObject,projectArray,clone,mediaReference,seal,state,metrics,observeCanonicalReads726,observeReadSite730};
 });

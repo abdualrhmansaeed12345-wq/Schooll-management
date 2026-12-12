@@ -73,7 +73,7 @@ const number=value=>Number(value)||0;
 const total=(rows,fields=['amount'])=>rows.reduce((sum,row)=>sum+number(fields.map(field=>row?.[field]).find(value=>value!=null)),0);
 const compactNumber=value=>{const n=number(value);try{return new Intl.NumberFormat('en-US',{useGrouping:true,maximumFractionDigits:2}).format(n)}catch(_){return String(Math.round(n))}};
 let financeRead384=null;
-const financeTotals=()=>{const db=w.db||{};if(financeRead384?.database===db&&financeRead384.value)return financeRead384.value;const receivables=w.SchoolFinanceCore.dashboardReceivables575(db,currentYear(db)),payments=inYear(list(db,'payments')).filter(row=>w.SchoolFinanceCore.active(row)),paid=total(payments,['amount','paid','value']),value={...receivables,payments,paid};if(financeRead384?.database===db)financeRead384.value=value;return value;};
+const financeTotals=(db=w.db||{})=>{if(financeRead384?.database===db&&financeRead384.value)return financeRead384.value;const receivables=w.SchoolFinanceCore.dashboardReceivables575(db,currentYear(db)),payments=inYear(list(db,'payments')).filter(row=>w.SchoolFinanceCore.active(row)),paid=total(payments,['amount','paid','value']),value={...receivables,payments,paid};if(financeRead384?.database===db)financeRead384.value=value;return value;};
 const descriptions={studentsHubV15:'ملخص ملفات الطلاب والخدمات المرتبطة',students:'عرض ملفات الطلاب والبحث والتعديل',studentAddV1393T:'تسجيل طالب جديد في المدرسة',studentImportV6:'استيراد دفعة طلاب من ملف',guardians:'حسابات وبيانات أولياء الأمور',promotionV12:'الترقية والنقل بين الفصول',dataRequestsV12:'طلبات تعديل بيانات المستخدمين',accountsSecurityHubV16:'ملخص الحسابات وحالة الأمان',usersV8:'المستخدمون وكلمات المرور',rolesPermissionsV1393R:'الأدوار وصلاحيات الوصول',securitySettings:'إعدادات التحقق وربط الأجهزة',deviceReleaseV15:'طلبات فك ارتباط المستخدم بجهازه',staffHubV16:'ملخص المعلمين والموظفين',staffDirectoryV16:'سجل المعلمين والموظفين',staffAttendanceV1393T:'دوام وحضور الموظفين',leaves:'إجازات الموظفين المسجلة',evaluations:'تقييمات الأداء المعتمدة',subjects:'المواد الدراسية المتاحة',schoolStructureV12:'الفصول والشعب الدراسية',classSubjectsV13107:'مواد الفصول في السنة الحالية',teachingAssignmentsV12:'تكليفات المعلمين بالمواد',scheduleGeneratorV12:'حصص الجدول المدرسي',examSchedulesV12:'مواعيد الاختبارات المسجلة',lessonPlans:'تحضير وخطط الدروس',grades:'سجلات الدرجات والنتائج',monthlyAssessments:'المتابعة الشهرية للطلاب',termExam:'درجات الاختبار النهائي',attendanceHubV15:'ملخص الحضور والتواصل المدرسي',attendance:'الحضور المسجل لهذا اليوم',attendanceSubmissionsV12:'التحضير المرحّل والمقفل',leaveRequestsV12:'طلبات الأعذار والأذونات',earlyLeave:'أذونات الخروج المبكر',morningAssembly:'برامج الطابور الصباحي',schoolRadio:'برامج الإذاعة المدرسية',appointmentsV12:'المواعيد المدرسية',holidaysV12:'الإجازات الرسمية',notificationsV12:'التنبيهات والرسائل المدرسية',announcements:'التعاميم المنشورة للمستخدمين',complaintsV12:'الشكاوى والمقترحات الواردة',booksInventoryHubV16:'ملخص الكتب والمخازن والمكتبة والعهد',textbooksV12:'الكتب المدرسية وحركة المخازن',bookPurchases:'فواتير شراء الكتب',bookSuppliers:'مورّدو الكتب وبياناتهم',bookDistribution:'استلام الطلاب للكتب',library:'الكتب والإعارات المدرسية',inventory:'أصناف المخزون المدرسي',feesHubV15:'ملخص الإدارة المالية',financeV8:'السندات والصناديق والبنوك',classFees:'رسوم الفصول والخدمات',invoices:'فواتير الطلاب المسجلة',payments:'سندات التحصيل والمدفوعات',expenses:'المصروفات المسجلة',accountingV12:'قيود وحركة دفتر الحسابات',transportHubV16:'ملخص خدمات المواصلات',transportRegistryV16:'تخصيص الطلاب للحافلات',buses:'الحافلات المسجلة',routes:'خطوط السير المسجلة',reportsV1393R:'مركز التقارير المدرسية',detailedReports:'التقارير التفصيلية',schoolSettings:'بيانات وهوية المدرسة',financialInventorySettings:'سياسات البيع والسندات والحذف والمخزون',dashboardLayout:'تحكم في بطاقات الرئيسية',appearanceV12:'ألوان وخطوط واجهة النظام',syncTenantV12:'مزامنة الكمبيوتر والهاتف',auditV12:'سجل العمليات الإدارية'};
 function routeMetric(route){
  const db=w.db||{},year=currentYear(db),today=new Date().toISOString().slice(0,10),r=safeRoute(route);
@@ -252,6 +252,44 @@ function homeContent326(html,loading){
 function homeDate326(value,options){try{return new Date(value+'T12:00:00Z').toLocaleDateString('ar',{...options,calendar:'gregory',timeZone:'UTC',numberingSystem:'latn'});}catch{return String(value||'');}}
 function homeBound326(key,value,tag='strong',extra=''){return '<'+tag+' data-sr-home-bind="'+esc(key)+'" '+extra+'>'+esc(value)+'</'+tag+'>';}
 function homeIcon326(key){const paths={chart:'<path d="M4 3v17h17M7 15l4-5 4 3 5-7"/>',box:'<path d="m3 7 9-5 9 5v11l-9 5-9-5Zm0 0 9 5 9-5M12 12v11M7 4l10 6"/>',bus:'<rect x="4" y="3" width="16" height="17" rx="3"/><path d="M4 11h16M9 3v8M15 3v8M7 20v2M17 20v2M7 15h1M16 15h1"/>',shield:'<path d="M12 2 3 6v6c0 5 9 10 9 10s9-5 9-10V6Zm-4 10 3 3 5-6"/>',settings:'<circle cx="12" cy="12" r="4"/><path d="m12 2 2 3 4-1 1 4 3 2-2 3 1 4-4 1-2 3-3-2-4 1-1-4-3-2 2-3-1-4 4-1Z"/>'};return paths[key]?'<svg class="sp-icon" viewBox="0 0 24 24" aria-hidden="true">'+paths[key]+'</svg>':icon(key);}
+// Never scan the entire attendance history twice on the dashboard's first
+// frame. A detached view cannot publish a result in another school or year.
+async function recentAttendance768(db,host,ticket,today,yearId){
+ const actor=w.currentUser,key=homeQueryContext326(),view=w.SchoolHomeOverview;
+ const visible=()=>db===w.db&&actor===w.currentUser&&host===d.querySelector('.sr-home')&&
+  host.__registrationSummary403===ticket&&key===homeQueryContext326()&&canManageQuickAdd();
+ const first=new Date(Date.parse(today+'T12:00:00Z')-6*86400000).toISOString().slice(0,10);
+ // Give normal event-loop turns to WebView input as well as boosted continuations.
+ let turns=0;
+ const pause=()=>++turns%4&&w.scheduler?.yield?w.scheduler.yield():new Promise(resolve=>setTimeout(resolve,0));
+ try{
+  await new Promise(resolve=>setTimeout(resolve,0));
+  while(visible()){
+   const rows=list(db,'attendance'),size=rows.length,stamp=db.settings?.lastLocalChangeAt,generation=w.__schoolNativeSaveGeneration;
+   if(!Array.isArray(db.attendance)){homeStale326({host,database:db,key});return;}
+   const same=()=>rows===db.attendance&&size===rows.length&&stamp===db.settings?.lastLocalChangeAt&&generation===w.__schoolNativeSaveGeneration;
+   const records=w.SchoolLazyRecords725,paged=records?.isArray(rows),recent=[];
+   let start=performance.now();
+   for(let at=0;at<size;at++){
+    if(at%128===0&&at&&(performance.now()-start>=5||at%2048===0)){
+     await pause();if(!visible())return;if(!same())break;start=performance.now();
+    }
+    const row=paged?records.rawAt(rows,at):rows[at];
+    if(!row||typeof row.date!=='string'||row.date<first||row.date>today)continue;
+    const {date,studentId,active,deletedAt,status,updatedAt,yearId:year}=row;
+    recent.push({date,studentId,active,deletedAt,status,updatedAt,yearId:year});
+   }
+   if(!visible())return;
+   if(!same()){await pause();continue;}
+   const counts=view.dailyAttendance(recent,today,yearId);
+   const metric=host.querySelector('[data-sr-home-bind="present"]'),ring=host.querySelector('[data-sr-home-panel="presence"]'),graph=host.querySelector('[data-sr-home-panel="attendance-week"]');
+   if(metric)metric.textContent=counts.marked?view.fmt(counts.present):'—';
+   if(ring)ring.innerHTML=view.ring(counts,false);
+   if(graph)graph.innerHTML=homeAttendance326({attendance:recent},today,false);
+   return;
+  }
+ }catch(error){if(visible())homeState326(host,'srHomeQuery326',error.message||'تعذرت قراءة سجل الحضور.',false,true);}
+}
 function homeAttendance326(db,today,loading){
  const dates=Array.from({length:7},(_,i)=>new Date(Date.parse(today+'T12:00:00Z')-(6-i)*86400000).toISOString().slice(0,10)),daily=new Map(dates.map(day=>[day,new Map()]));
  if(!loading)for(const row of inYear(list(db,'attendance')).filter(row=>row.active!==false&&!row.deletedAt&&row.studentId&&row.status&&!['pending','قيد الانتظار'].includes(row.status))){const day=daily.get(row.date);if(!day)continue;const old=day.get(String(row.studentId));if(!old||String(row.updatedAt||'')>=String(old.updatedAt||''))day.set(String(row.studentId),row);}
@@ -261,7 +299,7 @@ function homeAttendance326(db,today,loading){
  const circles=points.map((point,i)=>point?'<circle class="sr-chart-point" cx="'+point[0]+'" cy="'+point[1]+'" r="4"><title>'+esc(dates[i])+': '+values[i]+'% من التحضير المحفوظ</title></circle>':'').join('');
  return '<p class="sr-home-period">آخر 7 أيام · من سجلات التحضير المحفوظة</p><div class="sr-home-attendance-chart"><svg viewBox="0 0 400 206" role="img" aria-label="الحضور في الأيام السبعة الأخيرة"><g class="sr-chart-grid">'+grid+'</g>'+(path?'<path class="sr-chart-line" d="'+path+'"/>'+circles:'')+dates.map((day,i)=>'<text class="sr-chart-day" x="'+(48+i*54)+'" y="190" text-anchor="middle">'+esc(homeDate326(day,{weekday:'short'}))+'<tspan x="'+(48+i*54)+'" dy="13">'+Number(day.slice(-2))+'</tspan></text>').join('')+'</svg>'+(!path?'<p class="sr-home-chart-empty">'+(loading?'جارٍ قراءة الملخص المحلي…':'افتح سجل الحضور لعرض تفاصيل التحضير المحفوظة.')+'</p>':'')+'</div>';
 }
-function homeDetails326(db,today,loading,year,attendance,summary,finance,classes) {
+function homeDetails326(db,today,loading,year,attendance,summary,finance,classes,pendingAttendance=false) {
  const view=w.SchoolHomeOverview, currency=db.settings?.baseCurrency||'YER';
  const day=value=>String(value||'').slice(0,10), dated=row=>day(row.date||row.createdAt);
  const rowsForYear=items=>loading?[]:inYear(items,year.id).filter(row=>row.active!==false&&!row.deletedAt);
@@ -283,7 +321,7 @@ function homeDetails326(db,today,loading,year,attendance,summary,finance,classes
  const chartRows=view.collectionSeries(payments,year,today,months,convert?(r,n)=>convert(db,r,n):null);
  const charts=panel('enrollment-trend','نمو تسجيل الطلاب','chart','yearRegistration292',view.registrationGraph(summary,requests,year,today))
   +panel('collections','التحصيل الشهري · '+currency,'wallet','payments',view.graph(months,chartRows,'bars','التحصيل الشهري بعملة المدرسة',loading?'جارٍ قراءة التحصيل…':'لا توجد سندات قبض مؤرخة في الفترة.'))
-  +panel('presence','نسبة الحضور اليوم','users','attendance',view.ring(attendance,loading));
+  +panel('presence','نسبة الحضور اليوم','users','attendance',view.ring(attendance,loading||pendingAttendance));
  const invoices=loading?[]:finance?.invoices||rowsForYear(list(db,'invoices')).filter(alive);
  const overdue=invoices.filter(r=>/^\d{4}-\d{2}-\d{2}$/.test(day(r.dueDate))&&day(r.dueDate)<today&&w.SchoolFinanceCore.remaining(r)>0)
   .sort((a,b)=>day(a.dueDate).localeCompare(day(b.dueDate))).slice(0,3)
@@ -322,11 +360,13 @@ function renderDashboardRead384(snapshot,loading=false){
   const db=w.db||{},view=w.SchoolHomeOverview,school=db.settings?.schoolName||'إدارة المدرسة';
   const today=schoolHomeToday(db),yearId=currentYear(db),currency=db.settings?.baseCurrency||'YER';
   const year=list(db,'years').find(r=>String(r.id)===String(yearId))||{id:yearId};
-  const finance=loading?null:snapshot?.finance||financeTotals();
+  const display=loading?db:w.SchoolLazyRecords725?.displayTables768?.(db,['students','payments','invoices','grades','enrollments'])||db;
+  const finance=loading?null:snapshot?.finance||financeTotals(display);
   const classes=loading?[]:w.SchoolAcademicStructure292Core?.classesForYear?.(db,yearId)||inYear(list(db,'classes'),yearId).filter(r=>r.active!==false&&!r.deletedAt);
   const deferredRegistration403=!!w.SchoolYearRegistration292?.summaryAsync403;
   const yr=loading||deferredRegistration403?null:w.SchoolYearRegistration292?.summary?.(db);
-  const attendance=loading?null:view.dailyAttendance(list(db,'attendance'),today,yearId);
+  const pendingAttendance=!loading&&list(db,'attendance').length>2048;
+  const attendance=loading||pendingAttendance?null:view.dailyAttendance(list(db,'attendance'),today,yearId);
   const metric=(key,title,value,glyph,tone,route,note)=>view.metric(key,title,typeof value==='number'?view.fmt(value):value,homeIcon326(glyph),tone,route,note);
   const cards=[
    metric('students','الطلاب المسجلون',yr?.registered??(loading?'—':'…'),'users','blue','yearRegistration292','في السنة الدراسية'),
@@ -339,25 +379,28 @@ function renderDashboardRead384(snapshot,loading=false){
   const extra=[
    ['unregistered','غير المسجلين',loading?'—':yr?.unregistered??'…','yearRegistration292'],
    ['transferred','المنقولون',loading?'—':yr?.transferred??'…','yearRegistration292'],
-   ['grades','سجلات الدرجات',loading?'—':snapshot?.grades??inYear(list(db,'grades')).filter(r=>!r.deletedAt).length,'reportsV1393R'],
+   ['grades','سجلات الدرجات',loading?'—':snapshot?.grades??inYear(list(display,'grades')).filter(r=>!r.deletedAt).length,'reportsV1393R'],
    ['inventory','الكتب وأصناف المخزون',loading?'—':snapshot?.inventory??[...list(db,'schoolBooks'),...list(db,'schoolSupplies')].filter(r=>r.active!==false&&!r.deletedAt).length,'booksInventoryHubV16'],
    ['buses','الحافلات',loading?'—':snapshot?.buses??list(db,'buses').filter(r=>!r.deletedAt).length,'transportHubV16'],
    ['collected','التحصيل المسجل',loading?'—':view.fmt(finance.paid),'payments']
   ];
   const shortcuts='<div class="ho-shortcuts">'+extra.map(([key,label,value,route])=>'<button type="button" data-sr-route="'+route+'">'+label+' '+homeBound326(key,value)+'</button>').join('')+'</div>';
   const header=view.masthead(school,w.currentUser?.name||w.currentUser?.fullName,year.name||yearId,homeDate326(today,{weekday:'long',day:'numeric',month:'long',year:'numeric'}),homeIcon326('chart'));
-  const details=homeDetails326(db,today,loading,year,attendance,yr,finance,classes);
-  const history='<details class="ho-history"><summary>'+homeIcon326('chart')+'الحضور خلال الأسبوع</summary><div data-sr-home-panel="attendance-week">'+homeAttendance326(db,today,loading)+'</div></details>';
+  const details=homeDetails326(display,today,loading,year,attendance,yr,finance,classes,pendingAttendance);
+  const history='<details class="ho-history"><summary>'+homeIcon326('chart')+'الحضور خلال الأسبوع</summary><div data-sr-home-panel="attendance-week">'+homeAttendance326(db,today,loading||pendingAttendance)+'</div></details>';
   const caption='<div class="sr-dashboard-caption"><div class="repair-dashboard-actions"><button type="button" data-sr-route="systemSettings">إعدادات النظام</button><button type="button" data-sr-route="dashboardLayout">إعداد التبويبات السفلية</button></div></div>';
   const host=homeContent326('<section class="sw-page ap-home sr-home ho-home" dir="rtl">'+header+'<div class="ho-kpis">'+cards+'</div><div class="sr-home-state"><p role="status"></p><button type="button" data-sr-home-retry326 hidden>إعادة المحاولة</button></div>'+details+caption+shortcuts+history+'</section>',loading);
   homePalette();
  const summaryTicket403=(host.__registrationSummary403||0)+1;host.__registrationSummary403=summaryTicket403;
  if(!loading)homeState326(host,'srHomeQuery326','');
+ if(pendingAttendance)void recentAttendance768(db,host,summaryTicket403,today,yearId);
  if(!loading && deferredRegistration403){
   const actor=w.currentUser,selectedYear=db.settings?.academicYearId,key=homeQueryContext326();
   const current=()=>w.db===db&&w.currentUser===actor&&db.settings?.academicYearId===selectedYear
    &&host===d.querySelector('.sr-home')&&host.__registrationSummary403===summaryTicket403&&key===homeQueryContext326();
-  w.SchoolYearRegistration292.summaryAsync403(db,current).then(result=>{
+  const summary=()=>w.SchoolYearRegistration292.summaryAsync403(display,current);
+  const work=display===db?summary():new Promise(resolve=>setTimeout(resolve,0)).then(()=>current()?summary():null);
+  work.then(result=>{
    if(!result||!current()){
     if(host.__registrationSummary403===summaryTicket403)homeStale326({host,database:db,key});
     return;

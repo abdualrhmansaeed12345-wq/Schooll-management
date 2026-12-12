@@ -41,11 +41,11 @@ function shouldSlice(request){
  return rows(d,request.collection).length>=256||request.collection==='students'&&
   (rows(d,'guardians').length+rows(d,'classes').length+rows(d,'enrollments').length>=256);
 }
-function studentCopy(row){
+function studentCopy(row,mediaRow=row){
  const media=w.SchoolLazyMedia723;
  if(!media?.copyField)return {...row};
  const result={};
- for(const k of Object.keys(row))if(!media.copyField(result,row,k))
+ for(const k of Object.keys(mediaRow))if(!media.copyField(result,mediaRow,k))
   Object.defineProperty(result,k,{enumerable:true,configurable:true,writable:true,value:row[k]});
  return result;
 }
@@ -79,7 +79,17 @@ function* listSteps(options,complete,sliced){
    if(sliced&&++scanned%64===0)yield;
   }
  }
- if(student)for(const e of enrollments){if(sliced&&++scanned%64===0)yield;if(!same(e.yearId||e.academicYearId,options.yearId)||!active(e)||options.term&&e.term&&e.term!==options.term)continue;const prior=inYear.get(text(e.studentId));if(!prior||!options.term||prior.term!==options.term||e.term===options.term)inYear.set(text(e.studentId),e);}
+ if(student){
+  // Do not pin thousands of mutable enrollment proxies between slices.
+  const records=w.SchoolLazyRecords725,paged=records?.isArray?.(enrollments)&&records.rawAt;
+  for(let at=0;at<enrollments.length;at++){
+   if(sliced&&++scanned%64===0)yield;
+   const e=paged?records.rawAt(enrollments,at):enrollments[at];
+   if(!e||!same(e.yearId||e.academicYearId,options.yearId)||!active(e)||options.term&&e.term&&e.term!==options.term)continue;
+   const key=text(e.studentId),prior=inYear.get(key);
+   if(!prior||!options.term||prior.term!==options.term||e.term===options.term)inYear.set(key,{term:e.term,branchId:e.branchId,classId:e.classId});
+  }
+ }
  const financial=['invoices','financialVouchers','payments','expenses','salaryTransactions','bookPurchases','openingBalances','v12.journalEntries'].includes(options.collection);
  const studentMap=new Map(invoice?rows(database,'students').map(row=>[text(row.id),row]):[]);
  const invoiceEnrollment=row=>enrollments.filter(e=>same(e.studentId,row.studentId)&&same(e.yearId||e.academicYearId,financialYear326(database,row)||options.yearId)&&active(e)).at(-1);
@@ -139,7 +149,7 @@ function* listSteps(options,complete,sliced){
   const selected=indices.slice(offset,offset+limit).map(({at})=>{
    if(!student)return list[at];
    const row=list[at],c=context(row),guardian=guardians.get(text(row.guardianId));
-   const selected=studentCopy(row);
+   const selected=studentCopy(row,records?.isArray?.(list)&&records.rawAt?records.rawAt(list,at):row);
    selected._query326={classId:c.classId||'',className:c.klass?.fullName||c.klass?.name||'',guardianName:guardian?.fullName||guardian?.name||'',inYear:!!c.entry||options.yearId==='*',branchId:c.branch};
    return selected;
   });
