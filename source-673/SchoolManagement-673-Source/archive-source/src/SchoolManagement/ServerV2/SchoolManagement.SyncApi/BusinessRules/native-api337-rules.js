@@ -131,7 +131,9 @@ function projectScoped355(x){
  if(role==='teacher'){
   const T=root.SchoolTransportManagement292Core,staff=T.staffIdentity509(d,u),own=r=>r.passengerKind==='staff'&&staff&&same(r.staffId,staff.id)&&C.inYear(d,r),pick=(row,keys)=>Object.fromEntries(keys.filter(k=>Object.hasOwn(row,k)).map(k=>[k,copy(row[k])]));
   out.transportRequests292.push(...rows(d,'transportRequests292').filter(own).map(copy));out.transportAssignments.push(...rows(d,'transportAssignments').filter(own).map(copy));
-  out.staffYears=rows(d,'staffYears').filter(r=>staff&&same(r.staffId||r.teacherId,staff.id)&&C.inYear(d,r)).map(copy);
+  // Missing legacy roster and an explicitly empty annual selection have distinct
+  // payroll semantics. Never manufacture an empty roster while projecting a teacher.
+  if(Object.hasOwn(d,'staffYears'))out.staffYears=rows(d,'staffYears').filter(r=>staff&&same(r.staffId||r.teacherId,staff.id)&&C.inYear(d,r)).map(copy);
   out.routes=rows(d,'routes').filter(r=>T.active(r)&&C.inYear(d,r)&&(!staff?.branchId||!r.branchId||same(r.branchId,staff.branchId))).map(r=>pick(r,['id','name','title','code','yearId','busId','vehicleId','branchId','fee','monthlyFee','currency','active','status']));
   const routeIds=new Set(out.routes.map(r=>String(r.id))),busIds=new Set(out.routes.map(r=>String(r.busId||r.vehicleId)));
   out.buses=rows(d,'buses').filter(b=>busIds.has(String(b.id))&&T.active(b)).map(b=>pick(b,['id','name','plate','number','branchId','active','status']));out.routeStops292=rows(d,'routeStops292').filter(r=>routeIds.has(String(r.routeId))&&T.active(r)).map(r=>pick(r,['id','name','routeId','direction','order','scheduledTime','active']));

@@ -5,7 +5,7 @@
 const {test,before,after}=require('node:test'),assert=require('node:assert/strict'),path=require('node:path'),fs=require('node:fs');
 const {chromium}=require('playwright'),{ctx,fixture,request,clone}=require('./fixture.cjs'),{readVerified}=require('./account-ui-extract.cjs');
 const root=path.resolve(__dirname,'../..'),raw=path.join(root,'Resources/Raw'),origin='http://transport509.fixture.invalid/';
-const modules=['academic-core.js','grade-policy-core.js','attendance-core.js','role-permissions292-core.js','erp-core.js','financial-year326-core.js','finance-core.js','transport-management292-core.js','notification-year312-core.js','portal-core.js','payroll-v57-core.js'];
+const modules=['guardian-provision292.js','academic-core.js','grade-policy-core.js','attendance-core.js','role-permissions292-core.js','erp-core.js','financial-year326-core.js','finance-core.js','transport-management292-core.js','notification-year312-core.js','portal-core.js','payroll-v57-core.js'];
 let browser;
 before(async()=>{browser=await chromium.launch({executablePath:process.env.CHROMIUM_EXECUTABLE||(fs.existsSync('/usr/bin/chromium')?'/usr/bin/chromium':undefined),headless:true,args:['--no-sandbox']});});
 after(async()=>{await browser?.close();});

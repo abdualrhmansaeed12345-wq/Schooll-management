@@ -53,3 +53,21 @@ test('pending proof rechecks changed bytes, duplicate IDs and replaced operation
  const hash=op.payloadHash;op.payloadHash='0'.repeat(64);assert.throws(()=>h.A.guardLocalBoundary510(token,h.database),e=>e.code==='LOCAL_BOUNDARY_CHANGED');op.payloadHash=hash;
  j.operations[0]={...op};assert.throws(()=>h.A.guardLocalBoundary510(token,h.database),e=>e.code==='LOCAL_BOUNDARY_CHANGED');
 });
+test('worker input yields to a task without scheduling support and preserves queue order',async()=>{
+ const source=fs.readFileSync(path.join(__dirname,'../../Resources/Raw/background-sync349.js'),'utf8');
+ const start=source.indexOf('let yieldChannel758='),end=source.indexOf('function smallInput368',start);
+ assert.ok(start>0&&end>start);
+ const pending=[],root={MessageChannel:class{
+  port1={};
+  port2={postMessage:()=>pending.push(()=>this.port1.onmessage())};
+ }};
+ const yieldSlice=vm.runInNewContext(source.slice(start,end)+'\nyieldSlice758;', {root,setTimeout});
+ const received=[],tasks=[1,2,3].map(n=>yieldSlice(true).then(()=>received.push(n)));
+ await Promise.resolve();assert.deepEqual(received,[]);assert.equal(pending.length,3);
+ for(const next of pending)next();
+ await Promise.all(tasks);assert.deepEqual(received,[1,2,3]);
+ root.scheduler={postTask:(fn,opts)=>Promise.resolve(opts.priority)};
+ assert.equal(await yieldSlice(false),'background');assert.equal(await yieldSlice(true),'user-visible');
+ const fallback=vm.runInNewContext(source.slice(start,end)+'\nyieldSlice758;', {root:{},setTimeout});
+ await fallback(false);
+});
