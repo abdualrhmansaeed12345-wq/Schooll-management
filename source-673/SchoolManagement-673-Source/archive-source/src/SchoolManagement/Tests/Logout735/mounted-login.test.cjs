@@ -159,10 +159,10 @@ test('removing only the authoritative accessibility cleanup reproduces the obser
   assert.equal(oldBehavior.after.drawerMaskHidden, true);
 });
 
-test('767 release metadata retains the original production identity and native version injection', () => {
+test('768 release metadata retains the original production identity and native version injection', () => {
   const project = read('SchoolManagement.Mobile.csproj');
-  assert.equal(project.match(/<ApplicationVersion>(\d+)<\/ApplicationVersion>/)?.[1], '767');
-  assert.equal(project.match(/<ApplicationDisplayVersion>([^<]+)<\/ApplicationDisplayVersion>/)?.[1], '13.10.575');
+  assert.equal(project.match(/<ApplicationVersion>(\d+)<\/ApplicationVersion>/)?.[1], '768');
+  assert.equal(project.match(/<ApplicationDisplayVersion>([^<]+)<\/ApplicationDisplayVersion>/)?.[1], '13.10.576');
   assert.match(project, /<SupportedOSPlatformVersion Condition="[^"]*SchoolDesktop[^"]*">10\.0\.17763\.0<\/SupportedOSPlatformVersion>/);
   assert.equal(project.match(/<ApplicationId>([^<]+)<\/ApplicationId>/)?.[1], 'com.alhumairi.schoolmanagement');
   assert(project.includes('<AssemblyMetadata Include="SchoolClientBuild" Value="$(ApplicationVersion)" />'));
@@ -178,10 +178,10 @@ function notice(packaged = {}) {
   vm.runInNewContext(read('Resources/Raw/update-notice250.js'), {window: w, document: d});
   return w;
 }
-test('the active browser fallback matches767 without rewriting a historical database version', () => {
+test('the active browser fallback matches768 without rewriting a historical database version', () => {
   const w = notice();
-  assert.equal(w.SchoolUpdateNotice250.BUILD, 767);
-  assert.equal(w.SchoolUpdateNotice250.VERSION, '13.10.575');
+  assert.equal(w.SchoolUpdateNotice250.BUILD, 768);
+  assert.equal(w.SchoolUpdateNotice250.VERSION, '13.10.576');
   assert.equal(w.db.settings.appVersion, '13.10.40');
 });
 test('packaged build and version still take precedence over the browser fallback', () => {

@@ -400,7 +400,11 @@ function init() {
       shellWasHidden = hidden;
     }).observe(shell, { attributes: true, attributeFilter: ['class'] });
   }
-  window.SchoolEntryPresentation731?.ready();
+  if(window.SchoolEntryPresentation731?.ready()===true && window.__schoolNativeHost===true && window.__schoolUiGeneration313){
+    // Hint only: the host rechecks the bound form and the exact generation.
+    try{window.schoolAppNavigate?.('schoolapp://entry-ready768?generation='+encodeURIComponent(window.__schoolUiGeneration313));}
+    catch(error){window.console?.debug?.('Entry probe will use navigation completion',error?.name);}
+  }
  }catch(error){window.SchoolEntryPresentation731?.fail();throw error;}
 }
 window.SchoolLogin = {

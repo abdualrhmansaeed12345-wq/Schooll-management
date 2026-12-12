@@ -6,6 +6,18 @@ using SchoolSetup;
 var temp = Directory.CreateTempSubdirectory("school-local-approval744-").FullName;
 try
 {
+    var named = Directory.CreateDirectory(Path.Combine(temp, "named")).FullName;
+    Reject(() => Provisioning449.PrepareLocalOnly744(named, true, "SCH-01"));
+    Check(!Provisioning449.HasState(named), "invalid school did not claim a new installation");
+    var chosen = Provisioning449.PrepareLocalOnly744(named, true, " sch-abc234 ");
+    Check(chosen == "SCH-ABC234", "selected ID before local setup");
+    Check(!ApplicationApproval481.HasApprovedHost(named, chosen), "custom ID never grants host approval");
+    Reject(() => Provisioning449.PrepareLocalOnly744(named, true, "SCH-NEW234"));
+    Check(Provisioning449.PrepareLocalOnly744(named, true, "") == chosen, "retained the selected ID on retry");
+    var selectedLan = Directory.CreateDirectory(Path.Combine(temp, "selectedLan-choice")).FullName;
+    Check(Provisioning449.EnsureLocalIdentity488(selectedLan, "SCH-NET234").SchoolId == "SCH-NET234", "LAN ID choice");
+    Reject(() => Provisioning449.EnsureLocalIdentity488(selectedLan, "SCH-NEW234"));
+    Check(Provisioning449.EnsureLocalIdentity488(selectedLan).SchoolId == "SCH-NET234", "LAN identity stayed fixed");
     var fresh = Path.Combine(temp, "fresh");
     Directory.CreateDirectory(fresh);
     var school = Provisioning449.PrepareLocalOnly744(fresh, true, "");

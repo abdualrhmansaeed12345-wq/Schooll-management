@@ -32,7 +32,7 @@ public sealed partial class MainPage
             _ => "تعذر تجهيز بيانات المدرسة داخل العارض."
         };
         RecordStartupPhase327("startup-integrity-failed723", generation: generation);
-        ShowNativeRecovery387(reason + " أُوقفت الكتابة لحماية البيانات الأصلية؛ أعد المحاولة أو صدّر نسخة إنقاذ دون مسح التطبيق.", generation);
+        OfferStartupOptions768(reason + " أُوقفت الكتابة لحماية البيانات الأصلية؛ أعد المحاولة أو صدّر نسخة إنقاذ دون مسح التطبيق.", generation);
     }
     private void ShowNativeRecovery387(string reason, string? generation = null)
     {
@@ -40,6 +40,8 @@ public sealed partial class MainPage
         MainThread.BeginInvokeOnMainThread(() =>
         {
             if (!_documentReadiness313.IsCurrent(generation)) return;
+            _startupWatch250?.Cancel();
+            RemoveStartupOptions768();
             _webView.LazyBlobs723.Clear();
             _webView.Opacity = 0; _webView.InputTransparent = true; _loading.IsVisible = false;
             if (_nativeRecovery387 == null)
@@ -61,6 +63,7 @@ public sealed partial class MainPage
     {
         try
         {
+            bool offered = false;
             while (!token.IsCancellationRequested)
             {
                 await Task.Delay(TimeSpan.FromSeconds(5),token);
@@ -75,30 +78,79 @@ public sealed partial class MainPage
                     if (read > 0 || complete && _loadLock.CurrentCount > 0)
                         _startupProgress723.Transfer(generation, read, length, complete, Environment.TickCount64);
                 }
-                var progress = _startupProgress723.Read(generation, Environment.TickCount64);
-                if (progress is { } current) _loading.Text = current.Description;
-                await MarkLocalDocumentLoadedAsync();
-                if(_pageReady)return;
-                if (_startupProgress723.Read(generation, Environment.TickCount64) is not { Expired: false }) break;
+                // A busy renderer is not evidence of corrupt storage. Keep accepting
+                // its current generation even if it completes after the idle deadline.
+                if (_loadLock.CurrentCount > 0) await MarkLocalDocumentLoadedAsync();
+                if (token.IsCancellationRequested || _pageReady || !_documentReadiness313.IsCurrent(generation)) return;
+                if (!offered && _startupProgress723.Read(generation, Environment.TickCount64) is { Expired: true })
+                {
+                    offered = true;
+                    RecordStartupPhase327("slow-document", generation: generation);
+                    ShowStartupRecovery250(generation);
+                }
             }
-            if(!token.IsCancellationRequested)ShowStartupRecovery250(generation);
         }
         catch(OperationCanceledException) { }
         catch { if(!token.IsCancellationRequested)ShowStartupRecovery250(generation); }
     }
-    private void ShowStartupRecovery250(string? generation = null)
+    private VerticalStackLayout? _startupOptions768;
+    private void RemoveStartupOptions768()
     {
-        generation ??= _documentReadiness313.Generation;
-        MainThread.BeginInvokeOnMainThread(()=>
+        if (_startupOptions768 is { } panel) _root.Children.Remove(panel);
+        _startupOptions768 = null;
+    }
+    private void ShowStartupRecovery250(string? generation = null) =>
+        OfferStartupOptions768("يستغرق فتح المدرسة وقتًا أطول. يمكنك الانتظار أو إعادة المحاولة.", generation, true);
+
+    private void OfferStartupOptions768(string message, string? generation = null, bool slow = false)
+    {
+        var id = generation ?? _documentReadiness313.Generation;
+        MainThread.BeginInvokeOnMainThread(() =>
         {
-            if(_pageReady || !_documentReadiness313.IsCurrent(generation))return;
-            var reason = _startupProgress723.Read(generation, Environment.TickCount64)?.FailureReason ??
-                "تأخر تجهيز الواجهة. تستطيع إعادة فتحها أو استخراج نسخة إنقاذ دون مسح بيانات التطبيق.";
-            ShowNativeRecovery387(reason, generation);
+            bool Current() => !_pageReady && _nativeRecovery387 == null && _documentReadiness313.IsCurrent(id);
+            if (!Current() || (slow && (_startupFailedGeneration723 == id || _startupOptions768 != null))) return;
+            if (!slow)
+            {
+                _startupFailedGeneration723 = id;
+                _startupWatch250?.Cancel();
+                _webView.LazyBlobs723.Clear();
+                _webView.InputTransparent = true;
+            }
+            RemoveStartupOptions768();
+            _loading.Text = string.Empty;
+            _loading.IsVisible = true;
+            _loading.ZIndex = 3;
+            var status = new Label { Text = message, HorizontalTextAlignment = Microsoft.Maui.TextAlignment.Center,
+                TextColor = Microsoft.Maui.Graphics.Color.FromArgb("#082E55") };
+            var retry = new Button { Text = "إعادة المحاولة" };
+            var rescue = new Button { Text = "خيارات حماية البيانات" };
+            var panel = new VerticalStackLayout { ZIndex = 4, VerticalOptions = LayoutOptions.Center,
+                HorizontalOptions = LayoutOptions.Center, MaximumWidthRequest = 420, Padding = 20, Spacing = 12,
+                Children = { status, retry, rescue } };
+            bool ActionAllowed()
+            {
+                if (!Current() || _startupOptions768 != panel) return false;
+                if (_loadLock.CurrentCount > 0 || _rendererRecoveryBusy)
+                {
+                    status.Text = "ما زالت القراءة المحلية جارية. انتظر انتهاء القراءة قبل إعادة المحاولة.";
+                    return false;
+                }
+                return true;
+            }
+            retry.Clicked += async (_, _) =>
+            {
+                if (!ActionAllowed()) return;
+                if (slow) await MarkLocalDocumentLoadedAsync();
+                if (ActionAllowed()) await ReturnToLogin326Async();
+            };
+            rescue.Clicked += (_, _) => { if (ActionAllowed()) ShowNativeRecovery387(message, id); };
+            _startupOptions768 = panel;
+            _root.Children.Add(panel);
         });
     }
     private void ClearStartupRecovery250()
     {
+        RemoveStartupOptions768();
         _startupWatch250?.Cancel();
         if (_nativeRecovery387 != null && !_nativeRecovery387.Busy) { _root.Children.Remove(_nativeRecovery387); _nativeRecovery387 = null; }
         _loading.ZIndex=0;

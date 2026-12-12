@@ -7,7 +7,7 @@ namespace SchoolSetup;
 
 internal sealed record SetupInput(string SchoolId, string LanIPv4, string Scope = "All", string Mode = "Auto", string InstallRoot = "", string ConnectionMode = "Lan")
 {
-    internal const string CodeHelp = "للمدرسة الجديدة اختر «مدرسة جديدة / متابعة التهيئة» ليُنشأ رمز قوي محليًا دون إنترنت. للمدرسة القائمة استخدم رمز SCH- نفسه الظاهر في برنامج المدير؛ لا تنشئ رمزًا بديلًا.";
+    internal const string CodeHelp = "للمدرسة الجديدة اختر «مدرسة جديدة / متابعة التهيئة» واكتب SCH- ثم ٦ إلى ٢٤ حرفًا إنجليزيًا أو رقمًا من ٢ إلى ٩، أو اتركه فارغًا لتوليد رمز. يُثبّت الرمز عند أول تهيئة. للمدرسة القائمة استخدم رمز SCH- نفسه الظاهر في برنامج المدير؛ لا تنشئ رمزًا بديلًا.";
     internal static string Normalize(string value) => value.Trim().ToUpperInvariant();
     internal static bool ValidSchool(string value) => Regex.IsMatch(value, @"\ASCH-[A-Z2-9]{6,24}\z");
     internal static string? Validate(string value, bool required)

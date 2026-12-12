@@ -76,8 +76,21 @@ internal static class Provisioning449
         }
     }
     // Persist the signed intent before its receipt. Restart after either write resumes the SAME identity.
-    internal static Reservation EnsureLocalIdentity488(string root)
+    private static string RequestedCode768(string value)
     {
+        if (SetupInput.Validate(value, false) is { } error) throw new IOException(error);
+        return SetupInput.Normalize(value);
+    }
+
+    private static void MatchCode768(string requested, string current)
+    {
+        if (requested.Length != 0 && requested != current)
+            throw new IOException("بدأ اعتماد رمز مختلف لهذا التثبيت. استخدم رمز المدرسة المحفوظ دون تغيير هويتها.");
+    }
+
+    internal static Reservation EnsureLocalIdentity488(string root, string requestedSchool = "")
+    {
+        var requested = RequestedCode768(requestedSchool);
         EnsureOwner488(root);
         using var lease = Lease(root);
         using var key = LoadKey(root);
@@ -90,21 +103,24 @@ internal static class Provisioning449
             if (intent is { } original && Text(original, "schoolId") != saved.SchoolId)
                 throw new IOException("هوية المدرسة المحفوظة لا تطابق أصل التهيئة؛ لم يُنشأ رمز بديل.");
             AssertSelected(root, saved.SchoolId);
+            MatchCode768(requested, saved.SchoolId);
             return saved; // Includes old centrally reserved schools; never rotate them.
         }
         if (File.Exists(State(root, "reserve-request.json")))
             throw new IOException("يوجد طلب حجز سابق غير محسوم. استعد إيصال المدرسة الأصلية أو استكمل الطلب لدى خدمته السابقة؛ لم يُنشأ رمز جديد.");
         if (intent is null)
         {
-            // 24 independent base32 characters = 120 bits from the OS CSPRNG.
+            if (Directory.Exists(Path.Combine(root, "HostAuthorization476")) || HasExistingWorkspace(root))
+                throw new IOException("بدأت تهيئة مدرسة في هذا المسار. يلزم استخدام هويتها الحالية.");
+            // Leave blank for 120 random bits. A chosen ID is never proof of ownership.
             const string alphabet = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
-            var school = "SCH-" + new string(RandomNumberGenerator.GetBytes(24).Select(b => alphabet[b & 31]).ToArray());
+            var school = requested.Length != 0 ? requested : "SCH-" + new string(RandomNumberGenerator.GetBytes(24).Select(b => alphabet[b & 31]).ToArray());
             AssertSelected(root, school);
             var payload = JsonSerializer.SerializeToUtf8Bytes(new { protocol = 1, purpose = "local-identity488", requestId = Guid.NewGuid().ToString("D"), schoolId = school, ownerKeyFingerprint = fingerprint });
             AtomicBytes(intentPath, Envelope(payload, key), false);
             intent = ValidateLocalIdentity488(Read(intentPath), key, fingerprint);
         }
-        var id = Text(intent.Value, "schoolId"); AssertSelected(root, id);
+        var id = Text(intent.Value, "schoolId"); MatchCode768(requested, id); AssertSelected(root, id);
         var receipt = JsonSerializer.SerializeToUtf8Bytes(new { ok = true, protocol = 1, schoolId = id, revision = 0, state = "Reserved", ownerKeyFingerprint = fingerprint });
         AtomicBytes(State(root, "reservation.json"), receipt, false);
         var result = ValidateReservation(Parse(Read(State(root, "reservation.json"))), fingerprint);
@@ -113,10 +129,12 @@ internal static class Provisioning449
     }
     internal static string PrepareLocalOnly744(string root, bool newSchool, string enteredSchool)
     {
+        enteredSchool = RequestedCode768(enteredSchool);
+        if (!newSchool && enteredSchool.Length == 0) throw new IOException("أدخل رمز المدرسة القائمة من نسختها الأصلية.");
         if (SchoolInstallationProof476.HasNetworkProfile744(root))
         {
             var installed = SchoolInstallationProof476.ReadSchoolIdentity476(root);
-            if (!newSchool && installed != enteredSchool) throw new IOException("رمز المدرسة المدخل يختلف عن هوية التثبيت القائم.");
+            if (enteredSchool.Length != 0 && installed != enteredSchool) throw new IOException("رمز المدرسة المدخل يختلف عن هوية التثبيت القائم.");
             return installed; // Keep the established LAN profile and its service unchanged.
         }
         if (!newSchool && !SetupInput.ValidSchool(enteredSchool)) throw new IOException("أدخل رمز المدرسة القائمة من نسختها الأصلية.");
@@ -124,11 +142,12 @@ internal static class Provisioning449
         if (File.Exists(modeFile))
         {
             var previous = SchoolInstallationProof476.LocalOnlySchool744(root);
-            if (!newSchool && previous != enteredSchool) throw new IOException("وضع التشغيل المحلي مرتبط بمدرسة أخرى.");
+            if (enteredSchool.Length != 0 && previous != enteredSchool) throw new IOException("وضع التشغيل المحلي مرتبط بمدرسة أخرى.");
             return previous;
         }
         var hasHost = Directory.Exists(Path.Combine(root, "HostAuthorization476"));
-        var school = newSchool ? (hasHost ? SchoolInstallationProof476.ReadSchoolIdentity476(root) : EnsureLocalIdentity488(root).SchoolId) : enteredSchool;
+        var school = newSchool ? (hasHost ? SchoolInstallationProof476.ReadSchoolIdentity476(root) : EnsureLocalIdentity488(root, enteredSchool).SchoolId) : enteredSchool;
+        MatchCode768(enteredSchool, school);
         // For an existing installation the pending descriptor records explicit
         // school intent only. An authentic administration permit is still needed.
         var known = hasHost || File.Exists(State(root, "reservation.json"));
