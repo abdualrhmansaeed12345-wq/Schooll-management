@@ -1,0 +1,143 @@
+name: School 765 Android and Windows local writes and account confirmation
+on:
+  push:
+    branches: ['fix/765-local-confirmation']
+    paths-ignore:
+      - '.github/workflows/school765-workflows.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+env:
+  SCHOOL_APP: source-673/SchoolManagement-673-Source/archive-source/src/SchoolManagement
+jobs:
+  android:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - uses: actions/setup-dotnet@v4
+        with: {dotnet-version: '10.0.x'}
+      - uses: actions/setup-java@v4
+        with: {distribution: temurin, java-version: '21'}
+      - run: python3 -B .github/school725/verify_inputs.py --github-env
+      - run: |
+          cd "$RUNNER_TEMP"
+          dotnet run --project "$GITHUB_WORKSPACE/$APP/Tests/RecordWorkspace725/RecordWorkspace725.csproj" -c Release -- --large-save
+      - working-directory: ${{ env.SCHOOL_APP }}
+        run: |
+          node Tools/LocalValidation512/generate.cjs --check
+          dotnet run --project Tests/NetworkRecovery761/NetworkRecovery761.csproj -p:Device=Windows -c Release --artifacts-path "$RUNNER_TEMP/lanWin"
+          dotnet run --project Tests/NetworkRecovery761/NetworkRecovery761.csproj -p:Device=Android -c Release --artifacts-path "$RUNNER_TEMP/lanAndroid"
+          node --test Tests/LoginPerformance752/*.test.cjs Tests/LocalLogin435/*.test.cjs Tests/Stability730/native-login*.test.cjs Tests/Stability730/student-lazy-directory.test.cjs Tests/Navigation754/*.test.cjs Tests/LocalWorkflows755/*.test.cjs Tests/SyncNavigation756/*.test.cjs Tests/Stability730/local-first-coordinator.test.cjs Tests/Hybrid435/integration.test.cjs Tests/Update597/bulk-attachments.test.cjs Tests/YearSave757/*.test.cjs Tests/YearCycle518/*.test.cjs Tests/YearSync477/*.test.cjs Tests/YearSafety550/*.test.cjs Tests/Responsive758/*.test.cjs Tests/SyncQueue759/*.test.cjs Tests/SyncResponsiveness760/*.test.cjs Tests/SchoolReview762/*.test.cjs Tests/ClosedPolicy763/*.test.cjs Tests/AcademicRead452/*.test.cjs Tests/Release764/*.test.cjs Tests/Update528/credentials.test.cjs Tests/Update560/*.test.cjs Tests/FeeSettlement511/*.test.cjs Tests/SyncPeriods448/ui-periods.test.cjs Tests/LocalConfirmation765/*.test.cjs Tests/Login492/*.test.cjs Tests/Roles495/*.test.cjs Tests/Update690/office.test.cjs Tests/Stability730/years-navigation.test.cjs Tests/Stability730/read-site-diagnostics.test.cjs Tests/Update587/payment-save.test.cjs Tests/ReportsDevices471/*.test.cjs Tests/Update528/release.test.cjs
+      - name: Verify large year saves in Chromium and reopen from SQLite
+        working-directory: ${{ env.SCHOOL_APP }}
+        run: |
+          npm install --prefix "$RUNNER_TEMP/browser765" --ignore-scripts --no-audit --no-fund playwright-core@1.57.0
+          SCHOOL_PLAYWRIGHT_PATH="$RUNNER_TEMP/browser765/node_modules/playwright-core" CHROME_BIN="$(command -v google-chrome)" node Tests/Release764/print-browser.cjs
+          SCHOOL_PLAYWRIGHT_PATH="$RUNNER_TEMP/browser765/node_modules/playwright-core" CHROME_BIN="$(command -v google-chrome)" node Tests/YearSave757/large-browser.cjs "$RUNNER_TEMP/packets765"
+          dotnet run --project Tests/RecordWorkspace725/RecordWorkspace725.csproj -c Release -- --year-packets757 "$RUNNER_TEMP/packets765"
+      - run: bash .github/school725/build-android.sh
+      - name: Select public Android application files
+        shell: bash
+        run: |
+          set -euo pipefail
+          src="$RUNNER_TEMP/school725-signing-inputs"
+          dst="$RUNNER_TEMP/public-android"
+          mkdir "$dst"
+          for name in placeholder-765.apk.tmp placeholder-765.aab.tmp app-tree.txt SOURCE_COMMIT.txt BUILD_INPUTS.json request765.json ANDROID_SIGNING_INPUT_REPORT.json SHA256SUMS.txt manifest.txt bundletool.jar apksigner.jar; do
+            test -f "$src/$name" && test ! -L "$src/$name"
+            install -m 0644 "$src/$name" "$dst/$name"
+          done
+          python3 - "$dst" <<'PYTHON'
+          import json, pathlib, sys, zipfile
+          p = pathlib.Path(sys.argv[1])
+          report = json.loads((p/'ANDROID_SIGNING_INPUT_REPORT.json').read_text())
+          assert report['ownerPrivateKeyUsed'] is False and report['deliverySigned'] is False
+          for file in (p/'placeholder-765.apk.tmp', p/'placeholder-765.aab.tmp'):
+              with zipfile.ZipFile(file) as archive:
+                  assert not any(n.lower().endswith(('.jks','.p12','.pfx','.keystore','.pem','.key')) for n in archive.namelist())
+          PYTHON
+      - uses: actions/upload-artifact@v4
+        with:
+          name: School-765-android-build
+          path: ${{ runner.temp }}/public-android/
+          compression-level: 0
+          if-no-files-found: error
+  phone:
+    needs: android
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - uses: actions/download-artifact@v4
+        with:
+          name: School-765-android-build
+          path: ${{ runner.temp }}/inputs765
+      - run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+          cp "$RUNNER_TEMP/inputs765/placeholder-765.apk.tmp" "$RUNNER_TEMP/School765.apk"
+      - uses: ReactiveCircus/android-emulator-runner@324029e2f414c084d8b15ba075288885e74aef9c
+        with:
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          ram-size: 3072M
+          disk-size: 4096M
+          disable-animations: true
+          emulator-options: -no-metrics -no-snapshot -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          script: |
+            adb install "$RUNNER_TEMP/School765.apk"
+            adb shell monkey -p com.alhumairi.schoolmanagement -c android.intent.category.LAUNCHER 1
+            sleep 15
+            adb shell pidof com.alhumairi.schoolmanagement
+            adb shell dumpsys package com.alhumairi.schoolmanagement | grep 'versionCode=765'
+  windows:
+    runs-on: windows-2025
+    timeout-minutes: 100
+    steps:
+      - run: |
+          git config --global core.autocrlf false
+          git config --global core.longpaths true
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - run: python -B .github/school725/verify_inputs.py --github-env
+      - uses: actions/setup-dotnet@v4
+        with: {dotnet-version: '10.0.x'}
+      - name: Test offline setup, signed permit diagnostics and saved data
+        working-directory: ${{ env.SCHOOL_APP }}
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $PSNativeCommandUseErrorActionPreference = $true
+          node Tests/Enrollment449/pristine449.tests.cjs
+          dotnet run --project Tools/SchoolSetup/NetworkTests722/NetworkTests722.csproj -c Release -- --require-lan
+          dotnet run --project Tests/SchoolSetup/LocalApproval744/LocalApproval744.csproj -c Release
+          dotnet run --project Tests/DeviceAdmission731/DeviceAdmission731.csproj -c Release
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: ${{ env.SCHOOL_APP }}/Tools/Hybrid435/bridge/go.mod
+          cache: false
+      - name: Verify and extract the previous 764 installer
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $archive = Join-Path $env:RUNNER_TEMP 'baseline764.zip'
+          $url = 'https://api.github.com/repos/abdualrhmansaeed12345-wq/Schooll-management/actions/artifacts/16600784517/zip'
+          curl.exe --fail --silent --show-error --location --retry 2 -H "Authorization: Bearer $env:GH_TOKEN" -o $archive $url
+          if ($LASTEXITCODE -ne 0) { throw 'Baseline download failed' }
+          if ((Get-FileHash $archive).Hash -ne '41f5185015dbc449429f49c9e7be30df52f8106c9b735ac0c59145e94347c854') { throw 'Wrong 764 baseline archive' }
+          Expand-Archive -LiteralPath $archive -DestinationPath (Join-Path $env:RUNNER_TEMP 'baseline')
+      - shell: pwsh
+        run: ./.github/school748/windows.ps1 -Release 765 -Previous 764 -DisplayVersion 13.10.573
+      - uses: actions/upload-artifact@v4
+        with:
+          name: SchoolSetup-765-x64
+          path: ${{ runner.temp }}/school765-delivery/SchoolSetup-765-x64.exe
+          compression-level: 0
+          if-no-files-found: error

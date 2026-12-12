@@ -159,10 +159,11 @@ test('removing only the authoritative accessibility cleanup reproduces the obser
   assert.equal(oldBehavior.after.drawerMaskHidden, true);
 });
 
-test('764 release metadata retains the original production identity and native version injection', () => {
+test('765 release metadata retains the original production identity and native version injection', () => {
   const project = read('SchoolManagement.Mobile.csproj');
-  assert.equal(project.match(/<ApplicationVersion>(\d+)<\/ApplicationVersion>/)?.[1], '764');
-  assert.equal(project.match(/<ApplicationDisplayVersion>([^<]+)<\/ApplicationDisplayVersion>/)?.[1], '13.10.572');
+  assert.equal(project.match(/<ApplicationVersion>(\d+)<\/ApplicationVersion>/)?.[1], '765');
+  assert.equal(project.match(/<ApplicationDisplayVersion>([^<]+)<\/ApplicationDisplayVersion>/)?.[1], '13.10.573');
+  assert.match(project, /<SupportedOSPlatformVersion Condition="[^"]*SchoolDesktop[^"]*">10\.0\.17763\.0<\/SupportedOSPlatformVersion>/);
   assert.equal(project.match(/<ApplicationId>([^<]+)<\/ApplicationId>/)?.[1], 'com.alhumairi.schoolmanagement');
   assert(project.includes('<AssemblyMetadata Include="SchoolClientBuild" Value="$(ApplicationVersion)" />'));
   assert(project.includes('<AssemblyMetadata Include="SchoolClientVersion" Value="$(ApplicationDisplayVersion)" />'));
@@ -177,10 +178,10 @@ function notice(packaged = {}) {
   vm.runInNewContext(read('Resources/Raw/update-notice250.js'), {window: w, document: d});
   return w;
 }
-test('the active browser fallback matches764 without rewriting a historical database version', () => {
+test('the active browser fallback matches765 without rewriting a historical database version', () => {
   const w = notice();
-  assert.equal(w.SchoolUpdateNotice250.BUILD, 764);
-  assert.equal(w.SchoolUpdateNotice250.VERSION, '13.10.572');
+  assert.equal(w.SchoolUpdateNotice250.BUILD, 765);
+  assert.equal(w.SchoolUpdateNotice250.VERSION, '13.10.573');
   assert.equal(w.db.settings.appVersion, '13.10.40');
 });
 test('packaged build and version still take precedence over the browser fallback', () => {

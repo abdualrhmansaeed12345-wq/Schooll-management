@@ -94,7 +94,7 @@ test('native page and canonical hooks report before I/O, preserve bytes and reta
 
 test('actual V8 callsites from a packaged asset are retained without host filesystem paths',()=>{
  const f=fixture();f.ack();assert.equal(f.record()[0].score,10);const entry=entries(f)[0];
- assert.equal(entry.kind,'page');assert(entry.stack.some(frame=>frame.includes('readPage@lazy-records725.js:')));
+ assert.equal(entry.kind,'page');assert(entry.stack.some(frame=>frame.includes('readPageRow@lazy-records725.js:')));
  assert(entry.stack.length>0&&entry.stack.length<=8);assert(Buffer.byteLength(f.logs[0])<=1536);
  assert(!f.logs[0].includes('/workspace/'));assert(!f.logs[0].includes(f.sha));assert(!f.logs[0].includes(f.rows[0].id));
 });
