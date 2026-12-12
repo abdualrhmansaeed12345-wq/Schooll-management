@@ -349,21 +349,62 @@ function heldGroups326(j){
   if(rejected||depends||uncertain){pendingDependencies=true;info.paths.forEach(paths.add);for(const key of info.writes)writes.add(key);if(correlation)correlations.add(correlation);}
  }return held;
 }
+// Keep an ordered snapshot of the fields we validate across worker turns.
+// Long strings are immutable. Retain them once instead of JSON-escaping the
+// entire group on every guard check. A lazy field must still own the same
+// native marker, generation and scope. A plain object cannot stand in for it.
+function journalImage768(value,prior){
+ const tokens=prior||[],media=w.SchoolLazyMedia723;
+ let index=0;
+ const accept=item=>{if(!prior){tokens.push(item);return true;}return index<prior.length&&Object.is(prior[index++],item);};
+ function visit(item,depth){
+  if(!item||typeof item!=='object')return accept(item);
+  if(depth>256)throw boundaryError510('تجاوز تداخل دفتر المزامنة الحد المسموح.');
+  if(typeof item.toJSON==='function')return accept(jsonValue768)&&accept(JSON.stringify(item));
+  const keys=Object.keys(item);
+  if(!accept(Array.isArray(item)?arrayValue768:objectValue768)||!accept(keys.length))return false;
+  if(Array.isArray(item)&&!accept(item.length))return false;
+  for(const key of keys){
+   if(!accept(key))return false;
+   const ref=media?.reference?.(item,key);
+   if(ref){
+    const marker=media.field(item,key);
+    if(!accept(lazyValue768)||!accept(ref.generation)||!accept(marker.$schoolLazyBlob723)||!accept(marker.bytes))return false;
+   }else if(!visit(item[key],depth+1))return false;
+  }
+  return true;
+ }
+ const ok=visit(value,0);
+ return prior?ok&&index===prior.length:tokens;
+}
+const arrayValue768=Symbol(),objectValue768=Symbol(),jsonValue768=Symbol(),lazyValue768=Symbol();
+function groupFields768(group){
+ return [group.kind,group.transactionId,group.operationIds,group.changes,group.dependsOnOperationIds510];
+}
+function operationField768(op,key){
+ if(key!=='payloadJson')return op[key];
+ // A verified page may be evicted between checks. Compare its content address
+ // and generation, never a fresh marker object's identity or an untrusted marker.
+ const media=w.SchoolLazyMedia723,ref=media?.reference?.(op,key);
+ if(!ref)return op[key];
+ const marker=media.field(op,key);
+ return JSON.stringify([ref.generation,marker.$schoolLazyBlob723,marker.bytes]);
+}
 function asyncPlanGuard510(j,known){
  const assertSession=sessionGuard479(),original=w.db?._localSyncAck317,operations=j?.operations?.slice()||[],groups=j?.groups?.slice()||[],operationFields=['operationId','entityType','entityId','action','payload','payloadJson','payloadHash','createdAt','baseRevision','status'];
- const originals=operations.map(op=>operationFields.map(key=>op[key])),groupImage=group=>JSON.stringify([group.kind,group.transactionId,group.operationIds,group.changes,group.dependsOnOperationIds510,group.completed]),groupImages=groups.map(groupImage),identity=JSON.stringify(j&&[j.endpoint,j.schoolId,j.userId,j.deviceId]);
+ const lazyPayload=op=>!!w.SchoolLazyMedia723?.reference?.(op,'payloadJson');
+ const origins=operations.map(lazyPayload),originals=operations.map(op=>operationFields.map(key=>operationField768(op,key)));
+ const groupImage=group=>[...groupFields768(group),group.completed],groupImages=groups.map(group=>journalImage768(groupImage(group))),identity=JSON.stringify(j&&[j.endpoint,j.schoolId,j.userId,j.deviceId]);
  const baseline=w.SchoolAutoSync?.baseline?.(),owned=baseline===known||w.SchoolAutoSync?.ownsBaseline431?.(baseline)===true,baselineFields=[baseline?.database,baseline?.revision,baseline?.signature],knownFields=[known?.database,known?.revision,known?.signature];
  return()=>{
   assertSession();const current=w.SchoolAutoSync?.baseline?.();
   const baselineChanged=current!==baseline&&(owned||current?.revision!==baselineFields[1]||current?.signature!==baselineFields[2]||!D().equal(current?.database,baselineFields[0]))||current?.revision!==baselineFields[1]||current?.signature!==baselineFields[2]||baseline===current&&current?.database!==baselineFields[0];
-  if(w.db?._localSyncAck317!==original||known?.database!==knownFields[0]||known?.revision!==knownFields[1]||known?.signature!==knownFields[2]||baselineChanged||JSON.stringify(j&&[j.endpoint,j.schoolId,j.userId,j.deviceId])!==identity||j&&(j.operations.length!==operations.length||j.groups.length!==groups.length||operations.some((op,i)=>j.operations[i]!==op||operationFields.some((key,k)=>op[key]!==originals[i][k]))||groups.some((group,i)=>j.groups[i]!==group||groupImage(group)!==groupImages[i])))throw Object.assign(boundaryError510('تغير دفتر المزامنة أثناء التجهيز؛ بقيت العمليات الأصلية محفوظة وستُراجع في المحاولة التالية.','LOCAL_BOUNDARY_CHANGED'),{details:{retryable:true}});
+  if(w.db?._localSyncAck317!==original||known?.database!==knownFields[0]||known?.revision!==knownFields[1]||known?.signature!==knownFields[2]||baselineChanged||JSON.stringify(j&&[j.endpoint,j.schoolId,j.userId,j.deviceId])!==identity||j&&(j.operations.length!==operations.length||j.groups.length!==groups.length||operations.some((op,i)=>j.operations[i]!==op||lazyPayload(op)!==origins[i]||operationFields.some((key,k)=>operationField768(op,key)!==originals[i][k]))||groups.some((group,i)=>j.groups[i]!==group||!journalImage768(groupImage(group),groupImages[i]))))throw Object.assign(boundaryError510('تغير دفتر المزامنة أثناء التجهيز؛ بقيت العمليات الأصلية محفوظة وستُراجع في المحاولة التالية.','LOCAL_BOUNDARY_CHANGED'),{details:{retryable:true}});
   return true;
  };
 }
-async function appendIndependent326(j,endpoint,auth,known,target){
- const assertSession=sessionGuard479(),assertPlan=asyncPlanGuard510(j,known);
- const delta=background368()?await w.SchoolBackgroundSync349.diff368(known.database,target):D().diff(known.database,target);assertPlan();await w.SchoolAutoSync?.waitForLocalWrites430?.();assertPlan();assertJournal(j);
- const covered=j.groups.filter(g=>!g.completed).flatMap(g=>g.changes.map(c=>c.path)),excluded=w.db?._localSyncV2?.excludedChanges326||[],holds=w.db?._localSyncV2?.conflictPaths326||[],coveredIndex=pathIndex368(covered),holdsIndex=pathIndex368(holds);
+function independentChanges768(delta,target,covered,holds,excluded){
+ const coveredIndex=pathIndex368(covered),holdsIndex=pathIndex368(holds);
  const metadata=p=>p[0]==='v12'&&(p.length===1||['schoolLicenseUsage','operationCount','schoolLicense'].includes(p[1]));
  const blocked=c=>coveredIndex.overlaps(c.path)||holdsIndex.overlaps(c.path)||excluded.some(x=>overlap326(c.path,x.path)&&c.afterExists===x.afterExists&&D().equal(c.after,x.after));
  // A covered counter also covers its new keyed events and signed license epoch.
@@ -374,7 +415,45 @@ async function appendIndependent326(j,endpoint,auth,known,target){
  // send only its new voucher/journal rows without the covered invoice effect.
  const businessGroups=w.SchoolOperationBatch305?.batches?.(delta,target,1)||independentFallback510(delta);
  const changes=businessGroups.filter(group=>!group.some(c=>(deferMetadata&&metadata(c.path))||blocked(c))).flat();
- if(!changes.length)return;const nextTarget=background368()?await w.SchoolBackgroundSync349.apply368(known.database,changes):D().apply(known.database,changes);assertPlan();assertJournal(j);const next=await planJournal368(endpoint,auth,known,nextTarget);assertPlan();assertJournal(j);j.operations.push(...next.operations);j.groups.push(...next.groups);await persist(j);assertSession();
+ return changes;
+}
+// Worker-only computation. Keep the unfiltered diff, dependency graph and
+// private next database inside the Worker. It cannot write the live journal.
+async function planIndependent768({endpoint,auth,known,target,covered,holds,excluded}){
+ const delta=D().diff(known.database,target);
+ const changes=independentChanges768(delta,target,covered,holds,excluded);
+ if(!changes.length)return {append:null};
+ const nextTarget=D().apply(known.database,changes);
+ return {append:await createJournal(endpoint,auth,known,nextTarget)};
+}
+async function appendIndependent326(j,endpoint,auth,known,target){
+ const assertSession=sessionGuard479(),assertPlan=asyncPlanGuard510(j,known);
+ const worker=background368()&&w.SchoolBackgroundSync349;
+ const constraints=()=>[w.db?._localSyncV2?.conflictPaths326||[],w.db?._localSyncV2?.excludedChanges326||[]];
+ const [holds,excluded]=constraints(),guard=journalImage768([holds,excluded]);
+ const covered=j.groups.filter(g=>!g.completed).flatMap(g=>g.changes.map(c=>c.path));
+ const check=()=>{
+  assertPlan();assertJournal(j);
+  if(!journalImage768(constraints(),guard))throw Object.assign(boundaryError510('تغيّرت العمليات قيد المراجعة أثناء التجهيز. بقيت الأصول محفوظة.','LOCAL_BOUNDARY_CHANGED'),{details:{retryable:true}});
+ };
+ let next;
+ if(typeof worker?.independent768==='function'){
+  const identity={schoolId:auth.schoolId,userId:String(w.currentUser?.id||auth.userId||auth.username),deviceId:String(auth.deviceId||auth.installationId||w.__schoolNativeInstallationId||'')};
+  const result=await worker.independent768({endpoint,auth:identity,known:{database:known.database,revision:known.revision},target,covered,holds,excluded});
+  check();await w.SchoolAutoSync?.waitForLocalWrites430?.();check();
+  if(result?.append===null)return;
+  next=result?.append;
+  if(!next||!scope(next,endpoint,identity)||next.deviceId!==identity.deviceId||!Array.isArray(next.groups)||!Array.isArray(next.operations))
+   throw boundaryError510('لم تتطابق هوية دفعة المزامنة الجديدة. بقيت العمليات الأصلية محفوظة.','BACKGROUND_RESULT_INVALID');
+ }else{
+  const delta=worker?await worker.diff368(known.database,target):D().diff(known.database,target);
+  check();await w.SchoolAutoSync?.waitForLocalWrites430?.();check();
+  const changes=independentChanges768(delta,target,covered,holds,excluded);
+  if(!changes.length)return;
+  const nextTarget=worker?await worker.apply368(known.database,changes):D().apply(known.database,changes);check();
+  next=await planJournal368(endpoint,auth,known,nextTarget);check();
+ }
+ j.operations.push(...next.operations);j.groups.push(...next.groups);await persist(j);assertSession();
 }
 function independentFallback510(changes){
  // Older embedded hosts may lack the optional graph planner. Plain unrelated
@@ -413,7 +492,7 @@ function boundaryCurrent510(state,database){
  state.assertSession();const cfg=w.SchoolSyncProfileCore?.config?.(database),known=w.SchoolAutoSync?.baseline?.();
  if(database!==state.database||database!==w.db||cfg?.endpoint!==state.cfg.endpoint||cfg?.schoolId!==state.cfg.schoolId)throw sessionError();
  const current=state.original;
- if(database._localSyncAck317!==current||known!==state.known||current&&(current.operations.length!==state.operationMembers.length||current.groups.length!==state.groupMembers.length||state.operationMembers.some((op,i)=>current.operations[i]!==op)||state.groupMembers.some((group,i)=>current.groups[i]!==group||JSON.stringify([group.kind,group.transactionId,group.operationIds,group.changes,group.dependsOnOperationIds510])!==state.groupImages[i]))||!pendingValid758(state))throw boundaryError510('تغير أساس العملية أثناء تجهيزها؛ أعد تنفيذها من حالتها الحالية.','LOCAL_BOUNDARY_CHANGED');
+ if(database._localSyncAck317!==current||known!==state.known||current&&(current.operations.length!==state.operationMembers.length||current.groups.length!==state.groupMembers.length||state.operationMembers.some((op,i)=>current.operations[i]!==op)||state.groupMembers.some((group,i)=>current.groups[i]!==group||!journalImage768(groupFields768(group),state.groupImages[i])))||!pendingValid758(state))throw boundaryError510('تغير أساس العملية أثناء تجهيزها؛ أعد تنفيذها من حالتها الحالية.','LOCAL_BOUNDARY_CHANGED');
 }
 function guardLocalBoundary510(token,database){
  if(token==null)return()=>true;const state=localBoundaries510.get(token);if(!state)throw sessionError();boundaryCurrent510(state,database);
@@ -465,7 +544,7 @@ function captureLocalBoundary510(database){
  const projected=ordered.length?D().apply(known.database,ordered):known.database,before=D().uploadSnapshot346(database),changes=D().diff(projected,before),state=database._localSyncV2||{};
  if(changes.some(change=>(state.conflictPaths326||[]).some(path=>overlap326(change.path,path))||(state.excludedChanges326||[]).some(excluded=>overlap326(change.path,excluded.path)&&change.afterExists===excluded.afterExists&&D().equal(change.after,excluded.after))))throw boundaryError510('توجد بيانات معلقة تحتاج مراجعة تعارضها قبل اعتماد عملية تعتمد عليها.','OPERATION_CONFLICT');
  const auth={schoolId:cfg.schoolId,userId:String(w.currentUser?.id||''),deviceId:String(w.SchoolAutoSync?.deviceId326?.()||w.__schoolNativeInstallationId||'')},prefix=localHashPlan510(journalPlan510(cfg.endpoint,auth,{...known,database:projected},before),hash),token=Object.freeze({});
- localBoundaries510.set(token,{database,cfg:{endpoint:cfg.endpoint,schoolId:cfg.schoolId},known,original,journal,operationMembers:original?.operations?.slice()||[],groupMembers:original?.groups?.slice()||[],groupImages:(original?.groups||[]).map(group=>JSON.stringify([group.kind,group.transactionId,group.operationIds,group.changes,group.dependsOnOperationIds510])),pending:pending.slice(),proofs,before,prefix,auth,hash,assertSession,sealed:false});
+ localBoundaries510.set(token,{database,cfg:{endpoint:cfg.endpoint,schoolId:cfg.schoolId},known,original,journal,operationMembers:original?.operations?.slice()||[],groupMembers:original?.groups?.slice()||[],groupImages:(original?.groups||[]).map(group=>journalImage768(groupFields768(group))),pending:pending.slice(),proofs,before,prefix,auth,hash,assertSession,sealed:false});
  return token;
 }
 function sealLocalBoundary510(token,database,options528={}){
@@ -1969,6 +2048,12 @@ function renameTransport720(endpoint,auth,rename,transmit,assertSession){
  };
 }
 
+function completedHistory768(j){
+ // Do not materialize a single attachment just to discard the two payload fields.
+ const tail=j.operations.slice(-500).map(op=>Object.fromEntries(Object.keys(op)
+  .filter(key=>key!=='payload'&&key!=='payloadJson').map(key=>[key,op[key]])));
+ return tail.length===500?tail:[...(j.history||[]).slice(tail.length-500),...tail];
+}
 async function request(endpoint,body,known,raw,options={}){
  const auth={...body};delete auth.database;delete auth.data;auth.responseMode='compact';delete auth.action;
  const assertSession=sessionGuard479();
@@ -2004,7 +2089,7 @@ async function request(endpoint,body,known,raw,options={}){
  let j=w.db._localSyncAck317;
  if(j?.operations?.some(x=>x.status!=='Acknowledged')&&!scope(j,endpoint,auth))throw Error('يوجد Outbox لمدرسة أو مستخدم آخر؛ لا يجوز إرساله بهذه الجلسة.');
  if(!scope(j,endpoint,auth)){const assertPlan=asyncPlanGuard510(j,known),next=await planJournal368(endpoint,auth,known,body.database||w.db);assertPlan();await w.SchoolAutoSync?.waitForLocalWrites430?.();assertPlan();j=next;w.db._localSyncAck317=j;await persist(j);}
- else if(j.groups?.every(x=>x.completed)){const history=[...(j.history||[]),...j.operations.map(({payload,payloadJson,...summary})=>summary)].slice(-500);j.operations=[];j.groups=[];j.history=history;await appendIndependent326(j,endpoint,auth,known,body.database||w.db);await persist(j);}
+ else if(j.groups?.every(x=>x.completed)){const history=completedHistory768(j);j.operations=[];j.groups=[];j.history=history;await appendIndependent326(j,endpoint,auth,known,body.database||w.db);await persist(j);}
  else await appendIndependent326(j,endpoint,auth,known,body.database||w.db);
  // A legacy server must not ACK fragments as empty changes. Keep durable IDs
  // pending until the matching extension is installed; never use legacy Push.
@@ -2134,5 +2219,5 @@ async function request(endpoint,body,known,raw,options={}){
  const finalById760=held.size?operationIndex760(j).first:null,heldCount=[...held].filter(([group])=>!group.operationIds.some(id=>permanent326(finalById760.get(id)))).length,partial=pending.length>0||!!w.db?._localSyncV2?.conflictPaths326?.length||!!w.db?._localSyncV2?.excludedChanges326?.length;
  return {ok:true,partial,schoolId:body.schoolId,revision:current.revision,serverRevision:current.revision,database:current.database,data:current.database,pendingCount:pending.length,rejectedCount:rejected.length,conflictCount:conflicts.length,dependencyGroupCount:heldCount,skippedCount:skipped,acknowledgedOperationIds:j.operations.filter(x=>x.status==='Acknowledged').map(x=>x.operationId),localCommitProof317};
 }
-return {ownRename720,renameTransport720,yearRepairId691,correctYear691,request,rows,createJournal,validationBoundaries528,checkpointProjection515,captureLocalBoundary510,guardLocalBoundary510,sealLocalBoundary510,deliver,statusCheck,attendanceCohorts492,verifyAttendanceOriginals492,reviewApprovedSnapshot489,inspectRejected472,revalidateRejected,revalidateConflicts,recoverGuardRejections346,skippedNoopBankAudit359,restoreSkippedBankAudit359,validationRetryCode338,deliveryWindows,operationPackets,wireOperation,canonical,delays,heldGroups326,appendIndependent326,skip326,rebuildRejected326,rebuildGradeBatches331,gradeBatchRepair331,overlap326,predictAccepted327,predictBackground368,usageEpoch327,accountingCheckpoint327,rememberAccountingBase327,hasDurableOriginals445,reviewRejected461,applyRepair461,discardRepair461,systemAdministrator461,repairProjection461,repairDependencies461,ownsRepairCommit513};
+return {ownRename720,renameTransport720,yearRepairId691,correctYear691,request,rows,createJournal,planIndependent768,validationBoundaries528,checkpointProjection515,captureLocalBoundary510,guardLocalBoundary510,sealLocalBoundary510,deliver,statusCheck,attendanceCohorts492,verifyAttendanceOriginals492,reviewApprovedSnapshot489,inspectRejected472,revalidateRejected,revalidateConflicts,recoverGuardRejections346,skippedNoopBankAudit359,restoreSkippedBankAudit359,validationRetryCode338,deliveryWindows,operationPackets,wireOperation,canonical,delays,heldGroups326,appendIndependent326,skip326,rebuildRejected326,rebuildGradeBatches331,gradeBatchRepair331,overlap326,predictAccepted327,predictBackground368,usageEpoch327,accountingCheckpoint327,rememberAccountingBase327,hasDurableOriginals445,reviewRejected461,applyRepair461,discardRepair461,systemAdministrator461,repairProjection461,repairDependencies461,ownsRepairCommit513};
 });
