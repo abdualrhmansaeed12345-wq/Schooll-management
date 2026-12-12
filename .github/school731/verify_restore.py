@@ -31,6 +31,11 @@ NEW_TOKEN = 'SyntheticNewRecoveryToken576-1234567890'
 ORIGINAL_SERVER_ID = '73100000000000000000000000000001'
 CHUNK = 1024 * 1024
 REQUIRED = {
+    'never-linked archive previews on empty VPS',
+    'local-only to VPS commit',
+    'VPS to computer exact commit',
+    'retry returns one receipt and preserves original',
+    'new computer login returns original records and media exactly once',
     'existing native LAN/public restore and trust suite',
     'original portable SQLite roundtrip exact',
     'tampered packed baseline rejected',
@@ -157,7 +162,7 @@ def main(argv=None):
               'runtimeBeforeSha256': json_sha(before), 'verifierSha256': sha(__file__),
               'fullMachineMigrationTested': False, 'physicalVpnTested': False, 'tlsTested': False,
               'clientAuthorityRebindingTested': False, 'nativeDeviceApprovalTested': False,
-              'scope': ['portable local snapshot to isolated hosted authority',
+              'scope': ['never-linked school to VPS and hosted archive to computer operator process', 'portable local snapshot to isolated hosted authority',
                         'fresh authenticated hosted snapshot to separate local SQLite workspace',
                         'existing same-authority LAN/public restore trust guards'],
               'checks': checks, 'failures': failures}
@@ -408,6 +413,104 @@ def main(argv=None):
         check('original archive and outbox remain unchanged', report['originalArchiveSha256'] == report['originalArchiveAfterSha256']
               and report['originalOutboxSha256'] == report['originalOutboxAfterSha256']
               and json.loads(original_after.read_text()) == original)
+        # Real host-command process, isolated computer database and a separate
+        # hosted database. The original school and its ACK history stay intact.
+        def provision767(db_name, role):
+            sql(f'CREATE DATABASE {db_name} OWNER {role};', 'postgres')
+            for path in schema:
+                sql(path.read_text(encoding='utf-8-sig'), db_name)
+            sql(f'GRANT USAGE ON SCHEMA public TO {role}; GRANT SELECT,INSERT,UPDATE,DELETE ON ALL TABLES IN SCHEMA public TO {role}; '
+                f'GRANT USAGE,SELECT,UPDATE ON ALL SEQUENCES IN SCHEMA public TO {role};', db_name)
+
+        def encode767(snapshot, name):
+            raw, backup = work / (name + '.json'), work / (name + '.smedb')
+            raw.write_text(json.dumps(snapshot, ensure_ascii=False), encoding='utf-8')
+            run(native + ['--encode578', raw, backup], 'encode-' + name)
+            return backup
+
+        never = json.loads(credentials_path.read_text())
+        for key in ('_localSyncAck317', '_serverSchoolIdentity527'):
+            never.pop(key, None)
+        never['settings'].pop('syncUrl', None)
+        never['settings']['localSetupPending'] = True
+        never['v12']['tenant'] = {'schoolId': SCHOOL, 'registered': False, 'revision': 0}
+        never_archive = encode767(never, 'offline767')
+        offline_request = base | {'backup577': base64.b64encode(never_archive.read_bytes()).decode()}
+        provision767('offline767', 'recovery731_app')
+        sql("INSERT INTO native_hosted_invites489(invite_hash,expires_at) VALUES('" + invite_hash + "',clock_timestamp()+interval '1 hour');", 'offline767')
+        api_env['SCHOOL_DB_CONNECTION'] = api_env['SCHOOL_DB_CONNECTION'].replace('Database=recovery731;', 'Database=offline767;')
+        apiport = free_port()
+        api_env['ASPNETCORE_URLS'] = f'http://127.0.0.1:{apiport}'
+        url = api_env['ASPNETCORE_URLS'] + '/api/sync'
+        launch_api('offline767')
+        check('HTTP cannot select the computer transport', api(offline_request | {'file': str(archive), 'registrationInvite489': ''})[0] == 403)
+        status, before_import = api(offline_request)
+        check('never-linked archive previews on empty VPS', status == 200 and before_import.get('revision') == 1
+              and before_import.get('previewOnly') is True and sql('SELECT count(*) FROM schools', 'offline767') == '0')
+        status, installed = api(offline_request | {'apply577': True, 'acceptLostHistory577': True, 'previewDigest577': before_import['previewDigest577']})
+        check('local-only to VPS commit', status == 200 and installed.get('roundtripVerified') is True and installed.get('revision') == 1)
+        status, cloud = api(auth | {'action': 'account_login'})
+        check('offline school reopens with authentic payments on VPS', status == 200 and cloud.get('syncAuthorized') is True
+              and cloud['database']['payments'] == never['payments'] and 'localSetupPending' not in cloud['database']['settings'])
+
+        sql('CREATE ROLE school_runtime435 LOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE;', 'postgres')
+        provision767('school_local435', 'school_runtime435')
+        home = work / SCHOOL
+        home.mkdir(mode=0o700)
+        (home / 'host.json').write_text(json.dumps({'schoolId': SCHOOL, 'home': str(home), 'databasePort': pgport}))
+        (home / 'database.private').write_text(f'Host=127.0.0.1;Port={pgport};Database=school_local435;Username=school_runtime435;Pooling=false')
+        computer_env = api_env | {'SCHOOL_DB_CONNECTION': '', 'SCHOOL_DB_CONNECTION_FILE': str(home / 'database.private'),
+                                  'NativeApi__HostedRegistration489Enabled': 'false'}
+        returned = json.loads(downloaded_file.read_text())
+        returned['settings'].update(fixedSecurityCode=NEW_TOKEN, syncToken=NEW_TOKEN, localRestoreAwaitingSyncSetup=True)
+        returned['v12']['tenant'].update(registered=True, revision=5)
+        back = encode767(returned, 'hosted767')
+        original_hash = sha(back)
+        fields = {'databasePort': pgport, 'schoolId': SCHOOL, 'file': str(back), 'username': 'qaadmin',
+                  'password': PASSWORD, 'oldToken577': NEW_TOKEN, 'newToken577': OLD_TOKEN}
+
+        def computer(**changes):
+            proc = subprocess.run([str(server), '--school-restore767=true'], cwd=server.parent, env=computer_env,
+                                  input=json.dumps(fields | changes) + '\n', capture_output=True, text=True, timeout=remaining(60))
+            if any(secret in proc.stdout + proc.stderr for secret in (PASSWORD, OLD_TOKEN, NEW_TOKEN)):
+                raise RuntimeError('Host command printed a sensitive value')
+            rows = [json.loads(line[11:]) for line in proc.stdout.splitlines() if line.startswith('RESTORE767 ')]
+            if len(rows) != 1 or bool(rows[0].get('ok')) != (proc.returncode == 0):
+                raise RuntimeError('Host command did not return a single receipt')
+            return rows[0]
+
+        def local_sql(statement):
+            return sql(statement, 'school_local435')
+
+        check('computer rejects wrong credentials, host and corrupted baseline',
+              computer(password='wrong').get('code') == 'RECOVERY_CREDENTIALS_INVALID'
+              and computer(oldToken577='wrong').get('code') == 'RECOVERY_CREDENTIALS_INVALID'
+              and computer(schoolId='SCH-OTHERAB').get('code') == 'RECOVERY_HOST_ID'
+              and computer(file=str(tampered_archive), oldToken577=OLD_TOKEN, newToken577=NEW_TOKEN).get('code') == 'RECOVERY_BASELINE_INVALID')
+        check('never-linked school can preview on computer',
+              computer(file=str(never_archive), oldToken577=OLD_TOKEN, newToken577=NEW_TOKEN).get('previewOnly') is True)
+        plan = computer()
+        check('VPS to computer preview is read only', plan.get('previewOnly') is True and plan.get('backupSha256') == original_hash
+              and plan.get('payments') == len(original['payments']) and local_sql('SELECT count(*) FROM schools') == '0')
+        confirmed = {'acceptLostHistory577': True, 'previewDigest577': plan['previewDigest577'], 'apply577': True}
+        check('changed confirmation cannot commit on computer', computer(**confirmed, newToken577=OLD_TOKEN+'A').get('code') == 'RECOVERY_PREVIEW_REQUIRED'
+              and local_sql('SELECT count(*) FROM schools') == '0')
+        receipt767 = computer(**confirmed)
+        check('VPS to computer exact commit', receipt767.get('roundtripVerified') is True and receipt767.get('revision') == 6)
+        check('retry returns one receipt and preserves original',
+              computer(**confirmed).get('alreadyRecovered') is True and computer(newToken577=OLD_TOKEN+'B').get('code') == 'RECOVERY_TARGET_NOT_EMPTY'
+              and local_sql('SELECT count(*) FROM schools') == '1' and local_sql('SELECT count(*) FROM native_operations') == '0'
+              and sha(back) == original_hash)
+        api_env['SCHOOL_DB_CONNECTION'] = (home / 'database.private').read_text()
+        apiport = free_port()
+        api_env['ASPNETCORE_URLS'] = f'http://127.0.0.1:{apiport}'
+        url = api_env['ASPNETCORE_URLS'] + '/api/sync'
+        launch_api('computer767-login')
+        status, local_login = api(auth | {'action': 'account_login', 'token': OLD_TOKEN})
+        check('new computer login returns original records and media exactly once', status == 200 and local_login.get('syncAuthorized') is True
+              and all(local_login['database'].get(key) == original[key] for key in ('users','invoices','payments','financialVouchers','studentDocuments'))
+              and 'localRestoreAwaitingSyncSetup' not in local_login['database']['settings'])
+
         after = inventory(server.parent)
         report['runtimeAfterSha256'] = json_sha(after)
         check('published runtime unchanged', after == before)

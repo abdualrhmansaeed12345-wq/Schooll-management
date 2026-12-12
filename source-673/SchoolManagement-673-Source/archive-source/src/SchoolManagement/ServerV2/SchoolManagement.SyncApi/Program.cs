@@ -24,6 +24,12 @@ builder.Services.ConfigureHttpJsonOptions(options =>
     options.SerializerOptions.PropertyNameCaseInsensitive = true;
 });
 var app = builder.Build();
+// Operator-only command. Never starts Kestrel or reads credentials from arguments.
+if (args is ["--school-restore767=true"])
+{
+    await app.Services.GetRequiredService<NativeSyncService>().RunComputerRestore767Async();
+    return;
+}
 if (app.Configuration.GetValue("HostedInvitation489:Issue", false))
 {
     await HostedSchoolInvitations489.IssueAsync(app.Services.GetRequiredService<Database>(), app.Configuration, CancellationToken.None);
