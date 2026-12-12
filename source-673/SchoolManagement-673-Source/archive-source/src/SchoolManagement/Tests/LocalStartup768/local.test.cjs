@@ -60,3 +60,32 @@ test('solution folders point to the actual files once, without moving runtime as
  for(const file of files)assert.ok(fs.statSync(path.join(root,file)).isFile(),file);
  for(const folder of ['reports','settings','students','finance','uniform','sync'])assert.ok(sln.includes('Name="/'+folder+'/"'));
 });
+test('trial snapshot reads no unchanged pages and counts changed or new IDs once',t=>{
+ const lazy=require('../../Resources/Raw/lazy-records725.js'),usage=require('../../Resources/Raw/operation-usage413-core.js');
+ const previous=globalThis.SchoolLazyRecords725;globalThis.SchoolLazyRecords725=lazy;
+ t.after(()=>{if(previous)globalThis.SchoolLazyRecords725=previous;else delete globalThis.SchoolLazyRecords725;});
+ let pages=0;
+ lazy.configure({enabled:true,generation:'gen768',pageUrl:'https://school.local/__school_page725',readPage(){pages++;return JSON.stringify([{id:'A',amount:9},{id:'B',amount:2}]);}});
+ const rows=lazy.fromMarker({$schoolLazyArray725:1,count:2,parts:['a'.repeat(64)]});
+ const school={settings:{schoolCode:'SCH-ABC234'},monthlyAssessments:rows};
+ usage.seed(school);const proposal=usage.plan(school,'review');assert.equal(proposal.count,0);
+ usage.accept(school,proposal);
+ const other={...school,monthlyAssessments:lazy.clone(rows)};usage.carry(school,other);
+ assert.equal(usage.plan(other,'review').count,0);assert.equal(pages,0);
+ rows[0].amount=10;assert.equal(usage.plan(school,'edit').count,0);
+ rows.push({id:'C'});const add=usage.plan(school,'add');assert.equal(add.count,1);assert.equal(add.records[0].id,'C');
+ usage.refuse(school,add);assert.equal(usage.plan(school,'add').count,1);
+ usage.accept(school,add);assert.equal(usage.plan(school,'edit').count,0);
+ rows[1].id='D';assert.equal(usage.plan(school,'edit').count,1);
+ rows[1].id='B';assert.equal(usage.plan(school,'edit').count,0);
+ assert.equal(usage.plan(other,'edit').count,0);assert.ok(pages>0);
+});
+test('only first-time documents run the legacy V5 write before the login form',()=>{
+ const code=index.split('\n').find(line=>line.includes("schoolBaseSaveDb('ترقية نظام المدرسة إلى الإصدار 5.0')"));
+ assert.ok(code);
+ for(const [mode,expected] of [['new',1],['current',0],['restore',1]]){
+  const {w}=start(mode);let saves=0;
+  vm.runInNewContext(code,{window:w,db:w.db,schoolBaseSaveDb(){saves++;}});
+  assert.equal(saves,expected);
+ }
+});

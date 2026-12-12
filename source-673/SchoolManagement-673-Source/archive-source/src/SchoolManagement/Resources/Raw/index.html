@@ -990,6 +990,10 @@ function loadDb(){
     // Keep first setup, legacy migrations and pending restore durable. For
     // verified existing schools, normalized defaults travel with the next edit.
     const alreadyOnDisk768=!!raw&&window.v139HasDiskBase768?.(data)===true;
+    if(alreadyOnDisk768){
+     const mounted=new WeakSet([data]);
+     window.v139Reopened768=value=>mounted.has(value);
+    }
     // loadDb initializes the lexical db binding. Queue the first save only
     // after window.db points at this workspace, rather than rejecting it in TDZ.
     const saveStartup447=()=>{if(window.db!==data)return;try{window.v139EnsureStartup447();if(window.v139NativeSaveDatabase403(data)===false)throw Error('تعذر تجهيز حفظ البيانات المحلية بعد فتحها.');}catch(error){console.error('native startup save',error);window.__schoolNativeSaveFailed=true;}};
@@ -2107,7 +2111,8 @@ function schoolUpgradeV4(){
  ['الفصل الأول','الفصل الثاني'].forEach(term=>schoolV4EnsureTermState(yid,term));
  // A linked school's saved rows already belong to its acknowledged baseline.
  // Opening it must not rewrite history from the current roster or clock.
- if(!linkedWorkspace327){
+ const migrated768=window.v139Reopened768?.(db)&&db.settings.academicBoundariesVersion&&n(db.settings.demoSeedVersionV4)>=1;
+ if(!linkedWorkspace327&&!migrated768){
   (db.grades||[]).forEach(g=>{
     if(schoolLegacyRecordedGrade326(g))return;
     if(!schoolLegacyHasId326(g.yearId))g.yearId=yid;
@@ -2433,7 +2438,7 @@ schoolUpgradeV3();
 upgradeSchoolV2();
 schoolUpgradeV3();
 schoolUpgradeV4();
-try{schoolBaseSaveDb('ترقية نظام المدرسة إلى الإصدار 5.0')}catch(_){ }
+if(!window.v139Reopened768?.(db))try{schoolBaseSaveDb('ترقية نظام المدرسة إلى الإصدار 5.0')}catch(error){console.warn('Legacy migration save',error?.name);}
 
 
 
@@ -2620,7 +2625,7 @@ function schoolV6StaffName(row){return row?(row.fullName||row.name||row.employee
 function schoolV6StudentClassId(row){return row&&(row.classId||row.classroomId||row.gradeId||row.sectionId||'');}
 function schoolV6GuardianId(row){return row&&(row.guardianId||row.parentId||'');}
 function schoolV6RoleLabel(role){return({admin:'مدير النظام',manager:'إدارة المدرسة',teacher:'معلم',classHead:'رئيس فصل',student:'طالب',parent:'ولي أمر',accountant:'محاسب',employee:'موظف'})[role]||role||'مستخدم';}
-function schoolV6Profile(){schoolV6Ensure();return db.settings.schoolProfile;}
+function schoolV6Profile(){schoolV6Ensure();return db.settings.schoolProfile||{};}
 function schoolV6GeoName(kind,id){const map={country:'countries',governorate:'governorates',directorate:'directorates',uzla:'uzlas'};const row=schoolV6Get(schoolV6Array(map[kind]||kind),id);return row?row.name||'':'';}
 
 function schoolV6SeedClasses(){const demoWorkspace327=typeof window!=='undefined'&&window.__workspaceDemo===true;const linkedWorkspace327=!demoWorkspace327&&(db.v12?.tenant?.registered===true||n(db.v12?.tenant?.revision)>0||!!db.v12?.scopedBootstrap||db.settings?.isScopedDevice===true||db.settings?.portalScoped===true);if(linkedWorkspace327||schoolV6Classes().length)return;const names=['الصف الأول الابتدائي','الصف الثاني الابتدائي','الصف الثالث الابتدائي','الصف الرابع الابتدائي','الصف الخامس الابتدائي','الصف السادس الابتدائي','الصف السابع','الصف الثامن','الصف التاسع','الصف الأول الثانوي','الصف الثاني الثانوي','الصف الثالث الثانوي'];names.forEach((name,index)=>schoolV6Classes().push({id:index+1,name,gradeOrder:index+1,capacity:40,active:true}));}
@@ -4062,7 +4067,7 @@ function schoolV8DebounceInputs(root){(root||document).querySelectorAll('input[o
 var schoolV8ObserverScheduled=false;
 var schoolV8Observer=new MutationObserver(function(){if(schoolV8ObserverScheduled)return;schoolV8ObserverScheduled=true;setTimeout(function(){schoolV8ObserverScheduled=false;schoolV8InstallMenu();schoolV8ApplyBrand();schoolV8DebounceInputs(document.getElementById('content'));},0);});
 function schoolV8Install(){
-  try{schoolV8Ensure();schoolV8DirectStore();document.documentElement.classList.add('sv8-ready');schoolV8InstallLogin();schoolV8InstallMenu();schoolV8ApplyBrand();schoolV8DebounceInputs(document);schoolV8Observer.observe(document.body,{childList:true,subtree:true});
+  try{schoolV8Ensure();if(!window.v139Reopened768?.(db))schoolV8DirectStore();document.documentElement.classList.add('sv8-ready');schoolV8InstallLogin();schoolV8InstallMenu();schoolV8ApplyBrand();schoolV8DebounceInputs(document);schoolV8Observer.observe(document.body,{childList:true,subtree:true});
     var originalLogout=typeof logout==='function'?logout:null;if(originalLogout&&!originalLogout.schoolV8Wrapped){logout=function(){schoolV8Audit('تسجيل خروج','المستخدم: '+schoolV8UserName(currentUser),'user',currentUser&&currentUser.id||'');schoolV8DirectStore();schoolV8LastNotificationIds.clear();schoolV8CurrentRoute='login';return originalLogout.apply(this,arguments);};logout.schoolV8Wrapped=true;}
     document.addEventListener('visibilitychange',function(){if(!document.hidden&&currentUser){schoolV8NotifyVisibleNative();if(!window.SchoolAutoSync&&db.settings.syncV6&&db.settings.syncV6.enabled&&db.settings.syncV6.autoOnLogin)schoolV8SyncNow('pull',true);}});
     window.addEventListener('online',function(){if(!window.SchoolAutoSync&&currentUser&&db.settings.syncV6&&db.settings.syncV6.enabled&&db.settings.syncV6.autoAfterSave)schoolV8SyncNow('sync',true);});
@@ -4363,7 +4368,7 @@ function schoolV9RefreshLicenseUi(){var node=document.getElementById('sv9LoginLi
  var strip=document.querySelector('#content .sv9-license-strip');
  if(strip&&strip.querySelector('b')?.textContent!=='🔐 '+schoolV9StatusLabel(st))strip.outerHTML=schoolV9LicenseBanner();
 }
-function schoolV9Install(){try{if(typeof schoolV8Ensure==='function')schoolV8Ensure();schoolV9EnsureData();schoolV9License=schoolV9ReadLicense();schoolV9ReconcileSharedLicense();window.SchoolOperationUsage413.seed(schoolV9ScopedDb());schoolV9InstallPermissionFix();schoolV9BasePersist=typeof schoolV8Persist==='function'?schoolV8Persist:(typeof saveDb==='function'?saveDb:null);schoolV8Persist=schoolV9Persist;saveDb=schoolV9Persist;schoolV9InstallRoutes();schoolV9InstallLoginHook();schoolV9InstallDashboardHook();schoolV9InstallLicenseUi();schoolV9UpdateVersionUi();if(schoolV8DirectStore()===false)throw Error('تعذر حفظ تهيئة النظام على الجهاز.');schoolV9RevalidateLicense();setInterval(schoolV9RefreshLicenseUi,15000);}catch(error){console.error('school v9 install',error);var box=document.getElementById('loginError');if(box){box.textContent='تعذر تهيئة الإصدار 11: '+(error.message||error);box.classList.remove('hidden');}}}
+function schoolV9Install(){try{if(typeof schoolV8Ensure==='function')schoolV8Ensure();schoolV9EnsureData();schoolV9License=schoolV9ReadLicense();schoolV9ReconcileSharedLicense();window.SchoolOperationUsage413.seed(schoolV9ScopedDb());schoolV9InstallPermissionFix();schoolV9BasePersist=typeof schoolV8Persist==='function'?schoolV8Persist:(typeof saveDb==='function'?saveDb:null);schoolV8Persist=schoolV9Persist;saveDb=schoolV9Persist;schoolV9InstallRoutes();schoolV9InstallLoginHook();schoolV9InstallDashboardHook();schoolV9InstallLicenseUi();schoolV9UpdateVersionUi();if(!window.v139Reopened768?.(schoolV9ScopedDb())&&schoolV8DirectStore()===false)throw Error('تعذر حفظ تهيئة النظام على الجهاز.');schoolV9RevalidateLicense();setInterval(schoolV9RefreshLicenseUi,15000);}catch(error){console.error('school v9 install',error);var box=document.getElementById('loginError');if(box){box.textContent='تعذر تهيئة الإصدار 11: '+(error.message||error);box.classList.remove('hidden');}}}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',function(){setTimeout(schoolV9Install,80);},{once:true});else setTimeout(schoolV9Install,80);
 
 </script>
@@ -7305,6 +7310,8 @@ function ensureDefaultAdmin(){
   if(d.v12?.scopedBootstrap||d.settings.isScopedDevice||d.settings.portalScoped)return;
   d.users=Array.isArray(d.users)?d.users:[];
   let u=d.users.find(x=>String(x&&x.username||'').trim().toLowerCase()==='admin');
+  // Legacy first-run defaults may not rewrite the stored administrator on re-entry.
+  if(window.v139Reopened768?.(d)&&d.users.length)return;
   if(!u){
     if(d.users.some(x=>x.active!==false&&(/admin|manager|مدير|إدارة/.test(String(x.role||''))||x.isFullAdmin)))return;
     u={id:Math.max(0,...d.users.map(x=>Number(x.id)||0))+1,name:'مدير النظام',username:'admin',password:'1234',temporaryPassword:'1234',
@@ -8272,7 +8279,7 @@ async function verify(u,p){if(!u)return false;const hash=String(u.passwordHash||
 function directPersist(reason){const d=database();if(!d)return false;d.settings=d.settings||{};d.settings.appVersion=VERSION;if(reason){d.audit=Array.isArray(d.audit)?d.audit:[];d.audit.unshift({id:Date.now(),time:now(),user:(current()&&current().username)||'system',action:reason})}if(window.__schoolNativeHost===true){try{if(typeof window.v139NativeSaveDatabase403!=='function'||window.v139NativeSaveDatabase403(d)===false)throw Error('تعذر تجهيز الحفظ المحلي.');if(typeof refreshHeader==='function')refreshHeader();return true;}catch(error){toast1361('تعذر حفظ كلمة المرور: '+error.message);return false;}}const raw=JSON.stringify(d);try{localStorage.setItem(DB,raw)}catch(e){toast1361('تعذر حفظ كلمة المرور: '+e.message);return false}try{localStorage.setItem('school.management.v11.database',raw)}catch(_){}try{if(window.SchoolNative&&typeof SchoolNative.saveDatabaseJson==='function')SchoolNative.saveDatabaseJson(raw)}catch(_){}try{if(typeof refreshHeader==='function')refreshHeader()}catch(_){}return true}
 function canonical(u){const d=database();if(!d||!Array.isArray(d.users)||!u)return null;return d.users.find(x=>String(x.id)===String(u.id))||d.users.find(x=>norm(x.username)===norm(u.username))||null}
 function updateRemember(username,password){try{const box=$('#v132Remember');const old=JSON.parse(localStorage.getItem(REMEMBER)||'null');if((box&&box.checked)||old){localStorage.setItem(REMEMBER,JSON.stringify({username:String(username||''),password:String(password||'')}))}}catch(_){}const pass=$('#loginPass');if(pass)pass.value=String(password||'')}
-function repairUsers(){const d=database();if(!d||!Array.isArray(d.users))return false;let changed=false;d.users.forEach(u=>{const secure=!!(String(u.passwordHash||'')&&String(u.passwordSalt||''));if(u.passwordChangedAt&&secure){if(u.password){u.password='';changed=true}if(u.temporaryPassword){u.temporaryPassword='';changed=true}if(u.mustChangePassword!==false){u.mustChangePassword=false;changed=true}if(u.forcePasswordChange!==false){u.forcePasswordChange=false;changed=true}}if(isAdmin(u)){if(u.active===false&&secure){u.active=true;changed=true}const hasCredential=secure||String(u.password||u.temporaryPassword||'')!=='';if(!hasCredential){u.active=true;u.password='1234';u.temporaryPassword='1234';u.mustChangePassword=true;u.forcePasswordChange=true;delete u.passwordHash;delete u.passwordSalt;delete u.passwordAlgorithm;changed=true}}});if(changed)directPersist('إصلاح حالة حسابات الدخول v13.7.0');return changed}
+function repairUsers(){const d=database();if(!d||!Array.isArray(d.users))return false;let changed=false;d.users.forEach(u=>{const secure=!!(String(u.passwordHash||'')&&String(u.passwordSalt||''));if(u.passwordChangedAt&&secure){if(u.password){u.password='';changed=true}if(u.temporaryPassword){u.temporaryPassword='';changed=true}if(u.mustChangePassword!==false){u.mustChangePassword=false;changed=true}if(u.forcePasswordChange!==false){u.forcePasswordChange=false;changed=true}}if(isAdmin(u)&&!window.v139Reopened768?.(d)){if(u.active===false&&secure){u.active=true;changed=true}const hasCredential=secure||String(u.password||u.temporaryPassword||'')!=='';if(!hasCredential){u.active=true;u.password='1234';u.temporaryPassword='1234';u.mustChangePassword=true;u.forcePasswordChange=true;delete u.passwordHash;delete u.passwordSalt;delete u.passwordAlgorithm;changed=true}}});if(changed)directPersist('إصلاح حالة حسابات الدخول v13.7.0');return changed}
 function needsChange(u){return !!(u&&!u.passwordChangedAt&&(u.mustChangePassword===true||u.forcePasswordChange===true||String(u.temporaryPassword||'')!==''||(norm(u.username)==='admin'&&String(u.password||'')==='1234')))}
  function setupPasswordPending(u){return !!(u&&!u.passwordChangedAt&&(u.mustChangePassword===true||u.forcePasswordChange===true||String(u.temporaryPassword||'')!==''||(String(u.username||'').toLowerCase()==='admin'&&String(u.password||'')==='1234')))}
  function routeFirstSchoolSetup(){const d=database(),u=current(),p=d?.settings?.schoolProfile||d?.v12?.schoolProfile;if(!isAdmin(u)||p?.configured===true)return;setTimeout(()=>{try{if(window.SchoolSettings?.show)return window.SchoolSettings.show('profile');if(typeof schoolV6ShowSchoolProfile==='function')schoolV6ShowSchoolProfile(true)}catch(_){}},180)}
