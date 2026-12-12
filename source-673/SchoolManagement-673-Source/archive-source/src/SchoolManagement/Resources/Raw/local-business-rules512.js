@@ -3079,7 +3079,7 @@ return {postBookCost737,reverseBookCost737,postUniformStockJournal708,scopedDocu
 });
 
 }).call(realm,realm,realm,realm,undefined,undefined,undefined,undefined);
-// SOURCE: Resources/Raw/transport-management292-core.js SHA256: 928b83dab24b1e8db4eca05b4bd4e398caeac25e6c4e610a8f373b4558d35252
+// SOURCE: Resources/Raw/transport-management292-core.js SHA256: 38c0a2d9af5c23704f0c243f66b564761279e9e8e33a3d49badb36c62af24099
 (function(window,globalThis,self,module,exports,require,document){
 (function(root,factory){
  const api=factory();
@@ -3183,7 +3183,35 @@ function archiveRoute(d,user,idValue,reason=''){
  for(const stop of d.routeStops292.filter(row=>active(row)&&same(row.routeId,idValue))){const old=clone(stop);Object.assign(stop,{active:false,deletedAt:now(),updatedAt:now()});audit(d,user,'archiveStop','routeStops292',stop.id,old,stop,reason);}
  audit(d,user,'archiveRoute','routes',route.id,before,route,reason);return route;
 }
-function capacity(d,{routeId='',busId='',yearId='',excludeStudentId='',month=''}={}){init(d);const route=d.routes.find(row=>same(row.id,routeId)),vehicle=d.buses.find(row=>same(row.id,busId||route?.busId||route?.vehicleId)),busKey=vehicle?.id||busId,entries=d.transportAssignments.filter(assignmentActive).filter(row=>serviceOpen509(d,row)&&(!yearId||!row.yearId||same(row.yearId,yearId))&&(!excludeStudentId||staffPassenger509(row)||!same(row.studentId,excludeStudentId))),busUsed=passengerCount509(entries.filter(row=>!busKey||same(row.busId,busKey)),month),routeUsed=passengerCount509(entries.filter(row=>!routeId||same(row.routeId,routeId)),month),busLimit=vehicleCapacity(vehicle)||Infinity,routeLimit=Number(route?.capacity)>0?Number(route.capacity):Infinity,busLeft=busLimit-busUsed,routeLeft=routeLimit-routeUsed,byBus=busLeft<=routeLeft,limit=byBus?busLimit:routeLimit,used=byBus?busUsed:routeUsed,available=Math.min(busLeft,routeLeft);return {limit:Number.isFinite(limit)?limit:0,used,available:Number.isFinite(available)?Math.max(0,available):0,full:Number.isFinite(available)&&available<=0,busUsed,routeUsed};}
+// Keep the single-record path for approvals. Within a view, group open subscriptions once.
+function capacityReader758(d){
+ init(d);
+ const all=[],buses=new Map(),routes=new Map(),first=list=>{
+  const map=new Map();
+  for(const row of list){const id=String(row.id??'');if(!map.has(id))map.set(id,row);}
+  return id=>map.get(String(id??''));
+ };
+ const routeById=first(d.routes),vehicleById=first(d.buses);
+ const put=(map,id,row)=>{if(!id)return;const k=String(id);if(!map.has(k))map.set(k,[]);map.get(k).push(row);};
+ for(const row of d.transportAssignments)if(assignmentActive(row)&&serviceOpen509(d,row)){
+  all.push(row);put(buses,String(row.busId??''),row);put(routes,String(row.routeId??''),row);
+ }
+ const counts=new Map();
+ return function read({routeId='',busId='',yearId='',excludeStudentId='',month=''}={}){
+  const route=routeById(routeId),vehicle=vehicleById(busId||route?.busId||route?.vehicleId),busKey=vehicle?.id||busId;
+  function passengers(map,id){
+   const key=JSON.stringify([!id?'all':map===buses?'bus':'route',String(id||''),String(yearId||''),String(excludeStudentId||''),month]);
+   if(!counts.has(key)){
+    const entries=id?map.get(String(id))||[]:all;
+    counts.set(key,passengerCount509(entries.filter(row=>(!yearId||!row.yearId||same(row.yearId,yearId))&&(!excludeStudentId||staffPassenger509(row)||!same(row.studentId,excludeStudentId))),month));
+   }
+   return counts.get(key);
+  }
+  return capacityTotals758(route,vehicle,passengers(buses,busKey),passengers(routes,routeId));
+ };
+}
+function capacityTotals758(route,vehicle,busUsed,routeUsed){const busLimit=vehicleCapacity(vehicle)||Infinity,routeLimit=Number(route?.capacity)>0?Number(route.capacity):Infinity,busLeft=busLimit-busUsed,routeLeft=routeLimit-routeUsed,byBus=busLeft<=routeLeft,limit=byBus?busLimit:routeLimit,used=byBus?busUsed:routeUsed,available=Math.min(busLeft,routeLeft);return {limit:Number.isFinite(limit)?limit:0,used,available:Number.isFinite(available)?Math.max(0,available):0,full:Number.isFinite(available)&&available<=0,busUsed,routeUsed};}
+function capacity(d,{routeId='',busId='',yearId='',excludeStudentId='',month=''}={}){init(d);const route=d.routes.find(row=>same(row.id,routeId)),vehicle=d.buses.find(row=>same(row.id,busId||route?.busId||route?.vehicleId)),busKey=vehicle?.id||busId,entries=d.transportAssignments.filter(assignmentActive).filter(row=>serviceOpen509(d,row)&&(!yearId||!row.yearId||same(row.yearId,yearId))&&(!excludeStudentId||staffPassenger509(row)||!same(row.studentId,excludeStudentId))),busUsed=passengerCount509(entries.filter(row=>!busKey||same(row.busId,busKey)),month),routeUsed=passengerCount509(entries.filter(row=>!routeId||same(row.routeId,routeId)),month);return capacityTotals758(route,vehicle,busUsed,routeUsed);}
 function calculateFee(d,route,stop,subscriptionType='roundTrip'){const cfg=policy(d);let fee=Number(route?.fee||0);if(cfg.billingCycle==='monthly')fee=Number(route?.monthlyFee??fee);else if(cfg.billingCycle==='annual')fee=Number(route?.annualFee??fee);else fee=Number(route?.termFee??fee);if(cfg.feeMethod==='stop'&&Number(stop?.fee)>=0)fee=Number(stop.fee);if(subscriptionType==='morning'||subscriptionType==='return')fee=round(fee/2);return Math.max(0,round(fee));}
 function requestSave(d,user,input={}){
  init(d);const old=input.id?d.transportRequests292.find(row=>same(row.id,input.id)):null,portal=input.source==='parent'||input.source==='student';
@@ -3438,7 +3466,7 @@ function portalRequest(d,user,input={}){if(!portalOwnsStudent(d,user,input.stude
 function renewalCandidates(d,fromYearId,toYearId){init(d);const existing=new Set(d.transportAssignments.filter(assignmentActive).filter(row=>same(row.yearId,toYearId)).map(row=>String(row.studentId))),candidates=[];for(const assignment of d.transportAssignments.filter(assignmentActive).filter(row=>same(row.yearId,fromYearId)))if(!existing.has(String(assignment.studentId)))candidates.push({studentId:assignment.studentId,fromAssignmentId:assignment.id,fromRouteId:assignment.routeId,subscriptionType:assignment.subscriptionType,status:'candidate',toYearId,automatic:false});return candidates;}
 function inScope(row,filter={}){if(filter.yearId&&row.yearId&&!same(row.yearId,filter.yearId))return false;if(filter.branchId&&row.branchId&&!same(row.branchId,filter.branchId))return false;if(filter.routeId&&row.routeId&&!same(row.routeId,filter.routeId))return false;if(filter.busId&&row.busId&&!same(row.busId,filter.busId))return false;return true;}
 function dashboard(d,filter={}){init(d);const vehicles=d.buses.filter(active).filter(row=>inScope(row,filter)),routesList=d.routes.filter(active).filter(row=>inScope(row,filter)),assignments=d.transportAssignments.filter(assignmentActive).filter(row=>inScope(row,filter)),pending=d.transportRequests292.filter(row=>['pending','pending_finance'].includes(row.status)&&inScope(row,filter)).length,waitlisted=d.transportWaitlist292.filter(active).filter(row=>row.status==='waiting'&&inScope(row,filter)).length,trips=d.transportTrips292.filter(row=>inScope(row,filter)&&same(row.date,filter.date||day(now()))),openMaintenance=d.vehicleMaintenance292.filter(row=>['scheduled','in_progress'].includes(row.status)&&inScope(row,filter)).length;return {vehicleCount:vehicles.length,activeVehicles:vehicles.filter(row=>row.status==='active'||!row.status).length,routeCount:routesList.length,studentCount:new Set(assignments.filter(row=>!staffPassenger509(row)).map(row=>String(row.studentId))).size,pending,waitlisted,trips:trips.length,activeTrips:trips.filter(row=>['in_progress','delayed','emergency'].includes(row.status)).length,openMaintenance};}
-function controlIssues(d,filter={}){init(d);const issues=[],today=day(now()),limitDate=new Date(today+'T12:00:00Z');limitDate.setUTCDate(limitDate.getUTCDate()+policy(d).documentAlertDays);const alert=limitDate.toISOString().slice(0,10);for(const route of d.routes.filter(active).filter(row=>inScope(row,filter))){const cap=capacity(d,{routeId:route.id,busId:route.busId||route.vehicleId,yearId:route.yearId});if(cap.limit&&cap.used>cap.limit)issues.push({severity:'high',code:'over-capacity',id:route.id,message:'تجاوز سعة المسار '+name(route)+': '+cap.used+'/'+cap.limit});else if(cap.limit&&cap.available<=2)issues.push({severity:'medium',code:'near-capacity',id:route.id,message:'المسار '+name(route)+' قريب من اكتمال السعة.'});}for(const doc of d.vehicleDocuments292.filter(active))if(doc.expiryDate&&doc.expiryDate<today)issues.push({severity:'high',code:'expired-document',id:doc.id,message:'وثيقة مركبة منتهية: '+doc.type+' '+doc.number});else if(doc.expiryDate&&doc.expiryDate<=alert)issues.push({severity:'medium',code:'document-alert',id:doc.id,message:'وثيقة مركبة قاربت الانتهاء: '+doc.type+' '+doc.number});for(const driver of d.staff.filter(active))if(/سائق|driver/.test(normalize([driver.type,driver.jobTitle].join(' ')))&&!validOn(driver.licenseExpiry||driver.drivingLicenseExpiry))issues.push({severity:'high',code:'expired-license',id:driver.id,message:'رخصة السائق منتهية: '+name(driver)});for(const trip of d.transportTrips292.filter(row=>inScope(row,filter)&&['scheduled','in_progress','delayed','emergency'].includes(row.status))){if(trip.date<today)issues.push({severity:'high',code:'open-trip',id:trip.id,message:'رحلة قديمة لم تغلق: '+trip.number});}return issues;}
+function controlIssues(d,filter={},read=capacityReader758(d)){init(d);const issues=[],today=day(now()),limitDate=new Date(today+'T12:00:00Z');limitDate.setUTCDate(limitDate.getUTCDate()+policy(d).documentAlertDays);const alert=limitDate.toISOString().slice(0,10);for(const route of d.routes.filter(active).filter(row=>inScope(row,filter))){const cap=read({routeId:route.id,busId:route.busId||route.vehicleId,yearId:route.yearId});if(cap.limit&&cap.used>cap.limit)issues.push({severity:'high',code:'over-capacity',id:route.id,message:'تجاوز سعة المسار '+name(route)+': '+cap.used+'/'+cap.limit});else if(cap.limit&&cap.available<=2)issues.push({severity:'medium',code:'near-capacity',id:route.id,message:'المسار '+name(route)+' قريب من اكتمال السعة.'});}for(const doc of d.vehicleDocuments292.filter(active))if(doc.expiryDate&&doc.expiryDate<today)issues.push({severity:'high',code:'expired-document',id:doc.id,message:'وثيقة مركبة منتهية: '+doc.type+' '+doc.number});else if(doc.expiryDate&&doc.expiryDate<=alert)issues.push({severity:'medium',code:'document-alert',id:doc.id,message:'وثيقة مركبة قاربت الانتهاء: '+doc.type+' '+doc.number});for(const driver of d.staff.filter(active))if(/سائق|driver/.test(normalize([driver.type,driver.jobTitle].join(' ')))&&!validOn(driver.licenseExpiry||driver.drivingLicenseExpiry))issues.push({severity:'high',code:'expired-license',id:driver.id,message:'رخصة السائق منتهية: '+name(driver)});for(const trip of d.transportTrips292.filter(row=>inScope(row,filter)&&['scheduled','in_progress','delayed','emergency'].includes(row.status))){if(trip.date<today)issues.push({severity:'high',code:'open-trip',id:trip.id,message:'رحلة قديمة لم تغلق: '+trip.number});}return issues;}
 function invoiceService695(d,invoice,line,subscription){
  const year=rows(d,'years').find(y=>same(y.id,invoice.yearId)),termName=line.term||invoice.term;
  const term=rows(d,'terms').find(t=>same(t.yearId||t.academicYearId,invoice.yearId)&&(same(t.id,termName)||t.name===termName));
@@ -3853,7 +3881,7 @@ function driverView509(d,user,date){
  return {date:today,students,assignments:visibleAssignments,routes:routesList.map(r=>pick(r,['id','name','title','code','routeNo','yearId','busId','vehicleId','driverId','start','returnStart','active','status'])),buses:[...buses.values()].filter(b=>busIds.has(String(b.id))).map(b=>pick(b,['id','name','title','plate','number','driverId','active','status'])),stops:rows(d,'routeStops292').filter(r=>current(r)&&routeIds.has(String(r.routeId))).map(r=>pick(r,['id','name','routeId','direction','order','scheduledTime','active'])),trips:ownTrips.filter(t=>routeIds.has(String(t.routeId))).map(r=>pick(r,['id','number','routeId','busId','driverId','yearId','date','direction','status'])),leaves,notifications,staffPassengers:assignments.filter(staffPassenger509).map(a=>({id:a.id,staffId:a.staffId,name:name(rows(d,'staff').concat(rows(d,'teachers')).find(s=>same(s.id,a.staffId)))||a.staffName||'',routeId:a.routeId,busId:a.busId,stopId:a.stopId,subscriptionType:a.subscriptionType,driverDirections519:assignedDirections519(a)}))};
 }
 
-return {invoiceTransport734,invoiceBalances734,invoiceService695,monthlyRoster695,monthlyFinance695,hireKey695,contractMonth,contractEstimate,vehicleRoutes531,driverEligible527,driverFinanceAllowed525,driverFinance525,date512,serviceOpen509,staffPassenger509,staffIdentity509,staffMonth509,staffKey509,requestStaffTransport509,approveStaffTransport509,cancelStaffTransport509,driverView509,saveDriver313,TABLES,rows,same,active,round,normalize,role,admin,init,policy,permission,requirePermission,assertOpenYear,assertSensitiveOnline,audit,saveSettings,studentClass,staffMember,vehicleCapacity,validateDriver,saveVehicle,saveRoute,archiveVehicle,archiveRoute,saveStop,capacity,calculateFee,requestSave,cancelRequest,approveRequest,directAssign,changeAssignment,cancelAssignment,bulkAssign,createTrip,tripInScope,tripStudents,startTrip,recordTripEvent,completeTrip,substituteTrip,updateGps,saveMaintenance,saveFuel,saveDocument,saveIncident,ensureCostCenter,postExpense,portalOwnsStudent,portalSnapshot,portalRequest,renewalCandidates,inScope,dashboard,controlIssues,reports,search};
+return {invoiceTransport734,invoiceBalances734,invoiceService695,monthlyRoster695,monthlyFinance695,hireKey695,contractMonth,contractEstimate,vehicleRoutes531,driverEligible527,driverFinanceAllowed525,driverFinance525,date512,serviceOpen509,staffPassenger509,staffIdentity509,staffMonth509,staffKey509,requestStaffTransport509,approveStaffTransport509,cancelStaffTransport509,driverView509,saveDriver313,TABLES,rows,same,active,round,normalize,role,admin,init,policy,permission,requirePermission,assertOpenYear,assertSensitiveOnline,audit,saveSettings,studentClass,staffMember,vehicleCapacity,validateDriver,saveVehicle,saveRoute,archiveVehicle,archiveRoute,saveStop,capacity,capacityReader758,calculateFee,requestSave,cancelRequest,approveRequest,directAssign,changeAssignment,cancelAssignment,bulkAssign,createTrip,tripInScope,tripStudents,startTrip,recordTripEvent,completeTrip,substituteTrip,updateGps,saveMaintenance,saveFuel,saveDocument,saveIncident,ensureCostCenter,postExpense,portalOwnsStudent,portalSnapshot,portalRequest,renewalCandidates,inScope,dashboard,controlIssues,reports,search};
 });
 
 }).call(realm,realm,realm,realm,undefined,undefined,undefined,undefined);
@@ -7289,7 +7317,7 @@ root.SchoolNativeStaff406={validate};
 })(globalThis);
 
 }).call(realm,realm,realm,realm,undefined,undefined,undefined,undefined);
-// SOURCE: Resources/Raw/inventory-management292-core.js SHA256: 105c3730f8a7bdc7b51b6a0e3a2f72aa3f532467b39b9b1c1ccf88e9456eb6e1
+// SOURCE: Resources/Raw/inventory-management292-core.js SHA256: eef7d730ead60e480fa54777d23e4529713b13f750d79dacdf4ea49d741ef52b
 (function(window,globalThis,self,module,exports,require,document){
 (function(root,factory){
  const api=factory();
@@ -7406,7 +7434,7 @@ function unitNames681(d,existing=''){
  return [...new Set(names.filter(name=>typeof name==='string'&&name.trim()).map(name=>name.trim()))];
 }
 function catalog(d,filter={}){
- init(d);const make=(type,row)=>({itemType:type,itemId:String(row.id),id:type+':'+row.id,name:row.name||row.title||row.id,sku:row.sku||row.code||'',barcode:row.barcode||'',categoryId:row.categoryId||'',unitId:row.unitId||'',classId:row.classId||'',subjectId:row.subjectId||'',parentItemId:row.parentItemId||'',size:row.size||'',color:row.color||'',salePrice:Number(row.salePrice??row.price??0),reorderLevel:Number(row.reorderLevel??row.minimumStock??policy(d).defaultReorderLevel),active:active(row),source:row});
+ const cfg=init(d);const make=(type,row)=>({itemType:type,itemId:String(row.id),id:type+':'+row.id,name:row.name||row.title||row.id,sku:row.sku||row.code||'',barcode:row.barcode||'',categoryId:row.categoryId||'',unitId:row.unitId||'',classId:row.classId||'',subjectId:row.subjectId||'',parentItemId:row.parentItemId||'',size:row.size||'',color:row.color||'',salePrice:Number(row.salePrice??row.price??0),reorderLevel:Number(row.reorderLevel??row.minimumStock??cfg.defaultReorderLevel),active:active(row),source:row});
  let out=rows(d,'schoolBooks').filter(active).map(row=>make('book',row)).concat(rows(d,'schoolSupplies').filter(row=>active(row)&&!Array.isArray(row.uniformComponents584)&&(!uniformPolicyOnly735(row)||filter.includePolicyHistory===true&&uniformPolicyStockHistory735(d,row))).map(row=>make('supply',row)));if(filter.type)out=out.filter(row=>row.itemType===filter.type);if(filter.classId)out=out.filter(row=>same(row.classId,filter.classId));if(filter.categoryId)out=out.filter(row=>same(row.categoryId,filter.categoryId));if(filter.query){const q=normalize(filter.query);out=out.filter(row=>normalize([row.name,row.sku,row.barcode,row.size,row.color].join(' ')).includes(q));}return out;
 }
 function assertUniformSupplyMode671(d,user,prior,item){
@@ -7878,11 +7906,44 @@ function returnStudentItem(d,user,deliveryId,input={}){
   Object.assign(row,{status:'returned',returnedAt:stamp,returnedBy:String(user?.id||''),returnReason:reason});audit(d,user,'return','studentItemDeliveries292',row.id,before,row,reason,normalBook?stamp:'');return row;
  }catch(error){rollback();throw error;}
 }
-function forecast(d,filter={}){
+// One synchronous read only. Never share these values with a later render or a posting.
+function stockReader758(d){
+ init(d);
+ const legacy=new Map(),moves=new Map(),held=new Map(),stores=new Map();
+ const str=v=>String(v??''),key=(type,id,wh)=>JSON.stringify([str(type),str(id),str(wh)]);
+ const add=(map,k,value)=>map.set(k,(map.get(k)??0)+value);
+ for(const item of d.schoolSupplies)if(item&&!stores.has(str(item.id)))stores.set(str(item.id),item.warehouseId);
+ for(const row of rows(d,'supplyMovements'))if(active(row)){
+  const id=row.itemId||row.supplyId,wh=row.warehouseId||row.storeId||stores.get(str(id));
+  add(legacy,key('supply',id,wh),Number(row.signedQuantity??row.quantity??0));
+ }
+ for(const row of d.stockTransfers)if(active(row)&&same(row.itemType,'supply')){
+  const id=row.itemId||row.supplyId;
+  add(legacy,key('supply',id,row.fromId),transferEffect(row,row.fromId));
+  if(!same(row.fromId,row.toId))add(legacy,key('supply',id,row.toId),transferEffect(row,row.toId));
+ }
+ for(const row of d.inventoryMovements292)if(active(row)&&row.status==='posted'&&same(row.itemType,'supply')){
+  add(moves,key('supply',row.itemId,row.warehouseId),Number(row.signedQuantity||0));
+ }
+ for(const row of d.inventoryReservations292)if(active(row)&&['active','approved'].includes(row.status)){
+  const k=key(row.itemType,row.itemId,row.warehouseId);
+  held.set(k,(held.get(k)??0)+Number(row.quantity||0)-Number(row.consumedQuantity||0));
+ }
+ // ERP maintains a physical book snapshot until the next microtask. Reset once per read.
+ const core=erp();core?.invalidateStock?.();
+ function quantity(type,id,wh){
+  if(type==='book')return core?.physicalStock?round(core.physicalStock(d,id,wh)):balance(d,type,id,wh);
+  const k=key('supply',id,wh);
+  return round(round(legacy.get(k))+round(moves.get(k)));
+ }
+ const reservedQty=(type,id,wh)=>round(held.get(key(type,id,wh)));
+ return {balance:quantity,reserved:reservedQty,available:(type,id,wh)=>round(quantity(type,id,wh)-reservedQty(type,id,wh))};
+}
+function forecast(d,filter={},read=stockReader758(d)){
  init(d);const warehouses=filter.warehouseId?[d.schoolWarehouses.find(row=>same(row.id,filter.warehouseId))].filter(Boolean):d.schoolWarehouses.filter(active),enrollments=d.enrollments.filter(active).filter(row=>!filter.yearId||same(row.yearId,filter.yearId)),students=d.students.filter(active),result=[];
  const counts=list=>{const byClass=new Map();for(const row of list){const key=String(row.classId??'');byClass.set(key,(byClass.get(key)||0)+1);}return byClass;};
  const enrolled=counts(enrollments),registered=counts(students);
- for(const entry of catalog(d)){let need=0;if(entry.itemType==='book')need=enrolled.get(String(entry.classId??''))||registered.get(String(entry.classId??''))||0;else need=Math.max(0,Math.trunc(Number(entry.source.plannedQuantity||0)));const onHand=round(warehouses.reduce((sum,warehouse)=>sum+available(d,entry.itemType,entry.itemId,warehouse.id),0)),reorder=Math.max(entry.reorderLevel,need-onHand);result.push({...entry,need,onHand,shortage:Math.max(0,need-onHand),suggestedPurchase:Math.max(0,reorder)});}return result.sort((a,b)=>b.shortage-a.shortage||a.name.localeCompare(b.name,'ar'));
+ for(const entry of catalog(d)){let need=0;if(entry.itemType==='book')need=enrolled.get(String(entry.classId??''))||registered.get(String(entry.classId??''))||0;else need=Math.max(0,Math.trunc(Number(entry.source.plannedQuantity||0)));const onHand=round(warehouses.reduce((sum,warehouse)=>sum+read.available(entry.itemType,entry.itemId,warehouse.id),0)),reorder=Math.max(entry.reorderLevel,need-onHand);result.push({...entry,need,onHand,shortage:Math.max(0,need-onHand),suggestedPurchase:Math.max(0,reorder)});}return result.sort((a,b)=>b.shortage-a.shortage||a.name.localeCompare(b.name,'ar'));
 }
 function valuation(d,filter={},user={}){
  const hidden={hidden:true,items:[],total:0};
@@ -7911,7 +7972,7 @@ function inScope(row,filter={}){if(filter.yearId&&row.yearId&&!same(row.yearId,f
 function dashboard(d,filter={},projectedForecast){init(d);const items=catalog(d,{includePolicyHistory:true}),warehouses=d.schoolWarehouses.filter(active).filter(row=>!filter.branchId||!row.branchId||same(row.branchId,filter.branchId)),low=(projectedForecast||forecast(d,filter)).filter(row=>row.onHand<=row.reorderLevel||row.shortage>0),pendingPurchases=d.purchaseRequests292.filter(row=>row.status==='pending'&&inScope(row,filter)).length+d.purchaseOrders292.filter(row=>row.status==='pending'&&inScope(row,filter)).length,inTransit=d.stockTransfers.filter(row=>row.status==='in_transit'&&inScope(row,filter)).length,openCounts=d.inventoryCounts292.filter(row=>row.status==='counting'&&inScope(row,filter)).length,pendingRequests=d.inventoryRequests292.filter(row=>['pending','approved','ready'].includes(row.status)&&inScope(row,filter)).length,totalQuantity=round(items.reduce((sum,entry)=>sum+warehouses.reduce((n,warehouse)=>n+balance(d,entry.itemType,entry.itemId,warehouse.id),0),0));return {itemCount:items.length,bookCount:items.filter(row=>row.itemType==='book').length,supplyCount:items.filter(row=>row.itemType==='supply').length,warehouseCount:warehouses.length,totalQuantity,lowStock:low.length,pendingPurchases,inTransit,openCounts,pendingRequests};}
 function controlIssues(d,filter={},projectedForecast){init(d);const issues=[];for(const row of projectedForecast||forecast(d,filter))if(row.shortage>0)issues.push({severity:'high',code:'shortage',id:row.id,message:'عجز '+row.name+': '+row.shortage});else if(row.onHand<=row.reorderLevel)issues.push({severity:'medium',code:'reorder',id:row.id,message:'بلغ '+row.name+' حد إعادة الطلب.'});for(const row of d.stockTransfers)if(row.status==='in_transit'&&inScope(row,filter))issues.push({severity:'medium',code:'in-transit',id:row.id,message:'تحويل بالطريق: '+(row.number||row.id)});for(const row of d.inventoryCounts292)if(row.status==='counting'&&inScope(row,filter))issues.push({severity:'medium',code:'open-count',id:row.id,message:'جرد مفتوح يقفل المخزن: '+(row.number||row.id)});for(const row of d.purchaseOrders292)if(['approved','partial'].includes(row.status)&&row.expectedDate&&row.expectedDate<day(now())&&inScope(row,filter))issues.push({severity:'medium',code:'late-order',id:row.id,message:'أمر شراء متأخر: '+row.number});for(const row of d.inventoryMovements292)if(row.status!=='posted'||!row.sourceType||!row.sourceId)issues.push({severity:'high',code:'movement-reference',id:row.id,message:'حركة مخزون بلا مصدر مكتمل.'});return issues;}
 function search(d,query,filter={}){init(d);const q=normalize(query);if(!q)return[];const out=[];for(const entry of catalog(d,{includePolicyHistory:true}))if(normalize([entry.name,entry.sku,entry.barcode,entry.size,entry.color].join(' ')).includes(q))out.push({kind:'item',label:entry.itemType==='book'?'كتاب':'صنف',id:entry.id,name:entry.name,status:entry.active?'فعال':'موقوف',row:entry});for(const [table,label]of [['schoolWarehouses','مخزن'],['suppliers','مورد'],['purchaseRequests292','طلب شراء'],['purchaseOrders292','أمر شراء'],['goodsReceipts292','استلام مورد'],['stockTransfers','تحويل'],['inventoryCounts292','جرد'],['inventoryRequests292','طلب'],['studentItemDeliveries292','تسليم طالب']])for(const row of rows(d,table).filter(item=>inScope(item,filter)))if(normalize([row.id,row.number,row.name,row.supplierName,row.itemName,row.studentName,row.reference,row.status].join(' ')).includes(q))out.push({kind:table,label,id:row.id,name:row.name||row.number||row.itemName||row.studentName||row.id,status:row.status||'',row});return out.slice(0,300);}
-return {uniformPolicyOnly735,uniformPolicyStockHistory735,receiptPurchaseItem735,uniformEntitlementId734,uniformMappingUsed734,assertUniformDefinition734,trackedStock708,uniformStockCost708,invoiceItemMatches708,schoolProduct697,receipt697,costingHistory,custodyUnit,unitNames681,custodyMove585,custodyCost670,assertUniformSupplyMode671,TABLES,MOVEMENT_TYPES,rows,same,active,round,normalize,role,admin,init,policy,permission,requirePermission,assertOpenYear,assertSensitiveOnline,audit,readPolicyDraft,savePolicyDraft,saveSettings,item,catalog,itemSave,referenceSave,warehousePermissionSave,supplierPriceSave,balance,reserved,available,warehouseLocked,postMovement,reserveStock,releaseReservation,purchaseRequestSave,approvePurchaseRequest,createPurchaseOrder,decidePurchaseOrder,receivedFor,linkPurchaseInvoice,receiveGoods,requestTransfer,approveTransfer,sendTransfer,receiveTransfer,startCount,recordCount,approveCount,requestSave,decideRequest,invoiceForItem,createItemInvoice,deliverStudentItem,returnStudentItem,forecast,valuation,itemCard,inScope,dashboard,controlIssues,search};
+return {stockReader758,uniformPolicyOnly735,uniformPolicyStockHistory735,receiptPurchaseItem735,uniformEntitlementId734,uniformMappingUsed734,assertUniformDefinition734,trackedStock708,uniformStockCost708,invoiceItemMatches708,schoolProduct697,receipt697,costingHistory,custodyUnit,unitNames681,custodyMove585,custodyCost670,assertUniformSupplyMode671,TABLES,MOVEMENT_TYPES,rows,same,active,round,normalize,role,admin,init,policy,permission,requirePermission,assertOpenYear,assertSensitiveOnline,audit,readPolicyDraft,savePolicyDraft,saveSettings,item,catalog,itemSave,referenceSave,warehousePermissionSave,supplierPriceSave,balance,reserved,available,warehouseLocked,postMovement,reserveStock,releaseReservation,purchaseRequestSave,approvePurchaseRequest,createPurchaseOrder,decidePurchaseOrder,receivedFor,linkPurchaseInvoice,receiveGoods,requestTransfer,approveTransfer,sendTransfer,receiveTransfer,startCount,recordCount,approveCount,requestSave,decideRequest,invoiceForItem,createItemInvoice,deliverStudentItem,returnStudentItem,forecast,valuation,itemCard,inScope,dashboard,controlIssues,search};
 });
 
 }).call(realm,realm,realm,realm,undefined,undefined,undefined,undefined);
@@ -17294,6 +17355,6 @@ function copyJson639(value, media723) {
 const copy=value=>copyJson639(value,host.SchoolLazyMedia723);
 return function check(input){const detached=copy(input),started=host.Date.now(),iterator=realm.SchoolNativeApi337.validateSteps484(detached);let step;do{step=iterator.next();if(host.Date.now()-started>12000)throw Object.assign(Error('استغرق التحقق من العملية وقتًا طويلًا؛ لم تُحفظ. راجع حجم الدفعة وأعد المحاولة.'),{code:'LOCAL_VALIDATION_TIMEOUT'});}while(!step.done);return {ok:true,canonicalChanges:copy(step.value?.canonicalChanges350||[])};};
 }
-const api=Object.freeze({version:512,sourceDigest:"93772b38e489d9d51685827850755bc4741ca0fcae5fec04a1e067a113e15433",check(input){implementation??=loadRules();return implementation(input);}});
+const api=Object.freeze({version:512,sourceDigest:"3a7d39d382da7abbabe9ea08b5e74babcaf11db883805188b6872fdf7a92f56c",check(input){implementation??=loadRules();return implementation(input);}});
 if(typeof module==='object'&&module.exports)module.exports=api;else host.SchoolLocalBusinessRules512=api;
 })(typeof window!=='undefined'?window:globalThis);

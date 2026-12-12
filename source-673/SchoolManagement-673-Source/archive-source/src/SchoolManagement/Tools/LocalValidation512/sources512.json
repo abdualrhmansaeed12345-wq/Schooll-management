@@ -48,7 +48,7 @@
     },
     {
       "path": "Resources/Raw/transport-management292-core.js",
-      "sha256": "928b83dab24b1e8db4eca05b4bd4e398caeac25e6c4e610a8f373b4558d35252"
+      "sha256": "38c0a2d9af5c23704f0c243f66b564761279e9e8e33a3d49badb36c62af24099"
     },
     {
       "path": "Resources/Raw/v60-core.js",
@@ -128,7 +128,7 @@
     },
     {
       "path": "Resources/Raw/inventory-management292-core.js",
-      "sha256": "105c3730f8a7bdc7b51b6a0e3a2f72aa3f532467b39b9b1c1ccf88e9456eb6e1"
+      "sha256": "eef7d730ead60e480fa54777d23e4529713b13f750d79dacdf4ea49d741ef52b"
     },
     {
       "path": "Resources/Raw/school-uniform555-core.js",
@@ -295,6 +295,6 @@
       "sha256": "da6f77d6a2d614e6b047852d6a11c5767789e7c7df22290105a39c030f5ea339"
     }
   ],
-  "sourceDigest": "93772b38e489d9d51685827850755bc4741ca0fcae5fec04a1e067a113e15433",
-  "bundleSha256": "3265514285322dc71a1aff3f3dd1f806727f1a0c2d7d1e9ed619e560960fcc07"
+  "sourceDigest": "3a7d39d382da7abbabe9ea08b5e74babcaf11db883805188b6872fdf7a92f56c",
+  "bundleSha256": "22b5d7c15627dc97b42888339de503495d0309e8306d3a94902f6c969c63e7f0"
 }

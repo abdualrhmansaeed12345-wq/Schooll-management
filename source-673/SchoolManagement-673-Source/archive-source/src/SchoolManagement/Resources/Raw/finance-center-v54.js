@@ -1,13 +1,13 @@
 (function(w,d){
 'use strict';
 if(w.SchoolFinanceCenterV54)return;
-const state={tab:'overview',yearId:'',yearSelected:false,branchId:'',dateFrom:'',dateTo:'',basis:'cash'};let stateOwner='';
+const defaults758={tab:'overview',yearId:'',yearSelected:false,branchId:'',dateFrom:'',dateTo:'',basis:'cash'},state={...defaults758};let stateOwner='';
 const D=()=>w.db||{},U=()=>w.currentUser||{},C=()=>w.SchoolFinanceCore,E=()=>w.SchoolErpCore;
 const rows=k=>Array.isArray(D()[k])?D()[k]:[],same=(a,b)=>String(a??'')===String(b??''),active=x=>!!x&&x.active!==false&&!x.deletedAt&&x.cancelled!==true&&!/cancelled|canceled|voided|ملغ/.test(String(x.status||''));
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const role=()=>E()?.role?.(U())||String(U()?.role||'').replace(/[\s_-]/g,'').toLowerCase();
 const can=()=>!!U()&&!!E()?.can?.(D(),U(),'finance','view');
-const scoped=()=>['accountant','cashier'].includes(role()),assigned=()=>U().financialAccountId||U().cashboxId||U().assignedFinancialAccountId||U().accountId||'',allowed=()=>[...new Set([assigned(),...(Array.isArray(U().allowedFinancialAccountIds)?U().allowedFinancialAccountIds:[])].filter(Boolean).map(String))],own=x=>!scoped()||allowed().includes(String(x?.accountId||x?.financialAccountId))&&same(x?.createdBy,U().id);
+const scoped=()=>['accountant','cashier'].includes(role()),assigned=()=>U().financialAccountId||U().cashboxId||U().assignedFinancialAccountId||U().accountId||'',allowed=()=>[...new Set([assigned(),...(Array.isArray(U().allowedFinancialAccountIds)?U().allowedFinancialAccountIds:[])].filter(Boolean).map(String))];
 const year=()=>state.yearId||D().settings?.academicYearId||'',money=v=>Number(v||0).toLocaleString('en-US',{maximumFractionDigits:2})+' '+esc(E()?.currencyLabel?.(D())||D().settings?.currencyName||D().settings?.baseCurrency||'');
 const nativeMoney595=(v,row)=>Number(v||0).toLocaleString('en-US',{maximumFractionDigits:2})+' '+esc(row?.currency||D().settings?.baseCurrency||'YER');
 const amount524=v=>{const text=String(v),cut=text.lastIndexOf(' ');return cut<0?'<bdi dir="ltr" class="fc-number524">'+text+'</bdi>':'<bdi dir="ltr" class="fc-number524">'+text.slice(0,cut)+'</bdi><span class="fc-currency524">'+text.slice(cut+1)+'</span>';};
@@ -33,7 +33,12 @@ function branchOf(x){
 }
 function recordYear(x){return x?.yearId||linkedRecord('invoices',x?.invoiceId)?.yearId||'';}
 const current=x=>{if(!active(x))return false;const y=year(),recordYearId=recordYear(x);if(y&&recordYearId&&!same(recordYearId,y)||state.yearSelected&&y&&!same(recordYearId,y))return false;if(state.branchId&&!same(branchOf(x),state.branchId))return false;const date=String(x.date||x.createdAt||'').slice(0,10);if(state.dateFrom&&(!date||date<state.dateFrom)||state.dateTo&&(!date||date>state.dateTo))return false;return true;};
-const invoices=()=>rows('invoices').filter(current).filter(x=>!scoped()||same(x.createdBy,U().id)),vouchers=()=>rows('financialVouchers').filter(current).filter(own),purchases=()=>rows('bookPurchases').filter(current).filter(x=>!scoped()||same(x.createdBy,U().id));
+// Scope is evaluated anew on each synchronous read, even after an in-place role change.
+function documents758(table){
+ const limited=scoped(),actor=U().id,accounts=limited&&table==='financialVouchers'?new Set(allowed()):null;
+ return rows(table).filter(x=>current(x)&&(!limited||same(x.createdBy,actor)&&(!accounts||accounts.has(String(x.accountId||x.financialAccountId)))));
+}
+const invoices=()=>documents758('invoices'),vouchers=()=>documents758('financialVouchers'),purchases=()=>documents758('bookPurchases');
 function actionAllowed495(id){
  if(!can())return false;
  if(id==='student-invoice'||id==='batch-invoice')return E().canDocument495(D(),U(),'invoice','add');
@@ -70,7 +75,12 @@ function recentRows(moves,limit){
 function recentOperations(moves){
  const list=recentRows(moves,8);return '<details class="fc-card fc-recent"><summary class="fc-card-heading"><h2>'+centerIcon('accounting')+'آخر العمليات المالية</h2></summary><div class="fc-card-heading"><button type="button" data-fc-route="financeV8">عرض كل السندات</button></div>'+table(['التاريخ','رقم السند','نوع العملية','الطرف','المبلغ','الحالة'],list.map(row=>'<tr><td>'+esc(row.date||'—')+'</td><td>'+esc(row.number||row.id)+'</td><td><span class="fc-type fc-type-'+(row.type==='receipt'?'receipt':'payment')+'">'+(row.type==='receipt'?'سند قبض':'سند صرف')+'</span></td><td>'+esc(row.partyName||rows('students').find(x=>same(x.id,row.studentId))?.name||'—')+'</td><td class="fc-money">'+money(row.baseAmount??row.amount)+'</td><td>'+esc(row.status==='posted'?'مرحّل':row.status||'—')+'</td></tr>').join(''))+'</details>';}
 function stateKey(){return 'school-finance-center293|'+String(D().settings?.schoolCode||D().settings?.schoolId||'school')+'|'+String(U().id||U().username||'user');}
-function restoreState(){const key=stateKey();if(stateOwner===key)return;stateOwner=key;try{Object.assign(state,JSON.parse(w.localStorage?.getItem(key)||'{}'))}catch(_){}}
+function restoreState(){const key=stateKey();if(stateOwner===key)return;stateOwner=key;
+ Object.assign(state,defaults758);
+ try{
+  const saved=JSON.parse(w.localStorage?.getItem(key)||'{}');
+  for(const field of Object.keys(defaults758))if(typeof saved?.[field]===typeof defaults758[field])state[field]=saved[field];
+ }catch(_){}}
 function saveState(){try{w.localStorage?.setItem(stateKey(),JSON.stringify(state))}catch(_){}}
 function totals(fallbackInvoices,fallbackVouchers,bought){const y=year(),t=scoped()||state.branchId||typeof w.SchoolAccountingV56Core?.managerSummary737==='function'?{}:C()?.unifiedTotals?.(D(),{yearId:y,from:state.dateFrom,to:state.dateTo})||{},fallback=C().scopedDocumentTotals595(D(),fallbackInvoices,fallbackVouchers,bought);return {invoiceTotal:t.invoiceTotal??fallback.invoiceTotal,invoiceCount:t.invoiceCount??fallback.invoiceCount,revenue:t.cashRevenue??t.totalRevenue??fallback.receiptTotal,receipts:t.receiptCount??fallback.receiptCount,remaining:t.invoiceRemaining??fallback.invoiceRemaining,expenses:t.cashPaid??t.totalExpenses??fallback.paymentTotal,purchases:t.bookPurchases??fallback.purchaseTotal,bookProfit:t.bookProfit??null,bookMarginVerified547:t.bookProfitVerified547===true,bookMarginReasons547:t.bookMarginReasons547||[],bookMarginProof547:t.bookMarginProof547||null,unvaluedBooks:t.unvaluedBookSales??0,profit:state.basis==='accrual'?t.accrualProfit??null:t.cashProfit??t.profitLoss??null,salaryCommitment:t.salaryCommitment??null,salariedStaffCount:t.salariedStaffCount??0,salaryMonth:t.salaryMonth||'',balance:scoped()||typeof w.SchoolAccountingV56Core?.managerSummary737==='function'?null:t.financialBalance??rows('financialAccounts').filter(active).filter(x=>!state.branchId||same(x.branchId,state.branchId)).reduce((n,x)=>n+w.SchoolAccountingV56Core.baseValue(D(),x,C()?.balance?.(D(),x.id,{yearId:y,to:state.dateTo})||0),0)};}
 d.addEventListener('change',event=>{if(!event.target.matches?.('[data-fc-basis524]'))return;state.basis=event.target.value==='accrual'?'accrual':'cash';saveState();render();});
