@@ -196,17 +196,93 @@ function pathIndex368(paths=[]){
 }
 const background368=()=>w.SchoolBackgroundSync349?.planningAvailable368?.()===true;
 async function planJournal368(endpoint,auth,known,target){return background368()?w.SchoolBackgroundSync349.journal368({endpoint,auth:{...auth,userId:String(w.currentUser?.id||auth.userId||auth.username),deviceId:String(auth.deviceId||auth.installationId||w.__schoolNativeInstallationId||'')},known,target}):createJournal(endpoint,auth,known,target);}
+// A lookup belongs to one synchronous read. Never cache it across a transport or save.
+function operationIndex760(j){
+ const index=new Map(),duplicates=new Set();
+ for(const op of j.operations){
+  if(index.has(op.operationId))duplicates.add(op.operationId);
+  else index.set(op.operationId,op);
+ }
+ // A damaged, held group cannot block an unrelated valid invoice.
+ return {first:index,get(id){
+  if(duplicates.has(id))throw Object.assign(Error('تكرّر معرّف العملية المحددة في دفتر المزامنة. بقيت محفوظة للمراجعة.'),{code:'DUPLICATE_OPERATION_ID'});
+  return index.get(id);
+ }};
+}
+function windowOperations760(j,groups){
+ const live=operationIndex760(j);
+ return groups.flatMap(g=>g.operationIds.map(id=>live.get(id)));
+}
+// Capture only acknowledgement metadata. A pull and deferred prediction can yield to
+// other work. Recheck live journal membership before changing any completion flags.
+function checkpointWindow760(j,groups){
+ const accepted=[],priorPhases=[],acceptedGroups=[],proofs=[];
+ if(groups.length){
+  const byId=operationIndex760(j);
+  for(const group of groups){
+   if(group.completed)continue;
+   const ids=group.operationIds;
+   if(!ids.length)throw sessionError();
+   const ops=ids.map(id=>byId.get(id));
+   if(ops.some(op=>!op))throw sessionError();
+   if(!ops.every(op=>op.status==='Acknowledged'))continue;
+   const revision=ops.reduce((max,op)=>Math.max(max,Number(op.serverRevision)),-Infinity);
+   accepted.push(group);
+   acceptedGroups.push({...group,acceptedRevision327:revision});
+   const start=priorPhases.length;
+   for(const op of ops)priorPhases.push({op,id:op.operationId,phase:op.serverPhase,revision:op.serverRevision,hash:op.payloadHash,json:op.payloadJson});
+   proofs.push({group,start,count:ids.length,changes:group.changes,transaction:group.transactionId,kind:group.kind});
+  }
+ }
+ const validate=()=>{
+  if(!proofs.length)return;
+  assertJournal(j);
+  const current=operationIndex760(j),members=new Set(j.groups);
+  for(const {group,start,count,changes,transaction,kind} of proofs){
+   if(!members.has(group)||group.completed||group.operationIds?.length!==count||group.changes!==changes||group.kind!==kind||group.transactionId!==transaction)throw sessionError();
+   for(let i=0;i<count;i++){
+    const {op,id,phase,revision,hash,json}=priorPhases[start+i];
+    if(group.operationIds[i]!==id||current.get(id)!==op||op.status!=='Acknowledged'||op.serverPhase!==phase||
+       op.serverRevision!==revision||op.payloadHash!==hash||op.payloadJson!==json)throw sessionError();
+   }
+  }
+ };
+ return {accepted,acceptedGroups,priorPhases,validate};
+}
 function heldGroups326(j){
- const held=new Map(),paths=pathIndex368(),writes=new Set(),correlations=new Set(),byId=new Map(j.operations.map(op=>[op.operationId,op]));
- const owners510=new Map();for(const group of j.groups)for(const id of group.operationIds||[])owners510.set(id,group);
+ const held=new Map(),paths=pathIndex368(),writes=new Set(),correlations=new Set(),byId=new Map();
+ for(const op of j.operations)byId.set(op.operationId,op);
+ let owners510;
+ const boundariesPending=group=>{
+  if(!group.dependsOnOperationIds510?.length)return false;
+  if(!owners510){
+   owners510=new Map();
+   for(const owner of j.groups)for(const id of owner.operationIds||[])owners510.set(id,owner);
+  }
+  return group.dependsOnOperationIds510.some(id=>byId.get(id)?.status!=='Acknowledged'||owners510.get(id)?.completed!==true);
+ };
  const conflicts=w.db?._localSyncV2?.conflictPaths326||[],conflictPaths=pathIndex368(conflicts);let pendingDependencies=false;
- for(const group of j.groups){if(group.completed)continue;const ops=group.operationIds.map(id=>byId.get(id));if(ops.some(x=>!x))throw Error('معرف عملية مفقود من دفتر المزامنة.');const rejected=ops.find(permanent326),uncertain=ops.some(o=>['Sending','RetryWaiting','AppliedButAckLost'].includes(o.status));
-  const boundaryPending510=(group.dependsOnOperationIds510||[]).some(id=>byId.get(id)?.status!=='Acknowledged'||owners510.get(id)?.completed!==true);
+ for(const group of j.groups){
+  if(group.completed)continue;
+  let rejected=null,uncertain=false;
+  for(const id of group.operationIds){
+   const op=byId.get(id);
+   if(!op)throw Error('معرف عملية مفقود من دفتر المزامنة.');
+   if(!rejected&&permanent326(op))rejected=op;
+   const status=op.status;
+   if(status==='Sending'||status==='RetryWaiting'||status==='AppliedButAckLost')uncertain=true;
+  }
+  const boundaryPending510=boundariesPending(group);
   // With no prior hold or live conflict there is no dependency to compare.
   // Still read every current status and verify every referenced operation ID;
   // a new rejection/conflict immediately takes the original full guard path.
   if(!pendingDependencies&&!conflicts.length&&!rejected&&!uncertain&&!boundaryPending510)continue;
-  const info=groupInfo326(group),correlation=ops.map(o=>o.yearCloseTransactionId||o.payload?.yearCloseTransactionId||o.payload?.transactionId).find(Boolean)||'';
+  const info=groupInfo326(group);let correlation='';
+  for(const id of group.operationIds){
+   const op=byId.get(id);
+   correlation=op.yearCloseTransactionId||op.payload?.yearCloseTransactionId||op.payload?.transactionId||'';
+   if(correlation)break;
+  }
   const depends=boundaryPending510||info.paths.some(p=>paths.overlaps(p)||conflictPaths.overlaps(p))||[...info.reads,...info.writes].some(k=>writes.has(k))||correlation&&correlations.has(correlation);
   if(rejected||depends)held.set(group,rejected?{code:rejected.lastError?.code||'OPERATION_VALIDATION',operationId:rejected.operationId}:{code:'DEPENDENCY_PENDING',operationId:null});
   // An uncertain original also holds its dependants, while independent groups
@@ -1802,9 +1878,13 @@ async function request(endpoint,body,known,raw,options={}){
  }
  await recoverGuardRejections346(j,send);assertSession();
  const liveUser=w.currentUser,liveDb=w.db;let current=known,downloaded=false,localCommitProof317=null;
- const checkpoint=async (groups,atSend=accountingPaths327.map(path=>({path,field:accountingValue327(w.db,path)})))=>{const accepted=groups.filter(g=>!g.completed&&g.operationIds.every(id=>j.operations.find(o=>o.operationId===id)?.status==='Acknowledged'));
-  const out=await pull(auth,current,send),accounting=await accountingContext327(j,accepted,current,out,atSend,known.database,send),acceptedGroups=accepted.map(group=>({...group,acceptedRevision327:Math.max(...group.operationIds.map(id=>Number(j.operations.find(op=>op.operationId===id)?.serverRevision)))})),fused408=background368()&&!accounting&&w.SchoolAutoSync?.checkpoint408===true&&typeof w.SchoolBackgroundSync349.mergeAccepted408==='function',predicted=fused408?null:background368()&&!accounting?await w.SchoolBackgroundSync349.predict368(current.database,acceptedGroups,current.revision):predictAccepted327(current.database,acceptedGroups,current.revision,accounting);await w.SchoolAutoSync?.waitForLocalWrites430?.();assertSession();
-  const priorGroups=accepted.map(group=>({group,completed:group.completed})),priorPhases=accepted.flatMap(group=>group.operationIds.map(id=>{const op=j.operations.find(o=>o.operationId===id);return {op,phase:op.serverPhase};})),priorExclusions=clone(w.db?._localSyncV2?.excludedChanges326);
+ const checkpoint=async (groups,atSend=accountingPaths327.map(path=>({path,field:accountingValue327(w.db,path)})))=>{
+  const {accepted,acceptedGroups,priorPhases,validate}=checkpointWindow760(j,groups);
+  const out=await pull(auth,current,send);
+  assertSession();validate();
+  const accounting=await accountingContext327(j,accepted,current,out,atSend,known.database,send),fused408=background368()&&!accounting&&w.SchoolAutoSync?.checkpoint408===true&&typeof w.SchoolBackgroundSync349.mergeAccepted408==='function',predicted=fused408?null:background368()&&!accounting?await w.SchoolBackgroundSync349.predict368(current.database,acceptedGroups,current.revision):predictAccepted327(current.database,acceptedGroups,current.revision,accounting);await w.SchoolAutoSync?.waitForLocalWrites430?.();assertSession();
+  validate();
+  const priorGroups=accepted.map(group=>({group,completed:group.completed})),priorExclusions=clone(w.db?._localSyncV2?.excludedChanges326);
   for(const group of accepted)group.completed=true;for(const {op} of priorPhases){if(op.serverPhase==='Prepared')op.serverPhase='Applied';}
   try{
    const checkpointContext515={database:liveDb,user:liveUser,schoolId:body.schoolId,endpoint,predicted,...(fused408?{prediction408:{base:current.database,groups:acceptedGroups,revision:current.revision}}:{}),accounting327:accounting,allowPartial326:true,serverRevision:out.serverRevision??out.revision,journal317:j,final317:j.groups.every(g=>g.completed)};
@@ -1863,7 +1943,7 @@ async function request(endpoint,body,known,raw,options={}){
  for(const groups of auditCycles){
   if(w.SchoolAutoSync?.localWritesWaiting402?.())break;
   const held=heldGroups326(j);if(groups.some(g=>held.has(g)))continue;
-  const ops=groups.flatMap(g=>g.operationIds.map(id=>j.operations.find(o=>o.operationId===id)));if(ops.some(o=>!o))throw Object.assign(Error('أحد أصول دفعة التدقيق غير موجود؛ لم يُنشأ بديل عنه.'),{code:'AUDIT_COHORT_LIMIT',details:{retryable:false}});
+  const ops=windowOperations760(j,groups);if(ops.some(o=>!o))throw Object.assign(Error('أحد أصول دفعة التدقيق غير موجود؛ لم يُنشأ بديل عنه.'),{code:'AUDIT_COHORT_LIMIT',details:{retryable:false}});
   const prepared455=ops.length>20?ops.filter(o=>o.payload?.transactionId&&o.payload.commit===false&&Number.isSafeInteger(o.payload.partIndex)&&o.payload.partIndex>=0&&o.payload.partIndex<o.payload.partCount-1):[];
   if(ops.length>20&&(Number(auditCapability455?.preparedAuditCohort455Version)!==1||!prepared455.length||ops.length-prepared455.length>20))throw Object.assign(Error('استرداد أجزاء التدقيق الكبيرة يحتاج خدمة استقبال الأجزاء المحفوظة المطابقة؛ بقيت الأصول محفوظة.'),{code:'AUDIT_COHORT_LIMIT',details:{retryable:false}});
   if(rememberAccountingBase327(w.db?._localSyncV2?.conflictBase326||known.database))await persist(j);
@@ -1899,7 +1979,7 @@ async function request(endpoint,body,known,raw,options={}){
   if(!batchCheckpoint368)await flushCheckpoints368();
   const held=heldGroups326(j),groups=windowGroups.filter(g=>!held.has(g)&&!attendanceDeferred492.has(g));if(!groups.length)continue;
   if(rememberAccountingBase327(w.db?._localSyncV2?.conflictBase326||known.database))await persist(j);
-  const atSend=accountingPaths327.map(path=>({path,field:accountingValue327(w.db,path)})),ops=groups.flatMap(g=>g.operationIds.map(id=>j.operations.find(o=>o.operationId===id))),uncertain=ops.filter(o=>['Sending','RetryWaiting','AppliedButAckLost'].includes(o.status));
+  const atSend=accountingPaths327.map(path=>({path,field:accountingValue327(w.db,path)})),ops=windowOperations760(j,groups),uncertain=ops.filter(o=>['Sending','RetryWaiting','AppliedButAckLost'].includes(o.status));
   for(let at=0;at<uncertain.length;at+=50){announce('جارٍ التحقق من إقرارات العمليات المحفوظة.');try{await statusCheck(j,uncertain.slice(at,at+50),send);}catch(error){if(error.localSave327||!retryable(error))throw error;}}
   for(const packet of operationPackets(ops)){await yieldToInput365(j,packet);const blocked=heldGroups326(j),eligible=new Set(groups.filter(g=>!blocked.has(g)).flatMap(g=>g.operationIds)),pending=packet.filter(o=>eligible.has(o.operationId));if(!pending.length)continue;
     try{await deliver(j,pending,send,{...options,streamGradeOriginals374:gradeStream374(groups)&&!pending.some(o=>o.payload?.fragment),streamOrdinaryOriginals404:batchCheckpoint368&&typeof w.SchoolAutoSync?.commitLocal327==='function'&&typeof w.SchoolAutoSync?.checkpoint316==='function',streamYearOriginals448:yearStream448(groups),streamDocumentOriginals460:groups.every(g=>g.kind==='data'),deferPending360:true,deferAckCommit317:!!w.SchoolAutoSync?.commitLocal327});}catch(error){if(error.localSave327||!pending.some(permanent326))throw error;announce('بقيت العملية المرفوضة للمراجعة؛ يجري استكمال المجموعات المستقلة.');}
@@ -1910,7 +1990,7 @@ async function request(endpoint,body,known,raw,options={}){
  await flushCheckpoints368();
  if(!downloaded)await checkpoint([]);
  const held=heldGroups326(j),pending=j.operations.filter(o=>!completed326(o)),rejected=pending.filter(o=>o.status==='Rejected'),conflicts=pending.filter(o=>o.status==='Conflict'),skipped=j.operations.filter(excluded326).length+(j.history||[]).filter(excluded326).length;
- const heldCount=[...held].filter(([group])=>!group.operationIds.some(id=>permanent326(j.operations.find(o=>o.operationId===id)))).length,partial=pending.length>0||!!w.db?._localSyncV2?.conflictPaths326?.length||!!w.db?._localSyncV2?.excludedChanges326?.length;
+ const finalById760=held.size?operationIndex760(j).first:null,heldCount=[...held].filter(([group])=>!group.operationIds.some(id=>permanent326(finalById760.get(id)))).length,partial=pending.length>0||!!w.db?._localSyncV2?.conflictPaths326?.length||!!w.db?._localSyncV2?.excludedChanges326?.length;
  return {ok:true,partial,schoolId:body.schoolId,revision:current.revision,serverRevision:current.revision,database:current.database,data:current.database,pendingCount:pending.length,rejectedCount:rejected.length,conflictCount:conflicts.length,dependencyGroupCount:heldCount,skippedCount:skipped,acknowledgedOperationIds:j.operations.filter(x=>x.status==='Acknowledged').map(x=>x.operationId),localCommitProof317};
 }
 return {ownRename720,renameTransport720,yearRepairId691,correctYear691,request,rows,createJournal,validationBoundaries528,checkpointProjection515,captureLocalBoundary510,guardLocalBoundary510,sealLocalBoundary510,deliver,statusCheck,attendanceCohorts492,verifyAttendanceOriginals492,reviewApprovedSnapshot489,inspectRejected472,revalidateRejected,revalidateConflicts,recoverGuardRejections346,skippedNoopBankAudit359,restoreSkippedBankAudit359,validationRetryCode338,deliveryWindows,operationPackets,wireOperation,canonical,delays,heldGroups326,appendIndependent326,skip326,rebuildRejected326,rebuildGradeBatches331,gradeBatchRepair331,overlap326,predictAccepted327,predictBackground368,usageEpoch327,accountingCheckpoint327,rememberAccountingBase327,hasDurableOriginals445,reviewRejected461,applyRepair461,discardRepair461,systemAdministrator461,repairProjection461,repairDependencies461,ownsRepairCommit513};

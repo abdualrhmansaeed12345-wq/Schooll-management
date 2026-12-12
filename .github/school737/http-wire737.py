@@ -135,7 +135,7 @@ def argument(name):
 
 def main():
     config, commit = read_inputs()
-    if (config['versionCode'], config['versionName']) not in ((737, '13.10.545'), (739, '13.10.547'), (740, '13.10.548'), (741, '13.10.549'), (748, '13.10.556'), (754, '13.10.562'), (755, '13.10.563'), (756, '13.10.564'), (757, '13.10.565'), (758, '13.10.566'), (759, '13.10.567')):
+    if (config['versionCode'], config['versionName']) not in ((737, '13.10.545'), (739, '13.10.547'), (740, '13.10.548'), (741, '13.10.549'), (748, '13.10.556'), (754, '13.10.562'), (755, '13.10.563'), (756, '13.10.564'), (757, '13.10.565'), (758, '13.10.566'), (759, '13.10.567'), (760, '13.10.568')):
         raise ValueError('The HTTP737 adapter only accepts the reviewed 737 source.')
     app = ROOT / config['applicationPath']
     if argument('--source') != app / 'ServerV2/SchoolManagement.SyncApi':

@@ -333,7 +333,10 @@ function start(){
    if(p.completedPages<item.verifiedPages725||p.completedPages-item.verifiedPages725>8){stop('BACKGROUND_RESULT_INVALID');return;}
    item.verifiedPages725=p.completedPages;item.progress();return;
   }
-  if(data?.lazyHash723){const current=worker;for(const active of pending.values())active.progress?.();Promise.resolve().then(()=>{if(data.generation!==root.SchoolLazyMedia723?.config().generation)throw Error('Stale media request.');return root.SchoolLazyMedia723.hashJson(data.json);}).then(sha=>{if(worker===current)current.postMessage({lazyHashReply723:data.lazyHash723,ok:true,sha});},()=>{if(worker===current)current.postMessage({lazyHashReply723:data.lazyHash723,ok:false});});return;}const item=pending.get(data?.id);if(!item)return;
+  if(data?.lazyHash723){const current=worker;for(const active of pending.values())active.progress?.();Promise.resolve().then(()=>{if(data.generation!==root.SchoolLazyMedia723?.config().generation)throw Error('Stale media request.');return root.SchoolLazyMedia723.hashJson(data.json);}).then(sha=>{if(worker===current)current.postMessage({lazyHashReply723:data.lazyHash723,ok:true,sha});},()=>{if(worker===current)current.postMessage({lazyHashReply723:data.lazyHash723,ok:false });}).catch(()=>{
+   if(worker===current)stop('BACKGROUND_SAVE_FAILED');
+  });return;}
+  const item=pending.get(data?.id);if(!item)return;
   if(data.stageReady757===true){item.stageFlow757=true;return;}
   if(Object.hasOwn(data,'stageCredit757')){
    if(!item.releaseStage757||data.stageCredit757!==item.stageWindow757){stop('BACKGROUND_RESULT_INVALID');return;}
@@ -382,7 +385,7 @@ function start(){
   if(!root.SchoolLazyMedia723?.enabled()){finish(result);return;}
   // Keep the task owned and cancellable until bounded result hydration ends.
   // A session stop rejects it and no partly hydrated result reaches the caller.
-  const yieldResult=()=>typeof root.scheduler?.postTask==='function'?root.scheduler.postTask(()=>{},{priority:item.local430?'user-visible':'background'}):new Promise(resolve=>setTimeout(resolve,0));
+  const yieldResult=()=>yieldSlice758(item.local430);
   root.SchoolLazyMedia723.hydrateAsync(result,yieldResult,current).then(value=>finish(value),error=>finish(null,error));};
  worker.onmessageerror=()=>{if(worker===ownedWorker730)stop('BACKGROUND_RESULT_INVALID');};
  worker.onerror=()=>{if(worker===ownedWorker730)stop('BACKGROUND_SAVE_FAILED');};return worker;
@@ -397,7 +400,13 @@ function computeNow447(input,task){
 // microtask) between input slices so rendering, cancellation and credits can run.
 let yieldChannel758=null;
 function yieldSlice758(local){
- if(typeof root.scheduler?.postTask==='function')return root.scheduler.postTask(()=>{},{priority:local?'user-visible':'background'});
+ if(typeof root.scheduler?.postTask==='function'){
+  try{return Promise.resolve(root.scheduler.postTask(()=>{},{priority:local?'user-visible':'background'})).catch(yieldChannel760);}
+  catch(_){}
+ }
+ return yieldChannel760();
+}
+function yieldChannel760(){
  if(typeof root.MessageChannel==='function'){
   try{
    if(!yieldChannel758){
@@ -414,12 +423,37 @@ function yieldSlice758(local){
  return new Promise(resolve=>setTimeout(resolve,0));
 }
 function smallInput368(value,parents){
- const stack=[{value}],active=new WeakSet();let nodes=0,bytes=0;
- while(stack.length){const item=stack.pop(),v=item.value;if(item.exit){active.delete(v);continue;}if(++nodes>2048||bytes>32768)return null;
-  if(v&&typeof v==='object'&&!(v instanceof Date)){if(root.SchoolLazyRecords725?.isArray(v)||root.SchoolLazyRecords725?.isObject(v))return null;if(active.has(v)||parents.has(v))throw Object.assign(Error('Circular local save input.'),{code:'BACKGROUND_INPUT_INVALID'});if(Array.isArray(v)&&v.length>1024)return null;active.add(v);const keys=Object.keys(v);if(keys.length>1024)return null;bytes+=keys.reduce((n,k)=>n+k.length*2+16,0);stack.push({value:v,exit:true});for(const key of keys){if(root.SchoolLazyMedia723?.reference(v,key))return null;stack.push({value:v[key]});}}
-  else bytes+=typeof v==='string'?v.length*2:16;
+ // Most grade, transport and ledger rows are flat. Count primitive fields in
+ // place and allocate traversal frames only for nested objects. Keep lazy
+ // records, reference fields, large strings and cycles on the guarded path.
+ let bytes=0,nodes=0,stack,active;
+ let v=value;
+ for(;;){
+  if(++nodes>2048)return null;
+  if(root.SchoolLazyRecords725?.isArray(v)||root.SchoolLazyRecords725?.isObject(v))return null;
+  if(parents.has(v)||active?.has(v))throw Object.assign(Error('Circular local save input.'),{code:'BACKGROUND_INPUT_INVALID'});
+  if(Array.isArray(v)&&v.length>1024)return null;
+  const keys=Object.keys(v);if(keys.length>1024)return null;
+  let nested=false;
+  for(const key of keys){
+   bytes+=key.length*2+16;
+   if(bytes>32768||root.SchoolLazyMedia723?.reference(v,key))return null;
+   const field=v[key];
+   if(field&&typeof field==='object'&&!(field instanceof Date)){
+    if(!nested){
+     stack??=[];active??=new WeakSet();
+     active.add(v);stack.push({exit:v});nested=true;
+    }
+    stack.push({value:field});
+   }else{
+    bytes+=typeof field==='string'?field.length*2:16;
+    if(++nodes>2048||bytes>32768)return null;
+   }
+  }
+  while(stack?.length&&stack[stack.length-1].exit)active.delete(stack.pop().exit);
+  if(!stack?.length)return {bytes};
+  v=stack.pop().value;
  }
- return bytes<=32768?{bytes}:null;
 }
 // Drop superseded inputs between bounded slices, before Worker computation.
 // Already dispatched computations and native writes keep their existing guards.

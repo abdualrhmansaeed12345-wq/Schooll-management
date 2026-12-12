@@ -123,7 +123,9 @@
    // belongs to legacy command handlers; inspect the rendered host for visibility.
    const caption=node.parentElement?.closest('school-ui-label');
    let parent=caption?.shadowRoot ? caption : node.parentElement,shown=true;
-   while(parent&&parent!==button){const css=getComputedStyle(parent);if(parent.matches('svg,[aria-hidden="true"],[hidden]')||css.display==='none'||css.visibility==='hidden'||css.fontSize==='0px'){shown=false;break;}parent=parent.parentElement;}
+   while(parent&&parent!==button){
+    if(parent.matches('svg,[aria-hidden="true"],[hidden]')){shown=false;break;}
+    const css=getComputedStyle(parent);if(css.display==='none'||css.visibility==='hidden'||css.fontSize==='0px'){shown=false;break;}parent=parent.parentElement;}
    if(shown)return true;
   }return false;
  }
@@ -169,7 +171,12 @@
   if(!user()&&q('#loginView:not(.hidden)'))return;
   const top=q('#shellView>.topbar,.topbar,.appbar');if(!top)return;
   let button=q('[data-sd-command="search"],.sr-global-search,button[aria-label*="بحث"],button[onclick*="globalSearch"]',top);
-  if(button){button.classList.add('sr-global-search');button.title='البحث الشامل';button.setAttribute('aria-label','البحث الشامل');return;}
+  if(button){
+   if(!button.classList.contains('sr-global-search'))button.classList.add('sr-global-search');
+   if(button.title!=='البحث الشامل')button.title='البحث الشامل';
+   if(button.getAttribute('aria-label')!=='البحث الشامل')button.setAttribute('aria-label','البحث الشامل');
+   return;
+  }
   button=d.createElement('button');button.type='button';button.className='icon-btn sr-global-search';button.setAttribute('aria-label','البحث الشامل');button.title='البحث الشامل';button.textContent='⌕';
   button.addEventListener('click',function(e){e.preventDefault();const fn=w.SchoolNavigation?.search||w.globalSearch; if(typeof fn==='function')fn();});
   const holder=q('.sd-header-buttons',top)||top;holder.appendChild(button);
@@ -223,7 +230,7 @@
   // whole-page scans while a large class distribution table is being built.
   observer?.disconnect();
   try{injectStyle();ensureGlobalSearch();compactInvoiceNumbers();decorateDistributionRows();if(initial||roots.length)decorateActionButtons(roots);}
-  finally{running=false;observer?.observe(d.body,{childList:true,subtree:true,attributes:true,attributeFilter:['aria-label','title','disabled','class','hidden']});}
+  finally{running=false;observer?.observe(d.body,{childList:true,subtree:true,attributes:true,attributeOldValue:true,attributeFilter:['aria-label','title','disabled','class','hidden']});}
  }
  w.SchoolActionLabels={refresh:()=>queueRun(d),audit:()=>qa('button,[role="button"]').filter(b=>b.getBoundingClientRect().width>0&&b.getBoundingClientRect().height>0&&!visibleWords(b)&&!/^\d+$/.test(text(b))).map(b=>({tag:b.tagName,id:b.id,label:explicitLabel(b),html:b.outerHTML.slice(0,500)}))};
  installDistributionGuard();
@@ -231,6 +238,9 @@
   observer=new MutationObserver(records=>{
    records.forEach(record=>{
     const target=record.target?.nodeType===1?record.target:record.target?.parentElement;
+    // This status button owns its label and is already excluded by the decorator.
+    if(target?.closest?.('#schoolSyncIndicator328'))return;
+    if(record.type==='attributes'&&record.oldValue!==undefined&&record.oldValue===target?.getAttribute?.(record.attributeName))return;
     if(record.type==='attributes'&&['class','hidden'].includes(record.attributeName)){
      if(target===d.body||target?.matches?.('#shellView,#v12TopTabs,.topbar,.sd-header-buttons'))dirtyRoots.add(target);
      else if(target?.closest?.('button,[role="button"]'))dirtyRoots.add(target.closest('button,[role="button"]'));

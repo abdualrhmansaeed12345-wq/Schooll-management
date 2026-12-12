@@ -1163,11 +1163,21 @@ function indicatorJournal642(j){
  if(!skipped)skipped=(j.history||[]).some(o=>o.status==='Skipped'&&!corrected.has(o.repairKind326));
  return {pending,rejected,skipped};
 }
+// Presentation only. With no rejection or live conflict the first unfinished
+// group cannot depend on an earlier hold. Explicit boundaries still need the
+// full checker. All send, recovery and idle-checkpoint guards remain unchanged.
+function indicatorReview760(d,j,summary){
+ if(summary.rejected)return true;
+ const first=j.groups?.find(g=>!g.completed);
+ if(!first)return false;
+ if(first.operationIds?.length&&!first.dependsOnOperationIds510?.length&&!d._localSyncV2?.conflictPaths326?.length)return false;
+ return onlyReviewPending326();
+}
 function syncIndicatorState328(){
  const d=window.db||{},j=d._localSyncAck317||{},t=d.v12?.tenant||{},summary=indicatorJournal642(j);
  const cfg=config();let pending=summary.pending;
  for(const o of window.SchoolDeviceRevocations326?.list?.()||[])if(o.schoolId===cfg.schoolId&&o.endpoint===cfg.endpoint&&o.status!=='Acknowledged')pending++;
- const review=t.conflict||t.requiresReview||t.conflictFields?.length||t.conflictRecords?.length||summary.rejected||j.groups?.some(g=>!g.completed)&&onlyReviewPending326()||d._localSyncV2?.excludedChanges326?.length||d._localSyncV2?.conflictPaths326?.length||summary.skipped;
+ const review=t.conflict||t.requiresReview||t.conflictFields?.length||t.conflictRecords?.length||indicatorReview760(d,j,summary)||d._localSyncV2?.excludedChanges326?.length||d._localSyncV2?.conflictPaths326?.length||summary.skipped;
  const ack=window.__schoolNativeSaveAck,durable=window.__schoolNativeHost!==true||ack?.ok===true&&ack.current!==false&&Number.isSafeInteger(ack.generation)&&ack.generation===Number(window.__schoolNativeSaveGeneration||0);
  const idle=idleCheckpoint326,verified=durable&&idle&&idle.database===d&&idle.key===key()&&idle.generation===saveGeneration326&&!idle.reviewOnly326&&!ackPending317()&&!lastError&&!t.lastDiagnostic;
  const problem=window.__schoolNativeSaveFailed===true||review||!!((lastError||t.lastDiagnostic?.message)&&t.lastDiagnostic?.pendingOnly!==true);
@@ -1194,7 +1204,12 @@ function renderSyncIndicator328(prepared639){
  if(!button&&host){button=document.createElement('button');button.id='schoolSyncIndicator328';button.type='button';button.className='sync-indicator328';button.setAttribute('aria-controls','schoolAutoSyncStatus');button.innerHTML='<span data-sync-glyph328 aria-hidden="true"></span><span data-sync-label328></span>';if(quick)quick.insertAdjacentElement('afterend',button);else host.appendChild(button);}
  if(!button)return;
  if(quick&&button.previousElementSibling!==quick)quick.insertAdjacentElement('afterend',button);
- const info=prepared639||paintIndicator715();button.hidden=false;button.dataset.syncState=info.kind;button.title=info.label;button.setAttribute('aria-label',info.label+'؛ فتح تفاصيل المزامنة');button.setAttribute('aria-expanded',String(syncPanelOpen328));
+ const info=prepared639||paintIndicator715(),label760=info.label+'؛ فتح تفاصيل المزامنة',expanded760=String(syncPanelOpen328);
+ if(button.hidden!==false)button.hidden=false;
+ if(button.dataset.syncState!==info.kind)button.dataset.syncState=info.kind;
+ if(button.title!==info.label)button.title=info.label;
+ if(button.getAttribute?.('aria-label')!==label760)button.setAttribute('aria-label',label760);
+ if(button.getAttribute?.('aria-expanded')!==expanded760)button.setAttribute('aria-expanded',expanded760);
  var glyph=button.querySelector('[data-sync-glyph328]'),label=button.querySelector('[data-sync-label328]');if(glyph&&glyph.textContent!==info.glyph)glyph.textContent=info.glyph;if(label&&label.textContent!==info.label)label.textContent=info.label;
 }
 // Presentation owners never enter a stored status, journal, or diagnostic.
