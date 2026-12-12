@@ -1,6 +1,6 @@
 ﻿[CmdletBinding()]
 param([ValidateSet('Preflight','InstallFiles','ValidateInstallFiles','Prepare','PreparePending481','ResumeApproved481','Test','PhoneTest','PhoneTestVpn','Vpn','VpnStatus','VpnRepair','VpnOpen')][string]$Action='Preflight',
-      [string]$SchoolId='', [string]$LanIPv4='')
+      [string]$SchoolId='', [string]$LanIPv4='',[switch]$RepairMovedBridge766)
 $ErrorActionPreference='Stop'
 # When Windows PowerShell 5.1 is spawned from pwsh 7 (including Windows CI),
 # PSModulePath may prioritize Core-only binary modules. Prefer Desktop's own
@@ -222,6 +222,20 @@ function ValidateInstallPayload464 {
   if($sig.Status -ne 'Valid' -or $sig.SignerCertificate.Subject -notmatch $spec[1]){throw ('توقيع متطلبات التشغيل المرفقة غير صالح: '+$spec[0])}
  }
 }
+function Test-PairedListener766($profile766){
+ $file766=Join-Path $hostRoot 'bridge\local-host.json'
+ if(!(Test-Path -LiteralPath $file766 -PathType Leaf)){return $false}
+ $config766=Get-Content -LiteralPath $file766 -Raw -Encoding UTF8|ConvertFrom-Json
+ $uri766=[Uri]$profile766.localEndpoint
+ return ($profile766.schoolId -ceq $SchoolId -and $uri766.Scheme -eq 'https' -and
+  $profile766.mode -ceq 'local-relay' -and $profile766.certificateSha256 -cmatch '^[0-9a-f]{64}$' -and
+  $profile766.authorityId -cmatch '^LAN435-[0-9a-f]{32}$' -and
+  $config766.listen -ceq ('0.0.0.0:'+$uri766.Port) -and
+  $config766.profile.schoolId -ceq $SchoolId -and
+  $config766.profile.authorityId -ceq $profile766.authorityId -and
+  $config766.profile.localEndpoint -ceq $profile766.localEndpoint -and
+  $config766.profile.certificateSha256 -ceq $profile766.certificateSha256)
+}
 function GetLan {
  $ip=$null
  if(![Net.IPAddress]::TryParse($LanIPv4,[ref]$ip) -or $ip.AddressFamily -ne [Net.Sockets.AddressFamily]::InterNetwork){throw 'اختر عنوان IPv4 لشبكة المدرسة.'}
@@ -378,6 +392,19 @@ try {
   $profile481=Get-Content -LiteralPath $resumeProfile -Raw -Encoding UTF8|ConvertFrom-Json
   if($profile481.schoolId -cne $SchoolId){throw 'هوية الاتصال المحفوظة لا تطابق المدرسة المعتمدة.'}
   $LanIPv4=([Uri]$profile481.localEndpoint).Host
+  # With a verified wildcard listener the logical TLS address need not
+  # still be assigned to a NIC. Never guess between new LANs.
+  if(Test-PairedListener766 $profile481){
+   $live766=@([Net.NetworkInformation.NetworkInterface]::GetAllNetworkInterfaces() |
+    Where-Object {$_.OperationalStatus -eq 'Up'} |
+    ForEach-Object {$_.GetIPProperties().UnicastAddresses} |
+    ForEach-Object {$_.Address.ToString()} |
+    Where-Object {$_ -match '^(10\.|192\.168\.|172\.(1[6-9]|2[0-9]|3[01])\.)'} | Sort-Object -Unique)
+   if($LanIPv4 -notin $live766){
+    if($live766.Count -ne 1){throw 'تغيّر عنوان الشبكة. اختر عنوان الشبكة المحلية الحالي في المعالج ثم تابع تهيئة المدرسة برمزها المحفوظ.'}
+    $LanIPv4=$live766[0]
+   }
+  }
  }
  if($Action -in @('Prepare','ResumeApproved481')){RequireHostApproval481}
  if($Action -in @('Preflight','Prepare','PreparePending481','ResumeApproved481')){
@@ -389,7 +416,10 @@ try {
    $c=Get-Content (Join-Path $hostRoot 'host.json') -Raw -Encoding UTF8|ConvertFrom-Json
    $p=Get-Content (Join-Path $hostRoot 'bridge\school-connection.public.json') -Raw -Encoding UTF8|ConvertFrom-Json
    if($c.schoolId -cne $SchoolId -or $p.schoolId -cne $SchoolId){throw 'هوية الخدمة غير مطابقة.'}
-   if(([Uri]$p.localEndpoint).Host -ne $LanIPv4){throw 'العنوان مختلف عن شهادة المدرسة القائمة. لم تُستبدل الهوية أو الشهادة. أعد عنوان الشبكة السابق أو اطلب نقل اتصال موثق.'}
+   if(([Uri]$p.localEndpoint).Host -ne $LanIPv4){
+    if(!(Test-PairedListener766 $p)){throw 'لم تتطابق تهيئة الخدمة مع شهادة المدرسة. استخدم عنوانها السابق أو انقل الاتصال بطريقة موثقة.'}
+    Write-Output 'تغيّر عنوان الشبكة. بقيت هوية المدرسة وشهادتها وعنوانها المنطقي كما هي. اختبر اتصال الهاتف من الشبكة الجديدة.'
+   }
    Write-Output 'سيُعاد استخدام قاعدة المدرسة وشهادتها القائمتين دون إعادة إنشائهما.'
   }else{
    $otherApi=@(Get-SetupBackendProcesses722)
@@ -409,7 +439,7 @@ try {
   $config=Join-Path $hostRoot 'bridge\local-host.json';$bridgeConfig=Get-Content $config -Raw -Encoding UTF8|ConvertFrom-Json
   $bridgeConfig.listen='0.0.0.0:'+([Uri]$bridgeConfig.profile.localEndpoint).Port
   WriteJson $config $bridgeConfig
-  & (Join-Path $root 'Tools\SourceDelivery435\Allow-LocalSchoolPhones435.ps1') -SchoolId $SchoolId -FollowLocalSubnets
+  & (Join-Path $root 'Tools\SourceDelivery435\Allow-LocalSchoolPhones435.ps1') -SchoolId $SchoolId -FollowLocalSubnets -RepairMovedBridge766:$RepairMovedBridge766
   if(!$existing){
    # Structured CIM arguments preserve the quoted executable path in Windows PowerShell 5.1.
    $startMode481=if($pendingApproval481){'Manual'}else{'Automatic'}
@@ -471,6 +501,10 @@ try {
   }finally{Remove-NetFirewallRule -Name $rule -ErrorAction Stop}
  }
 }catch{
+ if($_.Exception.Message -match '^Firewall conflict \[([a-z]+)\]'){
+  $fields766=@{program='مسار البرنامج';filters='عدد المرشحات';state='حالة القاعدة أو اتجاهها';profile='ملف الشبكة';ports='المنافذ أو البروتوكول';addresses='العناوين';scope='نطاق الأجهزة'}
+  [Console]::Error.WriteLine('تختلف قاعدة جدار الحماية في '+$fields766[$Matches[1]]+'. راجع القاعدة المحددة مع مسؤول الشبكة دون تعطيل الحماية. لم تُغيّر حدود الوصول.')
+ }
  [Console]::Error.WriteLine($_.Exception.Message)
  if($env:SCHOOL_SETUP_DIAGNOSTICS -eq '1'){
   [Console]::Error.WriteLine('SETUP_ERROR_TYPE='+$_.Exception.GetType().FullName)

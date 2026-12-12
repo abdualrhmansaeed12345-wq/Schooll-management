@@ -42,6 +42,22 @@ try
     File.WriteAllText(sentinel, "unmodified school data");
     Reject(() => Provisioning449.PrepareLocalOnly744(priorData, true, ""));
     Check(File.ReadAllText(sentinel) == "unmodified school data", "kept previous data");
+    var copyRoot = Path.Combine(temp, "profile766");
+    var publicFile = Path.Combine(Directory.CreateDirectory(Path.Combine(copyRoot, "Public")).FullName, "school-connection.public.json");
+    var connection = JsonSerializer.Serialize(new { version=1, schoolId=other, authorityId="LAN435-"+new string('a',32),
+        localEndpoint="https://192.168.1.42:7443/api/sync", cloudEndpoint="", certificateSha256=new string('b',64), mode="local-relay" });
+    Reject(() => Provisioning449.ExportProfile766(copyRoot, other));
+    File.WriteAllText(publicFile, connection, System.Text.Encoding.UTF8);
+    Check(SchoolLoginCode462.Create(Provisioning449.ExportProfile766(copyRoot, other), other).StartsWith("SCH1."), "public profile with BOM and login code");
+    Reject(() => Provisioning449.ExportProfile766(copyRoot, "SCH-OTHERQA"));
+    File.WriteAllText(publicFile, connection.Replace("{","{\"secret\":true,"));
+    Reject(() => Provisioning449.ExportProfile766(copyRoot, other));
+    File.WriteAllText(publicFile, connection);
+    var paired = Directory.CreateDirectory(Path.Combine(copyRoot, "artifacts", "LocalHost435", other, "bridge")).FullName;
+    File.WriteAllText(Path.Combine(paired,"school-connection.public.json"), connection.Replace("192.168.1.42","192.168.1.43"));
+    Reject(() => Provisioning449.ExportProfile766(copyRoot, other));
+    File.Delete(publicFile);
+    Reject(() => Provisioning449.ExportProfile766(copyRoot, other));
     CheckSignedDiagnostics();
 }
 finally { Directory.Delete(temp, true); }

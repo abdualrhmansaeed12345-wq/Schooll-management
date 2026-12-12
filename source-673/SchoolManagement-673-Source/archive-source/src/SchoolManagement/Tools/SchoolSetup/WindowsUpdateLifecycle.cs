@@ -118,7 +118,7 @@ internal sealed class WindowsUpdateLifecycle(string root, bool syncImpact, Actio
             }
             catch (Exception e) when (e is IOException or InvalidOperationException) { last = e; Thread.Sleep(1000); }
         }
-        throw new IOException("لم تجتز خدمة المدرسة فحص التشغيل بعد التحديث.", last);
+        throw new IOException("لم تجتز خدمة المدرسة فحص التشغيل بعد التحديث. تحقّق من تشغيل الخدمة وشهادة المدرسة. إذا بقي التحديث متوقفًا استخدم «استرداد تحديث متوقف» في مسار التثبيت نفسه.", last);
     }
 }
 
