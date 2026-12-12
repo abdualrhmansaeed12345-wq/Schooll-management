@@ -998,7 +998,7 @@ function saveDb(action=''){
  const maintenanceAction=String(action||''),personalAppearance=maintenanceAction==='حفظ المظهر الشخصي للمستخدم'||maintenanceAction==='استعادة مظهر المدرسة للمستخدم';
  // The personal theme changes the current user's settings only. A roster or academic edit
  // still takes the normal reconciliation path, and both paths go through the same validation and commit.
- if(!personalAppearance&&!window.SchoolInventoryManagement292?.writingDefinition?.(db)){window.SchoolStudentConsistency?.reconcile(db);window.SchoolAcademicCore?.saved(db);}
+ if(!personalAppearance&&!window.SchoolInventoryManagement292?.writingDefinition?.(db)){if(!window.SchoolSettings?.writingCalendar764?.(db,action))window.SchoolStudentConsistency?.reconcile(db);window.SchoolAcademicCore?.saved(db);}
  if(/حضور|غياب|attendance|درجة|درجات|نتيجة|result|grade/i.test(maintenanceAction))window.SchoolAttendanceCore?.refresh(db);if(/مظهر|appearance|شعار|لون|theme/i.test(maintenanceAction))window.SchoolAppearance?.apply();
  if(action){db.audit=db.audit||[];db.audit.unshift({id:Date.now(),time:nowIso(),user:currentUser?currentUser.username:'system',action});if(db.audit.length>600)db.audit.length=600;}
  if(db&&db.settings)db.settings.appVersion=APP_VERSION;
@@ -3088,7 +3088,7 @@ function schoolV8Persist(reason,options){
   options=options||{};
   try{
     // Catalog definitions have their own validated ledger. A unit edit must not also rewrite pupil and guardian profiles.
-    if(!window.SchoolInventoryManagement292?.writingDefinition?.(db))window.SchoolStudentConsistency?.reconcile(db);
+    if(!window.SchoolSettings?.writingCalendar764?.(db,reason)&&!window.SchoolInventoryManagement292?.writingDefinition?.(db))window.SchoolStudentConsistency?.reconcile(db);
     if(reason&&!options.auditAlready)schoolV8Audit(reason,options.details||'',options.entityType||'',options.entityId||'');
     if(reason&&/(ترقي|نقل|تغيير الصف)/.test(reason)&&typeof schoolV6CaptureClassChanges==='function')try{schoolV6CaptureClassChanges();}catch(_){}
     window.SchoolLocalValidation512?.beforeWrite(db);

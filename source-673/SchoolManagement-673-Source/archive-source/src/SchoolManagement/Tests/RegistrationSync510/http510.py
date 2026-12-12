@@ -32,6 +32,7 @@ def main():
     ap.add_argument('--source', required=True)
     ap.add_argument('--output', required=True)
     ap.add_argument('--cases', required=True)
+    ap.add_argument('--verify-receipt764', action='store_true')
     args = ap.parse_args()
     out = Path(args.output).resolve()
     out.mkdir(parents=True, exist_ok=True)
@@ -327,7 +328,26 @@ def main():
             baseline_proc.terminate();baseline_proc.wait(timeout=15)
             check('only owned509 API stopped before candidate upgrade',baseline_proc.poll() is not None)
         phase('start-candidate-api-same-owned-database')
-        enabled,_=launch_api('registration510',False)
+        enabled,current_proc764=launch_api('registration510',False)
+        if args.verify_receipt764:
+            if args.test_network != 'loopback' or not enabled.startswith('http://127.0.0.1:'):
+                raise ValueError('Receipt test requires its own loopback test API')
+            replay764 = work/'receipt-replay'
+            cfg764 = replay764/'ApiFixture461'
+            cfg764.mkdir(parents=True)
+            (cfg764/'fixture-public.json').write_text(json.dumps(dict(
+                loopbackOnly=True,apiPort=int(enabled.rsplit(':',1)[1]),pgPort=pgport,ownedProcess=current_proc764.pid,
+                testBootstrapKey='synthetic-registration510-bootstrap-only')),encoding='utf-8')
+            (cfg764/'FINAL_BINARY461.json').write_text(json.dumps(dict(
+                sha256=hashlib.sha256((server.parent/'SchoolManagement.SyncApi.dll').read_bytes()).hexdigest())),encoding='utf-8')
+            script=Path(__file__).resolve().parents[1]/'Sync461'/'financial-replay-http.test.cjs'
+            subprocess.run(['node','--test','--test-reporter=tap',str(script)],check=True,timeout=100,cwd=script.parents[2],
+                           env=dict(os.environ,SCHOOL_REPLAY764_DIR=str(replay764),SCHOOL_REPLAY764_OWNER=str(current_proc764.pid)))
+            result764=json.loads((replay764/'financial-replay-http461-results.json').read_text(encoding='utf-8'))
+            check('immutable 100 receipt replay has one financial effect',result764['passed'] is True and
+                  result764['firstServerMetrics']==result764['finalServerMetrics'] and
+                  result764['finalRevision']==result764['appliedRevision']==result764['replayRevision'])
+            (out/'RECEIPT764.json').write_text(json.dumps(result764,indent=2),encoding='utf-8')
         if 'admin720' in fixtures:
             import importlib.util
             spec=importlib.util.spec_from_file_location('http720',Path(__file__).resolve().parents[1]/'Admin720'/'http720.py')

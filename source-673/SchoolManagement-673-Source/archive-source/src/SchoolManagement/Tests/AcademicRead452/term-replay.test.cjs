@@ -20,9 +20,10 @@ async function calendar(kind='empty',repeat=false){
  for(const name of ['study-types250.js','class-study-types250.js','academic-structure292.js'])vm.runInContext(fs.readFileSync(path.join(raw,name),'utf8'),h.ctx,{filename:name});
  h.ctx.SchoolClassStudyTypes250.install();h.ctx.SchoolAcademicStructure292.install();
  assert.equal(serialize(h.db),localBefore,'academic installers preserve the existing local snapshot');
- const body={innerHTML:'',querySelector:()=>null};
- h.ctx.document.createElement=()=>({dataset:{},innerHTML:'',querySelector:selector=>selector==='[data-cfg-body]'?body:null});
+ const body={append(node){this.control=node;},innerHTML:'',querySelector:()=>null};
+ h.ctx.document.createElement=()=>({addEventListener(){},dataset:{},innerHTML:'',querySelector:selector=>selector==='[data-cfg-body]'?body:null});
  h.ctx.SchoolSettings.mount({append(){}},'calendar');
+ assert(body.control.innerHTML.includes('data-term-controls502'));
  assert(body.innerHTML.includes('cfg_term1Start')&&body.innerHTML.includes('cfg_dayStart'));
  assert.equal(serialize(h.db),localBefore,'calendar rendering preserves the existing local snapshot');
  let result=await h.save();assert.equal(result.error,null);assert.equal(result.saveCount,1);

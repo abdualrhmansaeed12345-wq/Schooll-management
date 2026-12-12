@@ -1,6 +1,10 @@
 (function(w,d){
 'use strict';
 const D=()=>w.db,U=()=>w.currentUser,$=id=>d.getElementById(id),esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+// Scope the synchronous write to the calendar so saving terms cannot also
+// initialize every guardian and rename pupils from an older school snapshot.
+let calendarWrite764=null;
+function writingCalendar764(db,reason){return db===calendarWrite764&&reason==='حفظ إعدادات المدرسة — calendar';}
 let active='profile',genderRules404=[],genderRuleYear404='';
 const profileDrafts = new WeakMap();
 const monthlyGrades=[['practicalMax','الاختبار التحريري الشهري',40],['assignmentsMax','الواجبات والأنشطة',20],['oralMax','الاختبار الشفوي',20],['attendanceMax','الحضور والمواظبة',20]];
@@ -400,7 +404,11 @@ async function save(tab=active,form){const active=tab;right();if((branchSettings
  if(active==='profile')genderPrepared520=w.SchoolAcademicStructure292Core.prepareGenderSections520(db,U());
  recordSettingsChange(db,active,previousSettings,previousProfile,changes,profile,previousYearPolicies.find(x=>x.year===currentYear)?.policy,currentYear?.gradePolicy);
   if(applyCapacity403)w.SchoolAcademicStructure292Core.applySchoolCapacity403(db,U(),changes.classCapacity);
-  if(typeof w.saveDb!=='function'||w.saveDb('حفظ إعدادات المدرسة — '+active)===false)throw Error('تعذر حفظ الإعدادات على الجهاز. تحقق من مساحة التخزين ثم حاول مجدداً.');
+  const previousCalendarWrite764=calendarWrite764;
+  calendarWrite764=active==='calendar'?db:null;
+  try{
+    if(typeof w.saveDb!=='function'||w.saveDb('حفظ إعدادات المدرسة — '+active)===false)throw Error('تعذر حفظ الإعدادات على الجهاز. تحقق من مساحة التخزين ثم حاول مجدداً.');
+  }finally{calendarWrite764=previousCalendarWrite764;}
  }catch(error){
   const rejectedCalendarAudits448=new Set(active==='calendar'?(db.v12.academicStructureAudit292||[]).slice(previousAcademicAuditLength).map(row=>String(row.id)):[]),rejectedCalendarLedgers448=new Set(active==='calendar'?(db.v12.operationLedger||[]).slice(ledgerBefore).map(row=>String(row.id)):[]);
   Object.keys(s).forEach(key=>delete s[key]);Object.assign(s,previousSettings);
@@ -447,5 +455,5 @@ async function save(tab=active,form){const active=tab;right();if((branchSettings
 d.addEventListener('change',e=>{if(['cfg_educationGender','cfg_educationLayout306'].includes(e.target?.id)&&$('cfg_educationGender')?.value==='mixed'&&$('cfg_educationLayout306')?.value==='classes'){const box=$('cfg_autoCreateSections404');if(box)box.checked=true;}});
 d.addEventListener('click',e=>{const b=e.target.closest('[data-cfg]');if(b){e.preventDefault();show(b.dataset.cfg);}});
 function mount(host,key){if(key==='terms')key='calendar';right();if(!host||!settingsSections.some(x=>x[0]===key))throw Error('قسم الإعدادات غير متاح.');let panel=d.querySelector('[data-cfg-section="'+key+'"]');if(!panel){panel=d.createElement('details');panel.className='settings-fold cfg-inline373';panel.dataset.cfgSection=key;panel.innerHTML='<summary><span>'+settingsSections.find(x=>x[0]===key)[1]+'</span></summary><div class="settings-fold-body" data-cfg-body></div>';}host.append(panel);panel.open=true;renderSection(panel);return panel;}
-w.SchoolSettings={show,mount,admissionError,admissionClass403,applyAdmission404,handles:r=>r==='schoolSettings'&&w.SchoolWorkspaceCore.admin(U())};
+w.SchoolSettings={show,mount,writingCalendar764,admissionError,admissionClass403,applyAdmission404,handles:r=>r==='schoolSettings'&&w.SchoolWorkspaceCore.admin(U())};
 })(window,document);

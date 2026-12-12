@@ -2,15 +2,30 @@
 // Only an isolated loopback API/PG fixture. This creates a unique synthetic school.
 // Finance rows and balanced journal come exclusively from the real Finance.post implementation.
 const {test,before}=require('node:test'),assert=require('node:assert/strict'),crypto=require('node:crypto'),fs=require('node:fs'),path=require('node:path'),vm=require('node:vm'),{createRequire}=require('node:module');
-const root=path.resolve(__dirname,'../..'),raw=path.join(root,'Resources/Raw'),artifact=path.join(root,'artifacts/SyncRepair461-20261027'),fixture=JSON.parse(fs.readFileSync(path.join(artifact,'ApiFixture461/fixture-public.json'),'utf8'));
-assert.equal(fixture.loopbackOnly,true);assert.equal(fixture.pgPort,55461);assert.equal(fixture.apiPort,51461);
-const api='http://127.0.0.1:51461/api/sync',schoolId='SCH-RECEIPT461'+crypto.randomBytes(4).toString('hex').toUpperCase(),token='SYNTHETIC-461-TOKEN',deviceId='SYNTHETIC-RECEIPT461-DEVICE';
+const root=path.resolve(__dirname,'../..'),raw=path.join(root,'Resources/Raw');
+const isolated=process.env.SCHOOL_REPLAY764_DIR;
+const artifact=isolated?path.resolve(isolated):path.join(root,'artifacts/SyncRepair461-20261027');
+const fixture=JSON.parse(fs.readFileSync(path.join(artifact,'ApiFixture461/fixture-public.json'),'utf8'));
+assert.equal(fixture.loopbackOnly,true);
+if(isolated){
+ for(const port of [fixture.apiPort,fixture.pgPort])assert(Number.isSafeInteger(port)&&port>=1024&&port<=65535);
+ assert.notEqual(fixture.apiPort,fixture.pgPort);assert.equal(fixture.ownedProcess,Number(process.env.SCHOOL_REPLAY764_OWNER));
+}else{assert.equal(fixture.pgPort,55461);assert.equal(fixture.apiPort,51461);}
+const origin='http://127.0.0.1:'+fixture.apiPort;
+const api=origin+'/api/sync',schoolId='SCH-RECEIPT461'+crypto.randomBytes(4).toString('hex').toUpperCase(),token='SYNTHETIC-461-TOKEN',deviceId='SYNTHETIC-RECEIPT461-DEVICE';
 const user={id:'admin461',username:'qaadmin',password:'Synthetic-461-Password',role:'admin',isFullAdmin:true,active:true},credentials={schoolId,username:user.username,password:user.password,token,deviceId};
+if(isolated){
+ const salt=crypto.randomBytes(16).toString('hex');
+ user.passwordSalt=salt;
+ user.passwordHash='PBKDF2-SHA256$100000$'+crypto.pbkdf2Sync(credentials.password,salt,100000,32,'sha256').toString('hex');
+ user.passwordAlgorithm='pbkdf2-sha256';user.mustChangePassword=false;delete user.password;
+ credentials.installationId=deviceId;
+}
 const sha=x=>crypto.createHash('sha256').update(x).digest('hex'),copy=x=>structuredClone(x),canonical=x=>Array.isArray(x)?x.map(canonical):x&&typeof x==='object'?Object.fromEntries(Object.keys(x).sort().map(k=>[k,canonical(x[k])])):x;
-const financeFile=path.join(raw,'finance-core.js'),originalFinance=fs.readFileSync(financeFile,'utf8'),anchor='return {authorizeAccount,';
+const financeFile=path.join(raw,'finance-core.js'),originalFinance=fs.readFileSync(financeFile,'utf8'),anchor='return {postBookCost737,';
 assert.equal(originalFinance.split(anchor).length,2,'The private init exposure must match exactly one real export');
 const financeModule={exports:{}},sandbox={module:financeModule,exports:financeModule.exports,require:createRequire(financeFile),structuredClone,Date,console,Intl,setTimeout,clearTimeout};
-vm.runInNewContext(originalFinance.replace(anchor,'return {init,authorizeAccount,'),sandbox,{filename:financeFile});
+vm.runInNewContext(originalFinance.replace(anchor,'return {init,postBookCost737,'),sandbox,{filename:financeFile});
 const F=financeModule.exports,D=require(path.join(raw,'operation-delta250.js'));
 let baseline,localAfter,operation,receipt,appliedRevision,serverAfter,firstChanges;
 const record={test:'actual-finance-core-receipt-100-old-outbox-replay461',schoolId,synthetic:true,finalBinary:JSON.parse(fs.readFileSync(path.join(artifact,'ApiFixture461/FINAL_BINARY461.json'),'utf8')),sourceHashes:{finance:sha(originalFinance),delta:sha(fs.readFileSync(path.join(raw,'operation-delta250.js')))},checks:[]};
@@ -28,9 +43,9 @@ before(async()=>{
  assert.ok(changes.length>0&&changes.length<=50,'A normal single immutable operation is required');
  assert.deepEqual(metrics(localAfter),{vouchers:1,entries:1,lines:2,amount:100,debit:100,credit:100,cashBalance:100});
  const exported={format:'school-ack317-export337',meta:{schoolId,revision:1,tokenHash:sha(token)},database:baseline,operations:[],transactions:[],parts:[],changes:[],devices:{},deviceCommands:[]};
- const imported=await fetch('http://127.0.0.1:51461/api/internal/native-import',{method:'POST',headers:{'Content-Type':'application/json','X-Bootstrap-Key':fixture.testBootstrapKey},body:JSON.stringify(exported)});
- assert.equal(imported.ok,true,JSON.stringify(await imported.json()));
- const health=await call({action:'health'});assert.equal(health.rejectedRepair461Version,1);
+ const imported=await fetch(origin+'/api/internal/native-import',{method:'POST',headers:{'Content-Type':'application/json','X-Bootstrap-Key':fixture.testBootstrapKey},body:JSON.stringify(exported)});
+ const importResult=await imported.json();assert.equal(imported.ok,true,JSON.stringify(importResult));assert.equal(importResult.roundtripVerified,true);
+ const health=await call({action:'health'});assert.equal(health.rejectedRepair461Version,1,JSON.stringify(health));
  persist();
 });
 test('actual Finance.post receipt 100 passes the complete HTTP/native business rules once',async()=>{

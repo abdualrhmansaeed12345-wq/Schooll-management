@@ -78,14 +78,17 @@ function schoolCode462(){const c=cfg(),s=w.db?.settings||{},tenant=w.db?.v12?.te
 function forAccount(account){
  w.SchoolSchoolSetup?.requirePublishedAccount(account);
  const c=cfg(),school=schoolCode462(),settings=w.db?.settings||{};
- if(!account?.username||account.active===false||account.deletedAt||account.schoolId&&String(account.schoolId).trim()!==school)throw Error('الحساب غير متاح أو يخص مدرسة أخرى.');
+ if(!String(account?.username||'').trim()||account.active===false||account.deletedAt||
+    ['disabled','deleted','blocked'].includes(String(account.accountStatus||'').trim().toLowerCase())||
+    Date.parse(String(account.blockedUntil||''))>Date.now())throw Error('الحساب موقوف أو غير متاح لمشاركة بيانات الدخول.');
+ if(account.schoolId&&String(account.schoolId).trim()!==school)throw Error('الحساب غير متاح أو يخص مدرسة أخرى.');
  const hybrid=w.SchoolHybrid435?.profile(school),hosted=w.SchoolHosted489?.profile(school);
  if(hosted&&(hosted.schoolId!==school||hosted.endpoint!==c.endpoint))throw Error('اتصال الاستضافة لا يطابق المدرسة الحالية؛ راجع إعدادات الربط.');
  return C.create({endpoint:c.endpoint,schoolId:school,schoolName:settings.schoolName,username:account.username,hybrid,hostedPrimary489:!hybrid&&!!hosted});
 }
 function message(account,password){
  const connectionCode=forAccount(account),school=schoolCode462();if(account?.schoolId&&String(account.schoolId).trim()!==school)throw Error('الحساب يخص مدرسة أخرى؛ افتحه من مدرسته الصحيحة.');if(account?.active===false||account?.deletedAt)throw Error('الحساب موقوف أو محذوف.');
- return (w.db.settings.schoolName||'إدارة المدرسة')+'\nالاسم: '+(account.name||account.fullName||account.username)+'\nاسم المستخدم: '+account.username+'\nرمز اتصال المدرسة الكامل (SCH1): '+connectionCode+'\nكلمة المرور المؤقتة: '+password+'\n\nفي الدخول الأول الصق رمز SCH1 الكامل في حقل رمز المدرسة؛ سيتحقق التطبيق من اتصال الاستضافة، ثم استخدم اسم المستخدم وكلمة المرور. تنبيه أول مرة: غيّر كلمة المرور المؤقتة عندما يطلب التطبيق ذلك. بيانات الدخول شخصية؛ سلّمها لصاحب الحساب فقط.';
+ return (w.db.settings.schoolName||'إدارة المدرسة')+'\nالاسم: '+(account.name||account.fullName||account.username)+'\nمعرّف المدرسة: '+school+'\nاسم المستخدم: '+account.username+'\nرمز اتصال المدرسة الكامل (SCH1): '+connectionCode+'\nكلمة المرور المؤقتة: '+password+'\n\nفي الدخول الأول الصق رمز SCH1 الكامل في حقل رمز المدرسة؛ سيتحقق التطبيق من اتصال الاستضافة، ثم استخدم اسم المستخدم وكلمة المرور. تنبيه أول مرة: غيّر كلمة المرور المؤقتة عندما يطلب التطبيق ذلك. بيانات الدخول شخصية؛ سلّمها لصاحب الحساب فقط.';
 }
 function card(account){w.SchoolSchoolSetup?.requirePublishedAccount(account);const connectionCode=forAccount(account);d.getElementById('schoolConnectionCard')?.remove();const box=d.createElement('div');box.id='schoolConnectionCard';box.className='rs-mask';box.dir='rtl';box.innerHTML='<section role="dialog" aria-modal="true" aria-labelledby="scTitle"><header><h2 id="scTitle">بيانات الدخول إلى المدرسة</h2><button type="button" data-sc-close>إغلاق</button></header><div class="rs-body"><p>المدرسة: '+esc(w.db.settings.schoolName)+'</p><p>اسم المستخدم: <b dir="ltr">'+esc(account.username)+'</b></p><label for="scSchool490">رمز اتصال المدرسة الكامل (SCH1)</label><textarea id="scSchool490" dir="ltr" readonly rows="5" style="width:100%;overflow-wrap:anywhere">'+esc(connectionCode)+'</textarea><button type="button" data-sc-copy-school490>نسخ رمز اتصال المدرسة الكامل</button><p>أول مرة: الصق رمز SCH1 الكامل في حقل رمز المدرسة، ثم أدخل اسم المستخدم وكلمة المرور. يُتحقق من هوية الاستضافة قبل إرسال كلمة المرور.</p><p id="scCopyStatus" role="status">تُجهّز كلمة المرور من إدارة الحسابات. لا تشارك كلمة المرور.</p></div></section>';d.body.appendChild(box);box.querySelector('[data-sc-close]').focus();}
 function selectedSchool508(){return w.SchoolSyncProfileCore?.schoolCode(d.getElementById('spLoginSchoolCode')?.value||'')||'';}

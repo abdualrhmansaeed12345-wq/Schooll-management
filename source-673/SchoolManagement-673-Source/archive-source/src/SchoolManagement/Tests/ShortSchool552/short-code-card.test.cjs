@@ -3,11 +3,11 @@ const {test}=require('node:test'),assert=require('node:assert/strict'),fs=requir
 const root=path.resolve(__dirname,'../..'),Cards=require('../../Resources/Raw/credential-print465.js');
 const read=name=>fs.readFileSync(path.join(root,'Resources/Raw',name),'utf8');
 const schoolA='SCH-PUBLICA55',schoolB='SCH-PUBLICB55';
-const make=(schoolCode,username,role='student')=>({schoolCode,schoolName:'مدرسة اختبار',username,name:'صاحب الحساب '+username,role,temporaryPassword:'Temporary552X',downloadQr:'<svg class="download-only"></svg>',connectionCode:'SCH1.PRIVATE-PUBLIC-FIRST-LINK552',connectionQr:'<svg class="private-first-link"></svg>'});
-for(const role of ['student','parent','teacher','accountant','schoolManager','driver'])test(role+': printed user card uses only the school-specific short code and account, not long public connection data',()=>{
+const make=(schoolCode,username,role='student')=>({schoolCode,schoolName:'مدرسة اختبار',username,name:'صاحب الحساب '+username,role,temporaryPassword:'Temporary552X',downloadQr:'<svg class="download-only"></svg>',connectionCode:require('../../Resources/Raw/school-connection-core.js').create({endpoint:'https://school.example/api/sync',schoolId:schoolCode,username}),connectionQr:'<svg class="private-first-link"></svg>'});
+for(const role of ['student','parent','teacher','accountant','schoolManager','driver'])test(role+': printed card includes the matching SCH1, QR only for the store',()=>{
  const text=Cards.document([make(schoolA,role+'552',role)],{rowsPerPage:3});
  assert(text.includes(schoolA));assert(text.includes(role+'552'));
- assert(text.includes('رمز المدرسة المختصر'));assert(text.includes('Temporary552X'));
+ assert(text.includes(make(schoolA,role+'552',role).connectionCode));assert(text.includes('Temporary552X'));
  assert(!text.includes('SCH1.PRIVATE-PUBLIC-FIRST-LINK552'));assert(!text.includes('class="private-first-link"'));
  assert(text.includes('QR لتنزيل التطبيق، وليس لتسجيل الدخول'));
 });
@@ -27,13 +27,13 @@ test('account printing never requests public QR from the account owner',()=>{
  assert(school.includes("const value=C.create({endpoint,schoolId:school"));
  assert(school.includes('async function showQr508()'));
 });
-test('sent-account preview and message both contain the short code, not long SCH1 setup data',()=>{
+test('account preview and message both identify SCH1',()=>{
  const ui=read('workspace.js'),connection=read('school-connection.js');
- assert(ui.includes('رمز المدرسة المختصر: <b dir="ltr">'));
- assert(ui.includes('الدخول بالرمز المختصر واسم المستخدم وكلمة المرور فقط'));
+ assert(ui.includes('رمز اتصال المدرسة الكامل (SCH1):'));
+ assert(ui.includes('في الدخول الأول الصق رمز SCH1 الكامل'));
  assert(!ui.includes('قد تتضمن الرسالة رمز ربط عام SCH1 مرة واحدة'));
  assert(!ui.includes('لا تتضمن الرسالة رمز اتصال طويلًا'));
- assert(connection.includes("'\\nرمز المدرسة المختصر: '+school"));
+ assert(connection.includes("'\\nمعرّف المدرسة: '+school"));
  assert(!connection.includes("'\\nرمز الربط الكامل لأول مرة: '+forAccount(account)"));
 });
 test('login remains exactly three credential fields while public setup never authenticates by unverified short code alone',()=>{

@@ -1,7 +1,7 @@
 'use strict';
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('fs'),path=require('path'),vm=require('vm');
 const H=require('../SyncPeriods448/ui-periods-harness.cjs'),measure=require('./measure.cjs'),root=path.resolve(__dirname,'../..'),D=require('../../Resources/Raw/operation-delta250.js');
-const fixture=measure(2,6),old=fs.readFileSync(path.join(root,'artifacts/GradePublish499/Before/native-api337-rules.js'),'utf8');
+const fixture=measure(2,6),old=fs.readFileSync(require('../Release764/references.cjs').reference(path.join(root,'artifacts/GradePublish499/Before/native-api337-rules.js'),'publication503'),'utf8');
 function run(input,previous){const c=H.context448();c.Date=class extends Date{constructor(...a){super(...(a.length?a:['2026-11-07T00:00:01Z']));}static now(){return Date.parse('2026-11-07T00:00:01Z');}};if(previous)vm.runInContext(old,c);try{return {ok:true,value:JSON.parse(JSON.stringify(c.SchoolNativeApi337.validate(structuredClone(input))))};}catch(e){return {ok:false,error:e.message};}}
 const cases=[
  ['all subjects publish',null,true],
