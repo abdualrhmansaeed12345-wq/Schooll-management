@@ -83,7 +83,21 @@ function validate(x){
  const db=x.before,after=x.after,changes=x.changes||[],beforeLedger=rows(db.v12,'operationLedger'),afterLedger=rows(after.v12,'operationLedger');
  const attachmentChanges=changes.filter(c=>c.path?.[0]===table);
  const settingsTouched=changes.some(c=>c.path?.[0]==='settings'&&(c.path.length===1&&!D.equal(c.before?.attachmentSettings292,c.after?.attachmentSettings292)||c.path[1]==='attachmentSettings292'));
- const ledgerChanges=changes.filter(c=>c.path?.[0]==='v12'&&c.path[1]==='operationLedger'),touchedAudit=ledgerChanges.some(c=>c.before?.kind===kind||c.after?.kind===kind||[beforeLedger,afterLedger].some(list=>list.some(a=>a?.kind===kind&&(c.path.length===2||same(a.id,c.path[2]?.id)))));
+ // A grade batch appends many ledger entries. Match touched IDs in a
+ // single pass over each image. Inspect both sides even when the delta
+ // contains just a leaf or removes the kind from a managed audit.
+ const touchedIds=new Set();let wholeLedger=false,touchedAudit=false;
+ for(const change of changes){
+  const p=change.path;
+  if(p?.[0]!=='v12'||p[1]!=='operationLedger')continue;
+  if(change.before?.kind===kind||change.after?.kind===kind){touchedAudit=true;break;}
+  if(p.length===2)wholeLedger=true;
+  else touchedIds.add(String(p[2]?.id??''));
+ }
+ if(!touchedAudit&&(wholeLedger||touchedIds.size)){
+  const matches=a=>a?.kind===kind&&(wholeLedger||touchedIds.has(String(a.id??'')));
+  touchedAudit=beforeLedger.some(matches)||afterLedger.some(matches);
+ }
  // Unrelated domains must not inherit new validation of legacy audit history.
  // Only trusted changed paths and their actual old/new managed witnesses enter
  // strict indexing; leaf/kind tamper and whole-ledger replacement still do.

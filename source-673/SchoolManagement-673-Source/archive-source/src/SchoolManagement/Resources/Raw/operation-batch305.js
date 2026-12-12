@@ -457,9 +457,15 @@ function witnessGroups527(groups,target,changes){
  const find=i=>parent[i]===i?i:(parent[i]=find(parent[i])),join=(a,b)=>{a=find(a);b=find(b);if(a!==b)parent[Math.max(a,b)]=Math.min(a,b);};
  groups.forEach((group,i)=>{for(const c of group){const p=c.path||[];
   if(p[0]==='staff'||p[0]==='teachers')bindRegistration('staffMirror',p[1]?.id,i);
-  if(['users','financialAccounts','bookPriceRules'].includes(p[0])&&p[1]?.id!=null){const key=p[0]+'|'+String(p[1].id),list=owners.get(key)||[];list.push(i);owners.set(key,list);}
+  if(['users','financialAccounts','bookPriceRules','studentAttachments292'].includes(p[0])&&p[1]?.id!=null){const key=p[0]+'|'+String(p[1].id),list=owners.get(key)||[];list.push(i);owners.set(key,list);}
   const extension=p[0]==='v12',name=extension?p[1]:p[0],list=(extension?target?.v12:target)?.[name],row=c.after||c.before||(Array.isArray(list)?list:[]).find(r=>String(r.id)===String(p[extension?2:1]?.id));
   if(name==='operationLedger'&&row?.kind==='financialManagement292')for(const cf534 of changes)if(cf534.path?.[0]==='settings'&&cf534.path[1]==='financeManagement292'||['financialPolicies292','financialCostCenters292','financialApprovals292','cashSessions292','bankReconciliations292','financialTransfers292','financialAttachments292'].includes(cf534.path?.[0])){const fi534=groups.findIndex(g=>g.includes(cf534));if(fi534>=0)join(i,fi534);}
+  // Bind each attachment event to its row and, on replacement, to
+  // the exact predecessor. Transport can split only inside the transaction.
+  if(name==='operationLedger'&&row?.kind==='studentAttachment292'&&row.table==='studentAttachments292'){
+   witness.push([i,'studentAttachments292|'+String(row.recordId)]);
+   if(row.after?.replacesId)witness.push([i,'studentAttachments292|'+String(row.after.replacesId)]);
+  }
   if(name==='operationLedger'&&row?.kind==='bookPricing527')witness.push([i,'bookPriceRules|'+String(row.recordId)]);
  // 557: geography commands are already paired to their own exact records by geographyPackets557.
  if(name==='operationLedger'&&row?.kind==='recurringExpenses534')for(const c534 of changes)if(['recurringObligations534','recurringDues534','recurringPayments534','recurringAllocations534'].includes(c534.path?.[0])||c534.path?.[0]==='v12'&&['journalEntries','journalLines'].includes(c534.path[1])&&String(c534.path[2]?.id||'').startsWith(String(row.id)+'-J-')){const index534=groups.findIndex(g=>g.includes(c534));if(index534>=0)join(i,index534);}
