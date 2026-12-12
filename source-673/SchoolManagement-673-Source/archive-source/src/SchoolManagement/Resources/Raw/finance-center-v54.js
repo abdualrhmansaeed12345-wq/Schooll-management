@@ -12,13 +12,13 @@ const year=()=>state.yearId||D().settings?.academicYearId||'',money=v=>Number(v|
 const nativeMoney595=(v,row)=>Number(v||0).toLocaleString('en-US',{maximumFractionDigits:2})+' '+esc(row?.currency||D().settings?.baseCurrency||'YER');
 const amount524=v=>{const text=String(v),cut=text.lastIndexOf(' ');return cut<0?'<bdi dir="ltr" class="fc-number524">'+text+'</bdi>':'<bdi dir="ltr" class="fc-number524">'+text.slice(0,cut)+'</bdi><span class="fc-currency524">'+text.slice(cut+1)+'</span>';};
 const invoiceTotal=i=>Number(i?.total??i?.grandTotal??i?.netTotal??i?.amount??(i?.items||[]).reduce((n,x)=>n+Number(x.quantity||1)*Number(x.unitPrice??x.amount??0),0))||0;
-let branchIndex=null;
+let branchIndex=null,display768=null;
 function linkedRecord(table,id){
  if(!id)return;
  branchIndex??=new Map();
  if(!branchIndex.has(table)){
   const index=new Map();
-  for(const row of rows(table))index.set(String(row.id),row);
+  for(const row of display768?.[table]||rows(table))index.set(String(row.id),row);
   branchIndex.set(table,index);
  }
  return branchIndex.get(table).get(String(id));
@@ -36,7 +36,7 @@ const current=x=>{if(!active(x))return false;const y=year(),recordYearId=recordY
 // Scope is evaluated anew on each synchronous read, even after an in-place role change.
 function documents758(table){
  const limited=scoped(),actor=U().id,accounts=limited&&table==='financialVouchers'?new Set(allowed()):null;
- return rows(table).filter(x=>current(x)&&(!limited||same(x.createdBy,actor)&&(!accounts||accounts.has(String(x.accountId||x.financialAccountId)))));
+ return (display768?.[table]||rows(table)).filter(x=>current(x)&&(!limited||same(x.createdBy,actor)&&(!accounts||accounts.has(String(x.accountId||x.financialAccountId)))));
 }
 const invoices=()=>documents758('invoices'),vouchers=()=>documents758('financialVouchers'),purchases=()=>documents758('bookPurchases');
 function actionAllowed495(id){
@@ -87,7 +87,7 @@ d.addEventListener('change',event=>{if(!event.target.matches?.('[data-fc-basis52
 function managerMetrics737(){
  if(scoped()||!E()?.admin?.(U())&&!['financialmanager','مديرمالي'].includes(role())||typeof w.SchoolAccountingV56Core?.managerSummary737!=='function')return '';
  try{
-  const selectedYear=rows('years').find(y=>same(y.id,year())),day=new Date().toISOString().slice(0,10),s=w.SchoolAccountingV56Core.managerSummary737(D(),{yearId:year(),branchId:state.branchId||U().branchId||'',from:state.dateFrom,to:state.dateTo||(selectedYear?.end&&selectedYear.end<day?selectedYear.end:day)},U()),t=s.totals,amount=v=>v==null?'غير مكتمل':nativeMoney595(v,{currency:s.currency}),items=[['إيرادات الفترة المرحلة',t.revenue,'من الحسابات الإيرادية'],['مصروفات الفترة المرحلة',t.expenses,'التكاليف والمصروفات المثبتة'],['صافي الربح / الخسارة المرحلة',t.profit,s.complete?'الإيرادات − المصروفات':'نتيجة غير معتمدة؛ توجد بيانات أو تكاليف تحتاج استكمالًا'],['للمدرسة على الأطراف',t.receivable,'ذمم قائمة كما في نهاية الفترة'],['على المدرسة للأطراف',t.payable,'يشمل الأرصدة الدائنة للطلاب'],['رصيد الصناديق والبنوك',t.cash+t.banks,'رصيد دفتري؛ مستقل عن الربح']];
+  const selectedYear=rows('years').find(y=>same(y.id,year())),day=new Date().toISOString().slice(0,10),s=w.SchoolAccountingV56Core.managerSummary737(display768||D(),{yearId:year(),branchId:state.branchId||U().branchId||'',from:state.dateFrom,to:state.dateTo||(selectedYear?.end&&selectedYear.end<day?selectedYear.end:day)},U()),t=s.totals,amount=v=>v==null?'غير مكتمل':nativeMoney595(v,{currency:s.currency}),items=[['إيرادات الفترة المرحلة',t.revenue,'من الحسابات الإيرادية'],['مصروفات الفترة المرحلة',t.expenses,'التكاليف والمصروفات المثبتة'],['صافي الربح / الخسارة المرحلة',t.profit,s.complete?'الإيرادات − المصروفات':'نتيجة غير معتمدة؛ توجد بيانات أو تكاليف تحتاج استكمالًا'],['للمدرسة على الأطراف',t.receivable,'ذمم قائمة كما في نهاية الفترة'],['على المدرسة للأطراف',t.payable,'يشمل الأرصدة الدائنة للطلاب'],['رصيد الصناديق والبنوك',t.cash+t.banks,'رصيد دفتري؛ مستقل عن الربح']];
   if(t.cashMovement!=null)items.push(['صافي الحركة النقدية',t.cashMovement,'حركة الفترة تشمل السلف والتحويلات والرأسمال']);
   for(const activity of s.activities||[])if(['books','uniform','transport'].includes(activity.key))items.push(['هامش '+activity.label,activity.complete?activity.margin:null,activity.complete?'الإيراد − التكلفة المسجلة قبل المصروفات المشتركة':'التكلفة أو توزيع المصروفات غير مكتمل']);
   return '<section class="fm737-dashboard"><header><div><h2>الموقف المالي من القيود المرحلة</h2><p>النتيجة للفترة المحددة؛ الذمم والنقد تراكميان لجميع القيود المسموح بها حتى نهايتها. العملة: '+esc(s.currency)+'</p></div>'+(reportAllowed495('managerFinance737')?'<button type="button" data-fc-report="managerFinance737">الحسابات والقيود ومراجعة الأرباح</button>':'')+'</header>'+(!s.complete?'<p class="fm737-warning" role="alert">النتيجة تحتاج مراجعة: '+esc((s.issues||[]).filter(i=>i.severity==='high').slice(0,3).map(i=>i.message).join('، ')||'لم يكتمل ربط العمليات المالية.')+'</p>':'')+'<div class="fc-metrics">'+items.map(x=>'<article><small>'+esc(x[0])+'</small><b>'+amount524(amount(x[1]))+'</b><em>'+esc(x[2])+'</em></article>').join('')+'</div></section>';
@@ -117,8 +117,16 @@ function settings(){return '<div class="fc-actions">'+route('classFees','▦','�
 function yearsCenter(){const closings=(D().v12?.yearClosings||[]).slice().sort((a,b)=>String(b.closedAt||b.createdAt||'').localeCompare(String(a.closedAt||a.createdAt||''))).slice(0,20);return '<section class="fc-card fc-note"><h2>السنوات والإقفال السنوي في مكان واحد</h2><p>هذه الصفحة تعرض السجل فقط. إنشاء السنة ومعاينة الإقفال واعتماده والترحيل تتم حصراً داخل مركز السنوات الدراسية حتى لا تتكرر عملية الإقفال.</p><div class="fc-actions">'+route('yearsArchiveV1393R','↗','فتح السنوات الدراسية والأرشيف','التعريف والمعاينة والإقفال والترحيل من الشاشة الأصلية')+report('yearClosing','▤','تقرير الإقفال والترحيل','السنة والمنفذ والأرصدة المرحلة')+report('yearComparison','≡','مقارنة السنوات','التسجيل والفواتير والتحصيل')+'</div>'+table(['السنة القديمة','السنة الجديدة','الحالة','تاريخ الإقفال'],closings.map(x=>'<tr><td>'+esc(rows('years').find(y=>same(y.id,x.fromYearId))?.name||x.fromYearId||'—')+'</td><td>'+esc(rows('years').find(y=>same(y.id,x.toYearId))?.name||x.toYearId||'—')+'</td><td>'+esc(x.status||'—')+'</td><td>'+esc(String(x.closedAt||x.createdAt||'—').slice(0,19))+'</td></tr>').join(''))+'</section>';}
 function reportsCenter(){return '<div class="fc-actions">'+report('finance','▤','كشف حساب الطالب','الرسوم والتحصيل والمتبقي')+report('invoicesAll','▦','فواتير الطلاب','الحالة والمدفوع والمتبقي')+report('invoicesDue','◷','المستحقات والمتأخرات','الفواتير ذات الرصيد')+report('installmentsDue','⌁','الأقساط المستحقة','الدفعات المتأخرة والقادمة')+report('paymentsAll','↓','التحصيل وسندات القبض','حسب الفترة والحساب')+report('expensesAll','↑','المصروفات','التصنيف والفرع والفترة')+report('supplierBalances','♙','أرصدة الموردين','المشتريات والمدفوع والمتبقي')+report('bankMovements','▣','البنوك والصناديق','الحركة والأرصدة')+report('journalEntries','≡','اليومية والقيود','القيود المرحلة والمسودة')+report('trialBalance','✓','ميزان المراجعة','الأرصدة المدينة والدائنة')+report('profitLoss','◇','الأرباح والخسائر','الإيرادات والمصروفات')+report('balanceSheet','▤','المركز المالي','الأصول والالتزامات وحقوق الملكية')+'</div><section class="fc-card fc-note"><button type="button" data-fc-report-category="المالية">فتح كل تقارير المالية والبحث والحفظ والتصدير</button></section>';}
 function content(){
+ const prior=display768,priorIndex=branchIndex;
  branchIndex=null;
- try{return renderTabContent();}finally{branchIndex=null;}
+ try{
+  // Only the synchronous, read-only tab render uses raw page rows. Rebuild
+  // every time so branch, permissions and pending local changes are current.
+  display768=w.SchoolLazyRecords725?.displayTables768?.(D(),
+   ['invoices','financialVouchers','bookPurchases','payments','expenses','students','recurringDues534','recurringPayments534'],
+   ['journalEntries','journalLines']);
+  return renderTabContent();
+ }finally{display768=prior;branchIndex=priorIndex;}
 }
 function renderTabContent(){if(state.tab==='control')return '<section data-fm292-mount aria-label="الرقابة والإجراءات المالية"></section>';if(state.tab==='students'||state.tab==='sales')return sales();if(state.tab==='suppliers'||state.tab==='purchases')return purchasing();if(state.tab==='expenses')return expensesCenter();if(state.tab==='treasury'||state.tab==='cash')return scoped()?cash():treasury();if(state.tab==='review')return review();if(state.tab==='accounting'||state.tab==='accounts')return accounts();if(state.tab==='years')return yearsCenter();if(state.tab==='reports')return reportsCenter();if(state.tab==='settings')return settings();const moves=vouchers();return metrics(invoices(),moves,purchases())+recentOperations(moves);}
 function filters(){const ys=rows('years'),branches=(D().v12?.branches250||[]).filter(x=>active(x));return '<div class="fc-filters"><label>السنة الدراسية<select data-fc-filter="year"><option value="">السنة النشطة</option>'+ys.map(x=>'<option value="'+esc(x.id)+'" '+(same(x.id,state.yearId)?'selected':'')+'>'+esc(x.name||x.id)+'</option>').join('')+'</select></label>'+(scoped()?'':'<label>الفرع<select data-fc-filter="branch"><option value="">كل الفروع</option>'+branches.map(x=>'<option value="'+esc(x.id)+'" '+(same(x.id,state.branchId)?'selected':'')+'>'+esc(x.name||x.id)+'</option>').join('')+'</select></label>')+'<label>من<input type="date" data-fc-filter="from" value="'+esc(state.dateFrom)+'"></label><label>إلى<input type="date" data-fc-filter="to" value="'+esc(state.dateTo)+'"></label><button type="button" data-fc-range="month">هذا الشهر</button><button type="button" data-fc-range="year">هذه السنة</button></div>';}
