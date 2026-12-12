@@ -27,21 +27,52 @@ internal static class SchoolLanNetwork435
     private static string _message = "الشبكة غير مشغلة.";
     private static bool Running => _publisher?.Status == WiFiDirectAdvertisementPublisherStatus.Started;
     private static string Hash(string value) => Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(value)));
-    private static object Describe(string school, SchoolWifiSettings435? saved, bool savedNow = false) => new {
-        supportedPlatform = true, running = Running,
-        status = _publisher?.Status.ToString() ?? "Stopped",
-        ssid = Running ? _ssid : saved?.Ssid ?? (_school == school ? _ssid : ""),
-        schoolId = school, runningSchoolId = _school,
-        hasSavedPassword = saved is not null, settingsSaved = savedNow,
-        message = _message,
-        addresses = NetworkInterface.GetAllNetworkInterfaces()
-            .Where(n => n.OperationalStatus == OperationalStatus.Up)
-            .SelectMany(n => n.GetIPProperties().UnicastAddresses)
-            .Where(a => HybridProfile435.PrivateV4(a.Address.ToString()))
-            .Select(a => a.Address.ToString()).Distinct().ToArray(),
-        internetSharing = false, startsAutomatically = false,
-        persistsAcrossTabs = true
-    };
+    // Address discovery is advisory. A denied or disappearing adapter must not
+    // turn a successful settings write into an error or interrupt connected peers.
+    internal static (string[] Addresses, bool Partial) ReadAddresses761<T>(
+        Func<T[]> adapters, Func<T, IEnumerable<string>> read)
+    {
+        static bool Unavailable(Exception e) => e is NetworkInformationException
+            or UnauthorizedAccessException or System.Security.SecurityException
+            or PlatformNotSupportedException or ObjectDisposedException or System.Net.Sockets.SocketException;
+        var addresses = new List<string>();
+        var partial = false;
+        T[] interfaces;
+        try { interfaces = adapters(); }
+        catch (Exception e) when (Unavailable(e)) { return (Array.Empty<string>(), true); }
+        foreach (var item in interfaces)
+        {
+            try
+            {
+                foreach (var address in read(item))
+                    if (HybridProfile435.PrivateV4(address)) addresses.Add(address);
+            }
+            catch (Exception e) when (Unavailable(e)) { partial = true; }
+        }
+        return (addresses.Distinct().ToArray(), partial);
+    }
+
+    private static object Describe(string school, SchoolWifiSettings435? saved, bool savedNow = false)
+    {
+        var network = ReadAddresses761(NetworkInterface.GetAllNetworkInterfaces, nic =>
+            nic.OperationalStatus == OperationalStatus.Up
+                ? nic.GetIPProperties().UnicastAddresses.Select(a => a.Address.ToString())
+                : Array.Empty<string>());
+        return new {
+            supportedPlatform = true, running = Running,
+            status = _publisher?.Status.ToString() ?? "Stopped",
+            ssid = Running ? _ssid : saved?.Ssid ?? (_school == school ? _ssid : ""),
+            schoolId = school, runningSchoolId = _school,
+            hasSavedPassword = saved is not null, settingsSaved = savedNow,
+            message = network.Partial
+                ? _message + " تعذّر عرض بعض عناوين الشبكة. افحص اتصال الجهاز ثم حدّث العناوين."
+                : _message,
+            addresses = network.Addresses,
+            addressesPartial = network.Partial,
+            internetSharing = false, startsAutomatically = false,
+            persistsAcrossTabs = true
+        };
+    }
     internal static async Task<object> StatusAsync(string school)
     {
         await Gate.WaitAsync();

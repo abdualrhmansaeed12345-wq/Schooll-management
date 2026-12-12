@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <DefineConstants Condition="'$(Device)' != 'Android'">WINDOWS</DefineConstants>
+    <DefineConstants Condition="'$(Device)' == 'Android'">ANDROID</DefineConstants>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../NetworkRecovery440/Program.cs" />
+    <Compile Include="../NetworkRecovery440/Stubs.cs" />
+    <Compile Include="../../AppDocumentReadiness313.cs" />
+    <Compile Include="../../MainPage.Network436.cs" />
+    <Compile Include="../../Platforms/Windows/SchoolLanNetwork435.cs" Condition="'$(Device)' != 'Android'" />
+    <Compile Include="../../Platforms/Android/SchoolLanSocket435.cs" Condition="'$(Device)' == 'Android'" />
+  </ItemGroup>
+</Project>
