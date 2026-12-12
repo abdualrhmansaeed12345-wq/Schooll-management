@@ -169,6 +169,8 @@ function settings(){const cfg=Core.policy(D());return '<section class="tm292-sec
 function body(){if(state.tab==='drivers525')return drivers525();if(state.tab==='staff509')return staffSubscriptions509();if(state.tab==='vehicles')return vehicles();if(state.tab==='students')return students();if(state.tab==='trips')return trips();if(state.tab==='fleet')return fleet();if(state.tab==='finance')return financePage();if(state.tab==='reports')return reportsPage();if(state.tab==='settings')return settings();return dashboard();}
 let renderIndexes=null;
 function capacityRead758(){
+ // Older packaged cores still support individual route reads during a partial client upgrade.
+ if(typeof Core.capacityReader758!=='function')return query=>Core.capacity(D(),query);
  if(!renderIndexes)return Core.capacityReader758(D());
  if(!renderIndexes.has('readCapacity758'))renderIndexes.set('readCapacity758',Core.capacityReader758(D()));
  return renderIndexes.get('readCapacity758');
