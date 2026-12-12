@@ -276,6 +276,10 @@
   function logicalKey(studentId, type, link, slot) {
     return [studentId, type.id, link.ownerType, link.ownerId, link.relatedType, link.relatedId, type.multiple ? text(slot) : 'single'].join('|');
   }
+  function ensureNewIdentity(db, id) {
+    // A deleted or superseded version still owns its identity.
+    if (find(db, id)) throw Error('معرّف المرفق مسجل في تاريخ الطالب. راجع الإصدارات أو أعد اختيار الملف لإضافته من جديد.');
+  }
   function ensureUniqueCurrent(db, key, exceptId) {
     if (rows(db, 'studentAttachments292').some(row => row.current !== false && !row.deletedAt && same(row.logicalKey, key) && !same(row.id, exceptId))) throw Error('يوجد مرفق حالي من هذا النوع؛ استخدم الاستبدال ليبقى الإصدار السابق محفوظًا.');
   }
@@ -287,6 +291,7 @@
     const link = validateLink(db, pupil, type, input), stamp = nowIso(at), slot = type.multiple ? text(input.slot || stamp + '-' + checked.name) : '', key = logicalKey(pupil.id, type, link, slot);
     ensureUniqueCurrent(db, key);
     const version = 1, id = 'ATT-' + hash([pupil.id, key, stamp, checked.size, checked.name].join('|'));
+    ensureNewIdentity(db, id);
     const row = { id, studentId: pupil.id, classId: pupil.classId || '', yearId: input.yearId || db.settings && db.settings.academicYearId || '', typeId: type.id, typeLabel: type.label, logicalKey: key, ownerType: link.ownerType, ownerId: link.ownerId, relatedType: link.relatedType, relatedId: link.relatedId, originalName: checked.name, fileName: nextStorageName(pupil.id, type.id, version, checked.mime), mime: checked.mime, size: checked.size, data: checked.data, version, current: true, status: type.requiresReview ? 'pending_review' : 'approved', required: type.required, critical: type.critical, expires: type.expires, expirationDate: type.expires ? text(input.expirationDate) : '', uploadedAt: stamp, uploadedBy: actor && (actor.id || actor.username) || '', uploadedByName: actorName(actor), reviewedAt: type.requiresReview ? '' : stamp, reviewedBy: type.requiresReview ? '' : actor && (actor.id || actor.username) || '', active: true, attachmentVersion: 292 };
     if (type.expires && row.expirationDate && !/^\d{4}-\d{2}-\d{2}$/.test(row.expirationDate)) throw Error('تاريخ انتهاء المرفق غير صالح.');
     if(input.administrationOnly700===true)row.administrationOnly700=true;
@@ -302,6 +307,7 @@
     const link = validateLink(db, pupil, type, Object.assign({}, old, input || {})), stamp = nowIso(at), version = Number(old.version || 1) + 1;
     const next = { ...old, id: 'ATT-' + hash([old.id, version, stamp, checked.size, checked.name].join('|')), originalName: checked.name, fileName: nextStorageName(old.studentId, old.typeId, version, checked.mime), mime: checked.mime, size: checked.size, data: checked.data, version, current: true, status: type.requiresReview ? 'pending_review' : 'approved', expirationDate: type.expires ? text(input && input.expirationDate) : '', uploadedAt: stamp, uploadedBy: actor && (actor.id || actor.username) || '', uploadedByName: actorName(actor), reviewedAt: type.requiresReview ? '' : stamp, reviewedBy: type.requiresReview ? '' : actor && (actor.id || actor.username) || '', reviewReason: '', replacementReason, replacesId: old.id, supersededById: '', updatedAt: stamp };
     if (type.expires && next.expirationDate && !/^\d{4}-\d{2}-\d{2}$/.test(next.expirationDate)) throw Error('تاريخ انتهاء المرفق غير صالح.');
+    ensureNewIdentity(db, next.id);
     const before = metadata(old); old.current = false; old.supersededById = next.id; old.updatedAt = stamp;
     db.studentAttachments292.push(next); audit(db, actor, 'replace', next.id, before, next, replacementReason, stamp); return next;
   }

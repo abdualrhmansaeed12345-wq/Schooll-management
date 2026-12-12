@@ -90,6 +90,16 @@ function reviewedFields513(database,remote,changes){
  const selected=changes.filter(change=>{const current=at(database,change.path),accepted=at(remote,change.path);return matches(current,change.beforeExists,change.before,change.path)&&(change.ensureCollection===true?accepted.exists&&Array.isArray(accepted.value):matches(accepted,change.afterExists,change.after,change.path));});
  return selected.length?D.apply(database,selected):database;
 }
+// Run only following an owned sync response, never inside a form save.
+// A partial UI projection must not turn an unrelated edit into a request
+// to purge historical versions. Hard deletes still hit the shared guard.
+function restoreConfirmedVersions(next,remote){
+ const live=next.database.studentAttachments292,prior=baseline?.studentAttachments292;
+ if(!eligible()||!Array.isArray(live)||!Array.isArray(prior)||live.length>=prior.length||
+    next.actor?.branchId||!(next.actor?.isFullAdmin===true||String(next.actor?.role).toLowerCase()==='admin'))return;
+ const result=w.SchoolSyncMerge?.attachmentHistory?.(baseline,next.database,remote);
+ if(result?.missing)next.database.studentAttachments292=live.concat(result.missing.map(row=>copy(row)));
+}
 function acceptServer(){
  if(active||!preparedContext730())return false;const next=session(),known=serverBaseline();
  if(!baseline||!sameWorkspace(owner,next)||!known)return false;
@@ -111,7 +121,7 @@ function acceptServer(){
     accepted753.projection===projection&&accepted753.remote===remoteBase&&
     known.revision===remoteRevision515&&newRestore===knownRestore&&D.equal(remote,remoteBase)){
   const sameActor=same(owner,next);owner=next;preparation730={context:next,status:'ready',promise:null,error:null};
-  if(sameActor)prepareAuditHistory(next.database);
+  if(sameActor){restoreConfirmedVersions(next,remote);prepareAuditHistory(next.database);}
   return true;
  }
  if(newRestore&&newRestore!==knownRestore&&marker.schoolId===next.school&&marker.revision===known.revision){baseline=remote;projection=null;reviewRequired=false;}
@@ -127,7 +137,7 @@ function acceptServer(){
   if(!result?.ok){accepted753=null;reviewRequired=true;owner=next;return false;}
   baseline=snapshot(result.database);projection=core.rebaseProof(projection,baseline);reviewRequired=false;
  }
- remoteBase=remote;remoteRevision515=known.revision;knownRestore=newRestore;if(reviewed)knownRepair513=repair.token;if(acknowledged)knownCheckpoint515=checkpoint.token;accepted753={database:next.database,epoch:next.epoch,document:w.__schoolUiGeneration313,baseline,projection,remote:remoteBase};const sameActor=same(owner,next);owner=next;preparation730={context:next,status:'ready',promise:null,error:null};if(sameActor)prepareAuditHistory(next.database);return true;
+ remoteBase=remote;remoteRevision515=known.revision;knownRestore=newRestore;if(reviewed)knownRepair513=repair.token;if(acknowledged)knownCheckpoint515=checkpoint.token;accepted753={database:next.database,epoch:next.epoch,document:w.__schoolUiGeneration313,baseline,projection,remote:remoteBase};const sameActor=same(owner,next);owner=next;preparation730={context:next,status:'ready',promise:null,error:null};if(sameActor){restoreConfirmedVersions(next,remote);prepareAuditHistory(next.database);}return true;
 }
 function refreshChecked515(){
  // An unresolved checkpoint stays unaccepted, but its full school snapshots

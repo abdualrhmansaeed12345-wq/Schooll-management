@@ -157,6 +157,59 @@ function identicalHistory753(base,local,remote){
   return (typeof id==='string'&&id.length>0||typeof id==='number'&&Number.isFinite(id))?String(id):null;
  })===true;
 }
+function attachmentHistory(base,local,remote){
+ // A missing attachment is never a deletion command. A valid deletion
+ // preserves the version, deletedAt and its audit. Only fill a missing
+ // local row from two matching, complete images of this school.
+ const images=[base,remote,local];
+ const school=image=>String(image?.settings?.schoolCode||image?.v12?.tenant?.schoolId||image?.settings?.syncV6?.schoolId||'').trim().toUpperCase();
+ const fullSchool=!!school(base)&&images.every(d=>school(d)===school(base)&&!d.settings?.branchScoped&&!d.settings?.officeScoped&&!d.settings?.portalScoped&&!d.v12?.branchScope250);
+ const files=base?.studentAttachments292;
+ const unchanged=list=>files===list||globalThis.SchoolLazyRecords725?.isArray(files)&&globalThis.SchoolLazyRecords725.same(files,list);
+ if(Array.isArray(files)&&files.length&&(!unchanged(local?.studentAttachments292)||!unchanged(remote?.studentAttachments292))){
+  const byId=list=>{
+   const map=new Map();
+   for(const row of Array.isArray(list)?list:[]){
+    const id=String(row?.id??'');
+    if(!id||map.has(id))return null;
+    map.set(id,row);
+   }
+   return map;
+  };
+  const [prior,incoming,device]=images.map(d=>byId(d?.studentAttachments292));
+  if(!prior||!incoming||!device)return {conflict:'invalid'};
+  const missing=[];
+  for(const [id,row]of prior){
+   if(row.attachmentVersion!==292&&!id.startsWith('ATT-'))continue;
+   if(device.has(id)&&incoming.has(id))continue;
+   if(fullSchool&&Array.isArray(local.studentAttachments292)&&!device.has(id)&&equal(row,incoming.get(id)))missing.push(row);
+   else return {conflict:id};
+  }
+  if(missing.length){
+   // Plain equality of the rows is insufficient if the server omitted
+   // their creation audits. Do not promote local history into evidence.
+   const liveKeys=new Set();
+   for(const row of device.values())if(row.current!==false&&!row.deletedAt)liveKeys.add(row.logicalKey);
+   const needed=new Map();
+   for(const row of missing){
+    if(row.current!==false&&!row.deletedAt){
+     if(!row.logicalKey||liveKeys.has(row.logicalKey))return {conflict:String(row.id)};
+     liveKeys.add(row.logicalKey);
+    }
+    needed.set(String(row.id),String(row.studentId));
+   }
+   for(const a of Array.isArray(remote.v12?.operationLedger)?remote.v12.operationLedger:[]){
+    if(a?.kind!=='studentAttachment292'||a.table!=='studentAttachments292'||!['add','replace','migrate','migrateReplace'].includes(a.action))continue;
+    const id=String(a.recordId);
+    if(String(a.after?.id)===id&&String(a.studentId)===needed.get(id)&&String(a.after.studentId)===needed.get(id))needed.delete(id);
+    if(!needed.size)break;
+   }
+   if(needed.size)return {conflict:needed.keys().next().value};
+   return {missing};
+  }
+ }
+ return {};
+}
 function merge(base,local,remote,options={}){
  const deviceKeys=['_localSync302','_localSyncV2','_localSyncAck317','_localDeviceCommands326'],deviceLocal=local;
  const business=value=>{if(!value||typeof value!=='object')return value;const out={};for(const key of Object.keys(value))if(!deviceKeys.includes(key))out[key]=value[key];return out;};
@@ -217,6 +270,10 @@ function merge(base,local,remote,options={}){
   }
   return resolveHere327(path,b,l,r);
  }
+ const images=[base,remote,local];
+ const {missing,conflict}=attachmentHistory(base,local,remote);
+ if(conflict)resolve('studentAttachments292.'+conflict,undefined,undefined,undefined,['studentAttachments292',{id:conflict}]);
+ else if(missing)local={...local,studentAttachments292:local.studentAttachments292.concat(missing)};
  const database=walk(base,local,remote,'');
  if(database?.v12&&[remote,local,base].some(d=>Array.isArray(d?.v12?.readReceipts))){
   database.v12.readReceipts=mergeReadReceipts604(remote?.v12?.readReceipts,local?.v12?.readReceipts,base?.v12?.readReceipts);
@@ -239,7 +296,7 @@ function merge(base,local,remote,options={}){
  // evidence of deletion. Preserve the exact previously known rows, while
  // divergent bodies or duplicate identities still require review.
  if(database&&[base,local,remote].some(d=>Array.isArray(d?.v12?.operationLedger))){
-  const audit=new Map(),images=[base,remote,local];
+  const audit=new Map(),priorAttachments=new Set();
   const schools=new Set(images.map(image=>String(image?.settings?.schoolCode||image?.v12?.tenant?.schoolId||'').trim().toUpperCase()).filter(Boolean));
   if(schools.size>1)resolve('v12.operationLedger.school',undefined,local?.v12?.operationLedger,remote?.v12?.operationLedger,['v12','operationLedger']);
   else if(identicalHistory753(base?.v12?.operationLedger,local?.v12?.operationLedger,remote?.v12?.operationLedger)){
@@ -247,9 +304,16 @@ function merge(base,local,remote,options={}){
   }else{
    for(const image of images){const seen=new Set();for(const row of Array.isArray(image?.v12?.operationLedger)?image.v12.operationLedger:[]){
     const id=String(row?.id??'');if(!id||seen.has(id)){resolve('v12.operationLedger.invalid',undefined,local?.v12?.operationLedger,remote?.v12?.operationLedger,['v12','operationLedger']);continue;}seen.add(id);
+    // Never turn a missing server witness into an unsolicited new 'add'.
+    if(image===base&&row.kind==='studentAttachment292'&&row.action!=='settings')priorAttachments.add(id);
+    if(image===remote)priorAttachments.delete(id);
     const prior=audit.get(id);if(!prior)audit.set(id,copy(row));
     else if(!equal(prior,row))resolve('v12.operationLedger.'+id,undefined,prior,row,['v12','operationLedger',{id:row.id}]);
    }}
+   if(priorAttachments.size){
+    const id=priorAttachments.values().next().value;
+    resolve('v12.operationLedger.'+id,undefined,undefined,undefined,['v12','operationLedger',{id}]);
+   }
    database.v12=database.v12||{};database.v12.operationLedger=[...audit.values()];
   }
  }
@@ -292,5 +356,5 @@ function repairNewIds(base,local,remote,allocator){
 }
 
 const mergeAcknowledged327=(base,local,remote)=>merge(base,local,remote,{acknowledged327:true});
-return {merge,mergeAcknowledged327,key,repairNewIds,equivalentAccountingRepair327,accountingReferenceProjection327};
+return {merge,mergeAcknowledged327,attachmentHistory,key,repairNewIds,equivalentAccountingRepair327,accountingReferenceProjection327};
 });

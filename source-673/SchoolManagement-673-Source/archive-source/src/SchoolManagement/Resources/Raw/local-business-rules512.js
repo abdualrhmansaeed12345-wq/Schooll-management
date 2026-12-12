@@ -4818,7 +4818,7 @@ function* applySteps635(base,changes){const scoped=true,result=copy(base),maps=n
 return{diff,diffView566,diffSteps635,beginPrediction759,apply,applyReplay566,applySteps635,equal,operationEqual,ignore,copy,uploadSnapshot346,uploadView719};});
 
 }).call(realm,realm,realm,realm,undefined,undefined,undefined,undefined);
-// SOURCE: Resources/Raw/student-attachments292-core.js SHA256: df2ac32f13f9db0deb689215c73f50af4815047a33e819c83e0a9be0696784a3
+// SOURCE: Resources/Raw/student-attachments292-core.js SHA256: 478b36c0b679431b9ce421e12116a94cb7cbc76fd28e39886cfd5a0ce4090323
 (function(window,globalThis,self,module,exports,require,document){
 (function (root, factory) {
   'use strict';
@@ -5098,6 +5098,10 @@ return{diff,diffView566,diffSteps635,beginPrediction759,apply,applyReplay566,app
   function logicalKey(studentId, type, link, slot) {
     return [studentId, type.id, link.ownerType, link.ownerId, link.relatedType, link.relatedId, type.multiple ? text(slot) : 'single'].join('|');
   }
+  function ensureNewIdentity(db, id) {
+    // A deleted or superseded version still owns its identity.
+    if (find(db, id)) throw Error('معرّف المرفق مسجل في تاريخ الطالب. راجع الإصدارات أو أعد اختيار الملف لإضافته من جديد.');
+  }
   function ensureUniqueCurrent(db, key, exceptId) {
     if (rows(db, 'studentAttachments292').some(row => row.current !== false && !row.deletedAt && same(row.logicalKey, key) && !same(row.id, exceptId))) throw Error('يوجد مرفق حالي من هذا النوع؛ استخدم الاستبدال ليبقى الإصدار السابق محفوظًا.');
   }
@@ -5109,6 +5113,7 @@ return{diff,diffView566,diffSteps635,beginPrediction759,apply,applyReplay566,app
     const link = validateLink(db, pupil, type, input), stamp = nowIso(at), slot = type.multiple ? text(input.slot || stamp + '-' + checked.name) : '', key = logicalKey(pupil.id, type, link, slot);
     ensureUniqueCurrent(db, key);
     const version = 1, id = 'ATT-' + hash([pupil.id, key, stamp, checked.size, checked.name].join('|'));
+    ensureNewIdentity(db, id);
     const row = { id, studentId: pupil.id, classId: pupil.classId || '', yearId: input.yearId || db.settings && db.settings.academicYearId || '', typeId: type.id, typeLabel: type.label, logicalKey: key, ownerType: link.ownerType, ownerId: link.ownerId, relatedType: link.relatedType, relatedId: link.relatedId, originalName: checked.name, fileName: nextStorageName(pupil.id, type.id, version, checked.mime), mime: checked.mime, size: checked.size, data: checked.data, version, current: true, status: type.requiresReview ? 'pending_review' : 'approved', required: type.required, critical: type.critical, expires: type.expires, expirationDate: type.expires ? text(input.expirationDate) : '', uploadedAt: stamp, uploadedBy: actor && (actor.id || actor.username) || '', uploadedByName: actorName(actor), reviewedAt: type.requiresReview ? '' : stamp, reviewedBy: type.requiresReview ? '' : actor && (actor.id || actor.username) || '', active: true, attachmentVersion: 292 };
     if (type.expires && row.expirationDate && !/^\d{4}-\d{2}-\d{2}$/.test(row.expirationDate)) throw Error('تاريخ انتهاء المرفق غير صالح.');
     if(input.administrationOnly700===true)row.administrationOnly700=true;
@@ -5124,6 +5129,7 @@ return{diff,diffView566,diffSteps635,beginPrediction759,apply,applyReplay566,app
     const link = validateLink(db, pupil, type, Object.assign({}, old, input || {})), stamp = nowIso(at), version = Number(old.version || 1) + 1;
     const next = { ...old, id: 'ATT-' + hash([old.id, version, stamp, checked.size, checked.name].join('|')), originalName: checked.name, fileName: nextStorageName(old.studentId, old.typeId, version, checked.mime), mime: checked.mime, size: checked.size, data: checked.data, version, current: true, status: type.requiresReview ? 'pending_review' : 'approved', expirationDate: type.expires ? text(input && input.expirationDate) : '', uploadedAt: stamp, uploadedBy: actor && (actor.id || actor.username) || '', uploadedByName: actorName(actor), reviewedAt: type.requiresReview ? '' : stamp, reviewedBy: type.requiresReview ? '' : actor && (actor.id || actor.username) || '', reviewReason: '', replacementReason, replacesId: old.id, supersededById: '', updatedAt: stamp };
     if (type.expires && next.expirationDate && !/^\d{4}-\d{2}-\d{2}$/.test(next.expirationDate)) throw Error('تاريخ انتهاء المرفق غير صالح.');
+    ensureNewIdentity(db, next.id);
     const before = metadata(old); old.current = false; old.supersededById = next.id; old.updatedAt = stamp;
     db.studentAttachments292.push(next); audit(db, actor, 'replace', next.id, before, next, replacementReason, stamp); return next;
   }
@@ -15916,7 +15922,7 @@ root.SchoolNativeHistorical452={validate,steps635};
 })(globalThis);
 
 }).call(realm,realm,realm,realm,undefined,undefined,undefined,undefined);
-// SOURCE: ServerV2/SchoolManagement.SyncApi/BusinessRules/native-api337-attachments454.js SHA256: 14c651d61ad6996f40cd44c9d1a5caf3f36544e93bf41a43d8e1323e2739389f
+// SOURCE: ServerV2/SchoolManagement.SyncApi/BusinessRules/native-api337-attachments454.js SHA256: 5a832744d675477e7e188821767cb08c600b80e0efe2abdae6707aa96598279d
 (function(window,globalThis,self,module,exports,require,document){
 /* Managed student attachment writes are replayed against the authenticated
    before image. File bytes are checked by StudentAttachmentFileValidation454
@@ -16003,7 +16009,21 @@ function validate(x){
  const db=x.before,after=x.after,changes=x.changes||[],beforeLedger=rows(db.v12,'operationLedger'),afterLedger=rows(after.v12,'operationLedger');
  const attachmentChanges=changes.filter(c=>c.path?.[0]===table);
  const settingsTouched=changes.some(c=>c.path?.[0]==='settings'&&(c.path.length===1&&!D.equal(c.before?.attachmentSettings292,c.after?.attachmentSettings292)||c.path[1]==='attachmentSettings292'));
- const ledgerChanges=changes.filter(c=>c.path?.[0]==='v12'&&c.path[1]==='operationLedger'),touchedAudit=ledgerChanges.some(c=>c.before?.kind===kind||c.after?.kind===kind||[beforeLedger,afterLedger].some(list=>list.some(a=>a?.kind===kind&&(c.path.length===2||same(a.id,c.path[2]?.id)))));
+ // A grade batch appends many ledger entries. Match touched IDs in a
+ // single pass over each image. Inspect both sides even when the delta
+ // contains just a leaf or removes the kind from a managed audit.
+ const touchedIds=new Set();let wholeLedger=false,touchedAudit=false;
+ for(const change of changes){
+  const p=change.path;
+  if(p?.[0]!=='v12'||p[1]!=='operationLedger')continue;
+  if(change.before?.kind===kind||change.after?.kind===kind){touchedAudit=true;break;}
+  if(p.length===2)wholeLedger=true;
+  else touchedIds.add(String(p[2]?.id??''));
+ }
+ if(!touchedAudit&&(wholeLedger||touchedIds.size)){
+  const matches=a=>a?.kind===kind&&(wholeLedger||touchedIds.has(String(a.id??'')));
+  touchedAudit=beforeLedger.some(matches)||afterLedger.some(matches);
+ }
  // Unrelated domains must not inherit new validation of legacy audit history.
  // Only trusted changed paths and their actual old/new managed witnesses enter
  // strict indexing; leaf/kind tamper and whole-ledger replacement still do.
@@ -17424,6 +17444,6 @@ function copyJson639(value, media723) {
 const copy=value=>copyJson639(value,host.SchoolLazyMedia723);
 return function check(input){const detached=copy(input),started=host.Date.now(),iterator=realm.SchoolNativeApi337.validateSteps484(detached);let step;do{step=iterator.next();if(host.Date.now()-started>12000)throw Object.assign(Error('استغرق التحقق من العملية وقتًا طويلًا؛ لم تُحفظ. راجع حجم الدفعة وأعد المحاولة.'),{code:'LOCAL_VALIDATION_TIMEOUT'});}while(!step.done);return {ok:true,canonicalChanges:copy(step.value?.canonicalChanges350||[])};};
 }
-const api=Object.freeze({version:512,sourceDigest:"eb9dc4acaf17f0264db63aae589db00292ab5b4ffc5480678f0b57e9e4f4c342",check(input){implementation??=loadRules();return implementation(input);}});
+const api=Object.freeze({version:512,sourceDigest:"41a3c14c8ae580215ea84c42b7dd7cb199098e10dee9577ff41a58811019b95b",check(input){implementation??=loadRules();return implementation(input);}});
 if(typeof module==='object'&&module.exports)module.exports=api;else host.SchoolLocalBusinessRules512=api;
 })(typeof window!=='undefined'?window:globalThis);

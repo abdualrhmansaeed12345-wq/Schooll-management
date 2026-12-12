@@ -974,14 +974,32 @@ function uniformOriginal710(changes,kind,userId){
  return changes.some(c=>c.path?.[0]==='inventoryMovements292'&&c.path.length===2&&c.beforeExists===false&&c.afterExists===true&&c.path[1]?.id===c.after?.id&&
   ['fabricPurchase697','readyUniformPurchase708','uniformBatch697','studentItemDelivery292','studentItemReturn292','goodsReceipt292'].includes(c.after.sourceType)&&audits.some(a=>a.table==='inventoryMovements292'&&a.recordId===c.after.id));
 }
-async function recoverRegistrationReplay709(j,send,uniform=false){
- const recovery=uniform?'uniformRecovery710':'registrationRecovery709',capability=uniform?'uniformReplay710Version':'registrationReplay709Version';
+const gradeInputFailure=error=>error?.code==='RULE_WORK_BUDGET_EXCEEDED'&&error.message==='تجاوز التحقق حد العمل الآمن؛ العملية محفوظة ولم تُعتمد. مرحلة التحقق: input';
+function gradeInputOriginal(changes,userId,fullAppend){
+ const records=new Set(),audits=new Set();
+ for(const c of changes){
+  const p=c.path;
+  if(p?.[0]!=='v12'||!p[2]?.id)return false;
+  if(p[1]==='gradeSubmissions'){
+   if((p.length===3&&!fullAppend(c,2))||(p.length>3&&p[3]==='id'))return false;
+   records.add(String(p[2].id));
+  }else if(p[1]==='operationLedger'&&fullAppend(c,2)){
+   const a=c.after;
+   if(a.kind!=='gradeWorkflow326'||a.table!=='v12.gradeSubmissions'||!a.recordId||String(a.userId)!==String(userId))return false;
+   audits.add(String(a.recordId));
+  }else return false;
+ }
+ return records.size>0&&records.size===audits.size&&[...records].every(id=>audits.has(id));
+}
+async function recoverRegistrationReplay709(j,send,mode='registration'){
+ const grade=mode==='grade',uniform=mode==='uniform';
+ const recovery=grade?'gradeInputRecovery':uniform?'uniformRecovery710':'registrationRecovery709',capability=grade?'gradeInputReplayVersion':uniform?'uniformReplay710Version':'registrationReplay709Version';
  const decisionMessage='للطالب قيد أو طلب تسجيل قائم.',auditMessage='سجل التدقيق لا يطابق هوية المنفذ أو بنيته.',proofs=[];
  for(const op of j.operations){
-  if(op.status!=='Rejected'||op[recovery]||(uniform?!uniformFailure710(op.lastError):op.lastError?.code!=='BUSINESS_RULE_REJECTED'||![decisionMessage,auditMessage].includes(op.lastError.message)))continue;
+  if(op.status!=='Rejected'||op[recovery]||(grade?!gradeInputFailure(op.lastError):uniform?!uniformFailure710(op.lastError):op.lastError?.code!=='BUSINESS_RULE_REJECTED'||![decisionMessage,auditMessage].includes(op.lastError.message)))continue;
   const proof=await guardOriginals431(j,op);assertJournal(j);if(!proof||!proof.changes.length)continue;
   const fullAppend=(c,offset)=>c.path?.length===offset+1&&c.path[offset]&&typeof c.path[offset]==='object'&&c.beforeExists===false&&c.afterExists===true&&c.after&&String(c.path[offset].id)===String(c.after.id);
-  if(uniform){if(!uniformOriginal710(proof.changes,uniformFailure710(op.lastError),j.userId))continue;}else if(op.lastError.message===decisionMessage){
+  if(grade){if(!gradeInputOriginal(proof.changes,j.userId,fullAppend))continue;}else if(uniform){if(!uniformOriginal710(proof.changes,uniformFailure710(op.lastError),j.userId))continue;}else if(op.lastError.message===decisionMessage){
    const decisions=proof.changes.filter(c=>c.path?.[0]==='yearTransitions'&&fullAppend(c,1));
    if(!decisions.length||decisions.some(c=>!String(c.after.id).startsWith('ADM688:')||String(c.after.approvedBy)!==String(j.userId))||proof.changes.some(c=>!decisions.includes(c)&&!(c.path?.length===1&&c.path[0]==='yearTransitions'&&c.beforeExists===false&&c.afterExists===true&&Array.isArray(c.after)&&!c.after.length)))continue;
   }else{
@@ -999,10 +1017,14 @@ async function recoverRegistrationReplay709(j,send,uniform=false){
   const out=await send({action:'sync_status',operationIds:[op.operationId]});assertJournal(j);
   if(out?.ok!==true||String(out.schoolId)!==j.schoolId)throw sessionError();
   const matches=(out.operations||[]).filter(row=>row.operationId===op.operationId),row=matches.length===1?matches[0]:null;
-  if(!proof.valid()||op.status!=='Rejected'||op[recovery]||!row||row.status!=='Failed'||row.phase!=='Failed'||row.revision!==0||row.retryable!==true||row[capability]!==1||row.errorCode!==op.lastError?.code||row.message!==op.lastError?.message)continue;
+  if(!proof.valid()||op.status!=='Rejected'||op[recovery]||!row||row.status!=='Failed'||row.phase!=='Failed'||row.revision!==0)continue;
+  const expectedRetryable=grade?false:true;
+  if(row.retryable!==expectedRetryable||row[capability]!==1||row.errorCode!==op.lastError?.code||row.message!==op.lastError?.message)continue;
   if(row.payloadHash!==op.payloadHash)throw Error('إيصال إعادة الفحص لا يطابق أصل العملية المحفوظ.');
   const priorStatus=op.status,priorError=op.lastError;
-  op.status='RetryWaiting';op.lastError=null;op[recovery]={at:new Date().toISOString(),previousError:clone(priorError)};
+  // A grade receipt stays non-retryable. Its exact original can be
+  // revalidated once, unlike a network retry that polls status again.
+  op.status=grade?'Pending':'RetryWaiting';op.lastError=null;op[recovery]={at:new Date().toISOString(),previousError:clone(priorError)};
   try{await persist(j);}catch(error){op.status=priorStatus;op.lastError=priorError;delete op[recovery];throw error;}
   recovered++;
  }
@@ -1231,7 +1253,7 @@ async function recoverAccountScope460(j,send){
  accountScopeChecks460.set(j,{signature,at:Date.now()});return staged.size;
 }
 async function recoverGuardRejections346(j,send){
- const aliasRecovered448=await recoverRegistrationReplay709(j,send)+await recoverRegistrationReplay709(j,send,true)+await recoverYearAlias448(j,send)+await recoverDefinitionScope452(j,send)+await recoverAccountScope460(j,send);
+ const aliasRecovered448=await recoverRegistrationReplay709(j,send)+await recoverRegistrationReplay709(j,send,'uniform')+await recoverRegistrationReplay709(j,send,'grade')+await recoverYearAlias448(j,send)+await recoverDefinitionScope452(j,send)+await recoverAccountScope460(j,send);
  const importProofs431=new Map();
  for(const o of j.operations){
   if(o.status!=='Rejected'||o.gradePartitionRecovery431||o.lastError?.code!=='RULE_MEMORY_BUDGET_EXCEEDED'||o.lastError.message!=='تجاوزت قراءة بيانات الحساب أو التحقق ميزانية الذاكرة الآمنة؛ لم تُعتمد عملية. مرحلة التحقق: grades')continue;
@@ -1449,6 +1471,39 @@ async function rebuildGradeBatches331(reason,send){
 async function hashPlan510(plan){let step=plan.next();while(!step.done)step=plan.next(await sha(step.value));return step.value;}
 function localHashPlan510(plan,hash){let step=plan.next();while(!step.done)step=plan.next(hash(step.value));return step.value;}
 async function createJournal(endpoint,auth,known,target){return hashPlan510(journalPlan510(endpoint,auth,known,target));}
+// Last local check against the actual server delta, after batching and
+// before allocating a wire identity. An audit alone would attempt to add
+// an already present version, even if the form passed its local check.
+function checkAttachmentPacket(group){
+ const table='studentAttachments292',rows=new Map(),events=new Map();
+ const fail=(recordId,detail)=>{throw Object.assign(Error('المرفق: '+detail+' لم تُرسل المجموعة. راجع ملف الطالب وسجل الإصدارات مع آخر نسخة معتمدة.'),{code:'ATTACHMENT_PACKET_INVALID',localValidation512:true,table,recordId});};
+ for(const c of group){
+  const p=c.path||[];
+  if(p[0]===table){
+   if(p.length===1){
+    if(c.beforeExists===false&&c.afterExists===true&&Array.isArray(c.after)&&!c.after.length)continue;
+    fail('','لا يمكن استبدال سجل المرفقات بالكامل.');
+   }
+   if(p.length!==2)continue;
+   const id=String(p[1]?.id??'');
+   if(!c.afterExists)fail(id,'لحذف المرفق استخدم زر الحذف مع تسجيل السبب ليبقى تاريخه محفوظًا.');
+   if(c.beforeExists===false){
+    if(!id||String(c.after?.id)!==id||rows.has(id))fail(id,'هوية النسخة ناقصة أو مكررة.');
+    rows.set(id,c.after);
+   }
+  }else if(p[0]==='v12'&&p[1]==='operationLedger'&&c.after?.kind==='studentAttachment292'){
+   const a=c.after,id=String(a.recordId??'');
+   if(!['add','replace','migrate','migrateReplace'].includes(a.action))continue;
+   if(p.length!==3||c.beforeExists!==false||c.afterExists!==true||!a.id||String(a.id)!==String(p[2]?.id)||a.table!==table||!id||String(a.after?.id)!==id||events.has(id))fail(id,'تدقيق إضافة النسخة ناقص أو مكرر.');
+   events.set(id,a);
+  }
+ }
+ for(const [id,a]of events){
+  const row=rows.get(id);
+  if(!row||!String(row.studentId??'')||String(row.studentId)!==String(a.studentId)||String(row.studentId)!==String(a.after.studentId))fail(id,'تدقيق الإضافة لا يطابق نسخة جديدة لنفس الطالب.');
+ }
+ for(const [id,row]of rows)if((row.attachmentVersion===292||id.startsWith('ATT-'))&&!events.has(id))fail(id,'لا يوجد تدقيق إضافة مطابق للنسخة الجديدة.');
+}
 function* journalPlan510(endpoint,auth,known,target,stages528){
  const actor=String(w.currentUser?.id||auth.userId||'');
  const operations=[],groups=[],stages=stages528||w.SchoolLocalYearSync316?.plan(known.database,target)||[{kind:'data',database:target}];let base=clone(known.database);
@@ -1477,6 +1532,7 @@ function* journalPlan510(endpoint,auth,known,target,stages528){
   // 20-change operations. Existing journal identities and receipts stay intact.
   const batchSize407=changes.every(c=>['monthlyAssessments','grades'].includes(c.path?.[0]))?50:20;
   const source=lifecycle?[changes]:(w.SchoolOperationBatch305?.batches(changes,stage.database,batchSize407)||[changes]);
+  for(const groupChanges of source)checkAttachmentPacket(groupChanges);
   for(const groupChanges of source){
    const grouped=[];
    if(stage.kind==='close'){

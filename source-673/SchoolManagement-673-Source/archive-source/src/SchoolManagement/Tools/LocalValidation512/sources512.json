@@ -72,7 +72,7 @@
     },
     {
       "path": "Resources/Raw/student-attachments292-core.js",
-      "sha256": "df2ac32f13f9db0deb689215c73f50af4815047a33e819c83e0a9be0696784a3"
+      "sha256": "478b36c0b679431b9ce421e12116a94cb7cbc76fd28e39886cfd5a0ce4090323"
     },
     {
       "path": "Resources/Raw/accounting-v56-core.js",
@@ -284,7 +284,7 @@
     },
     {
       "path": "ServerV2/SchoolManagement.SyncApi/BusinessRules/native-api337-attachments454.js",
-      "sha256": "14c651d61ad6996f40cd44c9d1a5caf3f36544e93bf41a43d8e1323e2739389f"
+      "sha256": "5a832744d675477e7e188821767cb08c600b80e0efe2abdae6707aa96598279d"
     },
     {
       "path": "ServerV2/SchoolManagement.SyncApi/BusinessRules/native-api337-rules.js",
@@ -295,6 +295,6 @@
       "sha256": "da6f77d6a2d614e6b047852d6a11c5767789e7c7df22290105a39c030f5ea339"
     }
   ],
-  "sourceDigest": "eb9dc4acaf17f0264db63aae589db00292ab5b4ffc5480678f0b57e9e4f4c342",
-  "bundleSha256": "8e59f197da9557c68e82afd30c59c03a44e2aed8566da2572cd5806b43401073"
+  "sourceDigest": "41a3c14c8ae580215ea84c42b7dd7cb199098e10dee9577ff41a58811019b95b",
+  "bundleSha256": "b1664a2959f078c76bbed2cbfabd10574f94613aec842c950769ed2b073d46ed"
 }
