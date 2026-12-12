@@ -2,9 +2,21 @@
 const fs=require('fs'),path=require('path'),vm=require('vm'),assert=require('assert/strict');
 const H=require('./ui-periods-harness.cjs'),B=require('../../Resources/Raw/operation-batch305.js');
 const output=path.join(H.root,'artifacts/SyncPeriods448-20261028'),results=[],fixtures={};
+fs.mkdirSync(output,{recursive:true});
 const html=fs.readFileSync(path.join(H.raw,'index.html'),'utf8');
 const academicView=db=>H.copy({settings:db.settings,calendar:db.v12.schoolCalendar,lessonPeriods:db.lessonPeriods,years:db.years,terms:db.terms,termStates:db.termStates,academicAudit:db.v12.academicStructureAudit292,ledger:db.v12.operationLedger});
 async function test(name,run){try{const detail=await run();results.push({name,passed:true,...detail});}catch(error){results.push({name,passed:false,error:String(error.stack||error)});}}
+// Reconstruct the seven-lesson schedule when running from a clean checkout.
+function sevenLessons(){
+ const h=H.harness448(),db=h.before;
+ const days=h.ctx.SchoolAcademicCore.days;
+ db.timetable=Array.from({length:7},(_,i)=>{
+  const t=db.lessonPeriods[i%2];
+  return {id:'LESSON448-'+i,yearId:'Y1',classId:'C1',subjectId:'SUB1',staffId:'TEACHER1',
+   day:days[Math.floor(i/2)],period:t.number,start:t.start,end:t.end};
+ });
+ return db;
+}
 function useV9(h){
  Object.assign(h.ctx,{SchoolOperationUsage413:{plan:()=>({count:0}),accept(){},carry(){}},schoolV9ScopedDb:()=>h.ctx.db,schoolV9ReadLicense:()=>({}),schoolV9BasePersist:h.ctx.schoolV8Persist});
  for(const name of ['schoolV9RestoreDb','schoolV9Persist'])vm.runInContext(H.inlineFunction448(html,name),h.ctx,{filename:'index.html#'+name});
@@ -20,8 +32,9 @@ async function rejected(name,options,match){
  const h=H.harness448(options);useV9(h);const before=academicView(h.before),result=await h.save();assert(result.error,'expected local rejection');if(match)assert.match(result.error,match);assert.equal(result.saveCount,0);assert.deepEqual(academicView(h.ctx.db),before);assert.equal(h.fields.cfg_lessonsPerDay.value,String(options.values?.lessonsPerDay??6));return {message:result.error,saves:0,unchanged:true};
 }
 function curriculum(h,entries){
+ h.ctx.document.createElement=tag=>({tag,dataset:{},setAttribute(name,value){this[name]=value;}});
  const nodes=entries.map(row=>({dataset:{subject:row.subjectId},checked:true})),oldQuery=h.ctx.document.querySelectorAll;
- Object.assign(h.fields,{acClass:{value:'C1'},acAllSubjects:{checked:false},acSubjects:{innerHTML:''}});
+ Object.assign(h.fields,{acClass:{value:'C1'},acAllSubjects:{checked:false},acSubjects:{innerHTML:'',appendChild(node){if(node.id)h.fields[node.id]=node;}}});
  h.ctx.document.querySelectorAll=selector=>selector==='[data-subject]'||selector==='[data-subject]:checked'?nodes:oldQuery(selector);
  h.ctx.document.querySelector=selector=>{const match=/^\[data-periods="([^"]+)"\]$/.exec(selector);return match?{value:String(entries.find(row=>row.subjectId===match[1])?.weeklyPeriods||0)}:null;};
  h.ctx.setContent=()=>{};vm.runInContext(fs.readFileSync(path.join(H.raw,'academic.js'),'utf8'),h.ctx,{filename:'academic.js'});h.ctx.SchoolAcademic.show('classSubjectsV13107');h.curriculumBefore448=H.copy(h.ctx.db);
@@ -69,7 +82,9 @@ function curriculum(h,entries){
   const result=await h.save();assert(result.error);assert.deepEqual(H.copy(h.ctx.db),expected);return {scope:change,untouched:true};
  });
  for(const mode of ['seven','six','historical','unrelated','closed'])await test('curriculum_schedule_'+mode,async()=>{
-  const source=JSON.parse(fs.readFileSync(path.join(output,'ServerRules/curriculum-existing-seven-fixture.json'),'utf8')),base=H.copy(source.before);
+  const file=path.join(output,'ServerRules/curriculum-existing-seven-fixture.json');
+  const base=fs.existsSync(file)?H.copy(JSON.parse(fs.readFileSync(file,'utf8')).before):sevenLessons();
+  assert.equal(base.timetable.length,7);
   if(mode==='six')base.timetable=base.timetable.slice(0,6);
   if(mode==='historical')base.timetable.forEach(row=>row.yearId='OLD');
   if(mode==='unrelated')base.timetable.forEach(row=>row.classId='C2');

@@ -153,13 +153,13 @@ def prepare_packager(destination, code, version):
     Hosted535 deployment/backup/migration code and corruption tests all run.
     Every textual edit has an exact match-count guard and is reported.
     """
-    if (code, version) not in ((725, '13.10.533'), (730, '13.10.538'), (731, '13.10.539'), (732, '13.10.540'), (734, '13.10.542'), (735, '13.10.543'), (736, '13.10.544'), (737, '13.10.545'), (739, '13.10.547'), (740, '13.10.548'), (741, '13.10.549'), (748, '13.10.556'), (754, '13.10.562'), (755, '13.10.563'), (756, '13.10.564'), (757, '13.10.565'), (758, '13.10.566'), (759, '13.10.567'), (760, '13.10.568'), (761, '13.10.569'), (762, '13.10.570'), (763, '13.10.571')):
+    if (code, version) not in ((725, '13.10.533'), (730, '13.10.538'), (731, '13.10.539'), (732, '13.10.540'), (734, '13.10.542'), (735, '13.10.543'), (736, '13.10.544'), (737, '13.10.545'), (739, '13.10.547'), (740, '13.10.548'), (741, '13.10.549'), (748, '13.10.556'), (754, '13.10.562'), (755, '13.10.563'), (756, '13.10.564'), (757, '13.10.565'), (758, '13.10.566'), (759, '13.10.567'), (760, '13.10.568'), (761, '13.10.569'), (762, '13.10.570'), (763, '13.10.571'), (764, '13.10.572')):
         raise ValueError('Unreviewed server package release.')
     original = SOURCE_ROOT / 'tools/update676'
     source = original / 'package_hosted676.py'
     text = source.read_text(encoding='utf-8')
-    text = replace_exact(text, "'720','723')", "'720','723','725','730','731','732','734','735','736','737','739','740','741','748','754','755','756','757','758','759','760','761','762','763')", 7)
-    text = replace_exact(text, "'723':'13.10.531'", "'723':'13.10.531','725':'13.10.533','730':'13.10.538','731':'13.10.539','732':'13.10.540','734':'13.10.542','735':'13.10.543','736':'13.10.544','737':'13.10.545','739':'13.10.547','740':'13.10.548','741':'13.10.549','748':'13.10.556','754':'13.10.562','755':'13.10.563','756':'13.10.564','757':'13.10.565','758':'13.10.566','759':'13.10.567','760':'13.10.568','761':'13.10.569','762':'13.10.570','763':'13.10.571'")
+    text = replace_exact(text, "'720','723')", "'720','723','725','730','731','732','734','735','736','737','739','740','741','748','754','755','756','757','758','759','760','761','762','763','764')", 7)
+    text = replace_exact(text, "'723':'13.10.531'", "'723':'13.10.531','725':'13.10.533','730':'13.10.538','731':'13.10.539','732':'13.10.540','734':'13.10.542','735':'13.10.543','736':'13.10.544','737':'13.10.545','739':'13.10.547','740':'13.10.548','741':'13.10.549','748':'13.10.556','754':'13.10.562','755':'13.10.563','756':'13.10.564','757':'13.10.565','758':'13.10.566','759':'13.10.567','760':'13.10.568','761':'13.10.569','762':'13.10.570','763':'13.10.571','764':'13.10.572'")
     text = replace_exact(text, "if RELEASE == '723': prior.append('720')",
                          "if RELEASE in ('723','725','730','731','732','734'): prior.append('720')\n"
                          "                    if RELEASE in ('725','730','731','732','734'): prior.append('723')\n"
@@ -183,7 +183,8 @@ def prepare_packager(destination, code, version):
                          "                    if RELEASE == '760': prior.extend(['720','723','725','730','731','732','734','735','736','737','739','740','741','748','754','755','756','757','758','759'])\n"
                          "                    if RELEASE == '761': prior.extend(['720','723','725','730','731','732','734','735','736','737','739','740','741','748','754','755','756','757','758','759','760'])\n"
                          "                    if RELEASE == '762': prior.extend(['720','723','725','730','731','732','734','735','736','737','739','740','741','748','754','755','756','757','758','759','760','761'])\n"
-                         "                    if RELEASE == '763': prior.extend(['720','723','725','730','731','732','734','735','736','737','739','740','741','748','754','755','756','757','758','759','760','761','762'])")
+                         "                    if RELEASE == '763': prior.extend(['720','723','725','730','731','732','734','735','736','737','739','740','741','748','754','755','756','757','758','759','760','761','762'])\n"
+                         "                    if RELEASE == '764': prior.extend(['720','723','725','730','731','732','734','735','736','737','739','740','741','748','754','755','756','757','758','759','760','761','762','763'])")
     text = replace_exact(text,
         'هذا الفحص يثبت سلامة التجميع فقط؛ نتائج التثبيت والترقية وsystemd وHTTPS موثقة في ملفات HOSTED المرفقة بالإصدار. لم يُجرَ نشر على مدرسة فعلية. لا تتجاوز رفض التحقق.',
         'تقرير SYNC725_BUILD.json المرفق يحدد نتائج البناء وHTTP وPostgreSQL الفعلية. لم يُختبر تثبيت systemd أو HTTPS أو ترقية مثيل قائم بهذه البوابة، ولم يُنشر على مدرسة فعلية. لا تتجاوز رفض التحقق.')
@@ -212,7 +213,7 @@ def prepare_packager(destination, code, version):
 def main():
     config, commit = read_inputs()
     code, version = config['versionCode'], config['versionName']
-    if (code, version) not in ((725, '13.10.533'), (730, '13.10.538'), (731, '13.10.539'), (732, '13.10.540'), (734, '13.10.542'), (735, '13.10.543'), (736, '13.10.544'), (737, '13.10.545'), (739, '13.10.547'), (740, '13.10.548'), (741, '13.10.549'), (748, '13.10.556'), (754, '13.10.562'), (755, '13.10.563'), (756, '13.10.564'), (757, '13.10.565'), (758, '13.10.566'), (759, '13.10.567'), (760, '13.10.568'), (761, '13.10.569'), (762, '13.10.570'), (763, '13.10.571')):
+    if (code, version) not in ((725, '13.10.533'), (730, '13.10.538'), (731, '13.10.539'), (732, '13.10.540'), (734, '13.10.542'), (735, '13.10.543'), (736, '13.10.544'), (737, '13.10.545'), (739, '13.10.547'), (740, '13.10.548'), (741, '13.10.549'), (748, '13.10.556'), (754, '13.10.562'), (755, '13.10.563'), (756, '13.10.564'), (757, '13.10.565'), (758, '13.10.566'), (759, '13.10.567'), (760, '13.10.568'), (761, '13.10.569'), (762, '13.10.570'), (763, '13.10.571'), (764, '13.10.572')):
         raise ValueError('Review the packaging adapter for this unapproved release.')
     if sys.platform != 'linux' or os.environ.get('GITHUB_ACTIONS') != 'true' or os.environ.get('RUNNER_ENVIRONMENT') != 'github-hosted':
         raise ValueError('This build gate runs only on a disposable GitHub-hosted Linux runner.')
@@ -289,10 +290,15 @@ def main():
         try:
             run('real-http-postgresql', [sys.executable, 'Tests/RegistrationSync510/http510.py',
                 '--pg-bin', pg / 'bin', '--pg-lib', pg / 'lib', '--server', runtime / 'SchoolManagement.SyncApi',
-                '--source', app / 'ServerV2/SchoolManagement.SyncApi', '--cases', fixtures, '--output', http_area])
+                '--source', app / 'ServerV2/SchoolManagement.SyncApi', '--cases', fixtures, '--output', http_area] + (['--verify-receipt764'] if code == 764 else []))
         except (RuntimeError, subprocess.TimeoutExpired):
             report['httpFailureEvidence730'] = retain_http_failure730(http_area, proof)
             raise
+        if code == 764:
+            result764=json.loads((http_area/'RECEIPT764.json').read_text(encoding='utf-8'))
+            if result764['passed'] is not True or result764['finalBinary']['sha256'] != runtime_before['SchoolManagement.SyncApi.dll']:
+                raise ValueError('Replay evidence does not match the packaged service.')
+            shutil.copyfile(http_area/'RECEIPT764.json',proof/'RECEIPT764.json')
         http = json.loads((http_area / 'HTTP_REGISTRATION510.json').read_text(encoding='utf-8'))
         if (any(http.get(key) is not True for key in ('realPostgreSQL', 'realHttp', 'syntheticOnly', 'processesStopped'))
                 or http.get('failures') or not http.get('checks') or not all(item['passed'] for item in http['checks'])
@@ -330,7 +336,7 @@ def main():
             raise ValueError('The exact published runtime failed734 archive scope HTTP/PostgreSQL acceptance.')
         report['httpArchiveScope734'] = verify_business_http730(archive_http, archive_fixtures)
         shutil.copyfile(archive_area / 'HTTP_REGISTRATION510.json', proof / 'HTTP_ARCHIVE_SCOPE734.json')
-        if code in (737, 739, 740, 741, 748, 754, 755, 756, 757, 758, 759, 760, 761, 762, 763):
+        if code in (737, 739, 740, 741, 748, 754, 755, 756, 757, 758, 759, 760, 761, 762, 763, 764):
             accounting_fixtures = area / 'accounting737.json'
             run('accounting737-http-fixtures', ['node', ROOT / '.github/school737/http-fixtures737.cjs', accounting_fixtures])
             accounting_area = area / 'http-accounting737-private-fixture'

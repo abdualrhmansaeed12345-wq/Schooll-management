@@ -2,7 +2,7 @@
 const fs=require('fs'),path=require('path'),vm=require('vm'),assert=require('assert/strict'),{test}=require('node:test');
 const H=require('./fixtures.cjs'),D=require('../../Resources/Raw/operation-delta250.js'),root=path.resolve(__dirname,'../..'),copy=x=>structuredClone(x);
 const fixturePath=path.join(root,'Tests/Sync461/rejected-workflow.test.cjs'),raw=fs.readFileSync(fixturePath,'utf8'),prefix=raw.slice(0,raw.indexOf("\ntest("));
-const oldBatch=fs.readFileSync(path.join(root,'artifacts/Regression450-20261028/Before/Resources/Raw/operation-batch305.js'),'utf8'),newBatch=fs.readFileSync(path.join(root,'Resources/Raw/operation-batch305.js'),'utf8');
+const oldBatch=fs.readFileSync(require('../Release764/references.cjs').reference(path.join(root,'artifacts/Regression450-20261028/Before/Resources/Raw/operation-batch305.js'),'batch442'),'utf8'),newBatch=fs.readFileSync(path.join(root,'Resources/Raw/operation-batch305.js'),'utf8');
 let source=prefix.replace("const A=window.SchoolSyncAck317,journal=","vm.runInNewContext("+JSON.stringify(oldBatch)+",ctx,{filename:'operation-batch305-old449.js'});const A=window.SchoolSyncAck317,journal=");
 source=source.replace("local._localSyncAck317=journal;","local._localSyncAck317=journal;vm.runInNewContext("+JSON.stringify(newBatch)+",ctx,{filename:'operation-batch305-450.js'});");
 const mod={exports:{}};new Function('require','module','exports','__dirname','__filename',source+"\nmodule.exports=fixture;")(require,mod,mod.exports,path.dirname(fixturePath),fixturePath);const fixture=mod.exports;

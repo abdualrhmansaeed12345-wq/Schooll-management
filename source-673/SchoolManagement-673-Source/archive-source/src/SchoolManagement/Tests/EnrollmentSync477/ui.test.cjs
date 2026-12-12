@@ -68,7 +68,15 @@ test('one failed proof enqueue removes only its own provisional request and noti
  hold.reject(Error('Synthetic unavailable proof storage'));await assert.rejects(work);
  assert.ok(!h.db.v12.registrationRequests.some(r=>r.id==='REG-LOCAL477-1'));assert.ok(h.db.v12.registrationRequests.some(r=>r.id==='REG-INDEPENDENT477'));assert.ok(h.db.v12.notifications.some(r=>r.id==='NOTICE-INDEPENDENT477'));
 });
-function paidApprovalFixture(){return clone(JSON.parse(fs.readFileSync(path.join(root,'artifacts/LastUpdate465/Registration/REGISTRATION_INSTALLMENTS465.json'),'utf8')).fixtures.find(f=>f.name==='registration-paid-50000').input.before);}
+function paidApprovalFixture(){
+ const path465=path.join(root,'artifacts/LastUpdate465/Registration/REGISTRATION_INSTALLMENTS465.json');
+ if(fs.existsSync(path465))return clone(JSON.parse(fs.readFileSync(path465,'utf8')).fixtures.find(f=>f.name==='registration-paid-50000').input.before);
+ // Source-only checkout. Build the same 100,000 / 50,000 bank scenario with the registration fixture.
+ const db=require('../RegistrationSync510/cases.cjs').electronic({paid:500,siblingDiscount:0}).before;
+ const r=db.v12.registrationRequests[0];
+ r.id='REG-QA465';r.total=r.fees[0].amount=db.v12.registrationPeriods[0].fees[0].amount=100000;r.paidAmount=50000;
+ return db;
+}
 test('rejected synchronous save rolls back actual approval, invoice, voucher and ledger together',async()=>{
  const h=environment(paidApprovalFixture(),{save:()=>false}),before=JSON.stringify(h.db);
  await assert.rejects(h.qa.decide('registration','REG-QA465',true));assert.equal(JSON.stringify(h.db),before);assert.equal(h.notices.length,0);

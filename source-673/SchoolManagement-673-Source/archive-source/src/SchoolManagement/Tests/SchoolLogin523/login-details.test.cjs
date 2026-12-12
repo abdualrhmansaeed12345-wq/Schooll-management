@@ -22,13 +22,17 @@ function ready() {
  return h;
 }
 for (const role of ['teacher','parent','student','driver','accountant','controller','admin']) {
- test('WhatsApp '+role+' gets the real short code without first-join QR',()=>{
+ test('WhatsApp '+role+' gets one matching SCH1 descriptor without credentials inside',()=>{
   const h=ready(), account={id:'USER523',username:'person523',name:'حساب تجريبي',role,active:true,schoolId:school};
   const text=h.w.SchoolConnection.message(account,'Temporary-Password-523');
-  assert(text.includes('رمز المدرسة المختصر: '+school));
+  assert(text.includes('معرّف المدرسة: '+school));
   assert(text.includes('اسم المستخدم: person523'));
   assert(text.includes('تنبيه أول مرة'));
-  assert(!text.includes('SCH1.'));
+  const codes=text.match(/SCH1\.[\w-]+/g);assert.equal(codes.length,1);
+  const descriptor=require('../../Resources/Raw/school-connection-core.js').parse(codes[0]);
+  assert.equal(descriptor.s,school);assert.equal(descriptor.u,account.username);assert.equal(descriptor.e,endpoint);
+  const wire=Buffer.from(codes[0].slice(5),'base64url').toString('utf8');
+  for(const secret of ['PRIVATE-SCHOOL-TOKEN-523','PRIVATE-ADMIN-KEY-523','Temporary-Password-523'])assert(!wire.includes(secret));
   assert(text.includes('كلمة المرور المؤقتة: Temporary-Password-523'));
   assert(!text.includes(endpoint));
   assert(!text.includes('PRIVATE-SCHOOL-TOKEN-523'));

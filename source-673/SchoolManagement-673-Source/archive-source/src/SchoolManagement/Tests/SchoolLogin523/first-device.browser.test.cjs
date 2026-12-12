@@ -60,7 +60,10 @@ test('real login form uses an explicit one-time service URL and then only the sa
     window.db={settings:{},users:[],students:[],v12:{tenant:{}}};
     return text;
    },{school,role});
-   assert(message.includes('اسم المستخدم: person523')&&!message.includes('SCH1.'));
+   assert(message.includes('اسم المستخدم: person523'));
+   const codes=message.match(/SCH1\.[\w-]+/g);assert.equal(codes.length,1);
+   const descriptor=require('../../Resources/Raw/school-connection-core.js').parse(codes[0]);
+   assert.equal(descriptor.s,school);assert.equal(descriptor.u,'person523');assert.equal(descriptor.e,endpoint);
    await page.addScriptTag({path:path.join(raw,'school-server.js')});
    await page.addScriptTag({path:path.join(raw,'portal-login.js')});
    // Remove the manager fixture route to simulate a newly installed device.
