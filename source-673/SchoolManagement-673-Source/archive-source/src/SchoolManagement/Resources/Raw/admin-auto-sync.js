@@ -1467,8 +1467,17 @@ function repairYearLinks(db){const core=window.SchoolYearClosing292Core;if(!core
 function repairGuardianLinks(db,user){const core=window.SchoolStudentManagement292Core;if(!core?.repairGuardianRelations||!Array.isArray(db?.students))return false;const result=core.repairGuardianRelations(db,user);return result?.changed===true;}
 async function uploadOrRegister(snapshot,t,auth){try{return await requestRemote430('sync',Object.assign({},auth,{database:snapshot,revision:Number(t.revision||0)}));}catch(error){if(schoolNeedsRegistration(error))throw Error('مساحة المدرسة غير موجودة. استخدم زر إنشاء المساحة وأكّد الإنشاء. لم ينشئها البرنامج تلقائياً.');throw error;}}
 let yearReview691=null,lastYearReview691=null;
+let importDelayStarted;
 function run(force=false,pollOnly326=false){
  if(yearReview691)return yearReview691;
+ // Coalesce automatic wakes while a picker batch is still writing. This is
+ // a short scheduling delay, never a local write lock or a manual-sync gate.
+ if(!force&&!running&&!activeRun&&!paused&&!localWriteHolds402.size&&window.SchoolStudentFiles?.attachmentBatchActive?.()){
+  const now=Date.now();
+  if(importDelayStarted===undefined||now<importDelayStarted)importDelayStarted=now;
+  if(now-importDelayStarted<1500){schedule(250);return Promise.resolve(false);}
+ }
+ importDelayStarted=undefined;
  const db=window.db,ack=window.SchoolSyncAck317,user=account();
  if(!activeRun&&!running&&!paused&&!repairFlight461&&!approvedDownload489&&!localWriteHolds402.size&&ready()&&db?.settings?.syncEnabled!==false&&
     (!db.settings?.syncPolicyConfigured||db.settings.autoSync!==false||force)&&window.navigator?.onLine!==false&&!window.__schoolNativeSavePending&&!window.__schoolNativeSaveFailed){

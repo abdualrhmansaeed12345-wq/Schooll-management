@@ -42,33 +42,45 @@
   const drafts = db => db._localSyncV2?.attachmentDrafts748 || [];
   const manual = db => db.settings?.attachmentSettings292?.transferPolicy748 !== 'automatic';
   const mayManage = () => A().canManageTransfer748(U());
+  // Object spread invokes the native getter of every old document. Keep
+  // the host's generation and owner checks on each copy, including rollback.
+  function copyFields(source, excluded, out = {}) {
+    const media = w.SchoolLazyMedia723;
+    for (const key of Object.keys(source || {})) {
+      if (excluded?.has(key) || media?.copyField?.(out,source,key)) continue;
+      Object.defineProperty(out,key,{value:source[key],configurable:true,enumerable:true,writable:true});
+    }
+    return out;
+  }
   function draftBody(db,row) { return {...row,data:db._localSyncV2?.attachmentFiles748?.[row.id]}; }
   function setDrafts(db, items) {
     (db._localSyncV2 ||= {}).attachmentDrafts748 = items;
   }
-  function attachmentView(db, replaceId, contentStudent) {
+  function attachmentView(db, replaceId, bulkItem) {
     const local = drafts(db);
     if (!local.length && !replaceId) return {...db, v12: {...db.v12, operationLedger: []}, studentAttachments292: [...(db.studentAttachments292 || [])]};
     const superseded = new Set(local.map(item => item.replaceId).filter(Boolean));
-    const official = (db.studentAttachments292 || []).map(row => superseded.has(row.id) ? {...row, current:false} : row.id === replaceId ? {...row} : row);
-    return {...db, v12:{...db.v12, operationLedger:[]}, studentAttachments292:official.concat(local.map(item=>contentStudent!=null && String(contentStudent)===String(item.row.studentId)?draftBody(db,item.row):item.row))};
+    const official = (db.studentAttachments292 || []).map(row => superseded.has(row.id) ? {...A().metadata(row), current:false} : row.id === replaceId ? A().metadata(row) : row);
+    return {...db, v12:{...db.v12, operationLedger:[]}, studentAttachments292:official.concat(local.map(item=>bulkItem && String(bulkItem.studentId)===String(item.row.studentId) && bulkItem.typeId===item.row.typeId && item.row.current!==false && !item.row.deletedAt ? draftBody(db,item.row) : item.row))};
   }
-  function saveFile(db, actor, input, file, replaceId, bulkItem) {
+  function saveFile(db, actor, input, file, replaceId, bulkItem, stage) {
     const write = target => bulkItem ? A().bulkCreate597(target,actor,bulkItem,file,input.administrationOnly700)
       : replaceId ? A().replace(target,actor,replaceId,input,file) : A().create(target,actor,input,file);
     if (!manual(db) && !drafts(db).length) return write(db);
-    const scoped = attachmentView(db,replaceId,bulkItem?.studentId);
+    const scoped = attachmentView(db,replaceId,bulkItem);
     const row = write(scoped);
     if (!manual(db)) return write(db);
     if (drafts(db).some(item=>item.row.id===row.id)) throw Error('المرفق محفوظ على الجهاز بالفعل.');
     const meta=A().metadata(row);
     const local=db._localSyncV2 ||= {};
-    local.attachmentFiles748={...local.attachmentFiles748,[row.id]:row.data};
+    const files=stage ? (stage.files ||= copyFields(local.attachmentFiles748)) : copyFields(local.attachmentFiles748);
+    files[row.id]=row.data;
+    local.attachmentFiles748=files;
     setDrafts(db,[...drafts(db),{row:meta,input:{...input},replaceId:replaceId||'',school:db.settings?.schoolCode||''}]);
     return row;
   }
-  function importFile(db,user,item,prepared,visibility) {
-    return saveFile(db,user,{studentId:item.studentId,typeId:item.typeId,slot:item.slot,administrationOnly700:visibility},prepared,'',item);
+  function importFile(db,user,item,prepared,visibility,stage) {
+    return saveFile(db,user,{studentId:item.studentId,typeId:item.typeId,slot:item.slot,administrationOnly700:visibility},prepared,'',item,stage);
   }
   function privateRows(db,studentId) {
     const user=U();
@@ -79,9 +91,9 @@
     const db=D(), item=drafts(db).find(entry=>entry.row.id===id);
     return A().find(db,id) || (item && privateRows(db,item.row.studentId).some(row=>row.id===id) && draftBody(db,item.row));
   }
-  function matchesScope(db,item,classId) {
+  function matchesScope(db,item,classId,pupils) {
     if (!classId || item.school!==(db.settings?.schoolCode||'')) return false;
-    const pupil=(db.students||[]).find(p=>String(p.id)===String(item.row.studentId));
+    const pupil=pupils ? pupils.get(String(item.row.studentId)) : (db.students||[]).find(p=>String(p.id)===String(item.row.studentId));
     return !!pupil && (classId==='*' || String(pupil.classId)===classId && String(item.row.classId)===classId);
   }
   function releaseFile(db,actor,item,classId) {
@@ -90,36 +102,66 @@
     if(String(row.yearId||'')!==String(db.settings?.academicYearId||''))throw Error('اختر السنة الدراسية الخاصة بالمرفق أولاً.');
     const input={...item.input,yearId:row.yearId,ownerId:row.ownerId,ownerType:row.ownerType};
     const file={name:row.originalName,mime:row.mime,size:row.size,data:row.data};
-    const saved=item.replaceId ? A().replace(db,actor,item.replaceId,input,file) : A().create(db,actor,input,file);
-    const files={...db._localSyncV2.attachmentFiles748};
-    delete files[row.id];
-    db._localSyncV2.attachmentFiles748=files;
-    setDrafts(db,drafts(db).filter(entry=>entry!==item));
-    return saved;
+    return item.replaceId ? A().replace(db,actor,item.replaceId,input,file) : A().create(db,actor,input,file);
   }
   function transferSettings() {
     if(!mayManage())return '';
     const db=D(), options=(db.classes||[]).map(c=>'<option value="'+esc(c.id)+'">'+esc([c.name||c.label||c.id,c.section].filter(Boolean).join(' · '))+'</option>').join('');
     return '<h3>مزامنة مرفقات الطلاب</h3><div class="cfg-grid"><label>سياسة المدرسة للمرفقات الجديدة<select id="cfg_attTransfer748"><option value="manual">حفظ على الجهاز حتى يختار المدير الإرسال</option><option value="automatic" '+(!manual(db)?'selected':'')+'>إرسال مع المزامنة المعتادة</option></select></label><label>نطاق الإرسال من هذا الجهاز<select id="att748Class"><option value="">اختر الفصل</option>'+options+'<option value="*">جميع فصول المدرسة</option></select></label></div><button type="button" data-att292="release-files">إرسال المرفقات المحفوظة محليًا</button><p id="att748Result" role="status" aria-live="polite">مرفقات بانتظار اختيار الإرسال على هذا الجهاز: '+drafts(db).length+'</p>';
   }
+  let releasing = null;
   async function releaseSelected(expected) {
     const classId=$('att748Class')?.value, output=$('att748Result');
     if(!mayManage() || !classId)throw Error('حدد الفصل أو جميع الفصول بحساب مدير المدرسة.');
-    const db=expected.db, items=drafts(db).filter(item=>matchesScope(db,item,classId));
+    if(releasing===expected.db || activePending())throw Error('أكمل تأكيد حفظ المرفقات أولاً.');
+    const db=expected.db, pupils=new Map();
+    for(const p of db.students||[])if(!pupils.has(String(p.id)))pupils.set(String(p.id),p);
+    // The index is only for selection. Recheck scope and permission against
+    // live data inside releaseFile after every yield.
+    const items=drafts(db).filter(item=>matchesScope(db,item,classId,pupils));
+    pupils.clear();
     if(!items.length){output.textContent='لا توجد مرفقات محلية لهذا الاختيار.';return;}
     let completed=0, failed=0, problem='';
-    for(const item of items) {
-      requireCurrent(expected);
-      try {
-        await commitMutation((database,actor)=>releaseFile(database,actor,item,classId),'إتاحة مرفق الطالب للمزامنة',{key:'release:'+item.row.id,kind:'release',authorize:mayManage,studentId:item.row.studentId});
-        completed++;
-      }catch(error){requireCurrent(expected);failed++;problem=error.message;if(activePending())break;}
-      output.textContent='تم تجهيز '+completed+' من '+items.length+' للمزامنة.';
+    const prepare=async batch=>{
       await new Promise(resolve=>setTimeout(resolve,0));
-    }
-    requireCurrent(expected);
-    output.textContent='دخل طابور المزامنة: '+completed+'، وبقي على الجهاز: '+drafts(db).length+(failed?'، تعذر إكمال الإرسال: '+problem:'');
-    if(completed && typeof w.SchoolAutoSync?.run==='function')await w.SchoolAutoSync.run(true);
+      requireCurrent(expected);
+      if(activePending())throw Error('أكمل تأكيد حفظ المرفقات أولاً.');
+      const ids=new Set(batch.map(item=>item.row.id));
+      try {
+        await commitMutation((database,actor)=>{
+          const rows=batch.map(item=>releaseFile(database,actor,item,classId));
+          database._localSyncV2.attachmentFiles748=copyFields(database._localSyncV2.attachmentFiles748,ids);
+          setDrafts(database,drafts(database).filter(entry=>!batch.includes(entry)));
+          return rows;
+        },'إتاحة مرفق الطالب للمزامنة',{key:'release:'+JSON.stringify([...ids]),kind:'release',appendOnly:!batch[0].replaceId,authorize:mayManage,studentId:batch[0].row.studentId});
+        completed+=batch.length;
+      }catch(error){
+        requireCurrent(expected);
+        // Never split or retry a write awaiting durable confirmation.
+        if(batch.length>1 && !activePending()){
+          for(const item of batch){await prepare([item]);if(activePending())break;}
+          return;
+        }
+        failed++; problem=error.message;
+      }
+      output.textContent='تم تجهيز '+completed+' من '+items.length+' للمزامنة.';
+    };
+    releasing=db;
+    try {
+      for(let i=0;i<items.length;){
+        const batch=[items[i++]];
+        let size=Number(batch[0].row.size);
+        while(!batch[0].replaceId && batch.length<4 && i<items.length && !items[i].replaceId &&
+              size+Number(items[i].row.size)<=768*1024){
+          size+=Number(items[i].row.size);batch.push(items[i++]);
+        }
+        await prepare(batch);
+        if(activePending())break;
+      }
+      requireCurrent(expected);
+      output.textContent='دخل طابور المزامنة: '+completed+'، وبقي على الجهاز: '+drafts(db).length+(failed?'، تعذر إكمال الإرسال: '+problem:'');
+    } finally { if(releasing===db)releasing=null; }
+    if(completed && !activePending() && typeof w.SchoolAutoSync?.run==='function')await w.SchoolAutoSync.run(true);
   }
 
   function snapshotMutation(db = D()) {
@@ -128,7 +170,7 @@
       hadV12: own(db, 'v12'), v12Value: db.v12, hadLedger: own(db.v12, 'operationLedger'), ledgerValue: db.v12?.operationLedger,
       hadSettings: own(db, 'settings'), settingsValue: db.settings, hadAttachmentSettings: own(db.settings, 'attachmentSettings292'),
       attachmentSettings: JSON.parse(JSON.stringify(db.settings?.attachmentSettings292 ?? null)),
-      attachments: (Array.isArray(db.studentAttachments292) ? db.studentAttachments292 : []).map(row => ({ ...row })),
+      attachments: (Array.isArray(db.studentAttachments292) ? db.studentAttachments292 : []).map(row => copyFields(row)),
       ledger: (db.v12 && Array.isArray(db.v12.operationLedger) ? db.v12.operationLedger : []).slice()
     };
   }
@@ -179,7 +221,7 @@
   function prepareRollback(db, options) {
     // Bulk creation only appends rows. Review changes the selected rows in place.
     // For older, uninitialized workspaces retain the full structural rollback.
-    if ((options.kind === 'bulk' || options.kind === 'bulk-review') &&
+    if ((options.kind === 'bulk' || options.kind === 'bulk-review' || options.appendOnly) &&
         db.settings && Array.isArray(db.studentAttachments292) && Array.isArray(db.v12?.operationLedger)) {
       const attachments = db.studentAttachments292, ledger = db.v12.operationLedger;
       const count = attachments.length, auditCount = ledger.length;
@@ -188,7 +230,7 @@
         const lookup = A().reviewLookup645(db, options.reviewIds);
         for (const id of options.reviewIds) {
           const row = lookup(id);
-          if (row) originalRows.set(row, { ...row });
+          if (row) originalRows.set(row, copyFields(row));
         }
       }
       return () => {
@@ -196,7 +238,7 @@
         ledger.length = auditCount;
         for (const [row, original] of originalRows) {
           for (const field of Object.keys(row)) if (!own(original, field)) delete row[field];
-          Object.assign(row, original);
+          copyFields(original,null,row);
         }
       };
     }
@@ -328,7 +370,12 @@
       const authorize=()=>batch.every(({item})=>A().can(D(),U(),'add',{studentId:item.studentId}));
       const bulkReceipt=bulkReceipt657(b,batch);
       try{
-        await commitMutation((db,user)=>batch.map(({item,prepared})=>importFile(db,user,item,prepared,b.administrationOnly700)),
+        await commitMutation((db,user)=>{
+          // Share one copy of the private file index for this synchronous
+          // write only. The prior map remains intact for rollback.
+          const stage={};
+          return batch.map(({item,prepared})=>importFile(db,user,item,prepared,b.administrationOnly700,stage));
+        },
           'استيراد مرفقات الطلاب جماعيًا',{key:b.id+':batch:'+batch.map(({item})=>item.index).join(','),kind:'bulk',studentId:batch[0].item.studentId,authorize,bulkReceipt657:bulkReceipt});
         bulkConfirm657(bulkReceipt);
       }catch(error){
@@ -580,7 +627,7 @@
       out = await compressImage(out, { ...A().settings(database), onProgress: text => { if (request === selection && current(expected)) { const node = $('att292Error'); if (node) node.textContent = text; } } });
       requireCurrent(expected);
       if (request !== selection) throw Error('تغير طلب المرفق؛ اختر الملف من الحساب الحالي.');
-      await commitMutation((db, user) => saveFile(db,user,selection.input,out,selection.replaceId), (selection.replaceId ? 'استبدال' : 'إضافة') + ' مرفق الطالب', { key: 'pick:' + selection.id, kind: 'file', studentId: selection.studentId, authorize: () => A().can(D(), U(), selection.replaceId ? 'edit' : 'add', selection.replaceId ? A().find(D(), selection.replaceId) : { studentId: selection.studentId }) });
+      await commitMutation((db, user) => saveFile(db,user,selection.input,out,selection.replaceId), (selection.replaceId ? 'استبدال' : 'إضافة') + ' مرفق الطالب', { key: 'pick:' + selection.id, kind: 'file', appendOnly: !selection.replaceId, studentId: selection.studentId, authorize: () => A().can(D(), U(), selection.replaceId ? 'edit' : 'add', selection.replaceId ? A().find(D(), selection.replaceId) : { studentId: selection.studentId }) });
       requireCurrent(expected);
       w.toast && w.toast(selection.replaceId ? 'حُفظ الإصدار الجديد وبقيت النسخة السابقة.' : 'تم حفظ المرفق وحالته.'); refresh(selection.studentId);
     } catch (error) { failure(error, expected); }
@@ -767,6 +814,7 @@
   }
 
   w.SchoolStudentFiles = Object.assign({}, legacy, {
+    attachmentBatchActive: () => releasing===D() || !!(bulk597?.running && bulkLive597() && !bulk597.stopped),
     show, renderTab, picked, settingsHtml, saveSettings, fileApprovedRequest, needsRequestDocuments, openAttachment: view, bulkPreview597, bulkNativeAllowed597,
     canPick: () => { try { if (!request) return !!legacy.canPick?.(); if (!current(requestContext) || String(request.userId) !== String(U().id)) return false; const row = request.replaceId ? A().find(D(), request.replaceId) : { studentId: request.studentId }; return !!row && A().can(D(), U(), request.replaceId ? 'edit' : 'add', row); } catch (_) { return false; } },
     canOpen: () => { try { const opened = w.__schoolAttachmentOpen; if (opened && !opened.attachmentId) return !!legacy.canOpen?.(); const row = opened && readableFile(opened.attachmentId); return !!row && !row.deletedAt && A().can(D(), U(), 'view', row) && ((row.data || row.dataUrl) === opened.data || fetchedFile701?.row===row&&fetchedFile701.data===opened.data&&current(fetchedFile701.session)); } catch (_) { return false; } }
