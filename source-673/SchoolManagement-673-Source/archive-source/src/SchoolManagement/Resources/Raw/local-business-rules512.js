@@ -355,7 +355,7 @@ return{can,admin,classes,subjects,rooms,records,save,remove,dates,validateDate};
 });
 
 }).call(realm,realm,realm,realm,undefined,undefined,undefined,undefined);
-// SOURCE: Resources/Raw/academic-structure292-core.js SHA256: ab439622b7f461dafcac71f4658e52f54d2bdb15e48fe61ff68f75a9f8f76fed
+// SOURCE: Resources/Raw/academic-structure292-core.js SHA256: 0f3e16aa6c98039f58d2f9a0db2222b552aed6d0eb6a58bf64aa9d47f08bfa94
 (function(window,globalThis,self,module,exports,require,document){
 (function (root, factory) {
     const api = factory(root);
@@ -470,6 +470,15 @@ return{can,admin,classes,subjects,rooms,records,save,remove,dates,validateDate};
             return !scoped.some(x => same(x.branchId || '', c.branchId || '') && norm(x.name) === norm(c.name) && norm(x.section || 'أ') === norm(c.section || 'أ') && norm(x.gender || 'mixed') === norm(c.gender || 'mixed'));
         });
     }
+    function readOnlySection763(db, clazz) {
+        if (clazz.historicalOnly === true || (clazz.archived === true && clazz.active === false)) return true;
+        const yearId = clazz.yearId || clazz.academicYearId;
+        if (!yearId) return false;
+        // A projected archive may carry its close receipt without the year row.
+        const y = rows(db, 'years').find(row => same(row.id, yearId));
+        return closed(db, yearId) || !!(y && (y.closed === true || y.locked === true || y.archived === true ||
+            ['closed', 'archived', 'locked', 'مغلق', 'مقفل', 'مقفلة', 'مؤرشف'].includes(String(y.status || '').toLowerCase())));
+    }
     function init(db) {
         if (!db || typeof db !== 'object') throw Error('قاعدة بيانات المدرسة غير متاحة.');
         db.settings = db.settings || {};
@@ -494,15 +503,7 @@ return{can,admin,classes,subjects,rooms,records,save,remove,dates,validateDate};
             // current-year definitions. In particular, 0 means no operational
             // capacity in imported archives and must NOT become 35: that
             // unrelated mutation is rejected by the hosted sync guard.
-            const owningYearId = clazz.yearId || clazz.academicYearId;
-            const owningYear = rows(db, 'years').find(y => same(y.id, owningYearId));
-            const yearReadOnly = owningYear && (
-                owningYear.closed === true || owningYear.locked === true ||
-                owningYear.archived === true ||
-                ['closed', 'archived', 'locked', 'مغلق', 'مقفل', 'مقفلة', 'مؤرشف'].includes(String(owningYear.status || '').toLowerCase()) ||
-                closed(db, owningYear.id));
-            if (clazz.historicalOnly === true || yearReadOnly ||
-                (clazz.archived === true && clazz.active === false)) continue;
+            if (readOnlySection763(db, clazz)) continue;
             if (manualDefault449 && !clazz.yearId && !clazz.academicYearId) {
                 const historicalYears449 = unique(rows(db, 'enrollments').filter(x => active(x) && same(x.classId, clazz.id)).map(x => x.yearId || x.academicYearId));
                 if (historicalYears449.length !== 1) continue;
@@ -1048,12 +1049,48 @@ return{can,admin,classes,subjects,rooms,records,save,remove,dates,validateDate};
         audit(db, user, old ? 'updateAssignment' : 'addAssignment', 'classSubjects', before, row);
         return row;
     }
+    function inPolicyYear763(row, yearId) {
+        return !yearId || (!(row.yearId || row.academicYearId) ||
+            ((!row.yearId || same(row.yearId, yearId)) && (!row.academicYearId || same(row.academicYearId, yearId))));
+    }
+    function scopedDefinition763(db, clazz) {
+        if (!clazz || !clazz.gradeLevelId) return null;
+        const year = clazz.yearId || clazz.academicYearId;
+        return rows(db, 'gradeLevels292').find(g => same(g.id, clazz.gradeLevelId) && inPolicyYear763(g, year) &&
+            (!g.branchId || same(g.branchId, clazz.branchId)));
+    }
+    function historicalGrade763(db, clazz) {
+        // Resolve in memory only. Never link a stale explicit ID by guessing from a name.
+        if (clazz.gradeLevelId) return scopedDefinition763(db, clazz);
+        const year = clazz.yearId || clazz.academicYearId, rawOrder = clazz.gradeOrder ?? clazz.order ?? clazz.grade;
+        const order = Number(rawOrder);
+        if (!year || rawOrder == null || !String(rawOrder).trim() || !Number.isInteger(order) || order < 0) return null;
+        const matches = rows(db, 'gradeLevels292').filter(g => !g.deletedAt &&
+            same(g.yearId || g.academicYearId, year) && inPolicyYear763(g, year) &&
+            same(g.branchId || '', clazz.branchId || '') && Number(g.order ?? g.gradeOrder) === order &&
+            (!clazz.studyTypeId || same(clazz.studyTypeId, g.studyTypeId)));
+        if (matches.length) return matches.length === 1 ? matches[0] : null;
+        // Apply the same deterministic fallback as the old importer, without running
+        // init on the closed section, adding a row, or changing its zero capacity.
+        const stages = rows(db, 'academicStages292').length ? db.academicStages292 :
+            (rows(db.settings, 'studyTypes250').length ? db.settings.studyTypes250 : DEFAULT_STAGES);
+        const stage = clazz.studyTypeId || stageForOrder({academicStages292: stages}, order)?.id;
+        if (!stage) return null;
+        const legacyId = id('GRADE', [year, clazz.branchId || 'ALL', stage, order].join('-'));
+        return rows(db, 'gradeLevels292').some(g => same(g.id, legacyId)) ? null : {id: legacyId};
+    }
     function gradePolicy(db, classId, yearId) {
-        db = readProjection452(db);
-        const clazz = rows(db, 'classes').find(x => same(x.id, classId) && (!yearId || same(x.yearId || x.academicYearId, yearId) || !x.yearId));
-        const grade = rows(db, 'gradeLevels292').find(x => same(x.id, clazz && clazz.gradeLevelId));
+        const match = x => x && !x.deletedAt && same(x.id, classId) && inPolicyYear763(x, yearId);
+        const clazz = rows(db, 'classes').find(match);
+        let grade = scopedDefinition763(db, clazz);
+        if (clazz && !grade && readOnlySection763(db, clazz)) {
+            grade = historicalGrade763(db, clazz);
+        } else if (clazz && !grade) {
+            db = readProjection452(db);
+            grade = scopedDefinition763(db, rows(db, 'classes').find(match));
+        }
         return {
-            passMark: Number((grade && grade.passMark) ?? db.settings.passMark ?? 50),
+            passMark: Number((grade && grade.passMark) ?? db.settings?.passMark ?? 50),
             maxFailedSubjects: Number(grade && grade.maxFailedSubjects || 0),
             passRule: grade && grade.passRule || 'allSubjects', gradeLevelId: grade && grade.id || ''
         };
@@ -1067,8 +1104,8 @@ return{can,admin,classes,subjects,rooms,records,save,remove,dates,validateDate};
         const officialNext489=classOfficialGrade489(db,source);
         const targetOrder = officialNext489?officialNext489.order+1:Number((linked && linked.order) ?? source.gradeOrder) + (linked ? 0 : 1);
         const targetStage = linked && linked.studyTypeId || '';
-        let candidates = rows(db, 'classes').filter(x => active(x) && Number(x.gradeOrder ?? x.order ?? x.grade) === targetOrder && (!targetYearId || same(x.yearId || x.academicYearId, targetYearId) || !x.yearId) && (!source.branchId || same(x.branchId, source.branchId)) && (!source.gender || source.gender === 'mixed' || !x.gender || x.gender === 'mixed' || same(x.gender, source.gender)) && (!targetStage || same(x.studyTypeId, targetStage)));
-        if (!candidates.length && targetStage) candidates = rows(db, 'classes').filter(x => active(x) && Number(x.gradeOrder ?? x.order ?? x.grade) === targetOrder && (!targetYearId || same(x.yearId || x.academicYearId, targetYearId) || !x.yearId) && (!source.branchId || same(x.branchId, source.branchId)) && (!source.gender || source.gender === 'mixed' || !x.gender || x.gender === 'mixed' || same(x.gender, source.gender)));
+        let candidates = rows(db, 'classes').filter(x => active(x) && Number(x.gradeOrder ?? x.order ?? x.grade) === targetOrder && inPolicyYear763(x, targetYearId) && (!source.branchId || same(x.branchId, source.branchId)) && (!source.gender || source.gender === 'mixed' || !x.gender || x.gender === 'mixed' || same(x.gender, source.gender)) && (!targetStage || same(x.studyTypeId, targetStage)));
+        if (!candidates.length && targetStage) candidates = rows(db, 'classes').filter(x => active(x) && Number(x.gradeOrder ?? x.order ?? x.grade) === targetOrder && inPolicyYear763(x, targetYearId) && (!source.branchId || same(x.branchId, source.branchId)) && (!source.gender || source.gender === 'mixed' || !x.gender || x.gender === 'mixed' || same(x.gender, source.gender)));
         return candidates;
     }
     function nextClass(db, classId, targetYearId, options404 = {}) {
@@ -1080,7 +1117,7 @@ return{can,admin,classes,subjects,rooms,records,save,remove,dates,validateDate};
              rows(db,'years').some(y=>same(y.id,x.yearId||x.academicYearId)&&y.historical===true&&y.archived===true))));
         if (!source) throw Error('الصف السابق غير معرف.');
         const explicitId489=options404.explicitClassId489||source.nextClassId;
-        const explicit = explicitId489 && rows(db, 'classes').find(x => active(x) && same(x.id, explicitId489) && (!targetYearId || same(x.yearId || x.academicYearId, targetYearId) || !x.yearId));
+        const explicit = explicitId489 && rows(db, 'classes').find(x => active(x) && same(x.id, explicitId489) && inPolicyYear763(x, targetYearId));
         if(options404.explicitClassId489&&!explicit)throw Error('الربط المحدد للترفيع لا يشير إلى شعبة فعالة في السنة المستهدفة.');
         const sourceGrade = rows(db, 'gradeLevels292').find(x => same(x.id, source.gradeLevelId));
         const linked = rows(db, 'gradeLevels292').find(x => same(x.id, sourceGrade && sourceGrade.nextGradeLevelId));
@@ -17387,6 +17424,6 @@ function copyJson639(value, media723) {
 const copy=value=>copyJson639(value,host.SchoolLazyMedia723);
 return function check(input){const detached=copy(input),started=host.Date.now(),iterator=realm.SchoolNativeApi337.validateSteps484(detached);let step;do{step=iterator.next();if(host.Date.now()-started>12000)throw Object.assign(Error('استغرق التحقق من العملية وقتًا طويلًا؛ لم تُحفظ. راجع حجم الدفعة وأعد المحاولة.'),{code:'LOCAL_VALIDATION_TIMEOUT'});}while(!step.done);return {ok:true,canonicalChanges:copy(step.value?.canonicalChanges350||[])};};
 }
-const api=Object.freeze({version:512,sourceDigest:"275d630d132e0149e76d4f97e43548f03799ce63ebe678a0783cb786ebeaf42d",check(input){implementation??=loadRules();return implementation(input);}});
+const api=Object.freeze({version:512,sourceDigest:"eb9dc4acaf17f0264db63aae589db00292ab5b4ffc5480678f0b57e9e4f4c342",check(input){implementation??=loadRules();return implementation(input);}});
 if(typeof module==='object'&&module.exports)module.exports=api;else host.SchoolLocalBusinessRules512=api;
 })(typeof window!=='undefined'?window:globalThis);

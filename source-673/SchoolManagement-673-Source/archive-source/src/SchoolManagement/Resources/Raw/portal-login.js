@@ -303,8 +303,10 @@ function init() {
        !window.SchoolAutoSync?.prepareBaseline730||window.SchoolAutoSync.baselinePreparation730?.().ready!==false)return;
     window.SchoolAutoSync.prepareBaseline730().catch(error=>window.console?.debug?.('Local baseline preparation',error?.code));
   }
-  if(window.requestIdleCallback)window.requestIdleCallback(prepareMountedSchool,{timeout:1500});
-  else window.setTimeout(prepareMountedSchool,300);
+  if (window.__schoolNativeHost) {
+    if(window.requestIdleCallback)window.requestIdleCallback(prepareMountedSchool,{timeout:1500});
+    else window.setTimeout(prepareMountedSchool,300);
+  }
   form.addEventListener('focusin',prepareMountedSchool);
   restoreRememberedUsername();
   if (byId('spRememberUsername')) byId('spRememberUsername').onchange = function () {
