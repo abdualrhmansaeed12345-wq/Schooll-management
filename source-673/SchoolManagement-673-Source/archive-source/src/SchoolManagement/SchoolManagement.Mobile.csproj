@@ -12,8 +12,8 @@
     <LangVersion>latest</LangVersion>
     <ApplicationId>com.alhumairi.schoolmanagement</ApplicationId>
     <ApplicationTitle>نظام إدارة المدارس المتكامل</ApplicationTitle>
-    <ApplicationVersion>761</ApplicationVersion>
-    <ApplicationDisplayVersion>13.10.569</ApplicationDisplayVersion>
+    <ApplicationVersion>762</ApplicationVersion>
+    <ApplicationDisplayVersion>13.10.570</ApplicationDisplayVersion>
     <SupportedOSPlatformVersion>24.0</SupportedOSPlatformVersion>
     <SupportedOSPlatformVersion Condition="'$(SchoolDesktop)' == 'true'">10.0.17763.0</SupportedOSPlatformVersion>
     <TrimMode>partial</TrimMode>
