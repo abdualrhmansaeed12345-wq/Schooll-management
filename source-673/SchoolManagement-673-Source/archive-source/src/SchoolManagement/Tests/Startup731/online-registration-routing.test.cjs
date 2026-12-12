@@ -7,7 +7,8 @@ const raw=path.resolve(__dirname,'../../Resources/Raw');
 const read=name=>fs.readFileSync(path.join(raw,name),'utf8');
 const index=read('index.html');
 const start=index.indexOf('function callBase(route,arg){');
-const end=index.indexOf('\nfunction install(){',start);
+const end=index.indexOf('\nfunction install(',start);
+assert.match(index.slice(end,end+80),/^\nfunction install\((?:retry766=false)?\)\{/);
 assert(start>=0&&end>start,'Extract the actual dispatcher and its legacy rebind');
 const dispatcher=index.slice(start,end);
 
