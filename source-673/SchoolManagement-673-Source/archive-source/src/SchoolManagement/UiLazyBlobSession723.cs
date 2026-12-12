@@ -29,6 +29,11 @@ internal sealed class UiLazyBlobSession723
         internal CanonicalCache725? Canonical725;
     }
     private State? _state;
+    private readonly TimeSpan _idle769;
+    internal UiLazyBlobSession723() : this(OperatingSystem.IsAndroid()
+        ? TimeSpan.FromSeconds(45) : Timeout.InfiniteTimeSpan) { }
+    internal UiLazyBlobSession723(TimeSpan idle) => _idle769=idle;
+    internal static void SweepInterruptedIndexes769() => CanonicalDirectory725.Sweep();
     internal bool Active => Volatile.Read(ref _state) is { } state && (state.Blobs.Count > 0 || state.Pages725.Count > 0);
     internal bool HasPages725 => Volatile.Read(ref _state) is { Pages725.Count: > 0 };
     internal void Clear() => DisposeState725(Interlocked.Exchange(ref _state,null));
@@ -303,6 +308,38 @@ internal sealed class UiLazyBlobSession723
             internal long Bytes;
             public void Dispose()=>Stream.Dispose();
         }
+        // Android can count the sorted, verified page copies as hundreds of
+        // MiB of cache. Keep them hot across a burst, then release just this
+        // index. The leased immutable sources outlive it and can recreate it.
+        private System.Threading.Timer? _idleTimer769;
+        private void CancelIdle769()
+        {
+            _idleTimer769?.Dispose();
+            _idleTimer769=null;
+        }
+        private void AfterClose769()
+        {
+            if(_owner._idle769==Timeout.InfiniteTimeSpan||_uploads.Count!=0)return;
+            using var command=Command725("SELECT EXISTS(SELECT 1 FROM views)");
+            if(Convert.ToInt32(command.ExecuteScalar())!=0)return;
+            System.Threading.Timer? pending=null;
+            pending=new System.Threading.Timer(_=>
+            {
+                lock(_state.CanonicalGate725)
+                {
+                    // Dispose does not cancel a callback already queued.
+                    if(_disposed||!ReferenceEquals(_idleTimer769,pending)||
+                       !ReferenceEquals(_state.Canonical725,this))return;
+                    _state.Canonical725=null;
+                }
+                // Isolated directory, exclusive lease. Never hold the request
+                // lock over file deletion. The next request may start at once.
+                try { Dispose(); }
+                catch(Exception error) when(error is IOException or UnauthorizedAccessException or SqliteException or InvalidDataException or JsonException)
+                { System.Diagnostics.Trace.WriteLine("Idle index cleanup deferred: "+error.GetType().Name); }
+            },null,_owner._idle769,Timeout.InfiniteTimeSpan);
+            _idleTimer769=pending;
+        }
         private readonly UiLazyBlobSession723 _owner;
         private readonly State _state;
         private readonly CanonicalDirectory725 _files;
@@ -393,6 +430,8 @@ internal sealed class UiLazyBlobSession723
         internal string Execute(JsonElement request)
         {
             if(_disposed)throw new InvalidDataException("انتهت جلسة ترتيب السجلات.");
+            // All commands and the idle handoff are serialized by CanonicalGate725.
+            CancelIdle769();
             var action=Text725(request,"action");
             switch(action)
             {
@@ -404,7 +443,7 @@ internal sealed class UiLazyBlobSession723
                     Keys725(request,"action","token");var token=Capability725(request,"token");
                     var view=View725(token);using var tx=_db.BeginTransaction();
                     using(var remove=Command725("DELETE FROM views WHERE id=$id",tx,("$id",view.Id)))remove.ExecuteNonQuery();
-                    CollectDirty725(tx);Current725();tx.Commit();return Reply725(new{version=1,closed=true});
+                    CollectDirty725(tx);Current725();tx.Commit();AfterClose769();return Reply725(new{version=1,closed=true});
                 }
                 case "begin":
                 {
@@ -449,7 +488,7 @@ internal sealed class UiLazyBlobSession723
                 {
                     Keys725(request,"action","upload");var token=Capability725(request,"upload");
                     if(!_uploads.Remove(token,out var upload))throw new InvalidDataException("انتهى طلب ترتيب السجلات المجزأ.");
-                    upload.Dispose();File.Delete(upload.Path);return Reply725(new{version=1,cancelled=true});
+                    upload.Dispose();File.Delete(upload.Path);AfterClose769();return Reply725(new{version=1,cancelled=true});
                 }
                 default: throw new InvalidDataException("إجراء ترتيب السجلات غير معروف.");
             }
@@ -628,6 +667,7 @@ internal sealed class UiLazyBlobSession723
                 CollectDirty725(tx);
             }
             CheckDisk725(tx);Current725();tx.Commit();
+            if(!supported)AfterClose769();
             return supported?Reply725(new{version=1,supported=true,token,count=marker.Count,windowRows726=1024}):Reply725(new{version=1,supported=false});
         }
         private (long Id,int Count) View725(string token)
@@ -674,6 +714,7 @@ internal sealed class UiLazyBlobSession723
             if(_disposed)return;_disposed=true;
             try
             {
+                CancelIdle769();
                 foreach(var upload in _uploads.Values)upload.Dispose();_uploads.Clear();
             }
             finally

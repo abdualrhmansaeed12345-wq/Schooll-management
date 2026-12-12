@@ -18,6 +18,8 @@ public sealed class MainApplication : MauiApplication
     {
         if (CacheDir?.AbsolutePath is string cache) BackupCache.RemoveInterruptedFiles(cache);
         base.OnCreate();
+        // Also reclaim a terminated session when this launch stops at sign-in.
+        _ = System.Threading.Tasks.Task.Run(UiLazyBlobSession723.SweepInterruptedIndexes769);
     }
 
     protected override MauiApp CreateMauiApp() => MauiProgram.CreateMauiApp();

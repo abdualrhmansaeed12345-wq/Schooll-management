@@ -63,6 +63,7 @@ def main() -> None:
         and report["buildRun"] > 0
         and (
             report["buildRef"] == "refs/heads/feature/726-fees-grades-large-workspace" if code == 726
+            else report["buildRef"] == "refs/heads/fix/769-android-cache" if code == 769
             else report["buildRef"] == "refs/heads/fix/768-local-startup" if code == 768
             else report["buildRef"] == "refs/heads/fix/767-portable-recovery" if code == 767
             else report["buildRef"] == "refs/heads/fix/766-setup-login" if code == 766

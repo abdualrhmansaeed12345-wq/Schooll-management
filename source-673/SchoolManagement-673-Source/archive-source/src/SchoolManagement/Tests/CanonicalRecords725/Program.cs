@@ -287,6 +287,28 @@ try
     Check(Read(singleSession,singleGeneration,singleToken,1)["rows"]!.AsArray().Count==128,"the next read after an oversized row resumes at the exact ordinal");
     singleSession.Clear();
     checks.AddRange(CanonicalLifetime725.Run(fixture.Path,fixture.Read));
+    // Exercise Android policy at a shorter interval against a real SQLite workspace.
+    var priorDirs=ScratchDirectories();
+    var idle=new UiLazyBlobSession723(TimeSpan.FromMilliseconds(120));sessions.Add(idle);
+    idle.Prepare(generation,fixture.Path,fixture.Read);
+    var generationGuard=idle.CaptureCurrent730(generation);
+    string OpenIdle()=>Open(idle,generation,fixture.Marker)["token"]!.GetValue<string>();
+    var first769=OpenIdle();var spool769=ScratchDirectories().Except(priorDirs).Single();
+    var second769=OpenIdle();Close(idle,generation,first769);
+    Thread.Sleep(300);
+    Check(Directory.Exists(spool769)&&Read(idle,generation,second769,0)["rows"]!.AsArray().Count>0,
+        "another live reader keeps its index after a close");
+    Close(idle,generation,second769);
+    var uploading=Call(idle,generation,new JsonObject{["action"]="begin",["characters"]=42})["upload"]!.GetValue<string>();
+    Thread.Sleep(300);
+    Check(Directory.Exists(spool769)&&Call(idle,generation,new JsonObject{["action"]="cancel",["upload"]=uploading})["cancelled"]!.GetValue<bool>(),
+        "a pending upload cancels an earlier idle eviction");
+    Check(SpinWait.SpinUntil(()=>!Directory.Exists(spool769),5000)&&generationGuard(),
+        "idle cleanup removes only the disposable index and retains the generation");
+    var reopened769=OpenIdle();
+    Check(Drain(idle,generation,reopened769,1024).SequenceEqual(expected),
+        "rebuilding after idle eviction returns all ordered rows unchanged");
+    Close(idle,generation,reopened769);idle.Clear();
     foreach(var item in sessions)item.Clear();
     Check(!ScratchDirectories().Except(initialTemp).Any(),"successful, failed and cancelled sessions leave no owned spool or upload behind");
     Check(Digest(fixture.Path)==beforeHash&&ReadSchema(fixture.Path)==beforeSchema,"all capability, limit and failure tests leave the original workspace file and schema unchanged");
