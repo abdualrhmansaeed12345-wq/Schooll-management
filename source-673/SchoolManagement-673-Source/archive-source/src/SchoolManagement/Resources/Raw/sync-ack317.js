@@ -16,7 +16,8 @@ function checkpointProjection515(context,database,revision){
 }
 const fragmentBytes=128*1024;
 function base64(bytes){if(typeof w.btoa==='function'){let text='';for(let i=0;i<bytes.length;i+=8192)text+=String.fromCharCode(...bytes.subarray(i,i+8192));return w.btoa(text);}const chars='ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/';let out='';for(let i=0;i<bytes.length;i+=3){const a=bytes[i],b=bytes[i+1],c=bytes[i+2];out+=chars[a>>2]+chars[(a&3)<<4|(b||0)>>4]+(i+1<bytes.length?chars[(b&15)<<2|(c||0)>>6]:'=')+(i+2<bytes.length?chars[c&63]:'=');}return out;}
-function wireOperation({operationId,entityType,entityId,action,payload,payloadJson,payloadHash,createdAt,baseRevision}){return {operationId,entityType,entityId,action,payload,payloadJson,payloadHash,createdAt,baseRevision};}
+function wireOperation(op){return wireFields(op,op.payloadJson);}
+function wireFields({operationId,entityType,entityId,action,payload,payloadHash,createdAt,baseRevision},payloadJson){return {operationId,entityType,entityId,action,payload,payloadJson,payloadHash,createdAt,baseRevision};}
 const usageEpoch327=database=>JSON.stringify(canonical({schoolId:String(database.v12?.schoolLicenseUsage?.schoolId||'').toUpperCase(),licenseId:String(database.v12?.schoolLicenseUsage?.licenseId||''),license:database.v12?.schoolLicense?{schoolId:String(database.v12.schoolLicense.schoolId||'').toUpperCase(),licenseId:String(database.v12.schoolLicense.licenseId||''),code:String(database.v12.schoolLicense.code||''),payload:database.v12.schoolLicense.payload||null}:null}));
 const accountingPaths327=[['settings','accountingChartUnified292At'],['settings','accountingChartUnified292Reason'],['v12','accountConsolidationLog']],accountingContexts327=new WeakSet();
 const accountingPath327=p=>accountingPaths327.some(path=>D().equal(path,p));
@@ -109,7 +110,18 @@ function predictBackground368(base,groups,revision){
  if(result.v12?.schoolLicenseUsage){const u=result.v12.schoolLicenseUsage,total=u.trialUsed+u.licenseUsed;if(!Number.isSafeInteger(total)||total<0)throw Error('عداد العمليات غير صالح.');result.v12.operationCount=total;}
  return result;
 }
-function operationPackets(ops){const packets=[];let packet=[],bytes=4096;for(const op of ops){const size=new TextEncoder().encode(JSON.stringify(wireOperation(op))).length+1;if(packet.length&&(packet.length>=20||bytes+size>512*1024)){packets.push(packet);packet=[];bytes=4096;}packet.push(op);bytes+=size;}if(packet.length)packets.push(packet);return packets;}
+// Size just the next outgoing packet. A full queue can hold hundreds of
+// large fragments. Do not stringify the entire queue before the first UI turn.
+function* packetStream(ops){
+ let packet=[],bytes=4096;
+ for(const op of ops){
+  const size=new TextEncoder().encode(JSON.stringify(wireOperation(op))).length+1;
+  if(packet.length&&(packet.length>=20||bytes+size>512*1024)){yield packet;packet=[];bytes=4096;}
+  packet.push(op);bytes+=size;
+ }
+ if(packet.length)yield packet;
+}
+function operationPackets(ops){return Array.from(packetStream(ops));}
 function announce(text){w.document?.dispatchEvent(new w.CustomEvent('school-sync-progress',{detail:text}));}
 function sessionError(){return Object.assign(Error('تغيرت جلسة المستخدم؛ بقيت عمليات الجلسة السابقة محفوظة ولم تُنقل إلى الحساب الجديد.'),{code:'SESSION_CHANGED'});}
 function sessionGuard479(){
@@ -117,60 +129,105 @@ function sessionGuard479(){
  return()=>{if(w.db!==workspace||w.currentUser!==user||String(w.currentUser?.id||'')!==userId||w.__workspaceEpoch!==epoch||w.__schoolNativeInstallationId!==installation)throw sessionError();};
 }
 function assertJournal(j){if(j&&(w.db?._localSyncAck317!==j||String(w.currentUser?.id||'')!==j.userId))throw sessionError();}
+// The fragment and payloadJson are immutable strings. Capture every string
+// leaf in traversal order plus the exact JSON structure. This compares both
+// copies byte-for-byte without escaping megabytes again for every part.
+function wireProof(op){
+ if(!op.payload?.fragment)return JSON.stringify(wireOperation(op));
+ // Reopened journals store large payloadJson strings in the native document
+ // store. Only registered, generation-checked references qualify. Actual
+ // transport still reads the full original through wireOperation.
+ const media=w.SchoolLazyMedia723,ref=media?.reference?.(op,'payloadJson');
+ const marker=ref ? media.field(op,'payloadJson') : null;
+ const wire=ref ? wireFields(op,null) : wireOperation(op);
+ const strings=[];
+ const shape=JSON.stringify(wire,(_,v)=>{
+  if(typeof v!=='string')return v;
+  strings.push(v);return '';
+ });
+ return {shape,strings,marker,generation:ref?.generation};
+}
+function sameWire(saved,op){
+ const prior=saved.get(op.operationId);
+ if(typeof prior==='string')return prior===JSON.stringify(wireOperation(op));
+ if(!prior || !op.payload?.fragment)return false;
+ const next=wireProof(op);
+ return next.marker===prior.marker && next.generation===prior.generation && next.shape===prior.shape && next.strings.length===prior.strings.length && prior.strings.every((s,i)=>s===next.strings[i]);
+}
 const durableOriginals374=new WeakMap();
 function rememberDurableOriginals374(j,saved){if(w.__schoolNativeHost===true&&j)durableOriginals374.set(j,saved);}
 // Input scheduling may use an existing durable journal as evidence only. The
 // exact per-packet wire proof and session/local-write guards still own sending.
 function hasDurableOriginals445(j){const c=w.SchoolSyncProfileCore?.config?.(w.db);return w.__schoolNativeHost===true&&j===w.db?._localSyncAck317&&j.userId===String(w.currentUser?.id||'')&&!!c&&j.schoolId===String(c.schoolId)&&j.endpoint===c.endpoint&&(durableOriginals374.get(j)?.size||0)>0;}
-function inputIndependentPacket446(j,ops){const saved=durableOriginals374.get(j);return background368()&&hasDurableOriginals445(j)&&ops.length>0&&ops.every(op=>saved.get(op.operationId)===JSON.stringify(wireOperation(op)));}
+function inputIndependentPacket446(j,ops){const saved=durableOriginals374.get(j);return background368()&&hasDurableOriginals445(j)&&ops.length>0&&ops.every(op=>sameWire(saved,op));}
 // A native commit already owns these exact immutable document originals.
 // Avoid rewriting the whole school only for transient Sending metadata;
 // rejection/uncertainty and the final per-business-group checkpoint still save.
 function durableDocumentPacket460(j,ops){
  if(!ops.length||!background368()||!hasDurableOriginals445(j)||typeof w.SchoolAutoSync?.commitLocal327!=='function'||typeof w.SchoolAutoSync?.checkpoint316!=='function')return false;
  const saved=durableOriginals374.get(j),byId=new Map(j.operations.map(op=>[op.operationId,op])),ids=new Set(ops.map(op=>op.operationId));
- if(ids.size!==ops.length||byId.size!==j.operations.length||!ops.every(op=>byId.get(op.operationId)===op&&saved.get(op.operationId)===JSON.stringify(wireOperation(op))))return false;
+ if(ids.size!==ops.length||byId.size!==j.operations.length||!ops.every(op=>byId.get(op.operationId)===op&&sameWire(saved,op)))return false;
  const groups=(j.groups||[]).filter(g=>g.operationIds.some(id=>ids.has(id)));
  if(!groups.length||groups.some(g=>g.kind!=='data'||g.changes.some(c=>['years','financialYears','yearTransitions'].includes(c.path?.[0])||c.path?.[0]==='v12'&&['yearClosings','yearReopenings'].includes(c.path[1]))))return false;
  const members=groups.flatMap(g=>g.operationIds);
  if(new Set(members).size!==members.length||ops.some(op=>!members.includes(op.operationId)))return false;
+ if(groups.length===1 && groups[0].transactionId && members.some(id=>byId.get(id)?.payload?.fragment)){
+  const group=groups[0];
+  if(!group.changes.some(c=>c.path?.[0]==='studentAttachments292') ||
+     !group.changes.some(c=>c.after?.kind==='studentAttachment292') ||
+     !group.changes.every(c=>c.path?.[0]==='studentAttachments292'||c.path?.[0]==='v12'&&c.path[1]==='operationLedger'&&c.after?.kind==='studentAttachment292'&&c.after.table==='studentAttachments292'))return false;
+  const memberIds=new Set(members);
+  if(j.groups.some(other=>other!==group&&other.operationIds.some(id=>memberIds.has(id))))return false;
+  try{checkAttachmentPacket(group.changes);}catch{return false;}
+  return durableParts(j,ops,group,true);
+ }
  return groups.every(group=>{
-  if(!group.transactionId)return group.operationIds.every(id=>{const op=byId.get(id),p=op?.payload;return p&&!op.yearCloseTransactionId&&!p.yearCloseTransactionId&&!p.transactionId&&!p.fragment&&(p.step==null||p.step==='Data')&&p.partIndex==null&&p.partCount==null&&p.commit==null&&Array.isArray(p.changes)&&p.changes.length<=50&&saved.get(id)===JSON.stringify(wireOperation(op));});
+  if(!group.transactionId)return group.operationIds.every(id=>{const op=byId.get(id),p=op?.payload;return p&&!op.yearCloseTransactionId&&!p.yearCloseTransactionId&&!p.transactionId&&!p.fragment&&(p.step==null||p.step==='Data')&&p.partIndex==null&&p.partCount==null&&p.commit==null&&Array.isArray(p.changes)&&p.changes.length<=50&&sameWire(saved,op);});
   if(groups.length!==1||group.operationIds.length<2)return false;
-  return group.operationIds.every((id,index)=>{const op=byId.get(id),p=op?.payload;return p&&!op.yearCloseTransactionId&&!p.yearCloseTransactionId&&!p.fragment&&p.transactionId===group.transactionId&&p.partIndex===index&&p.partCount===group.operationIds.length&&p.commit===(index===group.operationIds.length-1)&&p.step==='Data'&&Array.isArray(p.changes)&&p.changes.length<=50&&saved.get(id)===JSON.stringify(wireOperation(op));});
+  return group.operationIds.every((id,index)=>{const op=byId.get(id),p=op?.payload;return p&&!op.yearCloseTransactionId&&!p.yearCloseTransactionId&&!p.fragment&&p.transactionId===group.transactionId&&p.partIndex===index&&p.partCount===group.operationIds.length&&p.commit===(index===group.operationIds.length-1)&&p.step==='Data'&&Array.isArray(p.changes)&&p.changes.length<=50&&sameWire(saved,op);});
  });
 }
-function durableOrdinaryPacket404(j,ops){const saved=durableOriginals374.get(j);return w.__schoolNativeHost===true&&saved&&ops.every(op=>!op.payload?.transactionId&&!op.payload?.fragment&&saved.get(op.operationId)===JSON.stringify(wireOperation(op)));}
-function durableGradePacket374(j,ops){const saved=durableOriginals374.get(j),ids=new Set(ops.map(op=>op.operationId)),groups=(j.groups||[]).filter(g=>g.operationIds.some(id=>ids.has(id)));return w.__schoolNativeHost===true&&saved&&gradeStream374(groups)&&ops.every(op=>op.payload?.transactionId===groups[0].transactionId&&saved.get(op.operationId)===JSON.stringify(wireOperation(op)));}
+function durableOrdinaryPacket404(j,ops){const saved=durableOriginals374.get(j);return w.__schoolNativeHost===true&&saved&&ops.every(op=>!op.payload?.transactionId&&!op.payload?.fragment&&sameWire(saved,op));}
+function durableGradePacket374(j,ops){const saved=durableOriginals374.get(j),ids=new Set(ops.map(op=>op.operationId)),groups=(j.groups||[]).filter(g=>g.operationIds.some(id=>ids.has(id)));return w.__schoolNativeHost===true&&saved&&gradeStream374(groups)&&ops.every(op=>op.payload?.transactionId===groups[0].transactionId&&sameWire(saved,op));}
 function yearStream448(groups){return groups.length===1&&!!groups[0].transactionId&&(groups[0].kind==='close'||groups[0].kind==='reopen'||groups[0].kind==='data'&&groups[0].changes.some(c=>c.path?.[0]==='yearTransitions'||c.path?.[0]==='years'&&!c.beforeExists&&c.afterExists));}
 function durableYearPacket448(j,ops){
  if(!ops.length||!background368()||!hasDurableOriginals445(j)||typeof w.SchoolAutoSync?.commitLocal327!=='function'||typeof w.SchoolAutoSync?.checkpoint316!=='function')return false;
  const ids=new Set(ops.map(op=>op.operationId)),groups=(j.groups||[]).filter(g=>g.operationIds.some(id=>ids.has(id)));
  if(!yearStream448(groups))return false;
- const group=groups[0],saved=durableOriginals374.get(j),byId=new Map(j.operations.map(op=>[op.operationId,op])),members=new Set(group.operationIds);
+ return durableParts(j,ops,groups[0],false);
+}
+function durableParts(j,ops,group,attachment){
+ const saved=durableOriginals374.get(j),byId=new Map(j.operations.map(op=>[op.operationId,op])),members=new Set(group.operationIds);
  // Prove the entire original transaction, not just its current packet. This
  // only avoids rewriting transient Sending metadata; Prepared is still not a
  // completed group, and final ACK/baseline, rejection and uncertainty persist.
- let active=null,next=0;const pieces=new Set();
- const complete=members.size===group.operationIds.length&&members.size>1&&ops.every(op=>members.has(op.operationId)&&byId.get(op.operationId)===op&&saved.get(op.operationId)===JSON.stringify(wireOperation(op)))&&group.operationIds.every((id,index)=>{
-  const op=byId.get(id),p=op?.payload;if(!p||p.transactionId!==group.transactionId||p.partIndex!==index||p.partCount!==members.size||p.commit!==(index===members.size-1)||saved.get(id)!==JSON.stringify(wireOperation(op)))return false;
-  const f=p.fragment;if(!f)return !active&&Array.isArray(p.changes)&&p.changes.length<=50;
+ let active=null,next=0,piece=0;const pieces=new Set();
+ const complete=members.size===group.operationIds.length&&members.size>1&&ops.every(op=>members.has(op.operationId)&&byId.get(op.operationId)===op&&sameWire(saved,op))&&group.operationIds.every((id,index)=>{
+  const op=byId.get(id),p=op?.payload;if(!p||p.transactionId!==group.transactionId||p.partIndex!==index||p.partCount!==members.size||p.commit!==(index===members.size-1)||!sameWire(saved,op))return false;
+  if(attachment&&(op.yearCloseTransactionId||p.yearCloseTransactionId||p.step!=='Data'))return false;
+  const f=p.fragment;
+  if(!f){
+   if(attachment&&p.changes?.length!==Math.min(50,group.changes.length-50*piece))return false;
+   piece++;
+   return !active&&Array.isArray(p.changes)&&p.changes.length<=50;
+  }
+  if(attachment&&f.pieceIndex!==piece)return false;
   // These are the exact native-committed fragments, with their original hash,
   // bytes and wire IDs. Check a complete ordered fragment set without decoding
   // large records on the UI thread; the existing server verifies its full hash.
   if(p.changes!=='FRAGMENTED_CHANGES_V1'||f.encoding!=='json-utf8-base64-v1'||!Number.isSafeInteger(f.contentBytes)||f.contentBytes<1||f.contentBytes>40*1024*1024||f.count!==Math.ceil(f.contentBytes/fragmentBytes)||!Number.isSafeInteger(f.index)||f.index<0||f.index>=f.count||!Number.isSafeInteger(f.pieceIndex)||f.pieceIndex<0||f.pieceIndex>=10000||!/^[a-f0-9]{64}$/.test(f.contentHash)||typeof f.data!=='string'||f.data.length!==4*Math.ceil(Math.min(fragmentBytes,f.contentBytes-f.index*fragmentBytes)/3))return false;
   if(f.index===0){if(active||pieces.has(f.pieceIndex))return false;pieces.add(f.pieceIndex);active=f;next=0;}
   if(!active||f.index!==next||['pieceIndex','count','contentBytes','contentHash'].some(k=>f[k]!==active[k]))return false;
-  if(++next===f.count)active=null;return true;
+  if(++next===f.count){active=null;piece++;}return true;
  });
- return complete&&!active;
+ return complete&&!active&&(!attachment||piece===Math.ceil(group.changes.length/50));
 }
 // Approval/publication can include the derived monthly/final grade rows in
 // the same transaction. Their immutable originals use the existing durable
 // proof; financial/year groups and payload fragments keep their own path.
 function gradeStream374(groups){return groups.length===1&&groups.every(g=>g.kind==='data'&&g.transactionId&&g.changes.length&&g.changes.every(c=>['monthlyAssessments','grades'].includes(c.path?.[0])||c.path?.[0]==='v12'&&(c.path[1]==='gradeSubmissions'||c.path[1]==='operationLedger'&&c.after?.kind==='gradeWorkflow326')));}
 async function persist(j){
- const assertSession=sessionGuard479();assertJournal(j);const savedOriginals374=w.__schoolNativeHost===true&&j?new Map(j.operations.map(op=>[op.operationId,JSON.stringify(wireOperation(op))])):null;const save=async()=>{assertSession();if(w.SchoolAutoSync?.saveLocal370){await w.SchoolAutoSync.saveLocal370(w.db);assertSession();assertJournal(j);return;}const json=w.SchoolAutoSync?.serializeLocal368?await w.SchoolAutoSync.serializeLocal368(w.db):JSON.stringify(w.db);assertSession();assertJournal(j);if(w.__schoolNativeHost){if(typeof w.v139NativeSaveJson!=='function'||w.v139NativeSaveJson(json)===false)throw Error('تعذر إرسال الحفظ إلى خدمة تخزين الجهاز.');w.__schoolSyncInternalSaveGeneration326=w.__schoolNativeSaveGeneration;}else w.localStorage.setItem('school.management.full.v1',json);};
+ const assertSession=sessionGuard479();assertJournal(j);const savedOriginals374=w.__schoolNativeHost===true&&j?new Map(j.operations.map(op=>[op.operationId,wireProof(op)])):null;const save=async()=>{assertSession();if(w.SchoolAutoSync?.saveLocal370){await w.SchoolAutoSync.saveLocal370(w.db);assertSession();assertJournal(j);return;}const json=w.SchoolAutoSync?.serializeLocal368?await w.SchoolAutoSync.serializeLocal368(w.db):JSON.stringify(w.db);assertSession();assertJournal(j);if(w.__schoolNativeHost){if(typeof w.v139NativeSaveJson!=='function'||w.v139NativeSaveJson(json)===false)throw Error('تعذر إرسال الحفظ إلى خدمة تخزين الجهاز.');w.__schoolSyncInternalSaveGeneration326=w.__schoolNativeSaveGeneration;}else w.localStorage.setItem('school.management.full.v1',json);};
  try{if(w.SchoolAutoSync?.commitLocal327)await w.SchoolAutoSync.commitLocal327(save);else{await save();if(w.__schoolNativeHost)await w.SchoolOfflineData.committed();}}
  catch(error){error.localSave327=true;if(!error.code)error.code='LOCAL_SAVE_FAILED';throw error;}
  assertSession();assertJournal(j);rememberDurableOriginals374(j,savedOriginals374);if(w.document&&w.CustomEvent)w.document.dispatchEvent(new w.CustomEvent('school-sync-outbox317'));
@@ -184,7 +241,9 @@ function recordKey326(path){const at=path.findIndex(p=>p&&typeof p==='object'&&p
 const referenceTables326={studentId:'students',guardianId:'guardians',staffId:'staff',teacherId:'staff',employeeId:'staff',classId:'classes',classroomId:'classes',yearId:'years',academicYearId:'years',financialYearId:'financialYears',journalId:'v12.journalEntries',reversesJournalId:'v12.journalEntries',invoiceId:'invoices',targetInvoiceId:'invoices',targetOpeningBalanceId:'openingBalances',sourceOpeningBalanceId:'openingBalances',openingBalanceId:'openingBalances',voucherId:'financialVouchers',accountId:'financialAccounts',financialAccountId:'financialAccounts',cashAccountId:'financialAccounts',bankAccountId:'financialAccounts',paymentAccountId:'financialAccounts',cashboxId:'financialAccounts',fundingAccountId:'financialAccounts',assignedFinancialAccountId:'financialAccounts',routeId:'routes',busId:'buses',vehicleId:'buses',supplierId:'suppliers',vendorId:'suppliers'};
 function adjustmentReference326(id,out){const parts=String(id||'').split('|');if(parts.length!==4||parts[0]!=='MA326'||parts[2]!=='student')return;try{out.add('v12.journalEntries|'+decodeURIComponent(parts[1]));out.add('students|'+decodeURIComponent(parts[3]));}catch{}}
 const sourceTables326={invoice:'invoices',invoices:'invoices',voucher:'financialVouchers',financialVouchers:'financialVouchers',payment:'payments',payments:'payments',expense:'expenses',expenses:'expenses',salary:'salaryTransactions',purchase:'bookPurchases',studentCreditApplication326:'v12.studentCreditApplications326',studentCreditApplications326:'v12.studentCreditApplications326',reversal:'v12.journalEntries','purchase-reversal':'v12.journalEntries'};
-function references326(value,out=new Set()){if(!value||typeof value!=='object')return out;for(const [type,id]of [[value.sourceType,value.sourceId],[value.journalSourceType,value.journalSourceId]])if(sourceTables326[type]&&id!=null)out.add(sourceTables326[type]+'|'+String(id));if(value.targetId!=null&&['invoice','opening'].includes(value.targetType))out.add((value.targetType==='invoice'?'invoices':'openingBalances')+'|'+String(value.targetId));if(value.targetType==='adjustment')adjustmentReference326(value.targetId,out);for(const [key,item]of Object.entries(value)){if(['sourceAdjustmentId','targetAdjustmentId'].includes(key))adjustmentReference326(item,out);else if(referenceTables326[key]&&item!=null&&typeof item!=='object')out.add(referenceTables326[key]+'|'+String(item));else if(item&&typeof item==='object')references326(item,out);}return out;}
+function references326(value,out=new Set()){if(!value||typeof value!=='object')return out;for(const [type,id]of [[value.sourceType,value.sourceId],[value.journalSourceType,value.journalSourceId]])if(sourceTables326[type]&&id!=null)out.add(sourceTables326[type]+'|'+String(id));if(value.targetId!=null&&['invoice','opening'].includes(value.targetType))out.add((value.targetType==='invoice'?'invoices':'openingBalances')+'|'+String(value.targetId));if(value.targetType==='adjustment')adjustmentReference326(value.targetId,out);for(const key of Object.keys(value)){
+ if((key==='data'||key==='dataUrl')&&w.SchoolLazyMedia723?.reference?.(value,key))continue;
+ const item=value[key];if(['sourceAdjustmentId','targetAdjustmentId'].includes(key))adjustmentReference326(item,out);else if(referenceTables326[key]&&item!=null&&typeof item!=='object')out.add(referenceTables326[key]+'|'+String(item));else if(item&&typeof item==='object')references326(item,out);}return out;}
 function groupInfo326(group){const paths=group.changes.map(c=>c.path),writes=new Set(paths.map(recordKey326).filter(Boolean)),reads=new Set();for(const c of group.changes){references326(c.after,reads);if(typeof c.path.at(-1)==='string'&&c.after!=null&&typeof c.after!=='object')references326({[c.path.at(-1)]:c.after},reads);}return {paths,writes,reads};}
 // Exact component keys retain overlap326's prefix semantics, including keyed
 // records. Rebuild for every check so unsaved changes and statuses stay visible.
@@ -1898,7 +1957,12 @@ async function request(endpoint,body,known,raw,options={}){
  const auth={...body};delete auth.database;delete auth.data;auth.responseMode='compact';delete auth.action;
  const assertSession=sessionGuard479();
  const yieldToInput365=async(j,ops)=>{
-  if(!w.SchoolInputActivity302)return;
+  if(!w.SchoolInputActivity302){
+   if(typeof setTimeout==='function'&&ops.some(op=>op.payload?.fragment)){
+    await new Promise(resolve=>setTimeout(resolve,0));assertSession();assertJournal(j);
+   }
+   return;
+  }
   const started445=Date.now();
   await new Promise(resolve=>setTimeout(resolve,0));assertSession();
   // The worker handles preparation and these exact originals already have a
@@ -2037,7 +2101,7 @@ async function request(endpoint,body,known,raw,options={}){
   if(rememberAccountingBase327(w.db?._localSyncV2?.conflictBase326||known.database))await persist(j);
   const atSend=accountingPaths327.map(path=>({path,field:accountingValue327(w.db,path)})),ops=windowOperations760(j,groups),uncertain=ops.filter(o=>['Sending','RetryWaiting','AppliedButAckLost'].includes(o.status));
   for(let at=0;at<uncertain.length;at+=50){announce('جارٍ التحقق من إقرارات العمليات المحفوظة.');try{await statusCheck(j,uncertain.slice(at,at+50),send);}catch(error){if(error.localSave327||!retryable(error))throw error;}}
-  for(const packet of operationPackets(ops)){await yieldToInput365(j,packet);const blocked=heldGroups326(j),eligible=new Set(groups.filter(g=>!blocked.has(g)).flatMap(g=>g.operationIds)),pending=packet.filter(o=>eligible.has(o.operationId));if(!pending.length)continue;
+  for(const packet of packetStream(ops)){await yieldToInput365(j,packet);const blocked=heldGroups326(j),eligible=new Set(groups.filter(g=>!blocked.has(g)).flatMap(g=>g.operationIds)),pending=packet.filter(o=>eligible.has(o.operationId));if(!pending.length)continue;
     try{await deliver(j,pending,send,{...options,streamGradeOriginals374:gradeStream374(groups)&&!pending.some(o=>o.payload?.fragment),streamOrdinaryOriginals404:batchCheckpoint368&&typeof w.SchoolAutoSync?.commitLocal327==='function'&&typeof w.SchoolAutoSync?.checkpoint316==='function',streamYearOriginals448:yearStream448(groups),streamDocumentOriginals460:groups.every(g=>g.kind==='data'),deferPending360:true,deferAckCommit317:!!w.SchoolAutoSync?.commitLocal327});}catch(error){if(error.localSave327||!pending.some(permanent326))throw error;announce('بقيت العملية المرفوضة للمراجعة؛ يجري استكمال المجموعات المستقلة.');}
   }
   if(batchCheckpoint368){if(!checkpoints368.length)checkpointFields368=atSend;checkpoints368.push(...groups);if(checkpoints368.reduce((count,g)=>count+g.operationIds.length,0)>=100)await flushCheckpoints368();}

@@ -48,14 +48,14 @@ internal static class StudentAttachmentService
             if (allowed.Count == 0) foreach (var defaultMime in new[] { "application/pdf", "image/png", "image/jpeg", "image/webp" }) allowed.Add(defaultMime);
             var file = await FilePicker.Default.PickAsync(new PickOptions { PickerTitle = "إضافة مرفق للطالب", FileTypes = new FilePickerFileType(new Dictionary<DevicePlatform, IEnumerable<string>> { [DevicePlatform.WinUI] = new[] { ".pdf", ".png", ".jpg", ".jpeg", ".webp", ".docx" }, [DevicePlatform.Android] = new[] { "application/pdf", "image/png", "image/jpeg", "image/webp", "application/vnd.openxmlformats-officedocument.wordprocessingml.document" } }) });
             if (file is null) return null;
-            using var input = await file.OpenReadAsync();
             using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(30));
             return await Task.Run(async () =>
             {
+                using var input = await file.OpenReadAsync().ConfigureAwait(false);
                 var bytes = await AttachmentReadPolicy326.ReadAsync(input, maximum, compressImages, timeout.Token);
                 timeout.Token.ThrowIfCancellationRequested();
                 var mime = Mime(bytes);
-            if (!allowed.Contains(mime)) throw new InvalidDataException("نوع الملف غير مسموح في إعدادات المدرسة.");
+                if (!allowed.Contains(mime)) throw new InvalidDataException("نوع الملف غير مسموح في إعدادات المدرسة.");
                 return JsonSerializer.Serialize(new { requestId, name = Path.GetFileName(file.FileName), mime, size = bytes.Length, data = "data:" + mime + ";base64," + Convert.ToBase64String(bytes) });
             }, timeout.Token);
         }
@@ -77,20 +77,17 @@ internal static class StudentAttachmentService
     internal static async Task<string> ReadBulk597Async(FileResult file,string requestId,int index)
     {
         using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(45));
-        using var input = await file.OpenReadAsync();
-        // Reading and base64 conversion must not occupy the Windows dispatcher.
+        // Keep the picker on the dispatcher. Opening a content URI, reading,
+        // MIME detection and base64 encoding can all block on Android too.
         async Task<string> ReadPayload()
         {
+            using var input = await file.OpenReadAsync().ConfigureAwait(false);
             var bytes = await AttachmentReadPolicy326.ReadAsync(input, HardMaximum, true, timeout.Token);
             timeout.Token.ThrowIfCancellationRequested();
             var mime = Mime(bytes);
             return JsonSerializer.Serialize(new { requestId,index,name=Path.GetFileName(file.FileName),mime,size=bytes.Length,data="data:"+mime+";base64,"+Convert.ToBase64String(bytes) });
         }
-#if WINDOWS
         return await Task.Run(ReadPayload, timeout.Token);
-#else
-        return await ReadPayload();
-#endif
     }
     public static async Task OpenAsync(string json)
     {

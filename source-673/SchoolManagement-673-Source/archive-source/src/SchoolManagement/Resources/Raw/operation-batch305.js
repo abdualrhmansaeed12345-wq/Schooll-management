@@ -23,6 +23,37 @@ function calendarChanges490(changes,target){
   return p[1]==='academicStructureAudit292'&&row?.entity==='terms'||p[1]==='operationLedger'&&(row?.kind==='academicStructure292'&&row.entity==='terms'||row?.kind==='settings'&&row.section==='calendar'&&row.recordId==='school-settings:calendar'||row?.table==='timetable');
  });
 }
+// A pull revision must fit the server's 40 MiB delta envelope even after
+// base64 and JSON expansion. Only partition independent, brand-new records
+// in matching append order. Never split a replacement, approval or mixed edit.
+function attachmentAddBatches(changes){
+ const files=[],audits=[],ids=new Set(),events=new Set();
+ for(const change of changes){
+  const p=change.path,row=change.after;
+  if(change.beforeExists!==false||change.afterExists!==true||!row?.id||String(p.at(-1)?.id)!==String(row.id))return null;
+  if(p.length===2&&p[0]==='studentAttachments292'){
+   if(row.attachmentVersion!==292||row.version!==1||row.replacesId||!row.studentId||
+      !Number.isSafeInteger(row.size)||row.size<1||ids.has(String(row.id)))return null;
+   ids.add(String(row.id));files.push(change);
+  }else if(p.length===3&&p[0]==='v12'&&p[1]==='operationLedger'&&row.kind==='studentAttachment292'&&
+     row.table==='studentAttachments292'&&row.action==='add'&&!events.has(String(row.id))){
+   events.add(String(row.id));audits.push(change);
+  }else return null;
+ }
+ if(!files.length||files.length!==audits.length)return null;
+ const owner=new Map();let count=0,bytes=0;
+ for(let i=0;i<files.length;i++){
+  const row=files[i].after,audit=audits[i].after;
+  if(audit.recordId!==row.id||audit.after?.id!==row.id||audit.after.replacesId||
+     String(audit.studentId)!==String(row.studentId)||String(audit.after.studentId)!==String(row.studentId))return null;
+  if(bytes&&bytes+row.size>8*1024*1024){count++;bytes=0;}
+  owner.set(files[i],count);owner.set(audits[i],count);bytes+=row.size;
+ }
+ if(!count)return null;
+ const batches=Array.from({length:count+1},()=>[]);
+ for(const change of changes)batches[owner.get(change)].push(change);
+ return batches;
+}
 function legacyBatches326(changes,target,size=200){
  // Removing/moving an existing guardian is a graph transaction. Sending the
  // guardian deletion before its children/account unlink leaves invalid FKs.
@@ -36,6 +67,7 @@ function legacyBatches326(changes,target,size=200){
  // the same server transaction, including a single-grade range override.
  const feeGraph=changes.some(c=>c.ensureCollection!==true&&(['feePlans','feeRangePlans'].includes(c.path[0])||c.path[0]==='v12'&&['feePolicies250','feeSettingsAudit292'].includes(c.path[1])));
  if(guardianGraph||feeGraph)return [changes];
+ if(changes.some(c=>c.path[0]==='studentAttachments292'))return attachmentAddBatches(changes)||[changes];
  if(changes.some(c=>atomic.has(c.path[0])||c.path[0]==='v12'&&['journalEntries','journalLines','yearClosings','yearReopenings','studentCreditApplications326'].includes(c.path[1])))return [changes];
  // Existing year/definition graph guards above remain atomic.
  const calendar490=calendarChanges490(changes,target);
