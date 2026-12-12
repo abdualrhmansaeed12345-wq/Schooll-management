@@ -379,6 +379,26 @@ function computeNow447(input,task){
 }
 // Feed large inputs in bounded slices. A single postMessage(structuredClone of
 // the entire queue) also blocks WebView, even when computation is in a Worker.
+// Embedded views without scheduler.postTask clamp nested timers. Use a task (not a
+// microtask) between input slices so rendering, cancellation and credits can run.
+let yieldChannel758=null;
+function yieldSlice758(local){
+ if(typeof root.scheduler?.postTask==='function')return root.scheduler.postTask(()=>{},{priority:local?'user-visible':'background'});
+ if(typeof root.MessageChannel==='function'){
+  try{
+   if(!yieldChannel758){
+    const channel=new root.MessageChannel(),queue=[];
+    channel.port1.onmessage=()=>queue.shift()?.();
+    yieldChannel758=resume=>{
+     queue.push(resume);
+     try{channel.port2.postMessage(0);}catch(_){queue.pop();setTimeout(resume,0);}
+    };
+   }
+   return new Promise(yieldChannel758);
+  }catch(_){}
+ }
+ return new Promise(resolve=>setTimeout(resolve,0));
+}
 function smallInput368(value,parents){
  const stack=[{value}],active=new WeakSet();let nodes=0,bytes=0;
  while(stack.length){const item=stack.pop(),v=item.value;if(item.exit){active.delete(v);continue;}if(++nodes>2048||bytes>32768)return null;
@@ -440,7 +460,7 @@ function computeStagedNow447(input,task,stillCurrent403){
      current.postMessage({id,task:'stage-parts368',input:parts,...(wait?{credit757:batches757}:{})});stagingProgress432();
      if(credit){await credit;if(pending.get(id)!==item)return;}
     }
-    if(stack.length){if(typeof root.scheduler?.postTask==='function')await root.scheduler.postTask(()=>{}, {priority:item.local430?'user-visible':'background'});else await new Promise(r=>setTimeout(r,0));if(current!==worker)throw Object.assign(Error('The local session changed.'),{code:'SESSION_CHANGED'});}
+    if(stack.length){await yieldSlice758(item.local430);if(current!==worker)throw Object.assign(Error('The local session changed.'),{code:'SESSION_CHANGED'});}
    }checkCurrent403();note601();clearTimeout(item.timer);item.timer=setTimeout(()=>stop('BACKGROUND_SAVE_TIMEOUT'),Math.max(0,Math.min(120000,stagingDeadline432-Date.now())));current.postMessage({id,task:'stage-compute368',computeTask:task});
   })().catch(error=>{clearTimeout(item.timer);pending.delete(id);if(current===worker)current.postMessage({id,task:'stage-cancel368'});reject(error);});
  });

@@ -253,12 +253,30 @@ function independentFallback510(changes){
 // the caller's full local checkpoint therefore rolls data and originals back
 // together on an immediate failure. A missing later native ACK keeps both.
 const localBoundaries510=new WeakMap();
+// Never carry a lookup across an await or reuse it for the final identity/wire check.
+function journalIndex758(operations){
+ const members=new Map(),transactions=new Map();
+ for(const op of operations){
+  members.set(op.operationId,members.has(op.operationId)?null:op);
+  const tx=op.payload?.transactionId;
+  if(tx){if(!transactions.has(tx))transactions.set(tx,[]);transactions.get(tx).push(op);}
+ }
+ for(const parts of transactions.values())parts.sort((a,b)=>a.payload.partIndex-b.payload.partIndex);
+ return {members,transactions};
+}
+function pendingValid758(state){
+ if(!state.pending.length)return true;
+ const present=new Set(state.journal.groups);
+ if(state.pending.some(group=>group.completed||!present.has(group)))return false;
+ const fresh=journalIndex758(state.journal.operations);
+ return state.proofs.every(proof=>proof.valid(fresh));
+}
 function boundaryError510(message,code='LOCAL_BOUNDARY_INVALID'){return Object.assign(Error(message),{code});}
 function boundaryCurrent510(state,database){
  state.assertSession();const cfg=w.SchoolSyncProfileCore?.config?.(database),known=w.SchoolAutoSync?.baseline?.();
  if(database!==state.database||database!==w.db||cfg?.endpoint!==state.cfg.endpoint||cfg?.schoolId!==state.cfg.schoolId)throw sessionError();
  const current=state.original;
- if(database._localSyncAck317!==current||known!==state.known||current&&(current.operations.length!==state.operationMembers.length||current.groups.length!==state.groupMembers.length||state.operationMembers.some((op,i)=>current.operations[i]!==op)||state.groupMembers.some((group,i)=>current.groups[i]!==group||JSON.stringify([group.kind,group.transactionId,group.operationIds,group.changes,group.dependsOnOperationIds510])!==state.groupImages[i]))||state.pending.some(group=>group.completed||!state.journal.groups.includes(group))||state.proofs.some(proof=>!proof.valid()))throw boundaryError510('تغير أساس العملية أثناء تجهيزها؛ أعد تنفيذها من حالتها الحالية.','LOCAL_BOUNDARY_CHANGED');
+ if(database._localSyncAck317!==current||known!==state.known||current&&(current.operations.length!==state.operationMembers.length||current.groups.length!==state.groupMembers.length||state.operationMembers.some((op,i)=>current.operations[i]!==op)||state.groupMembers.some((group,i)=>current.groups[i]!==group||JSON.stringify([group.kind,group.transactionId,group.operationIds,group.changes,group.dependsOnOperationIds510])!==state.groupImages[i]))||!pendingValid758(state))throw boundaryError510('تغير أساس العملية أثناء تجهيزها؛ أعد تنفيذها من حالتها الحالية.','LOCAL_BOUNDARY_CHANGED');
 }
 function guardLocalBoundary510(token,database){
  if(token==null)return()=>true;const state=localBoundaries510.get(token);if(!state)throw sessionError();boundaryCurrent510(state,database);
@@ -298,16 +316,12 @@ function captureLocalBoundary510(database){
  const journal=scope(original,cfg.endpoint,{schoolId:cfg.schoolId})?original:null;
  if(journal&&(!Array.isArray(journal.operations)||!Array.isArray(journal.groups)))throw boundaryError510('دفتر العمليات المحلي غير مكتمل؛ افتح مركز المزامنة دون حذف البيانات.');
  const pending=(journal?.groups||[]).filter(group=>!group.completed),used=new Set(),proofs=[],ordered=[];
- const members=new Map();
- if(pending.length)for(const op of journal.operations){
-  // A duplicate stays ambiguous even when only one group references its ID.
-  members.set(op.operationId,members.has(op.operationId)?null:op);
- }
+ const lookup=journalIndex758(pending.length?journal.operations:[]),members=lookup.members;
  for(const group of pending){
   if(!Array.isArray(group.operationIds)||!group.operationIds.length||!Array.isArray(group.changes))throw boundaryError510('عضوية أصل العملية غير مكتملة.');
   const ops=group.operationIds.map(id=>members.get(id));
   if(ops.some(op=>{if(!op||op.status==='Skipped'||used.has(op.operationId))return true;used.add(op.operationId);return false;}))throw boundaryError510('توجد عضوية مكررة أو عملية غير محسومة؛ راجع دفتر المزامنة.');
-  const last=group.transactionId?ops.find(op=>op.payload?.commit===true):ops[0],proof=last&&localHashPlan510(originalProofPlan510(journal,last),hash);
+  const last=group.transactionId?ops.find(op=>op.payload?.commit===true):ops[0],proof=last&&localHashPlan510(originalProofPlan510(journal,last,lookup),hash);
   if(!proof||!sameBoundaryChanges528(proof.changes,group.changes)||ops.length!==(group.transactionId?last.payload.partCount:1)||String(group.transactionId||'')!==String(last.payload?.transactionId||''))throw boundaryError510('لم تطابق بيانات المجموعة أصولها المحفوظة؛ بقيت جميع العمليات دون تعديل.');
   proofs.push(proof);ordered.push(...proof.changes);
  }
@@ -345,9 +359,10 @@ function sealLocalBoundary510(token,database,options528={}){
 function validationBoundaries528(database){
  const journal=database?._localSyncAck317;if(!journal)return[];const cfg=w.SchoolSyncProfileCore?.config?.(database);
  if(database!==w.db||!cfg||!scope(journal,cfg.endpoint,{schoolId:cfg.schoolId}))throw sessionError();
- const hash=localHasher510(),out=[];for(const group of journal.groups||[]){if(group.completed)continue;
-  const ops=group.operationIds.map(id=>journal.operations.find(op=>op.operationId===id)),last=group.transactionId?ops.find(op=>op?.payload?.commit===true):ops[0];
-  if(!last)throw boundaryError510('أصل العملية المحلية غير مكتمل.');const proof=localHashPlan510(originalProofPlan510(journal,last),hash);
+ const hash=localHasher510(),out=[],lookup=journalIndex758(journal.operations||[]);for(const group of journal.groups||[]){if(group.completed)continue;
+  const ops=group.operationIds.map(id=>lookup.members.get(id)),last=group.transactionId?ops.find(op=>op?.payload?.commit===true):ops[0];
+  if(ops.some(op=>!op))throw boundaryError510('معرف العملية مفقود أو مكرر في دفتر المزامنة.');
+  if(!last)throw boundaryError510('أصل العملية المحلية غير مكتمل.');const proof=localHashPlan510(originalProofPlan510(journal,last,lookup),hash);
   if(!sameBoundaryChanges528(proof.changes,group.changes))throw boundaryError510('حدود العملية لا تطابق أصلها المحفوظ.');out.push(proof.changes);
  }return out;
 }
@@ -846,8 +861,8 @@ const guardChecks346=new WeakMap();
 // Recovery reads immutable wire parts, including attachments, rather than the
 // mutable display group's changes. It never creates a new operation or an ACK.
 async function guardOriginals431(j,op){return hashPlan510(originalProofPlan510(j,op));}
-function* originalProofPlan510(j,op){
- const tx=op.payload?.transactionId,parts=tx?j.operations.filter(p=>p.payload?.transactionId===tx).sort((a,b)=>a.payload.partIndex-b.payload.partIndex):[op];
+function* originalProofPlan510(j,op,lookup){
+ const tx=op.payload?.transactionId,parts=tx?(lookup?lookup.transactions.get(tx)||[]:j.operations.filter(p=>p.payload?.transactionId===tx).sort((a,b)=>a.payload.partIndex-b.payload.partIndex)):[op];
  if(tx&&(op.payload.commit!==true||!Number.isSafeInteger(op.payload.partCount)||parts.length!==op.payload.partCount||parts.length>10000||parts.at(-1)!==op||parts.some((p,i)=>p.payload.partIndex!==i||p.payload.partCount!==parts.length||p.payload.commit!==(i===parts.length-1))))return null;
  if(parts.some(p=>typeof p.payloadJson!=='string'||typeof p.payloadHash!=='string'))return null;
  const wires=parts.map(p=>JSON.stringify(wireOperation(p))),changes=[],seen=new Set();let active=null,next=0,offset=0,total=0,bytes;
@@ -864,7 +879,7 @@ function* originalProofPlan510(j,op){
   if(next===active.count){if(offset!==active.contentBytes)return null;const text=new TextDecoder('utf-8',{fatal:true}).decode(bytes);if((yield text)!==active.contentHash)return null;const rows=JSON.parse(text);if(!Array.isArray(rows)||rows.length>50)return null;changes.push(...rows);active=null;bytes=null;}
  }
  if(active)return null;
- return {changes,valid:()=>{const now=tx?j.operations.filter(p=>p.payload?.transactionId===tx).sort((a,b)=>a.payload.partIndex-b.payload.partIndex):[op];return now.length===parts.length&&now.every((p,i)=>p===parts[i]&&JSON.stringify(wireOperation(p))===wires[i]);}};
+ return {changes,valid:fresh=>{const now=tx?(fresh?fresh.transactions.get(tx)||[]:j.operations.filter(p=>p.payload?.transactionId===tx).sort((a,b)=>a.payload.partIndex-b.payload.partIndex)):[op];return now.length===parts.length&&now.every((p,i)=>p===parts[i]&&JSON.stringify(wireOperation(p))===wires[i]);}};
 }
 function uniformFailure710(error){
  if(error?.code==='BUSINESS_RULE_REJECTED'&&error.message==='طريقة التوفير تخص صنف زي مخزنيًا مستقلاً.')return 'policy';
@@ -1620,18 +1635,18 @@ function deliveryWindows(j){
  // coalesce transport/checkpoint work for independent data groups. Financial,
  // academic lifecycle and guardian graph transactions stay isolated and ordered.
  const protectedTables=new Set(['years','financialYears','academicStages292','gradeLevels292','classes','classCurricula','classSubjects','feePlans','feeRangePlans','invoices','financialVouchers','payments','expenses','salaryTransactions','openingBalances','bookPurchases','purchaseReturns','studentInvoiceReturns','financialAccounts','inventoryMovements292','inventoryOpeningBalances','stockTransfers','stockAdjustments']);
- const byId=new Map(j.operations.map(op=>[op.operationId,op])),windows=[];let packed=[],count=0,bytes=0;
- const flush=()=>{if(packed.length)windows.push(packed);packed=[];count=0;bytes=0;};
+ const byId=new Map(j.operations.map(op=>[op.operationId,op])),windows=[];let packed=[],info=[],count=0,bytes=0;
+ const flush=()=>{if(packed.length)windows.push(packed);packed=[];info=[];count=0;bytes=0;};
  for(const group of j.groups){if(group.completed)continue;
   const ops=group.operationIds.map(id=>byId.get(id));if(ops.some(x=>!x))throw Error('معرف عملية مفقود من دفتر المزامنة؛ لم تُرسل الدفعة.');
   const protectedGroup=!!group.dependsOnOperationIds510?.length||group.kind!=='data'||!!group.transactionId||ops.some(op=>op.payload.transactionId)||group.changes.some(c=>protectedTables.has(c.path[0])||c.path[0]==='v12'&&['journalEntries','journalLines','yearClosings','yearReopenings','feePolicies250','feeSettingsAudit292','studentCreditApplications326'].includes(c.path[1])||c.beforeExists&&(['guardians','guardianLinks','studentGuardians292'].includes(c.path[0])||c.path[0]==='students'&&c.path.includes('guardianId')));
-  const size=ops.reduce((sum,op)=>sum+new TextEncoder().encode(JSON.stringify(op)).length,0);
   if(protectedGroup||ops.length>20){flush();windows.push([group]);continue;}
+  const size=ops.reduce((sum,op)=>sum+new TextEncoder().encode(JSON.stringify(op)).length,0);
   // Byte cap includes both payload and payloadJson in the actual wire object.
   // A single previously accepted large part remains intact, never re-ID'd.
-  const currentInfo=groupInfo326(group);if(packed.some(prior=>{const p=groupInfo326(prior);return currentInfo.paths.some(a=>p.paths.some(b=>overlap326(a,b)))||[...currentInfo.reads,...currentInfo.writes].some(k=>p.writes.has(k));}))flush();
+  const currentInfo=groupInfo326(group);if(info.some(p=>{return currentInfo.paths.some(a=>p.paths.some(b=>overlap326(a,b)))||[...currentInfo.reads,...currentInfo.writes].some(k=>p.writes.has(k));}))flush();
   if(count+ops.length>20||packed.length&&bytes+size>512*1024)flush();
-  packed.push(group);count+=ops.length;bytes+=size;
+  packed.push(group);info.push(currentInfo);count+=ops.length;bytes+=size;
  }flush();return windows;
 }
 // Old 490 ordinary chunks can split one attendance finalization between its

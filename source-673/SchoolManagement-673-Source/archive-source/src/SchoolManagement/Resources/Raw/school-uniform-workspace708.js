@@ -18,10 +18,11 @@ function viewModel(db,user,scope={}){
  const visibleUniforms=all('schoolSupplies').filter(row=>I.active(row)&&row.type==='uniform'&&!row.parentItemId&&!Array.isArray(row.uniformComponents584)&&
   (!row.warehouseId||visible.has(String(row.warehouseId)))&&(!scope.branchId||!row.branchId||I.same(row.branchId,scope.branchId))&&(!row.branchId||!user.branchId||user.isFullAdmin===true||I.same(row.branchId,user.branchId))&&
   recordAllowed(row));
+ const stock=I.stockReader758(db);
  const items=visibleUniforms.filter(row=>!I.uniformPolicyOnly735(row)).map(row=>{
    const stores=warehouses.filter(store=>!row.warehouseId||I.same(store.id,row.warehouseId));
-   const quantity=I.round(stores.reduce((n,store)=>n+I.balance(db,'supply',row.id,store.id),0));
-   const reserved=I.round(stores.reduce((n,store)=>n+I.reserved(db,'supply',row.id,store.id),0));
+   const quantity=I.round(stores.reduce((n,store)=>n+stock.balance('supply',row.id,store.id),0));
+   const reserved=I.round(stores.reduce((n,store)=>n+stock.reserved('supply',row.id,store.id),0));
    return {row,quantity,reserved,available:I.round(quantity-reserved)};
   });
  // Historical policy deliveries retain their original receipt and return path.

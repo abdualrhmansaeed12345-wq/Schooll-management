@@ -113,7 +113,7 @@ function unitNames681(d,existing=''){
  return [...new Set(names.filter(name=>typeof name==='string'&&name.trim()).map(name=>name.trim()))];
 }
 function catalog(d,filter={}){
- init(d);const make=(type,row)=>({itemType:type,itemId:String(row.id),id:type+':'+row.id,name:row.name||row.title||row.id,sku:row.sku||row.code||'',barcode:row.barcode||'',categoryId:row.categoryId||'',unitId:row.unitId||'',classId:row.classId||'',subjectId:row.subjectId||'',parentItemId:row.parentItemId||'',size:row.size||'',color:row.color||'',salePrice:Number(row.salePrice??row.price??0),reorderLevel:Number(row.reorderLevel??row.minimumStock??policy(d).defaultReorderLevel),active:active(row),source:row});
+ const cfg=init(d);const make=(type,row)=>({itemType:type,itemId:String(row.id),id:type+':'+row.id,name:row.name||row.title||row.id,sku:row.sku||row.code||'',barcode:row.barcode||'',categoryId:row.categoryId||'',unitId:row.unitId||'',classId:row.classId||'',subjectId:row.subjectId||'',parentItemId:row.parentItemId||'',size:row.size||'',color:row.color||'',salePrice:Number(row.salePrice??row.price??0),reorderLevel:Number(row.reorderLevel??row.minimumStock??cfg.defaultReorderLevel),active:active(row),source:row});
  let out=rows(d,'schoolBooks').filter(active).map(row=>make('book',row)).concat(rows(d,'schoolSupplies').filter(row=>active(row)&&!Array.isArray(row.uniformComponents584)&&(!uniformPolicyOnly735(row)||filter.includePolicyHistory===true&&uniformPolicyStockHistory735(d,row))).map(row=>make('supply',row)));if(filter.type)out=out.filter(row=>row.itemType===filter.type);if(filter.classId)out=out.filter(row=>same(row.classId,filter.classId));if(filter.categoryId)out=out.filter(row=>same(row.categoryId,filter.categoryId));if(filter.query){const q=normalize(filter.query);out=out.filter(row=>normalize([row.name,row.sku,row.barcode,row.size,row.color].join(' ')).includes(q));}return out;
 }
 function assertUniformSupplyMode671(d,user,prior,item){
@@ -585,11 +585,44 @@ function returnStudentItem(d,user,deliveryId,input={}){
   Object.assign(row,{status:'returned',returnedAt:stamp,returnedBy:String(user?.id||''),returnReason:reason});audit(d,user,'return','studentItemDeliveries292',row.id,before,row,reason,normalBook?stamp:'');return row;
  }catch(error){rollback();throw error;}
 }
-function forecast(d,filter={}){
+// One synchronous read only. Never share these values with a later render or a posting.
+function stockReader758(d){
+ init(d);
+ const legacy=new Map(),moves=new Map(),held=new Map(),stores=new Map();
+ const str=v=>String(v??''),key=(type,id,wh)=>JSON.stringify([str(type),str(id),str(wh)]);
+ const add=(map,k,value)=>map.set(k,(map.get(k)??0)+value);
+ for(const item of d.schoolSupplies)if(item&&!stores.has(str(item.id)))stores.set(str(item.id),item.warehouseId);
+ for(const row of rows(d,'supplyMovements'))if(active(row)){
+  const id=row.itemId||row.supplyId,wh=row.warehouseId||row.storeId||stores.get(str(id));
+  add(legacy,key('supply',id,wh),Number(row.signedQuantity??row.quantity??0));
+ }
+ for(const row of d.stockTransfers)if(active(row)&&same(row.itemType,'supply')){
+  const id=row.itemId||row.supplyId;
+  add(legacy,key('supply',id,row.fromId),transferEffect(row,row.fromId));
+  if(!same(row.fromId,row.toId))add(legacy,key('supply',id,row.toId),transferEffect(row,row.toId));
+ }
+ for(const row of d.inventoryMovements292)if(active(row)&&row.status==='posted'&&same(row.itemType,'supply')){
+  add(moves,key('supply',row.itemId,row.warehouseId),Number(row.signedQuantity||0));
+ }
+ for(const row of d.inventoryReservations292)if(active(row)&&['active','approved'].includes(row.status)){
+  const k=key(row.itemType,row.itemId,row.warehouseId);
+  held.set(k,(held.get(k)??0)+Number(row.quantity||0)-Number(row.consumedQuantity||0));
+ }
+ // ERP maintains a physical book snapshot until the next microtask. Reset once per read.
+ const core=erp();core?.invalidateStock?.();
+ function quantity(type,id,wh){
+  if(type==='book')return core?.physicalStock?round(core.physicalStock(d,id,wh)):balance(d,type,id,wh);
+  const k=key('supply',id,wh);
+  return round(round(legacy.get(k))+round(moves.get(k)));
+ }
+ const reservedQty=(type,id,wh)=>round(held.get(key(type,id,wh)));
+ return {balance:quantity,reserved:reservedQty,available:(type,id,wh)=>round(quantity(type,id,wh)-reservedQty(type,id,wh))};
+}
+function forecast(d,filter={},read=stockReader758(d)){
  init(d);const warehouses=filter.warehouseId?[d.schoolWarehouses.find(row=>same(row.id,filter.warehouseId))].filter(Boolean):d.schoolWarehouses.filter(active),enrollments=d.enrollments.filter(active).filter(row=>!filter.yearId||same(row.yearId,filter.yearId)),students=d.students.filter(active),result=[];
  const counts=list=>{const byClass=new Map();for(const row of list){const key=String(row.classId??'');byClass.set(key,(byClass.get(key)||0)+1);}return byClass;};
  const enrolled=counts(enrollments),registered=counts(students);
- for(const entry of catalog(d)){let need=0;if(entry.itemType==='book')need=enrolled.get(String(entry.classId??''))||registered.get(String(entry.classId??''))||0;else need=Math.max(0,Math.trunc(Number(entry.source.plannedQuantity||0)));const onHand=round(warehouses.reduce((sum,warehouse)=>sum+available(d,entry.itemType,entry.itemId,warehouse.id),0)),reorder=Math.max(entry.reorderLevel,need-onHand);result.push({...entry,need,onHand,shortage:Math.max(0,need-onHand),suggestedPurchase:Math.max(0,reorder)});}return result.sort((a,b)=>b.shortage-a.shortage||a.name.localeCompare(b.name,'ar'));
+ for(const entry of catalog(d)){let need=0;if(entry.itemType==='book')need=enrolled.get(String(entry.classId??''))||registered.get(String(entry.classId??''))||0;else need=Math.max(0,Math.trunc(Number(entry.source.plannedQuantity||0)));const onHand=round(warehouses.reduce((sum,warehouse)=>sum+read.available(entry.itemType,entry.itemId,warehouse.id),0)),reorder=Math.max(entry.reorderLevel,need-onHand);result.push({...entry,need,onHand,shortage:Math.max(0,need-onHand),suggestedPurchase:Math.max(0,reorder)});}return result.sort((a,b)=>b.shortage-a.shortage||a.name.localeCompare(b.name,'ar'));
 }
 function valuation(d,filter={},user={}){
  const hidden={hidden:true,items:[],total:0};
@@ -618,5 +651,5 @@ function inScope(row,filter={}){if(filter.yearId&&row.yearId&&!same(row.yearId,f
 function dashboard(d,filter={},projectedForecast){init(d);const items=catalog(d,{includePolicyHistory:true}),warehouses=d.schoolWarehouses.filter(active).filter(row=>!filter.branchId||!row.branchId||same(row.branchId,filter.branchId)),low=(projectedForecast||forecast(d,filter)).filter(row=>row.onHand<=row.reorderLevel||row.shortage>0),pendingPurchases=d.purchaseRequests292.filter(row=>row.status==='pending'&&inScope(row,filter)).length+d.purchaseOrders292.filter(row=>row.status==='pending'&&inScope(row,filter)).length,inTransit=d.stockTransfers.filter(row=>row.status==='in_transit'&&inScope(row,filter)).length,openCounts=d.inventoryCounts292.filter(row=>row.status==='counting'&&inScope(row,filter)).length,pendingRequests=d.inventoryRequests292.filter(row=>['pending','approved','ready'].includes(row.status)&&inScope(row,filter)).length,totalQuantity=round(items.reduce((sum,entry)=>sum+warehouses.reduce((n,warehouse)=>n+balance(d,entry.itemType,entry.itemId,warehouse.id),0),0));return {itemCount:items.length,bookCount:items.filter(row=>row.itemType==='book').length,supplyCount:items.filter(row=>row.itemType==='supply').length,warehouseCount:warehouses.length,totalQuantity,lowStock:low.length,pendingPurchases,inTransit,openCounts,pendingRequests};}
 function controlIssues(d,filter={},projectedForecast){init(d);const issues=[];for(const row of projectedForecast||forecast(d,filter))if(row.shortage>0)issues.push({severity:'high',code:'shortage',id:row.id,message:'عجز '+row.name+': '+row.shortage});else if(row.onHand<=row.reorderLevel)issues.push({severity:'medium',code:'reorder',id:row.id,message:'بلغ '+row.name+' حد إعادة الطلب.'});for(const row of d.stockTransfers)if(row.status==='in_transit'&&inScope(row,filter))issues.push({severity:'medium',code:'in-transit',id:row.id,message:'تحويل بالطريق: '+(row.number||row.id)});for(const row of d.inventoryCounts292)if(row.status==='counting'&&inScope(row,filter))issues.push({severity:'medium',code:'open-count',id:row.id,message:'جرد مفتوح يقفل المخزن: '+(row.number||row.id)});for(const row of d.purchaseOrders292)if(['approved','partial'].includes(row.status)&&row.expectedDate&&row.expectedDate<day(now())&&inScope(row,filter))issues.push({severity:'medium',code:'late-order',id:row.id,message:'أمر شراء متأخر: '+row.number});for(const row of d.inventoryMovements292)if(row.status!=='posted'||!row.sourceType||!row.sourceId)issues.push({severity:'high',code:'movement-reference',id:row.id,message:'حركة مخزون بلا مصدر مكتمل.'});return issues;}
 function search(d,query,filter={}){init(d);const q=normalize(query);if(!q)return[];const out=[];for(const entry of catalog(d,{includePolicyHistory:true}))if(normalize([entry.name,entry.sku,entry.barcode,entry.size,entry.color].join(' ')).includes(q))out.push({kind:'item',label:entry.itemType==='book'?'كتاب':'صنف',id:entry.id,name:entry.name,status:entry.active?'فعال':'موقوف',row:entry});for(const [table,label]of [['schoolWarehouses','مخزن'],['suppliers','مورد'],['purchaseRequests292','طلب شراء'],['purchaseOrders292','أمر شراء'],['goodsReceipts292','استلام مورد'],['stockTransfers','تحويل'],['inventoryCounts292','جرد'],['inventoryRequests292','طلب'],['studentItemDeliveries292','تسليم طالب']])for(const row of rows(d,table).filter(item=>inScope(item,filter)))if(normalize([row.id,row.number,row.name,row.supplierName,row.itemName,row.studentName,row.reference,row.status].join(' ')).includes(q))out.push({kind:table,label,id:row.id,name:row.name||row.number||row.itemName||row.studentName||row.id,status:row.status||'',row});return out.slice(0,300);}
-return {uniformPolicyOnly735,uniformPolicyStockHistory735,receiptPurchaseItem735,uniformEntitlementId734,uniformMappingUsed734,assertUniformDefinition734,trackedStock708,uniformStockCost708,invoiceItemMatches708,schoolProduct697,receipt697,costingHistory,custodyUnit,unitNames681,custodyMove585,custodyCost670,assertUniformSupplyMode671,TABLES,MOVEMENT_TYPES,rows,same,active,round,normalize,role,admin,init,policy,permission,requirePermission,assertOpenYear,assertSensitiveOnline,audit,readPolicyDraft,savePolicyDraft,saveSettings,item,catalog,itemSave,referenceSave,warehousePermissionSave,supplierPriceSave,balance,reserved,available,warehouseLocked,postMovement,reserveStock,releaseReservation,purchaseRequestSave,approvePurchaseRequest,createPurchaseOrder,decidePurchaseOrder,receivedFor,linkPurchaseInvoice,receiveGoods,requestTransfer,approveTransfer,sendTransfer,receiveTransfer,startCount,recordCount,approveCount,requestSave,decideRequest,invoiceForItem,createItemInvoice,deliverStudentItem,returnStudentItem,forecast,valuation,itemCard,inScope,dashboard,controlIssues,search};
+return {stockReader758,uniformPolicyOnly735,uniformPolicyStockHistory735,receiptPurchaseItem735,uniformEntitlementId734,uniformMappingUsed734,assertUniformDefinition734,trackedStock708,uniformStockCost708,invoiceItemMatches708,schoolProduct697,receipt697,costingHistory,custodyUnit,unitNames681,custodyMove585,custodyCost670,assertUniformSupplyMode671,TABLES,MOVEMENT_TYPES,rows,same,active,round,normalize,role,admin,init,policy,permission,requirePermission,assertOpenYear,assertSensitiveOnline,audit,readPolicyDraft,savePolicyDraft,saveSettings,item,catalog,itemSave,referenceSave,warehousePermissionSave,supplierPriceSave,balance,reserved,available,warehouseLocked,postMovement,reserveStock,releaseReservation,purchaseRequestSave,approvePurchaseRequest,createPurchaseOrder,decidePurchaseOrder,receivedFor,linkPurchaseInvoice,receiveGoods,requestTransfer,approveTransfer,sendTransfer,receiveTransfer,startCount,recordCount,approveCount,requestSave,decideRequest,invoiceForItem,createItemInvoice,deliverStudentItem,returnStudentItem,forecast,valuation,itemCard,inScope,dashboard,controlIssues,search};
 });
